@@ -57,11 +57,11 @@ Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de p
 
 ## Stack y arquitectura
 
-Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr).
+Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
 
 ## Trabajo con IA
 
-El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md).
+El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md). CodeRabbit revisa los cambios y una persona decide: así funciona el [flujo de trabajo](docs/flujo-de-trabajo.md).
 
 ## Licencia
 

@@ -29,3 +29,4 @@ Todo se ejecuta dentro de Docker, con PHP 8.5. No uses el PHP del equipo.
 1. Ejecuta formato, análisis y pruebas, y enseña el resultado. «Debería funcionar» no es una prueba.
 2. Actualiza el README si cambia la instalación, las variables o lo que hace la app.
 3. Anota en `docs/bitacora-ia.md` lo que se rechazó y por qué.
+4. Sigue `docs/flujo-de-trabajo.md` para la revisión de CodeRabbit. Nunca fusiones: lo hace una persona.
