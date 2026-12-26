@@ -20,7 +20,7 @@
 
     <section class="hb-card" aria-labelledby="status-title">
         <h2 class="hb-heading" id="status-title">En construcción</h2>
-        <p>Todavía no se pueden crear bloqueos. Esta página se publica desde el primer día para comprobar que cada cambio llega bien.</p>
+        <p>Todavía no se pueden crear bloqueos.</p>
     </section>
 
     <section aria-labelledby="example-title">
