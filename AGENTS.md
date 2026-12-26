@@ -10,6 +10,7 @@ Todo se ejecuta dentro de Docker, con PHP 8.5. No uses el PHP del equipo.
 - Pruebas y cobertura: `docker compose exec web composer test:coverage`
 - Formato: `docker compose exec web composer format`
 - Análisis estático: `docker compose exec web composer analyse`
+- Especificaciones: `scripts/openspec.sh validate --all --strict`
 - Imagen de producción: `docker build --target prod --build-arg APP_VERSION=prueba -t holdby:prueba . && scripts/test-image.sh holdby:prueba prueba`
 
 ## Normas por zona
@@ -28,6 +29,8 @@ Una norma nueva se convierte en prueba siempre que se pueda. Al documento solo v
 
 ## Reglas generales
 
+- Un comportamiento nuevo se especifica antes de programarlo, con la skill `especificar` ([instrucciones](.agents/skills/especificar/SKILL.md)). Lo ya especificado está en `openspec/specs`; lo anterior a OpenSpec se añade la primera vez que cambie.
+- Si el código tiene que apartarse de la especificación, primero cambia la especificación.
 - Código en inglés. Textos de la app, pruebas y documentación, en español.
 - Toda corrección empieza con una prueba que falla.
 - Una variable obligatoria nueva se añade a `RequiredVariables` y a `.env.example`.
@@ -36,7 +39,8 @@ Una norma nueva se convierte en prueba siempre que se pueda. Al documento solo v
 
 ## Antes de dar algo por terminado
 
-1. Lee el README entero y corrige lo que haya dejado de ser cierto, sobre todo qué funciona hoy, la instalación y las variables. Haz lo mismo con los ADR afectados. Si no cambia nada, dilo con el motivo.
-2. Ejecuta formato, análisis y pruebas, y enseña el resultado. «Debería funcionar» no es una prueba.
-3. Anota en `docs/bitacora-ia.md` lo que se rechazó y por qué.
-4. Sigue `docs/flujo-de-trabajo.md` para la revisión de CodeRabbit. Nunca fusiones: lo hace una persona.
+1. Archiva el cambio de OpenSpec: va en el mismo pull request que el código.
+2. Lee el README entero y corrige lo que haya dejado de ser cierto, sobre todo qué funciona hoy, la instalación y las variables. Haz lo mismo con los ADR afectados. Si no cambia nada, dilo con el motivo.
+3. Ejecuta formato, análisis, pruebas y validación de especificaciones, y enseña el resultado. «Debería funcionar» no es una prueba.
+4. Anota en `docs/bitacora-ia.md` lo que se rechazó y por qué.
+5. Sigue `docs/flujo-de-trabajo.md` para la revisión de CodeRabbit. Nunca fusiones: lo hace una persona.

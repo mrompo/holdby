@@ -1,0 +1,9 @@
+schema: holdby
+
+context: |
+  HoldBy enseña qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
+  Laravel 13, Livewire 4 y PostgreSQL. Decisiones en docs/adr y normas por zona en docs/normas.
+  Los requisitos (RF, CA, RNF) y las transiciones (T) se definen en Notion. Aquí se detalla su comportamiento con
+  los mismos identificadores. Si se contradicen, se pregunta: no se elige en silencio.
+  Se escribe en español. En inglés solo quedan los títulos que exige OpenSpec y la palabra SHALL, que significa «debe».
+  El repositorio es público: ejemplos inventados, sin personas ni empresas reales.

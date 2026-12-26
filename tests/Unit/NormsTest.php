@@ -128,6 +128,29 @@ test('C5: el nombre de cada prueba empieza por su criterio', function () {
         ->and(linesMatching("/^\\h*(test|it|arch)\\(\\s*+(?!\\)|{$criterion})/m", $files))->toBe([]);
 });
 
+test('C1: cada escenario especificado tiene una prueba con su mismo nombre', function () {
+    $names = [];
+
+    foreach (projectFiles('tests/*Test.php') as $content) {
+        preg_match_all('/^\h*(?:test|it)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\]|\\\\.)*)")/m', $content, $matches, PREG_SET_ORDER);
+        $names = [...$names, ...array_map(fn (array $match): string => stripslashes($match[2] ?? $match[1]), $matches)];
+    }
+
+    $untested = [];
+
+    foreach (projectFiles('openspec/specs/*.md') as $path => $content) {
+        preg_match_all('/^#### Scenario: (.+)$/m', $content, $scenarios);
+
+        foreach ($scenarios[1] as $scenario) {
+            if (! in_array(trim($scenario), $names, true)) {
+                $untested[] = $path.' → '.$scenario;
+            }
+        }
+    }
+
+    expect($untested)->toBe([]);
+});
+
 test('C14: los enlaces de la documentación llevan a algún sitio', function () {
     $root = dirname(__DIR__, 2).'/';
     $documents = projectFiles('docs/*.md') + projectFiles('.agents/*.md');

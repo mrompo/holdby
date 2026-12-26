@@ -1,0 +1,56 @@
+# Inspirado en codely-spec-plan (Codely, MIT): https://github.com/CodelyTV/agent-harness
+name: holdby
+version: 1
+description: Especificación breve y un plan que es también la lista de tareas
+artifacts:
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Qué hace la app, visto desde fuera
+    template: spec.md
+    instruction: |
+      Describe solo lo que se puede observar desde fuera. Sin clases, tablas, rutas ni librerías: eso va en el plan.
+
+      - Mira antes las capacidades que ya existen con `scripts/openspec.sh list --specs` y reutiliza su nombre.
+        Una nueva se llama como el comportamiento que dura (`aprobacion`), no como el cambio (`anadir-boton`).
+      - `### Requirement: RF-06: <nombre>`, con el identificador de Notion. Un comportamiento por requisito,
+        en 500 caracteres como máximo. Si el requisito aún no cabe entero en este cambio, di qué parte falta en el plan.
+      - `#### Scenario: CA-02: <qué ocurre>`. Si no hay un criterio en Notion, lleva el identificador de su requisito
+        o de su transición. El título será, letra por letra, el nombre de la prueba.
+      - Cada escenario se puede convertir en una prueba sin inventar nada. Si no, falta una decisión: pregunta.
+      - Incluye lo que se rechaza y lo que no cambia, no solo el camino bueno.
+      - MODIFIED copia el requisito entero, con todos sus escenarios.
+    requires: []
+
+  - id: plan
+    generates: plan.md
+    description: Decisiones técnicas y fases con sus tareas
+    template: plan.md
+    instruction: |
+      Cómo se construye. Breve: se revisa junto con la especificación.
+
+      - Decisiones: solo las que no están ya en un ADR, cada una con la alternativa descartada y su motivo.
+        Si costaría deshacerla, necesita un ADR. Marca las que haya que cerrar antes de una fase concreta.
+      - Documentación: lee docs/adr/README.md y el README. Di qué ADR se crea, se sustituye o anota su evolución, y qué
+        frase del README deja de ser cierta. Si nada cambia, dilo con el motivo. Lo que haya que hacer es una tarea de su fase.
+      - Fuera de este cambio: lo que alguien podría esperar y no se hace.
+      - Fases: cada una atraviesa todas las capas que necesita y se puede enseñar por separado. Nunca «todas las
+        migraciones» y después «todos los modelos».
+      - Las pruebas van en la fase que las necesita. La primera tarea es escribirlas y verlas fallar.
+      - Cada fase termina con las comprobaciones de AGENTS.md.
+      - Solo las tareas llevan `- [ ]`.
+    requires:
+      - specs
+
+apply:
+  requires: [plan]
+  tracks: plan.md
+  instruction: |
+    Haz solo la primera fase con tareas pendientes y marca cada una al terminarla, con su prueba en verde.
+    Lee las normas de docs/normas de cada zona que toques.
+
+    Si algo contradice la especificación, para. Primero se cambia la especificación y después el código:
+    - Cambia cómo está hecho, pero no lo que se ve: actualiza el plan y sigue.
+    - Deja de cumplirse un escenario: pregunta antes de tocar nada.
+    - Cambia el alcance o un requisito de Notion: decide la persona, y se corrige también en Notion.
+
+    Al acabar la fase, enseña el resultado y espera. No hagas commit sin permiso.

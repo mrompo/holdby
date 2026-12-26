@@ -5,6 +5,7 @@
 auth.json
 vendor
 docs
+openspec
 tests
 storage/logs/*
 storage/framework/cache/data/*
@@ -12,4 +13,5 @@ storage/framework/sessions/*
 storage/framework/views/*
 storage/coverage.xml
 bootstrap/cache/*.php
+.agents
 .claude

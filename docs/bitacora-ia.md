@@ -44,3 +44,12 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 **Primera revisión con la skill:** diez hallazgos en el propio arnés. Seis normas se podían esquivar (por ejemplo, con `new DateTimeImmutable('today')` o con componentes de Livewire de un solo archivo) y tres rechazaban código correcto. Se corrigieron. Queda a la vista de quien revisa que una pantalla no cambie datos con Eloquent: aún no hay modelos con los que escribir la prueba.
 
 **Comprobado:** cada norma automática falla con los incumplimientos ensayados. Claude Code carga la de cada zona al leer uno de sus archivos.
+
+### Especificaciones
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Copiar las especificaciones de Notion a `docs` | Sustituido por OpenSpec (ADR 0008) | Habría dos versiones del mismo texto |
+| El flujo estándar de OpenSpec, con cuatro documentos por cambio | Reducido a dos | Demasiado que revisar para una sola persona |
+
+**Comprobado:** RNF-06 ha recorrido el flujo hasta archivarse. Una especificación mal escrita y un escenario sin prueba dan error.
