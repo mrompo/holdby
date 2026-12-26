@@ -17,5 +17,5 @@ La cola de Laravel sobre PostgreSQL. El trabajo se guarda en la misma transacci�
 
 ## Consecuencias
 
-- Hay que mantener un proceso para la cola. `/health` comprueba que sigue vivo.
+- Hay que mantener un proceso para la cola. `/health` comprueba que ha trabajado en los últimos tres minutos: una caída más reciente todavía no se ve.
 - La clave única reduce los duplicados, pero no los elimina: si el proceso cae justo después de enviar, el correo puede repetirse.

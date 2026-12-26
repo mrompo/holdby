@@ -21,7 +21,7 @@ Precios consultados el 26 de diciembre de 2026, sin impuestos. En reposo, web, c
 | Proveedor | Coste mensual | Copias de seguridad | Límite de gasto | Mantenimiento |
 | --- | --- | --- | --- | --- |
 | [Railway](https://docs.railway.com/pricing/plans) | Desde 5 $, que incluyen 5 $ de uso. Memoria a 10 $/GB y CPU a 20 $/vCPU | [Diarias, 6 días](https://docs.railway.com/volumes/backups); en Hobby hay que activarlas | [Sí, pero al llegar apaga la app](https://docs.railway.com/pricing/cost-control) | Bajo |
-| [Render](https://render.com/pricing) | Unos 27 $: tres servicios de 7 $ y PostgreSQL de 6 $, más disco | [Recuperación a cualquier momento de los últimos 3 días](https://render.com/docs/postgresql-backups) | Precio fijo por servicio | Bajo |
+| [Render](https://render.com/pricing) | Unos 27 $: tres servicios de 7 $ y PostgreSQL de 6 $, más disco | [Recuperación a cualquier momento de los últimos 3 días, salvo los 10 minutos más recientes](https://render.com/docs/postgresql-backups) | Precio fijo por servicio | Bajo |
 | Servidor propio en Hetzner | Unos 6 €, según terceros; sin confirmar en su web | Las configura uno mismo | Precio fijo | Alto: sistema, HTTPS y actualizaciones |
 
 Con el consumo medido, HoldBy debería caber en los 5 $ de Railway. Es una estimación: hay que mirar el gasto real la primera semana.

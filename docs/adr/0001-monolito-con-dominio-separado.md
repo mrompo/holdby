@@ -15,7 +15,7 @@ Una sola aplicación con Laravel 13 y cuatro capas:
 - `Infrastructure`: Eloquent, correo, reloj y configuración.
 - `Http` y `Livewire`: pantallas y permisos.
 
-Una prueba de arquitectura fallará si `Domain` usa Laravel. El reloj se inyecta: sin eso no se pueden probar los plazos ni ofrecer «Avanzar un día» en la demo.
+Una prueba de arquitectura falla si `Domain` usa Laravel. El reloj se inyecta: sin eso no se pueden probar los plazos ni ofrecer «Avanzar un día» en la demo.
 
 ## Alternativas descartadas
 

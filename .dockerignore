@@ -2,6 +2,7 @@
 .github
 .env
 .env.*
+auth.json
 vendor
 docs
 tests

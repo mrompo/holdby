@@ -3,6 +3,7 @@
 use App\Infrastructure\Health\RecordQueueHeartbeat;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 
 test('RNF-14: responde bien si funcionan la base de datos y la cola', function () {
     config(['holdby.version' => 'abc123']);
@@ -39,10 +40,15 @@ test('RNF-10: si cae la base de datos, falla sin enseñar datos internos', funct
         ->assertDontSee('contraseña-secreta');
 });
 
-test('el latido se encola cada minuto', function () {
+test('RNF-14: el latido se encola cada minuto', function () {
+    Queue::fake();
     $events = collect(app(Schedule::class)->events())
         ->filter(fn ($event) => $event->description === RecordQueueHeartbeat::class);
 
     expect($events)->toHaveCount(1)
         ->and($events->first()->expression)->toBe('* * * * *');
+
+    $events->first()->run(app());
+
+    Queue::assertPushed(RecordQueueHeartbeat::class, 1);
 });
