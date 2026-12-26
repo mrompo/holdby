@@ -1,0 +1,50 @@
+# Prueba la imagen de producción tal como se publica. Lo usa scripts/test-image.sh.
+name: holdby-image
+
+x-app: &app
+  image: ${IMAGE:-holdby:prueba}
+  environment: &env
+    APP_ENV: production
+    APP_KEY: ${APP_KEY:?}
+    APP_URL: http://localhost:8001
+    DB_HOST: db
+    DB_DATABASE: holdby
+    DB_USERNAME: holdby
+    DB_PASSWORD: solo-para-esta-prueba
+    MAIL_MAILER: log
+    MAIL_FROM_ADDRESS: holdby@example.com
+  depends_on:
+    migrar:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: holdby
+      POSTGRES_USER: holdby
+      POSTGRES_PASSWORD: solo-para-esta-prueba
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U holdby
+      interval: 2s
+      retries: 30
+
+  migrar:
+    <<: *app
+    command: migrar
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:8001:8000"
+
+  cola:
+    <<: *app
+    command: cola
+
+  tareas:
+    <<: *app
+    command: tareas

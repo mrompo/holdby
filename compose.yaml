@@ -1,0 +1,54 @@
+# Desarrollo. «docker compose up» prepara todo y abre http://localhost:8000
+x-app: &app
+  image: holdby-dev
+  build:
+    context: .
+    target: dev
+  volumes:
+    - .:/app
+
+x-running-app: &running-app
+  <<: *app
+  restart: unless-stopped
+  depends_on:
+    preparar:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: holdby
+      POSTGRES_USER: holdby
+      POSTGRES_PASSWORD: holdby
+    volumes:
+      - db:/var/lib/postgresql
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
+    healthcheck:
+      # Por TCP: durante la inicialización, PostgreSQL solo escucha en el socket.
+      test: pg_isready -h 127.0.0.1 -U holdby -d holdby_test
+      interval: 2s
+      retries: 30
+
+  preparar:
+    <<: *app
+    command: sh docker/prepare.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *running-app
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  cola:
+    <<: *running-app
+    command: php artisan queue:listen --tries=3
+
+  tareas:
+    <<: *running-app
+    command: php artisan schedule:work
+
+volumes:
+  db:

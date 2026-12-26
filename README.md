@@ -1,0 +1,68 @@
+# HoldBy
+
+[![CI](https://github.com/mrompo/holdby/actions/workflows/ci.yml/badge.svg)](https://github.com/mrompo/holdby/actions/workflows/ci.yml)
+
+Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
+
+> **En construcción.** Hoy existe la base: una página pública, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos.
+
+## El problema
+
+Un equipo de desarrollo se queda parado esperando algo de otra área: una decisión, un diseño o una traducción. Lo apunta en su herramienta de tareas, pero quien puede resolverlo no la usa y no se entera.
+
+HoldBy lo cuenta en lenguaje claro, sin pedir cuenta para verlo.
+
+## Instalación
+
+Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/) con Compose.
+
+```sh
+git clone https://github.com/mrompo/holdby.git
+cd holdby
+docker compose up
+```
+
+Abre <http://localhost:8000>. La primera vez tarda unos minutos: construye la imagen, instala las dependencias, crea `.env` con su clave y prepara la base de datos.
+
+En <http://localhost:8000/health> verás si funcionan la base de datos y la cola. La cola tarda hasta un minuto en dar su primera señal.
+
+Para pararlo, `docker compose down`. Si añades `--volumes`, también se borran los datos.
+
+## Variables
+
+Están explicadas en [`.env.example`](.env.example). La app no arranca si falta una de estas, y dice cuál:
+
+| Variable | Para qué |
+| --- | --- |
+| `APP_ENV` | Entorno: `local` o `production` |
+| `APP_KEY` | Clave de cifrado. En local se genera sola |
+| `APP_URL` | Dirección pública |
+| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión con PostgreSQL |
+| `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
+| `MAIL_FROM_ADDRESS` | Remitente de los correos |
+
+HoldBy no usa todavía ningún servicio externo.
+
+## Pruebas
+
+Con la app en marcha:
+
+```sh
+docker compose exec web composer test:coverage
+docker compose exec web composer analyse
+docker compose exec web composer format:check
+```
+
+Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída.
+
+## Stack y arquitectura
+
+Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr).
+
+## Trabajo con IA
+
+El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md).
+
+## Licencia
+
+[MIT](LICENSE)
