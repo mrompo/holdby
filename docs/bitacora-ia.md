@@ -65,7 +65,7 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 
 **Segunda revisión con la skill:** trece hallazgos, todos ciertos. Los más graves eran controles que daban el visto bueno sin mirar: gitleaks ignora los binarios, así que una clave en UTF-16 o un `.p12` con otro nombre entraban, y `check-commits.sh` terminaba bien si la rama no existía. Se vio fallar cada caso antes de corregirlo.
 
-**Comprobado:** 62 ensayos con claves inventadas y mensajes incorrectos, y la secuencia de versiones de la 0.0.0 a la 1.0.0 en un repositorio de usar y tirar.
+**Comprobado:** 74 ensayos con claves inventadas y mensajes incorrectos, y la secuencia de versiones de la 0.0.0 a la 1.0.0 en un repositorio de usar y tirar.
 
 ### Documentación viva y entorno
 
@@ -76,3 +76,15 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 | Recordar en un texto que se actualice el README | Una prueba compara las variables y las versiones | Lo que se puede comprobar no depende de acordarse |
 
 **Comprobado:** 15 incoherencias provocadas entre documentos y código; las pruebas las detectan todas.
+
+### Revisión de CodeRabbit del arnés
+
+Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince hallazgos y dos observaciones. Los fallos que se podían provocar se vieron fallar antes.
+
+| Hallazgo | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Varias normas de front y del reloj se podían esquivar, por ejemplo con `border: 1px solid red` | Corregido | Reproducido |
+| Una clave en `composer.lock` o en un `.env.example` ilegible pasaba el hook | Corregido | Se excluían sin motivo: los archivos reales no dan falsas alarmas |
+| `git switch main && git push` esquivaba el bloqueo | Corregido | Reproducido |
+| Admitir mensajes de una sola letra, como `fix: x` | Rechazado | Un mensaje así no explica nada |
+| La publicación no comprueba quién autorizó el cambio | Rechazado | Lo garantizará proteger `main`, que ya está previsto |

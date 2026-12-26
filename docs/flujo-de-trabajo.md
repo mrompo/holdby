@@ -2,12 +2,15 @@
 
 Antes de empezar, el [entorno](entorno.md) tiene que estar listo: `scripts/check-environment.sh`.
 
-1. **Rama.** Cada cambio sale de `main` en su propia rama.
-2. **Cambio.** Código, pruebas y documentación van juntos.
-3. **Pull request.** La plantilla recuerda qué hay que contar y comprobar.
-4. **Integración continua.** Pasan formato, análisis, dependencias, pruebas, cobertura e imagen de producción.
-5. **CodeRabbit.** Revisa el cambio con las reglas de [`.coderabbit.yaml`](../.coderabbit.yaml) y de [`AGENTS.md`](../AGENTS.md).
-6. **Persona.** Lee el cambio y decide. Ninguna IA fusiona.
+1. **Especificación.** La skill [`especificar`](../.agents/skills/especificar/SKILL.md) convierte un requisito de Notion en escenarios y un plan. No se programa hasta aprobarlos.
+2. **Rama.** Cada cambio sale de `main` en su propia rama.
+3. **Cambio.** Código, pruebas, especificación archivada y [documentación al día](#documentación-al-día) van juntos, en [commits atómicos](../.agents/skills/commitear/SKILL.md).
+4. **Revisión propia.** La skill [`revisar`](../.agents/skills/revisar/SKILL.md) aplica las [normas](normas) de cada zona tocada: un agente busca fallos y otro intenta desmentirlos.
+5. **Pull request.** La skill [`publicar`](../.agents/skills/publicar/SKILL.md) escribe la descripción y no publica nada sin permiso.
+6. **Integración continua.** Pasan búsqueda de claves, mensajes de commit, formato, análisis, dependencias, especificaciones, pruebas, cobertura e imagen de producción.
+7. **CodeRabbit.** Revisa el cambio con las reglas de [`.coderabbit.yaml`](../.coderabbit.yaml) y de [`AGENTS.md`](../AGENTS.md).
+8. **Persona.** Lee el cambio y decide. Ninguna IA fusiona.
+9. **Notion.** Tras fusionar, la skill [`sincronizar-notion`](../.agents/skills/sincronizar-notion/SKILL.md) propone qué requisitos pasan a «Implementado».
 
 ## Documentación al día
 
@@ -47,6 +50,10 @@ Al llegar un cambio a `main`, [semantic-release](https://semantic-release.gitboo
 - `fix`, `perf` y `revert` suben el último número; `feat`, el segundo. Los demás tipos no publican nada.
 - Hasta la 1.0, un cambio incompatible sube solo el segundo número.
 - **La 1.0.0 se publica al cerrar el hito 6:** se quita `releaseRules` de `.releaserc.json` en un commit cuyo cuerpo empiece por `BREAKING CHANGE:`.
+
+## Qué necesita quien revisa
+
+La [plantilla](../.github/pull_request_template.md) responde a cinco preguntas: qué cambia y por qué, por dónde empezar a leer, qué se decidió, cómo se ha comprobado y qué queda fuera. Cada criterio va con el nombre de su prueba. Las pantallas llevan capturas.
 
 ## Pedir la revisión de CodeRabbit
 

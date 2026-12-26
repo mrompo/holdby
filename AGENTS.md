@@ -37,6 +37,7 @@ Una norma nueva se convierte en prueba siempre que se pueda. Al documento solo v
 - Una variable obligatoria nueva se añade a `RequiredVariables` y a `.env.example`.
 - Los ADR evolucionan con el código. Antes de cambiar algo, lee los que le afecten en el [índice](docs/adr/README.md). Una decisión nueva, cambiada o confirmada se refleja en su ADR en el mismo cambio.
 - Una herramienta nueva para desarrollar va dentro de Docker. Si no puede, se añade a `docs/entorno.md` y a `scripts/check-environment.sh`.
+- Los commits son atómicos y su tipo decide la versión: usa la skill `commitear` ([instrucciones](.agents/skills/commitear/SKILL.md)). Los hooks no se saltan.
 - Los ejemplos son inventados. Nunca nombres de personas ni de empresas reales.
 
 ## Antes de dar algo por terminado
@@ -44,5 +45,6 @@ Una norma nueva se convierte en prueba siempre que se pueda. Al documento solo v
 1. Archiva el cambio de OpenSpec: va en el mismo pull request que el código.
 2. Lee el README entero y corrige lo que haya dejado de ser cierto, sobre todo qué funciona hoy, la instalación y las variables. Haz lo mismo con los ADR afectados. Si no cambia nada, dilo con el motivo.
 3. Ejecuta formato, análisis, pruebas y validación de especificaciones, y enseña el resultado. «Debería funcionar» no es una prueba.
-4. Anota en `docs/bitacora-ia.md` lo que se rechazó y por qué.
-5. Sigue `docs/flujo-de-trabajo.md` para la revisión de CodeRabbit. Nunca fusiones: lo hace una persona.
+4. Pasa la skill `revisar` ([instrucciones](.agents/skills/revisar/SKILL.md)).
+5. Anota en `docs/bitacora-ia.md` lo que se rechazó y por qué.
+6. Publica con la skill `publicar` ([instrucciones](.agents/skills/publicar/SKILL.md)): enseña el texto y espera permiso. Nunca fusiones: lo hace una persona.
