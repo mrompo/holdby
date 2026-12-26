@@ -54,6 +54,19 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 
 **Comprobado:** RNF-06 ha recorrido el flujo hasta archivarse. Una especificación mal escrita y un escenario sin prueba dan error.
 
+### Commits, versiones y claves
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Fusionar con *squash* | Cambiado a *rebase* (ADR 0009) | Se perderían los commits atómicos |
+| semantic-release con sus complementos por defecto | Se retira el de npm | No se usa y traía 18 vulnerabilidades |
+| gitleaks leyendo el repositorio desde el contenedor | Corregido: recibe las líneas por la entrada estándar | En un ensayo revisó 0 bytes y dejó pasar una clave |
+| Reglas de gitleaks por defecto | Se añade una para `APP_KEY` | No reconocía la clave de Laravel |
+
+**Segunda revisión con la skill:** trece hallazgos, todos ciertos. Los más graves eran controles que daban el visto bueno sin mirar: gitleaks ignora los binarios, así que una clave en UTF-16 o un `.p12` con otro nombre entraban, y `check-commits.sh` terminaba bien si la rama no existía. Se vio fallar cada caso antes de corregirlo.
+
+**Comprobado:** 62 ensayos con claves inventadas y mensajes incorrectos, y la secuencia de versiones de la 0.0.0 a la 1.0.0 en un repositorio de usar y tirar.
+
 ### Documentación viva y entorno
 
 | Qué propuso o generó | Qué se hizo | Por qué |

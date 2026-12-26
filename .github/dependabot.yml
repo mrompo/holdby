@@ -19,3 +19,10 @@ updates:
     directories: [/, /docker]
     schedule: { interval: weekly }
     commit-message: { prefix: chore, include: scope }
+  - package-ecosystem: npm
+    directory: /.github/release
+    schedule: { interval: weekly }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      publicacion:
+        patterns: ["*"]

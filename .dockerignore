@@ -1,6 +1,7 @@
 .git
 .github
 .githooks
+.releaserc.json
 .gitleaks.toml
 .env
 .env.*

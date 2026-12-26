@@ -39,6 +39,15 @@ Tres barreras, de la más cercana a la más lejana:
 
 Una clave que ha llegado a GitHub se cambia siempre, aunque se borre del historial.
 
+## Versiones
+
+Al llegar un cambio a `main`, [semantic-release](https://semantic-release.gitbook.io) lee los commits, calcula la versión y la publica en GitHub con sus notas. Nadie escribe el número a mano.
+
+- **Punto de partida, una sola vez:** antes de la primera fusión en `main`, una persona con permiso crea la etiqueta `v0.0.0` en el primer commit del repositorio y la sube. Sin ella, la publicación falla a propósito: empezaría en la 1.0.0.
+- `fix`, `perf` y `revert` suben el último número; `feat`, el segundo. Los demás tipos no publican nada.
+- Hasta la 1.0, un cambio incompatible sube solo el segundo número.
+- **La 1.0.0 se publica al cerrar el hito 6:** se quita `releaseRules` de `.releaserc.json` en un commit cuyo cuerpo empiece por `BREAKING CHANGE:`.
+
 ## Pedir la revisión de CodeRabbit
 
 CodeRabbit no revisa por su cuenta los repositorios públicos con menos de 10 estrellas. Hay que pedírselo con un comentario en el pull request, sin más texto en la línea:
