@@ -53,3 +53,13 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 | El flujo estándar de OpenSpec, con cuatro documentos por cambio | Reducido a dos | Demasiado que revisar para una sola persona |
 
 **Comprobado:** RNF-06 ha recorrido el flujo hasta archivarse. Una especificación mal escrita y un escenario sin prueba dan error.
+
+### Documentación viva y entorno
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| «Una decisión aceptada no se reescribe» como única regla | Ampliado: cada ADR dice cuándo revisarlo y anota su evolución | Una decisión que nadie vuelve a mirar acaba siendo falsa |
+| «Solo necesitas Docker» en el README | Corregido | También hacen falta Git, Buildx y activar los hooks |
+| Recordar en un texto que se actualice el README | Una prueba compara las variables y las versiones | Lo que se puede comprobar no depende de acordarse |
+
+**Comprobado:** 15 incoherencias provocadas entre documentos y código; las pruebas las detectan todas.

@@ -96,3 +96,19 @@ test('C14: el índice de decisiones coincide con cada una', function () {
 
     expect($rows[0])->toBe($expected);
 });
+
+test('C14: la guía del entorno pide lo mismo que comprueba el guion', function () {
+    $script = projectFile('scripts/check-environment.sh');
+    preg_match_all('/^\| \[(?:.+?)\]\(.+?\)(.*)$/m', projectFile('docs/entorno.md'), $rows);
+    $table = implode("\n", $rows[0]);
+
+    preg_match('/^for tool in (.+); do$/m', $script, $tools);
+
+    expect($table)->toContain('| '.firstMatch('/^git_min=(\S+)$/m', 'scripts/check-environment.sh').' o posterior |')
+        ->toContain('`docker compose` '.firstMatch('/^compose_min=(\S+)$/m', 'scripts/check-environment.sh').' o posterior')
+        ->toContain('`docker buildx`');
+
+    preg_match_all('/\]\([^)]+\) \(`([a-z]+)`\)/', $table, $documented);
+
+    expect($documented[1])->toBe(explode(' ', $tools[1] ?? ''));
+});

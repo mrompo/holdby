@@ -12,6 +12,7 @@ Un ADR explica por qué se eligió algo que costaría deshacer. Acompaña a la d
 | [0006](0006-despliegue.md) | Dónde y cómo se despliega | propuesta |
 | [0007](0007-normas-por-zona.md) | Normas por zona, y en forma de prueba cuando se puede | aceptada |
 | [0008](0008-especificaciones-con-openspec.md) | Requisitos en Notion y comportamiento en OpenSpec | propuesta |
+| [0009](0009-versiones-y-commits.md) | Commits atómicos y versiones calculadas | aceptada |
 
 ## Cuándo se escribe
 

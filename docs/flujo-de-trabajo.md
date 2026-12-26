@@ -1,5 +1,7 @@
 # Flujo de trabajo
 
+Antes de empezar, el [entorno](entorno.md) tiene que estar listo: `scripts/check-environment.sh`.
+
 1. **Rama.** Cada cambio sale de `main` en su propia rama.
 2. **Cambio.** Código, pruebas y documentación van juntos.
 3. **Pull request.** La plantilla recuerda qué hay que contar y comprobar.
@@ -15,9 +17,27 @@ Un cambio no está terminado si deja un documento diciendo algo falso.
 | --- | --- | --- |
 | Lo que la app permite hacer | README: qué funciona hoy | `revisar` y CodeRabbit |
 | Una variable obligatoria o la versión de PHP, Laravel, PostgreSQL o Pest | README | Una prueba |
+| Una herramienta o su versión mínima | [Entorno](entorno.md) y `check-environment.sh` | Una prueba |
 | Una decisión de arquitectura | Su [ADR](adr/README.md): línea de evolución o uno nuevo que lo sustituye | Una prueba mira el formato y el índice; `revisar`, el contenido |
 
 Se decide al planificar, se escribe con el código y se justifica en el pull request, también cuando no hay nada que cambiar.
+
+## Normas de fusión
+
+- Una rama corta por asunto y un pull request que se pueda revisar de una vez: unas 400 líneas, sin documentación.
+- Las cuatro comprobaciones en verde y todos los hilos contestados.
+- Se fusiona con *rebase*: cada commit llega a `main` tal como se revisó, sin commits de fusión. Antes se unen los `fixup!`.
+- Fusiona una persona. [`guard-git.sh`](../scripts/guard-git.sh) para a Claude Code si intenta fusionar, subir cambios a `main` o saltarse los hooks. Evita despistes, no es una barrera: esa será proteger `main` en GitHub, que está pendiente.
+
+## Claves
+
+Tres barreras, de la más cercana a la más lejana:
+
+1. **Antes del commit,** un hook pasa [gitleaks](https://github.com/gitleaks/gitleaks) y rechaza archivos como `.env` o `.p12` y los binarios que no sean imágenes o fuentes, porque no se pueden leer. Necesita Docker en marcha. Se activa una vez por copia del repositorio: `git config core.hooksPath .githooks`.
+2. **Al subir,** GitHub rechaza las claves de proveedores conocidos.
+3. **En la integración continua,** la misma revisión pasa por todo el historial.
+
+Una clave que ha llegado a GitHub se cambia siempre, aunque se borre del historial.
 
 ## Pedir la revisión de CodeRabbit
 

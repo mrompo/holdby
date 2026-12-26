@@ -5,6 +5,7 @@ La documentación vive junto al código y se actualiza en el mismo pull request.
 | Documento | Qué responde | Cuándo se actualiza |
 | --- | --- | --- |
 | [README](../README.md) | Qué es, cómo se instala y qué funciona hoy | Al cambiar la instalación, las variables o lo que hace la app |
+| [Entorno de desarrollo](entorno.md) | Qué hay que instalar y configurar | Al cambiar una herramienta o su versión mínima |
 | [Flujo de trabajo](flujo-de-trabajo.md) | Cómo llega un cambio a `main` | Al cambiar el proceso |
 | [Normas por zona](normas) | Qué se exige en dominio, back, front, base de datos y pruebas | Cuando una corrección se repite |
 | [Especificaciones](../openspec) | Qué hace la app, en lo ya especificado, y qué cambios están en marcha. Lo anterior a OpenSpec se añade cuando cambie | Con cada cambio de comportamiento |

@@ -6,6 +6,7 @@ HoldBy enseña qué trabajo está parado, qué área puede desbloquearlo y qué 
 
 Todo se ejecuta dentro de Docker, con PHP 8.5. No uses el PHP del equipo.
 
+- Comprobar el equipo, antes de la primera tarea: `scripts/check-environment.sh` ([qué hace falta](docs/entorno.md))
 - Arrancar: `docker compose up`
 - Pruebas y cobertura: `docker compose exec web composer test:coverage`
 - Formato: `docker compose exec web composer format`
@@ -35,6 +36,7 @@ Una norma nueva se convierte en prueba siempre que se pueda. Al documento solo v
 - Toda corrección empieza con una prueba que falla.
 - Una variable obligatoria nueva se añade a `RequiredVariables` y a `.env.example`.
 - Los ADR evolucionan con el código. Antes de cambiar algo, lee los que le afecten en el [índice](docs/adr/README.md). Una decisión nueva, cambiada o confirmada se refleja en su ADR en el mismo cambio.
+- Una herramienta nueva para desarrollar va dentro de Docker. Si no puede, se añade a `docs/entorno.md` y a `scripts/check-environment.sh`.
 - Los ejemplos son inventados. Nunca nombres de personas ni de empresas reales.
 
 ## Antes de dar algo por terminado

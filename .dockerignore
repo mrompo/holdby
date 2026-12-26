@@ -1,5 +1,7 @@
 .git
 .github
+.githooks
+.gitleaks.toml
 .env
 .env.*
 auth.json

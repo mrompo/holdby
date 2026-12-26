@@ -26,3 +26,7 @@ La imagen es FrankenPHP sobre Debian. Alpine ocupa menos, pero no resuelve nombr
 ## Cuándo revisarla
 
 Antes de que termine el soporte activo de PHP 8.5, a finales de 2027, o si una dependencia exige otra versión.
+
+## Evolución
+
+- **26 de diciembre de 2026.** Para arrancar la app hacen falta Git y Docker. Para colaborar hay que activar además los hooks. Está todo en [Entorno de desarrollo](../entorno.md).
