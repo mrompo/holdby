@@ -1,0 +1,48 @@
+/* Generado desde tokens.json del Sistema de HoldBy. */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --primary: #254465;
+  --on-primary: #ffffff;
+  --primary-soft: #e2e9f0;
+  --surface: #f5f7f7;
+  --card: #ffffff;
+  --ink: #1b1c1b;
+  --muted: #4d5455;
+  --border: #d6dbdb;
+  --border-strong: #82898a;
+  --track: #e0e5e5;
+  --disabled: #dce1e1;
+  --stopped: #4a5152;
+  --stopped-soft: #e4e8e8;
+  --stopped-ink: #363d3e;
+  --today: #cb6a04;
+  --today-soft: #fbeadb;
+  --today-ink: #874400;
+  --unresolved: #a50f11;
+  --unresolved-soft: #f7e4e3;
+  --planb: #019e82;
+  --planb-soft: #dcf1ed;
+  --planb-ink: #00594a;
+  --neutral-soft: #ebeded;
+  --neutral-ink: #3f4647;
+  --glass: rgba(251,253,253,0.76);
+  --overlay: rgba(27,28,27,0.45);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-field: 16px;
+  --radius-item: 18px;
+  --radius-tile: 20px;
+  --radius-card: 24px;
+  --radius-header: 30px;
+  --radius-pill: 999px;
+  --shadow-glass: inset 0 1px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.5), inset 0 -10px 18px rgba(255,255,255,0.22), 0 12px 32px rgba(22,42,64,0.22);
+  --shadow-primary: inset 0 1px 1px rgba(255,255,255,0.4), 0 8px 20px rgba(22,42,64,0.28);
+  --shadow-compact: 0 10px 26px rgba(22,42,64,0.3);
+  --control: 48px;
+  --control-lg: 54px;
+}

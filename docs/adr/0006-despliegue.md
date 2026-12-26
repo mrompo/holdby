@@ -1,0 +1,40 @@
+# 0006. Dónde y cómo se despliega
+
+**Estado:** la imagen está aceptada; el proveedor, propuesto. El despliegue se aplaza hasta que haya algo funcional (26 de diciembre de 2026)
+
+## Contexto
+
+Hacen falta una URL pública con HTTPS, la web, la cola, una tarea cada minuto y PostgreSQL. Habrá poco tráfico. Los procesos no pueden dormirse: no vencerían los plazos ni saldrían los correos.
+
+## Decisión
+
+Una sola imagen con cuatro usos: `web`, `cola`, `tareas` y `migrar`. No arranca si falta una variable obligatoria.
+
+Tras cada despliegue, `scripts/check-deployment.sh` espera a que `/health` confirme la base de datos, la cola y el commit publicado. Si no, el despliegue falla.
+
+**Proveedor propuesto: Railway**, con el plan Hobby.
+
+## Comparación
+
+Precios consultados el 26 de diciembre de 2026, sin impuestos. En reposo, web, cola y tareas ocupan unos 110 MB en total, medidos en local.
+
+| Proveedor | Coste mensual | Copias de seguridad | Límite de gasto | Mantenimiento |
+| --- | --- | --- | --- | --- |
+| [Railway](https://docs.railway.com/pricing/plans) | Desde 5 $, que incluyen 5 $ de uso. Memoria a 10 $/GB y CPU a 20 $/vCPU | [Diarias, 6 días](https://docs.railway.com/volumes/backups); en Hobby hay que activarlas | [Sí, pero al llegar apaga la app](https://docs.railway.com/pricing/cost-control) | Bajo |
+| [Render](https://render.com/pricing) | Unos 27 $: tres servicios de 7 $ y PostgreSQL de 6 $, más disco | [Recuperación a cualquier momento de los últimos 3 días, salvo los 10 minutos más recientes](https://render.com/docs/postgresql-backups) | Precio fijo por servicio | Bajo |
+| Servidor propio en Hetzner | Unos 6 €, según terceros; sin confirmar en su web | Las configura uno mismo | Precio fijo | Alto: sistema, HTTPS y actualizaciones |
+
+Con el consumo medido, HoldBy debería caber en los 5 $ de Railway. Es una estimación: hay que mirar el gasto real la primera semana.
+
+## Alternativas descartadas
+
+- **Planes gratuitos:** duermen la app.
+- **Kubernetes:** no aporta nada a este tamaño.
+- **Funciones sin servidor:** complican la cola y las tareas.
+
+## Consecuencias
+
+- Mientras no se despliegue, la integración continua arranca la imagen de producción en cada cambio. Así los fallos de la imagen no esperan al final; los del proveedor, sí.
+- Los precios hay que volver a mirarlos antes de elegir.
+- La misma imagen se puede llevar a otro proveedor.
+- Con el proveedor hay que decidir en qué proxies confiar. Sin eso, la app no sabrá que va por HTTPS ni la IP real de cada visita.

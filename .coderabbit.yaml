@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Cómo se usa: docs/flujo-de-trabajo.md
+language: es
+tone_instructions: >-
+  Sé breve y concreto. Señala fallos demostrables: qué entrada los provoca y qué ocurre.
+  Si no lo has comprobado, di que es una sospecha.
+
+reviews:
+  # «chill» en lugar de «assertive»: pocos hallazgos buenos se revisan mejor que muchos dudosos.
+  profile: chill
+  poem: false
+  in_progress_fortune: false
+  suggested_reviewers: false
+  suggested_labels: false
+  path_filters:
+    # Vienen del sistema de diseño; no se editan aquí.
+    - "!public/css/holdby.css"
+    - "!public/css/tokens.css"
+  path_instructions:
+    - path: app/Domain/**
+      instructions: >-
+        Reglas puras: no puede importar nada de Laravel ni leer el reloj del sistema.
+        Comprueba que las transiciones no previstas se rechazan y que el silencio nunca aprueba.
+    - path: app/{Http,Livewire}/**
+      instructions: >-
+        Los permisos se comprueban en el servidor y toda consulta filtra por organización.
+        Las vistas públicas muestran áreas, nunca nombres ni correos de personas.
+    - path: tests/**
+      instructions: >-
+        El nombre empieza por el criterio que comprueba, si existe (CA-03, RNF-06).
+        Avisa si una prueba se ha debilitado para que pase o si pasaría con el código roto.
+    - path: database/migrations/**
+      instructions: >-
+        PostgreSQL. Avisa si falta una restricción que la base de datos podría garantizar
+        o si la migración puede perder datos.
+  pre_merge_checks:
+    custom_checks:
+      - name: Documentación al día
+        mode: warning
+        instructions: >-
+          Falla si el cambio modifica la instalación, los comandos, las variables de entorno o lo que hace
+          la app y no actualiza README.md; o si toma una decisión de arquitectura nueva sin un ADR en docs/adr.
+          Pasa si el cambio no afecta a nada de eso.
+
+chat:
+  art: false

@@ -1,0 +1,22 @@
+# 0003. PostgreSQL como base de datos
+
+**Estado:** aceptada
+
+## Contexto
+
+Un bloqueo aprobado dos veces o con dos plazos rompe la confianza en el producto. La base de datos debe impedir lo que el código no debería permitir.
+
+## Decisión
+
+PostgreSQL 18, también en las pruebas. Cada transición bloquea la fila, comprueba el estado y guarda el cambio, el evento y el aviso en una sola transacción.
+
+## Alternativas descartadas
+
+- **MySQL:** serviría y es lo más conocido, pero no tiene índices únicos parciales y una migración que falla a medias no se deshace.
+- **SQLite:** un solo escritor a la vez, con web, cola y tareas en procesos separados.
+
+## Consecuencias
+
+- Las migraciones que fallan se deshacen enteras.
+- Hay que aprender diferencias con MySQL en tipos, búsquedas y copias de seguridad.
+- El entorno local y la integración continua necesitan un PostgreSQL. Lo pone Docker.

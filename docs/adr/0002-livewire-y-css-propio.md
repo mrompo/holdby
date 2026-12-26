@@ -1,0 +1,25 @@
+# 0002. Livewire para la interfaz, con CSS propio
+
+**Estado:** aceptada
+
+## Contexto
+
+Las pantallas son formularios, listas y filtros. Ya existe un sistema de diseño en HTML y CSS, con sus variables.
+
+## Decisión
+
+Livewire 4 con componentes de Blade y el CSS del sistema de diseño, sin Tailwind. Livewire se instala con la primera pantalla que lo necesite.
+
+El CSS se sirve tal cual desde `public/css`, sin compilar: el proyecto no necesita Node.
+
+## Alternativas descartadas
+
+- **Tailwind:** duplicaría colores y espacios que ya están en las variables.
+- **Inertia y Vue:** tiene sentido con mucha interacción en el navegador. Aquí no la hay.
+- **Una librería comercial:** no tendría el diseño elegido y añadiría una licencia a un repositorio público.
+
+## Consecuencias
+
+- Menos piezas que instalar y mantener.
+- Cada interacción es una petición al servidor: hay que indicar que se está cargando.
+- Quien colabore tiene que aprender estas clases.
