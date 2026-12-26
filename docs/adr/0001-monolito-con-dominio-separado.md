@@ -27,3 +27,11 @@ Una prueba de arquitectura falla si `Domain` usa Laravel. El reloj se inyecta: s
 
 - Las reglas se prueban en milisegundos y pueden llegar al 100 % de cobertura.
 - Hay que convertir entre modelos de Eloquent y objetos del dominio.
+
+## Cuándo revisarla
+
+Si una regla de negocio necesita el framework para funcionar, o si otra aplicación tiene que usar las mismas reglas.
+
+## Evolución
+
+- **27 de diciembre de 2026.** `Infrastructure` y `Http` ya existen. `Domain` y `Application` llegan con el primer requisito del hito 2.

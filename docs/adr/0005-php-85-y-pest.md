@@ -22,3 +22,7 @@ La imagen es FrankenPHP sobre Debian. Alpine ocupa menos, pero no resuelve nombr
 
 - Para trabajar solo hace falta Docker.
 - La primera construcción tarda más, porque compila extensiones.
+
+## Cuándo revisarla
+
+Antes de que termine el soporte activo de PHP 8.5, a finales de 2027, o si una dependencia exige otra versión.

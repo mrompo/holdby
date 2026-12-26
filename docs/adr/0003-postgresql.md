@@ -20,3 +20,7 @@ PostgreSQL 18, también en las pruebas. Cada transición bloquea la fila, compru
 - Las migraciones que fallan se deshacen enteras.
 - Hay que aprender diferencias con MySQL en tipos, búsquedas y copias de seguridad.
 - El entorno local y la integración continua necesitan un PostgreSQL. Lo pone Docker.
+
+## Cuándo revisarla
+
+Si el proveedor de despliegue no ofrece PostgreSQL 18 o al preparar el salto a otra versión principal.

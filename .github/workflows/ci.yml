@@ -33,6 +33,7 @@ jobs:
       - run: docker compose run --rm --no-deps preparar composer format:check
       - run: docker compose run --rm --no-deps preparar composer analyse
       - run: docker compose run --rm --no-deps preparar composer audit
+      - run: scripts/openspec.sh validate --all --strict
 
   pruebas:
     name: Pruebas y cobertura

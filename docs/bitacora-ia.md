@@ -30,3 +30,17 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 | `artisan --opción key:generate` no queda exento | Rechazado | Reproducido, pero falla con un mensaje claro y nada en el proyecto lo escribe así |
 | Restricciones `CHECK` en la tabla `jobs` | Rechazado | La tabla es de Laravel. Las restricciones propias irán en las tablas de HoldBy |
 | Proteger `report()` en `/health` | Rechazado | Solo afecta si también falla el registro. La comprobación falla igual, que es lo que importa |
+
+## Arnés de desarrollo
+
+**Encargo:** normas por zona y una skill de revisión para trabajar con agentes. Ideas tomadas de [CodelyTV/agent-harness](https://github.com/CodelyTV/agent-harness).
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un `AGENTS.md` dentro de cada carpeta | Rechazado: las normas están en `docs/normas` | Back abarca varias carpetas, y crear `app/Domain` solo para guardarlo haría fallar el control de cobertura |
+| Escribir todas las normas como texto | Corregido: las que se pueden comprobar son pruebas | Un texto se puede ignorar; una prueba en rojo, no |
+| Pruebas de arquitectura con `expect([a, b])->not->toBeUsedIn()` | Corregido | Pasaban con el código roto: solo fallan si se usan todos los elementos a la vez. Se vio al incumplir cada norma a propósito |
+
+**Primera revisión con la skill:** diez hallazgos en el propio arnés. Seis normas se podían esquivar (por ejemplo, con `new DateTimeImmutable('today')` o con componentes de Livewire de un solo archivo) y tres rechazaban código correcto. Se corrigieron. Queda a la vista de quien revisa que una pantalla no cambie datos con Eloquent: aún no hay modelos con los que escribir la prueba.
+
+**Comprobado:** cada norma automática falla con los incumplimientos ensayados. Claude Code carga la de cada zona al leer uno de sus archivos.

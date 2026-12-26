@@ -23,3 +23,11 @@ El CSS se sirve tal cual desde `public/css`, sin compilar: el proyecto no necesi
 - Menos piezas que instalar y mantener.
 - Cada interacción es una petición al servidor: hay que indicar que se está cargando.
 - Quien colabore tiene que aprender estas clases.
+
+## Cuándo revisarla
+
+Si una pantalla necesita responder sin esperar al servidor, como arrastrar tarjetas o trabajar sin conexión.
+
+## Evolución
+
+- **27 de diciembre de 2026.** El CSS propio ya se usa. Livewire aún no está instalado: llega con la primera pantalla que lo necesite.

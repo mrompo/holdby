@@ -1,0 +1,170 @@
+<?php
+
+// Normas de docs/normas que se comprueban leyendo los archivos.
+
+const FUNCTION_CALL = '(?<!->|::|function )\b';
+
+const COLOUR_NAMES = 'aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|'
+    .'burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|'
+    .'darkgoldenrod|darkgr[ae]y|darkgreen|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|'
+    .'darksalmon|darkseagreen|darkslateblue|darkslategr[ae]y|darkturquoise|darkviolet|deeppink|deepskyblue|'
+    .'dimgr[ae]y|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|'
+    .'gr[ae]y|green|greenyellow|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|'
+    .'lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgr[ae]y|lightgreen|lightpink|'
+    .'lightsalmon|lightseagreen|lightskyblue|lightslategr[ae]y|lightsteelblue|lightyellow|lime|limegreen|linen|'
+    .'magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|'
+    .'mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|'
+    .'navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|'
+    .'papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|'
+    .'salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategr[ae]y|snow|springgreen|'
+    .'steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen';
+
+/** @return array<string, string> Las migraciones propias, sin las que trae Laravel. */
+function ownMigrations(): array
+{
+    return array_filter(
+        projectFiles('database/migrations/*.php'),
+        fn (string $path): bool => ! str_contains($path, '/0001_01_01_'),
+        ARRAY_FILTER_USE_KEY,
+    );
+}
+
+test('C2: solo la infraestructura lee el reloj', function () {
+    $files = array_filter(
+        projectFiles('app/*.php') + projectFiles('routes/*.php'),
+        fn (string $path): bool => ! str_starts_with($path, 'app/Infrastructure/'),
+        ARRAY_FILTER_USE_KEY,
+    );
+    $date = '(DateTime|DateTimeImmutable|Carbon|CarbonImmutable)';
+    // Solo se admite una fecha completa o una variable: «now», «12:00» o solo la zona horaria leen el reloj.
+    $isGiven = '(?!\s*+([\'"]\d{4}-\d|\$))';
+
+    // $clock->now() se permite: es el reloj inyectado.
+    $clock = '('.implode('|', [
+        FUNCTION_CALL.'(now|today|time|date|microtime|hrtime|strtotime|getdate|date_create|date_create_immutable)\(',
+        '\w::(now|today|tomorrow|yesterday)\(',
+        "{$date}::(parse|make)\\({$isGiven}",
+        "new\\s+\\\\?{$date}\\b(\\({$isGiven}|(?!\\())",
+    ]).')';
+
+    expect(linesMatching("/{$clock}/", $files))->toBe([])
+        // En las vistas, solo lo que ejecuta Blade: «Date.now()» es del navegador y «wire:click="today()"», una acción del componente.
+        ->and(linesMatching("/(\{\{[^}]*|@\w+\h*\([^\n]*){$clock}/", projectFiles('resources/views/*.blade.php')))->toBe([]);
+});
+
+test('RNF-06: las variables de entorno solo se leen en config', function () {
+    $files = projectFiles('app/*.php') + projectFiles('routes/*.php')
+        + projectFiles('database/*.php') + projectFiles('resources/views/*.php');
+
+    expect(linesMatching('/'.FUNCTION_CALL.'env\(|\bEnv::get\(/', $files))->toBe([]);
+});
+
+test('C6: no queda código de depuración de Laravel', function () {
+    $files = projectFiles('app/*.php') + projectFiles('routes/*.php')
+        + projectFiles('database/*.php') + projectFiles('resources/views/*.php');
+
+    expect(linesMatching('/'.FUNCTION_CALL.'(dd|ddd|dump|ray|var_dump|print_r)\(|->(dd|dump)\(|@(dd|dump)\b/', $files))->toBe([]);
+});
+
+test('C2: las rutas no consultan la base de datos ni envían correos', function () {
+    expect(linesMatching('/\b(DB|Mail|Notification)::/', projectFiles('routes/*.php')))->toBe([]);
+});
+
+test('C2: las vistas no contienen código PHP', function () {
+    expect(linesMatching('/<\?(php|=)|@php\b/', projectFiles('resources/views/*.php')))->toBe([]);
+});
+
+test('C10: las vistas no llevan estilos propios', function () {
+    $colour = '\b(fill|stroke|color|bgcolor|stop-color)\s*=\s*["\'](?!none|currentColor|var\()';
+
+    expect(linesMatching("/[\\s:]style\\s*=|@style\\b|<style\\b|{$colour}/i", projectFiles('resources/views/*.blade.php')))->toBe([]);
+});
+
+test('RNF-04: las vistas no muestran texto sin filtrar', function () {
+    expect(linesMatching('/\{!!/', projectFiles('resources/views/*.blade.php')))->toBe([]);
+});
+
+test('C10: un comentario de CSS dentro de una cadena no esconde código', function () {
+    $css = <<<'CSS'
+        .x::before { content: "/*"; }
+        .y { color: #fff; }
+        /* fuera */
+        CSS;
+
+    expect(withoutComments('x.css', $css))->toContain('content: "/*"', 'color: #fff')->not->toContain('fuera');
+});
+
+test('C10: los colores solo se definen en el sistema de diseño', function () {
+    $files = array_diff_key(
+        projectFiles('public/css/*.css'),
+        array_flip(['public/css/tokens.css', 'public/css/holdby.css']),
+    );
+    $literal = '(#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|(?<![\w-])('.COLOUR_NAMES.')(?![\w-]))';
+
+    expect($files)->not->toBeEmpty()
+        // Termina en «;» o «}»: así un selector como «a:hover #cada {» no cuenta.
+        ->and(linesMatching("/:[^;{}]*{$literal}[^{};]*[;}]/i", $files))->toBe([])
+        ->and(linesMatching('/(?<=[\s;{])([a-z-]*color|fill|stroke|background)\s*:\s*+(?!var\(|url\(|none|transparent|currentColor|inherit)/i', $files))->toBe([]);
+});
+
+test('C5: las fechas con hora guardan la zona', function () {
+    expect(linesMatching('/->(timestamps?|nullableTimestamps|dateTimes?|softDeletes(DateTime)?)\(/i', ownMigrations()))->toBe([]);
+});
+
+test('C5: cada migración se puede deshacer', function () {
+    $withoutDown = array_filter(
+        ownMigrations(),
+        fn (string $content): bool => preg_match('/function down\(\)[^{]*\{\s*+[^}]/', $content) !== 1,
+    );
+
+    expect(array_keys($withoutDown))->toBe([]);
+});
+
+test('C5: el nombre de cada prueba empieza por su criterio', function () {
+    $files = projectFiles('tests/*Test.php');
+    $criterion = '[\'"](CA-\d{2}|RNF-\d{2}|RF-\d{2}|T\d{1,2}|C\d{1,2}): ';
+
+    expect($files)->not->toBeEmpty()
+        ->and(linesMatching("/^\\h*(test|it|arch)\\(\\s*+(?!\\)|{$criterion})/m", $files))->toBe([]);
+});
+
+test('C14: los enlaces de la documentación llevan a algún sitio', function () {
+    $root = dirname(__DIR__, 2).'/';
+    $documents = projectFiles('docs/*.md') + projectFiles('.agents/*.md');
+
+    foreach (['README.md', 'AGENTS.md'] as $path) {
+        $documents[$path] = (string) file_get_contents($root.$path);
+    }
+
+    $broken = [];
+
+    foreach ($documents as $path => $content) {
+        preg_match_all('/\]\((?!https?:|mailto:|#)([^)#\s]+)/', $content, $links);
+
+        foreach ($links[1] as $link) {
+            if (! file_exists($root.dirname($path).'/'.$link)) {
+                $broken[] = $path.' → '.$link;
+            }
+        }
+    }
+
+    expect($broken)->toBe([]);
+});
+
+test('C11: AGENTS.md cita cada norma con las carpetas a las que se aplica', function () {
+    $norms = projectFiles('docs/normas/*.md');
+    $guide = explode("\n", (string) file_get_contents(dirname(__DIR__, 2).'/AGENTS.md'));
+
+    expect($norms)->not->toBeEmpty();
+
+    foreach ($norms as $path => $content) {
+        preg_match_all('#^  - "(.+?)(?:/\*\*)?"$#m', $content, $folders);
+        $row = implode('', array_filter($guide, fn (string $line): bool => str_contains($line, "]({$path})")));
+
+        expect($folders[1])->not->toBeEmpty($path);
+
+        foreach ($folders[1] as $folder) {
+            expect($row)->toContain("`{$folder}`");
+        }
+    }
+});
