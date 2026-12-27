@@ -53,7 +53,7 @@ docker compose exec web composer analyse
 docker compose exec web composer format:check
 ```
 
-Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída.
+Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída. Si algo falla, no se puede fusionar: [este pull request](https://github.com/mrompo/holdby/pull/9) lleva un fallo a propósito y quedó bloqueado.
 
 ## Contribuir
 
