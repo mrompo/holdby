@@ -1,0 +1,200 @@
+<?php
+
+use Illuminate\Support\Facades\View;
+use Illuminate\View\ViewException;
+
+// Piezas del sistema de diseño (resources/views/components/hb) y plantilla de página.
+
+test('C10: un icono es decorativo', function () {
+    $this->blade('<x-hb.icon name="plus" />')
+        ->assertSee('class="hb-icon hb-icon--plus"', false)
+        ->assertSee('aria-hidden="true"', false);
+});
+
+test('C10: cada nivel de botón tiene su aspecto', function (string $variant, string $class) {
+    $this->blade('<x-hb.button :variant="$variant">Guardar</x-hb.button>', ['variant' => $variant])
+        ->assertSee('type="button"', false)
+        ->assertSee("class=\"hb-button {$class}\"", false)
+        ->assertSee('Guardar');
+})->with([
+    ['primary', 'hb-button--primary'],
+    ['secondary', 'hb-glass'],
+    ['quiet', 'hb-button--quiet'],
+    ['danger', 'hb-button--danger'],
+]);
+
+test('C10: un nivel de botón que no existe falla', function () {
+    $this->blade('<x-hb.button variant="otro">Guardar</x-hb.button>');
+})->throws(ViewException::class);
+
+test('C10: un botón con dirección es un enlace', function () {
+    $this->blade('<x-hb.button href="/entrar">Entrar</x-hb.button>')
+        ->assertSee('<a class="hb-button hb-glass" href="/entrar">Entrar</a>', false);
+});
+
+test('C10: un botón solo con icono dice qué hace', function () {
+    $this->blade('<x-hb.button icon="back" label="Volver" />')
+        ->assertSee('aria-label="Volver"', false)
+        ->assertSee('hb-button--icon', false)
+        ->assertSee('hb-icon--back', false);
+});
+
+test('C10: la etiqueta y la ayuda van unidas a su campo', function () {
+    $this->blade('<x-hb.field name="email" type="email" label="Correo" hint="El del trabajo" value="leo@norte.example" autocomplete="username" />')
+        ->assertSee('<label class="hb-field__label" for="email">Correo</label>', false)
+        ->assertSee('id="email"', false)
+        ->assertSee('type="email"', false)
+        ->assertSee('value="leo@norte.example"', false)
+        ->assertSee('autocomplete="username"', false)
+        ->assertSee('aria-describedby="email-hint"', false)
+        ->assertSee('id="email-hint">El del trabajo', false)
+        ->assertDontSee('aria-invalid', false);
+});
+
+test('C10: el error va unido a su campo, junto a la ayuda', function () {
+    $this->blade('<x-hb.field name="email" label="Correo" hint="El del trabajo" error="Escribe tu correo." />')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('aria-describedby="email-hint email-error"', false)
+        ->assertSee('id="email-error">Escribe tu correo.', false);
+});
+
+test('C10: con otro id, la etiqueta, la ayuda y el error siguen unidos al campo', function () {
+    $this->blade('<x-hb.field name="email" id="invite-email" label="Correo" hint="El del trabajo" error="Escribe tu correo." aria-describedby="note" />')
+        ->assertSee('for="invite-email"', false)
+        ->assertSee('id="invite-email"', false)
+        ->assertSee('name="email"', false)
+        ->assertSee('aria-describedby="note invite-email-hint invite-email-error"', false)
+        ->assertSee('id="invite-email-hint"', false)
+        ->assertSee('id="invite-email-error"', false);
+});
+
+test('RNF-05: un campo de contraseña nunca devuelve lo escrito', function () {
+    $this->blade('<x-hb.field name="password" type="password" label="Contraseña" value="secreta" />')
+        ->assertSee('type="password"', false)
+        ->assertDontSee('secreta');
+    $this->blade('<x-hb.field name="password" type="PASSWORD" label="Contraseña" value="secreta" />')
+        ->assertDontSee('secreta');
+});
+
+test('RNF-04: los componentes no ejecutan lo que escribe una persona', function () {
+    $this->blade(
+        '<x-hb.header :title="$text" /><x-hb.field name="x" label="X" :value="$text" :error="$text" /><x-hb.notice>{{ $text }}</x-hb.notice>',
+        ['text' => '"><script>alert(1)</script>'],
+    )->assertDontSee('<script>', false);
+});
+
+test('C10: la cabecera lleva el título de la página y omite lo que falta', function () {
+    $this->blade('<x-hb.header title="Mis proyectos" subtitle="Hola, Leo" />')
+        ->assertSee('<h1 class="hb-header__title">Mis proyectos</h1>', false)
+        ->assertSee('Hola, Leo')
+        ->assertDontSee('hb-header__text', false);
+});
+
+test('C10: los menús marcan la página actual y su contador', function () {
+    $this->blade(<<<'BLADE'
+        <x-hb.side-nav user="Leo, del equipo">
+            <x-hb.side-nav.link href="/a" icon="board" :count="4" current>Estado</x-hb.side-nav.link>
+            <x-hb.side-nav.link href="/b" icon="list">Bloqueos</x-hb.side-nav.link>
+        </x-hb.side-nav>
+        BLADE)
+        ->assertSeeInOrder(['aria-label="Principal"', 'href="/a"', 'aria-current="page"', 'Estado', '4', 'href="/b"', 'Bloqueos', 'Leo, del equipo'], false);
+
+    $tabs = (string) $this->blade(<<<'BLADE'
+        <x-hb.tab-bar>
+            <x-hb.tab-bar.link href="/a" icon="board" current>Estado</x-hb.tab-bar.link>
+            <x-hb.tab-bar.link href="/b" icon="list">Bloqueos</x-hb.tab-bar.link>
+        </x-hb.tab-bar>
+        BLADE);
+
+    expect(substr_count($tabs, 'aria-current="page"'))->toBe(1)
+        ->and($tabs)->toContain('aria-label="Principal"', 'Estado', 'Bloqueos');
+});
+
+test('C10: las barras colocan lo que reciben', function () {
+    $this->blade('<x-hb.top-bar context="Organización Norte"><a href="/entrar">Entrar</a></x-hb.top-bar>')
+        ->assertSeeInOrder(['hb-topbar hb-glass', 'HoldBy', 'Organización Norte', 'Entrar'], false);
+
+    $this->blade('<x-hb.action-bar>Continuar</x-hb.action-bar>')
+        ->assertSee('hb-actionbar hb-glass', false)
+        ->assertSee('Continuar');
+});
+
+test('C10: un aviso se anuncia y no depende solo del color', function () {
+    $this->blade('<x-hb.notice type="error">No hemos podido entrar.</x-hb.notice>')
+        ->assertSee('role="alert"', false)
+        ->assertSee('hb-icon--alert', false)
+        ->assertSee('No hemos podido entrar.');
+
+    $this->blade('<x-hb.notice>Has salido.</x-hb.notice>')
+        ->assertSee('role="status"', false)
+        ->assertSee('hb-icon--check', false)
+        ->assertSee('Has salido.');
+});
+
+test('C10: una lista vacía explica por qué', function () {
+    $this->blade('<x-hb.empty-state>Todavía no hay nada.</x-hb.empty-state>')
+        ->assertSee('<p class="hb-card">Todavía no hay nada.</p>', false);
+});
+
+test('C10: una página sin cuenta tiene título y un salto al contenido, y no lleva menús', function () {
+    $this->blade('<x-page title="Entrar" description="Entra en HoldBy">Hola</x-page>')
+        ->assertSee('<html lang="es">', false)
+        ->assertSee('<title>Entrar · HoldBy</title>', false)
+        ->assertSee('content="Entra en HoldBy"', false)
+        ->assertSeeInOrder(['href="#contenido"', 'id="contenido"', 'Hola'], false)
+        ->assertDontSee('page-side', false)
+        ->assertDontSee('page-tabs', false);
+});
+
+test('C10: una página con cuenta lleva el menú lateral y el del móvil', function () {
+    $this->blade(<<<'BLADE'
+        <x-page title="Mis proyectos">
+            <x-slot:side>LATERAL</x-slot:side>
+            <x-slot:tabs>MÓVIL</x-slot:tabs>
+            Hola
+        </x-page>
+        BLADE)
+        ->assertSee('page--account', false)
+        ->assertSeeInOrder(['page-side', 'LATERAL', 'Hola', 'page-tabs', 'MÓVIL'], false);
+});
+
+test('C10: un campo con error siempre se anuncia como no válido', function () {
+    $this->blade('<x-hb.field name="email" label="Correo" error="Escribe tu correo." aria-invalid="false" />')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertDontSee('aria-invalid="false"', false);
+
+    $this->blade('<x-hb.field name="email" label="Correo" aria-invalid="true" />')
+        ->assertSee('aria-invalid="true"', false);
+});
+
+test('C10: un campo conserva la descripción de fuera aunque su id sea 0', function () {
+    $this->blade('<x-hb.field name="email" label="Correo" hint="El del trabajo" aria-describedby="0" />')
+        ->assertSee('aria-describedby="0 email-hint"', false);
+});
+
+test('C14: el catálogo enseña todos los componentes y todos los iconos', function () {
+    $shown = [];
+    View::composer('components.hb.*', function (Illuminate\Contracts\View\View $view) use (&$shown): void {
+        $shown[] = $view->name();
+    });
+
+    $catalogue = $this->get('/componentes')->assertOk();
+
+    $components = array_map(
+        fn (string $path): string => str_replace('/', '.', substr($path, strlen('resources/views/'), -strlen('.blade.php'))),
+        array_keys(projectFiles('resources/views/components/hb/*.blade.php')),
+    );
+
+    expect($components)->not->toBeEmpty()
+        ->and(array_values(array_diff($components, $shown)))->toBe([]);
+
+    foreach (designSystemIcons() as $icon) {
+        $catalogue->assertSee("hb-icon--{$icon}", false);
+    }
+});
+
+test('C14: el catálogo no existe en producción', function () {
+    $this->app->detectEnvironment(fn (): string => 'production');
+
+    $this->get('/componentes')->assertNotFound();
+});

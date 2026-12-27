@@ -103,3 +103,16 @@ Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince 
 | Usar la librería como segunda barrera del dominio (ADR 0011) | Rechazado: `enum` y guarda en el modelo (ADR 0012) | Un guardado normal pasó un bloqueo de «Sin resolver» a «Resuelto», que está prohibido |
 
 **Comprobado:** siete ensayos iguales para las dos soluciones, en una copia de usar y tirar con PostgreSQL. Ninguna detiene `saveQuietly()` ni un `update()` sobre una consulta: queda anotado como tarea en el ADR 0012.
+
+### Primeros componentes
+
+**Encargo:** convertir en componentes de Blade las piezas del sistema de diseño que necesita el acceso.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Especificar todas las reglas antes que el acceso | Rechazado: primero el acceso, y cada regla con su pantalla | Crear bloqueos exige saber quién es cada persona. El plan se reordenó para publicar antes un MVP |
+| Pasar solo la contraseña como forma de entrar | Ampliado: métodos intercambiables (ADR 0013) | Una organización puede querer entrar con su propio acceso |
+| Convertir las 21 piezas de una vez | Rechazado: solo las del acceso | Un componente sin pantalla que lo use se diseña a ciegas |
+| Que la prueba de iconos lea también los nombres enlazados, como `:name="$icon"` (CodeRabbit) | Rechazado | Son variables o expresiones: su valor no se sabe leyendo la vista |
+
+**Comprobado:** la portada es idéntica píxel a píxel antes y después. Se rompieron cinco cosas a propósito y cada una hizo fallar una prueba.

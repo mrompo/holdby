@@ -29,12 +29,12 @@
 
 Va en su propio pull request, porque no cambia lo que hace la app.
 
-- [ ] Escribir las pruebas de los componentes y del catálogo, que en producción no existe, y verlas fallar
-- [ ] Crear la plantilla de página, `Icon`, `Button`, `Field`, `Header`, `ActionBar`, `TopBar`, `SideNav`, `TabBar`, `EmptyState` y el aviso
-- [ ] Usar la plantilla y los componentes en la portada, sin que cambie su aspecto
-- [ ] Revisar el catálogo con teclado, a 360 px y con zoom del 200 %
-- [ ] Anotar la evolución del ADR 0002
-- [ ] Pasar formato, análisis y pruebas
+- [x] Escribir las pruebas de los componentes y del catálogo, que en producción no existe, y verlas fallar
+- [x] Crear la plantilla de página, `Icon`, `Button`, `Field`, `Header`, `ActionBar`, `TopBar`, `SideNav`, `TabBar`, `EmptyState` y el aviso
+- [x] Usar la plantilla y los componentes en la portada, sin que cambie su aspecto
+- [x] Revisar el catálogo con teclado, a 360 px y con zoom del 200 %
+- [x] Anotar la evolución del ADR 0002
+- [x] Pasar formato, análisis y pruebas
 
 ## Fase 2: se puede entrar y salir
 

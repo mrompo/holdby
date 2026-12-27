@@ -80,6 +80,39 @@ test('C10: las vistas no llevan estilos propios', function () {
     expect(linesMatching("/[\\s:]style\\s*=|@style\\b|<style\\b|{$colour}/i", projectFiles('resources/views/*.blade.php')))->toBe([]);
 });
 
+test('C10: las pantallas usan los componentes en lugar de repetir su HTML', function () {
+    $screens = array_filter(
+        projectFiles('resources/views/*.blade.php'),
+        fn (string $path): bool => ! str_starts_with($path, 'resources/views/components/hb/'),
+        ARRAY_FILTER_USE_KEY,
+    );
+    $pieces = 'icon|button|field|input|header|actionbar|topbar|sidenav|tabbar';
+
+    expect($screens)->not->toBeEmpty()
+        ->and(linesMatching("/\bhb-({$pieces})(?![a-z])/", $screens))->toBe([]);
+});
+
+test('C10: los iconos que se usan existen en el sistema de diseño', function () {
+    $names = usedIcons(implode("\n", projectFiles('resources/views/*.blade.php')));
+
+    expect(designSystemIcons())->not->toBeEmpty()
+        ->and($names)->not->toBeEmpty()
+        ->and(array_values(array_diff($names, designSystemIcons())))->toBe([]);
+});
+
+test('C10: un icono se reconoce con comillas dobles o simples', function (string $view) {
+    expect(usedIcons($view))->toBe(['missing']);
+})->with([
+    '<x-hb.icon name="missing" />',
+    "<x-hb.icon name='missing' />",
+    '<x-hb.button icon="missing">Crear</x-hb.button>',
+    "<x-hb.button icon='missing'>Crear</x-hb.button>",
+]);
+
+test('C10: el nombre de un icono puede llevar guiones y números', function () {
+    expect(designSystemIcons(".hb-icon--arrow-left { }\n.hb-icon--step2 { }"))->toBe(['arrow-left', 'step2']);
+});
+
 test('RNF-04: las vistas no muestran texto sin filtrar', function () {
     expect(linesMatching('/\{!!/', projectFiles('resources/views/*.blade.php')))->toBe([]);
 });

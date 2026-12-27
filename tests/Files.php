@@ -73,3 +73,20 @@ function linesMatching(string $regex, array $files): array
 
     return $found;
 }
+
+/** @return list<string> Los iconos que define el sistema de diseño. */
+function designSystemIcons(?string $css = null): array
+{
+    $css ??= (string) file_get_contents(dirname(__DIR__).'/public/css/holdby.css');
+    preg_match_all('/^\.hb-icon--([a-z][a-z0-9-]*)/m', $css, $icons);
+
+    return $icons[1];
+}
+
+/** @return list<string> Los iconos que piden los componentes de una vista. */
+function usedIcons(string $view): array
+{
+    preg_match_all('/<x-hb\.(?:icon[^>]*\sname|[^>]*\sicon)=(["\'])(.+?)\1/', $view, $used);
+
+    return $used[2];
+}

@@ -6,6 +6,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ### Añadido
 
+- Los primeros componentes de la interfaz, con un catálogo en `/componentes` para quien desarrolla.
 - Este registro de cambios, con una comprobación de que coincide con la versión que se va a publicar.
 
 ### Cambiado
