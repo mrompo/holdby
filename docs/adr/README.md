@@ -16,6 +16,8 @@ Un ADR explica por qué se eligió algo que costaría deshacer. Acompaña a la d
 | [0010](0010-roles-y-permisos.md) | Roles y permisos por proyecto con laravel-permission | aceptada |
 | [0011](0011-maquina-de-estados.md) | El dominio decide los estados y laravel-model-states los guarda | descartada |
 | [0012](0012-estados-con-enum-y-guarda.md) | Los estados son un enum del dominio, con una guarda al guardar | aceptada |
+| [0013](0013-metodos-de-entrada.md) | Métodos de entrada intercambiables | aceptada |
+| [0014](0014-todo-cerrado-por-defecto.md) | Todas las páginas piden cuenta, salvo una lista corta | aceptada |
 
 ## Cuándo se escribe
 

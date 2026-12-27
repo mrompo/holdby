@@ -1,0 +1,39 @@
+# 0014. Todas las páginas piden cuenta, salvo una lista corta
+
+**Estado:** aceptada
+
+## Contexto
+
+HoldBy enseñará el trabajo de varias organizaciones, y casi todas sus páginas serán privadas. Cada hito añade páginas nuevas. Si hubiera que acordarse de proteger cada una, bastaría un olvido para dejar datos a la vista, y nadie lo notaría porque la página funcionaría igual.
+
+## Decisión
+
+**La app pide la cuenta en todas las páginas, salvo en las de una lista corta de páginas públicas.** Una página nueva nace cerrada, y abrirla es un cambio visible en esa lista.
+
+La lista empieza con cuatro:
+
+- la portada;
+- la página de entrada;
+- la comprobación del servicio, que usa el despliegue;
+- el catálogo de componentes, que no enseña datos y en producción no existe.
+
+Tener cuenta permite pasar de la puerta, no verlo todo: qué puede hacer cada persona lo deciden sus roles en cada proyecto ([ADR 0010](0010-roles-y-permisos.md)).
+
+## Alternativas descartadas
+
+- **Proteger las páginas una a una:** un olvido deja la página abierta y no da ningún aviso.
+- **Agrupar las privadas bajo una misma dirección,** como `/app`: el olvido sigue siendo posible, porque basta con crear la página fuera del grupo.
+
+## Consecuencias
+
+- Olvidar una excepción deja una página cerrada: molesta y se ve enseguida, pero no enseña datos.
+- Una prueba recorre todas las páginas de la app y falla si se puede abrir sin cuenta alguna que no esté en la lista.
+- Lo que tenga que abrirse sin cuenta, como un enlace de activación, se añade a la lista con su motivo.
+
+## Cuándo revisarla
+
+Si la lista crece hasta que cueste explicar por qué está cada página, o si HoldBy ofrece una API, que necesitará otra forma de identificarse.
+
+## Evolución
+
+- **28 de diciembre de 2026.** Decidida antes de programarla. La lista y su prueba llegan con la página de entrada, en el hito 2. Hasta entonces la app solo tiene páginas públicas.

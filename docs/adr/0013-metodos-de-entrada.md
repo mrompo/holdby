@@ -1,0 +1,38 @@
+# 0013. Métodos de entrada intercambiables
+
+**Estado:** aceptada
+
+## Contexto
+
+El MVP solo necesita correo y contraseña. Más adelante, una organización puede querer entrar con Google, con Microsoft o con su propio acceso único (SSO). Si la contraseña se mezcla con la sesión y los permisos, añadir otro método obligaría a rehacer la entrada.
+
+## Decisión
+
+Cada forma de entrar es un método con el mismo contrato: **comprueba quién es alguien y devuelve su correo verificado.** No abre la sesión ni conoce los permisos.
+
+- **Un solo paso común** busca a la persona por ese correo, abre la sesión y la lleva a su página. Es igual para todos los métodos.
+- **Los métodos activos se eligen por configuración.** La página de entrada solo ofrece esos, y los demás se rechazan. La app no arranca si se activa uno que no existe.
+- **Ningún método crea cuentas.** Solo entra quien ya existe en HoldBy: tener una cuenta de Google no da acceso.
+- **La contraseña es opcional** en los datos de la persona.
+- **En el MVP solo hay un método:** correo y contraseña.
+
+## Alternativas descartadas
+
+- **Solo contraseña, y ya se verá:** ahorra poco ahora y después obliga a tocar la entrada, la sesión y sus pruebas.
+- **Incluir ya Google o Microsoft:** exige registrar la app en cada proveedor y guardar sus claves, y la demo no lo necesita.
+- **Un servicio externo de identidad,** como Auth0 o Keycloak: otra pieza que mantener o pagar para un solo método.
+
+## Consecuencias
+
+- Añadir un proveedor es escribir su método y activarlo. [`laravel/socialite`](https://laravel.com/docs/socialite) ya resuelve la conexión con Google y otros; se instala con el primero que lo necesite.
+- El correo tiene que venir verificado por el proveedor. Si no, alguien podría entrar como otra persona.
+- El límite de intentos es del método de contraseña. Los proveedores externos tienen el suyo.
+- Se prueba con un segundo método que solo existe en las pruebas. Así se sabe que el contrato sirve para más de uno.
+
+## Cuándo revisarla
+
+Al añadir el primer proveedor externo: habrá que decidir si basta el correo o se guarda también el identificador del proveedor, por si el correo cambia de dueño.
+
+## Evolución
+
+- **27 de diciembre de 2026.** Decidida antes de programarla. El contrato, el método de contraseña y el paso común llegan con la página de entrada, en el hito 2.
