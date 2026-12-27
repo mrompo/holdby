@@ -1,6 +1,6 @@
 # 0011. El dominio decide los estados y laravel-model-states los guarda
 
-**Estado:** propuesta
+**Estado:** descartada
 
 ## Contexto
 
@@ -28,3 +28,9 @@ Repartir el trabajo:
 ## Cuándo revisarla
 
 Al empezar el hito 2, con una prueba de dos o tres estados. Se acepta si la configuración sale de la lista del dominio y la traducción no ocupa más que las reglas. Si no, se descarta y se usa solo el `enum`.
+
+## Evolución
+
+- **27 de diciembre de 2026.** Descartada tras la prueba, con tres estados y la versión 2.14.7. La sustituye el [ADR 0012](0012-estados-con-enum-y-guarda.md). La configuración sí sale de la lista del dominio, pero falla lo demás:
+  - **No da la segunda barrera.** Solo comprueba el cambio dentro de `transitionTo()`. Asignar el estado y guardar, o usar `update()` en el modelo, pasó un bloqueo de «Sin resolver» a «Resuelto». Una guarda en el modelo rechazó los dos.
+  - **La traducción ocupa más que las reglas:** 58 líneas frente a 22, sin contar las vacías. Con diez estados harían falta diez clases.

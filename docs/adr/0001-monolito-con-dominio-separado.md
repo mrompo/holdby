@@ -36,3 +36,4 @@ Si una regla de negocio necesita el framework para funcionar, o si otra aplicaci
 
 - **27 de diciembre de 2026.** `Infrastructure` y `Http` ya existen. `Domain` y `Application` llegan con el primer requisito del hito 2.
 - **27 de diciembre de 2026.** Las transiciones pasan de 19 a 22, por las respuestas fuera de plazo. Los permisos los gestiona una librería ([ADR 0010](0010-roles-y-permisos.md)) y se propone otra para guardar los estados sin sacar las reglas del dominio ([ADR 0011](0011-maquina-de-estados.md)).
+- **27 de diciembre de 2026.** La librería de estados se descarta tras probarla. Los estados son un `enum` de `Domain` y el modelo rechaza al guardar un cambio que no esté en su lista ([ADR 0012](0012-estados-con-enum-y-guarda.md)).

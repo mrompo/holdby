@@ -14,7 +14,8 @@ Un ADR explica por qué se eligió algo que costaría deshacer. Acompaña a la d
 | [0008](0008-especificaciones-con-openspec.md) | Requisitos en Notion y comportamiento en OpenSpec | propuesta |
 | [0009](0009-versiones-y-commits.md) | Commits atómicos y versiones calculadas | aceptada |
 | [0010](0010-roles-y-permisos.md) | Roles y permisos por proyecto con laravel-permission | aceptada |
-| [0011](0011-maquina-de-estados.md) | El dominio decide los estados y laravel-model-states los guarda | propuesta |
+| [0011](0011-maquina-de-estados.md) | El dominio decide los estados y laravel-model-states los guarda | descartada |
+| [0012](0012-estados-con-enum-y-guarda.md) | Los estados son un enum del dominio, con una guarda al guardar | aceptada |
 
 ## Cuándo se escribe
 
