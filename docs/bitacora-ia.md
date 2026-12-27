@@ -91,3 +91,15 @@ Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince 
 | `git switch main && git push` esquivaba el bloqueo | Corregido | Reproducido |
 | Admitir mensajes de una sola letra, como `fix: x` | Rechazado | Un mensaje así no explica nada |
 | La publicación no comprueba quién autorizó el cambio | Rechazado | Lo garantizará proteger `main`, que ya está previsto |
+
+## Hito 2. Reglas
+
+### Librería de estados
+
+**Encargo:** decidir con una prueba si `spatie/laravel-model-states` guarda los estados.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Usar la librería como segunda barrera del dominio (ADR 0011) | Rechazado: `enum` y guarda en el modelo (ADR 0012) | Un guardado normal pasó un bloqueo de «Sin resolver» a «Resuelto», que está prohibido |
+
+**Comprobado:** siete ensayos iguales para las dos soluciones, en una copia de usar y tirar con PostgreSQL. Ninguna detiene `saveQuietly()` ni un `update()` sobre una consulta: queda anotado como tarea en el ADR 0012.

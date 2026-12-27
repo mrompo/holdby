@@ -1,0 +1,36 @@
+# 0012. Los estados son un enum del dominio, con una guarda al guardar
+
+**Estado:** aceptada
+
+## Contexto
+
+Un bloqueo tiene diez estados y 22 transiciones, y el dominio decide cuál toca ([ADR 0001](0001-monolito-con-dominio-separado.md)). Falta una segunda barrera: si un error del código cambia el estado sin pasar por el dominio, no debe guardarse. Se quiso cubrir con una librería, que no superó la prueba ([ADR 0011](0011-maquina-de-estados.md)).
+
+## Decisión
+
+Tres barreras, cada una con lo que sabe comprobar:
+
+1. **El dominio decide.** Un `enum` con los estados y, para cada uno, a cuáles se puede pasar. Las condiciones de cada transición también viven ahí.
+2. **El modelo rechaza al guardar.** Antes de actualizar, compara el estado anterior con el nuevo y pregunta al `enum`. Si el cambio no está en su lista, lanza un error y no guarda nada.
+3. **La base de datos solo admite estados que existen,** con un `CHECK` con los mismos valores que el `enum`.
+
+## Alternativas descartadas
+
+- **`spatie/laravel-model-states`:** deja pasar un cambio prohibido con un guardado normal y necesita una clase por estado.
+- **Solo el `enum`, sin guarda:** un `save()` fuera del dominio podría dar por resuelto algo que nadie respondió.
+- **Un disparador en PostgreSQL:** cubriría todos los caminos, pero repetiría la lista de transiciones en otro lenguaje.
+
+## Consecuencias
+
+- Ninguna dependencia nueva, y la lista de transiciones se escribe una sola vez.
+- La guarda sabe qué cambios existen, no si se cumplen sus condiciones. Eso solo lo sabe el dominio.
+- `saveQuietly()` y un `update()` sobre una consulta se saltan la guarda. Una prueba tiene que impedir que se usen para cambiar el estado.
+- No protege de dos personas a la vez: cada caso de uso bloquea la fila ([ADR 0003](0003-postgresql.md)).
+
+## Cuándo revisarla
+
+Si hace falta cambiar estados en bloque con una consulta, o si otra aplicación escribe en la misma tabla.
+
+## Evolución
+
+- **27 de diciembre de 2026.** Decidida antes de programarla. El `enum` llega con la primera especificación del hito 2. La guarda, el `CHECK` y la prueba que cierra los otros dos caminos llegan con la tabla de bloqueos, en el hito 3.
