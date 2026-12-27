@@ -54,6 +54,12 @@ test('C14: el README dice las versiones que se usan', function () {
         ->toContain('Pest '.firstMatch('#"pestphp/pest": "\^(\d+)#', 'composer.json').'.');
 });
 
+test('C14: la imagen se prueba con el mismo PostgreSQL con el que se desarrolla (ADR 0003)', function () {
+    $image = '/^\s+image: (postgres:\S+)$/m';
+
+    expect(firstMatch($image, 'docker/compose.image.yaml'))->toBe(firstMatch($image, 'compose.yaml'));
+});
+
 test('C14: cada decisión de arquitectura tiene su estado, sus partes y cuándo revisarla', function () {
     expect(decisions())->not->toBeEmpty();
 

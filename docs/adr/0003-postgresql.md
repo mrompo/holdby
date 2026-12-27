@@ -24,3 +24,7 @@ PostgreSQL 18, también en las pruebas. Cada transición bloquea la fila, compru
 ## Cuándo revisarla
 
 Si el proveedor de despliegue no ofrece PostgreSQL 18 o al preparar el salto a otra versión principal.
+
+## Evolución
+
+- **27 de diciembre de 2026.** Se mantiene la 18 aunque ya existe la 19: el salto obliga a migrar los datos y aún no se sabe qué versión ofrecerá el proveedor de despliegue. Se revisa al elegirlo. Dependabot solo propone actualizaciones de la 18.
