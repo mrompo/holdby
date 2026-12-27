@@ -2,7 +2,7 @@
 
 Qué se pidió, qué se rechazó o se corrigió y con qué prueba. Breve a propósito.
 
-## Hito 1. Base desplegada
+## Hito 1. Base
 
 **Encargo:** proyecto Laravel con PostgreSQL, un comando para arrancar, integración continua y comprobación del despliegue. Hecho con Claude Code.
 
