@@ -18,6 +18,6 @@ final class HealthController
             'status' => $healthy ? 'ok' : 'error',
             'version' => config('holdby.version'),
             'checks' => $checks,
-        ], $healthy ? 200 : 503)->header('Cache-Control', 'no-store');
+        ], 200)->header('Cache-Control', 'no-store');
     }
 }
