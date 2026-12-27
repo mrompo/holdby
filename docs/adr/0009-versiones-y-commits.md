@@ -35,3 +35,4 @@ Al cerrar el hito 6, para publicar la 1.0.0, o si trabaja en el proyecto más de
 ## Evolución
 
 - **27 de diciembre de 2026.** Se fusiona con un commit de fusión en lugar de *rebase*. Los commits siguen llegando enteros, y además se ve qué entró en cada pull request y se puede deshacer de una vez. El resto de la decisión se mantiene.
+- **27 de diciembre de 2026.** Se añade un `CHANGELOG.md`, que se había descartado. Lo escribe una persona o un agente en cada pull request, así que ningún programa necesita escribir en `main`. A cambio hay que mantenerlo: la integración continua comprueba que la versión coincide.

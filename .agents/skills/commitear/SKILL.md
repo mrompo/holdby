@@ -28,7 +28,7 @@ Agrupa por **motivo**, no por carpeta ni por tipo de archivo. Cada grupo tiene q
 | ¿Pasan las pruebas con solo este commit y los anteriores? | Le falta algo, o el orden está mal |
 | ¿Se podría deshacer sin tener que rehacer otra cosa a la vez? | Está mezclado con otro |
 
-Van **juntos**: el código, sus pruebas, su migración, su especificación y la documentación que cambia por él: el README, el ADR o el entorno. Nunca un commit final de «actualizar la documentación».
+Van **juntos**: el código, sus pruebas, su migración, su especificación y la documentación que cambia por él: el README, el ADR, el registro de cambios o el entorno. Nunca un commit final de «actualizar la documentación».
 
 Van **separados**:
 
@@ -53,7 +53,7 @@ No hay un número de líneas correcto. Una tarea normal suele acabar en uno a ci
 | --- | --- | --- |
 | `feat` | Quien usa la app puede hacer algo nuevo | 0.**1**.0 |
 | `fix`, `perf` | Algo que ya se publicó funciona mejor | 0.0.**1** |
-| `revert` | Se deshace un commit. El cuerpo dice `This reverts commit <commit>.`, como lo escribe `git revert`. Para un pull request entero, sigue [estos pasos](../../../docs/flujo-de-trabajo.md#ver-qué-ha-entrado-y-deshacerlo) | 0.0.**1** |
+| `revert` | Se deshace un commit. Va sin ámbito: con `revert(ui):` no se publica versión. El cuerpo dice `This reverts commit <commit>.`, como lo escribe `git revert`. Para un pull request entero, sigue [estos pasos](../../../docs/flujo-de-trabajo.md#ver-qué-ha-entrado-y-deshacerlo) | 0.0.**1** |
 | `refactor`, `docs`, `test`, `build`, `ci`, `chore` | Quien usa la app no nota nada | No cambia |
 | Cualquiera con `!` | Deja de funcionar algo que se usaba: un enlace, una variable, los datos | 0.**1**.0; desde la 1.0, **1**.0.0 |
 

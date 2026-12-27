@@ -64,7 +64,7 @@ git config core.hooksPath .githooks
 scripts/check-environment.sh
 ```
 
-Qué instalar y por qué está en [Entorno de desarrollo](docs/entorno.md). Cómo llega un cambio a `main`, en el [flujo de trabajo](docs/flujo-de-trabajo.md).
+Qué ha entrado en cada versión está en el [registro de cambios](CHANGELOG.md). Qué instalar y por qué está en [Entorno de desarrollo](docs/entorno.md). Cómo llega un cambio a `main`, en el [flujo de trabajo](docs/flujo-de-trabajo.md).
 
 ## Stack y arquitectura
 

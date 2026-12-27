@@ -21,6 +21,7 @@ Un cambio no está terminado si deja un documento diciendo algo falso.
 | Lo que la app permite hacer | README: qué funciona hoy | `revisar` y CodeRabbit |
 | Una variable obligatoria o la versión de PHP, Laravel, PostgreSQL o Pest | README | Una prueba |
 | Una herramienta o su versión mínima | [Entorno](entorno.md) y `check-environment.sh` | Una prueba |
+| Algo que nota quien usa o desarrolla la app | [CHANGELOG.md](../CHANGELOG.md) | `check-changelog.sh` mira la versión; `revisar`, el contenido |
 | Una decisión de arquitectura | Su [ADR](adr/README.md): línea de evolución o uno nuevo que lo sustituye | Una prueba mira el formato y el índice; `revisar`, el contenido |
 
 Se decide al planificar, se escribe con el código y se justifica en el pull request, también cuando no hay nada que cambiar.
@@ -61,6 +62,15 @@ Al llegar un cambio a `main`, [semantic-release](https://semantic-release.gitboo
 - `fix`, `perf` y `revert` suben el último número; `feat`, el segundo. Los demás tipos no publican nada.
 - Hasta la 1.0, un cambio incompatible sube solo el segundo número.
 - **La 1.0.0 se publica al cerrar el hito 6:** se quita `releaseRules` de `.releaserc.json` en un commit cuyo cuerpo empiece por `BREAKING CHANGE:`.
+
+### Registro de cambios
+
+[`CHANGELOG.md`](../CHANGELOG.md) cuenta qué entra en cada versión, para personas. Las notas de GitHub son la lista de commits y salen solas. Se escribe a mano, en el mismo pull request que el cambio:
+
+- **Si el pull request no publica versión,** el cambio se apunta en «Sin publicar», si alguien lo va a notar.
+- **Si la publica,** «Sin publicar» pasa a ser esa versión, con su fecha, y queda una sección «Sin publicar» vacía encima. Al final del archivo se añade el enlace de la versión nueva y el de «Sin publicar» pasa a comparar desde ella. `scripts/check-changelog.sh` dice qué número toca: se lo pregunta a semantic-release, así que lee los commits ya creados y necesita Docker.
+
+La integración continua lo comprueba antes de fusionar y antes de publicar.
 
 ## Qué necesita quien revisa
 

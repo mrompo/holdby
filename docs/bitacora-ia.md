@@ -60,6 +60,8 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 | --- | --- | --- |
 | Fusionar con *squash* | Cambiado a *rebase* (ADR 0009) | Se perderían los commits atómicos |
 | Fusionar con *rebase* | Cambiado a commit de fusión tras el primer uso (ADR 0009) | En `main` no se veía dónde empezaba cada cambio ni se podía deshacer de una vez |
+| No tener `CHANGELOG.md` y usar solo las notas de GitHub | Se añade, escrito en cada pull request (ADR 0009) | La lista de commits no cuenta qué trae una versión |
+| Un guion que repetía las reglas de semantic-release para saber qué versión toca | Sustituido: la calcula el propio semantic-release en modo de prueba | CodeRabbit avisó y se comprobó: fallaba con un `feat` y su `revert`, y con `revert(ui):` |
 | semantic-release con sus complementos por defecto | Se retira el de npm | No se usa y traía 18 vulnerabilidades |
 | gitleaks leyendo el repositorio desde el contenedor | Corregido: recibe las líneas por la entrada estándar | En un ensayo revisó 0 bytes y dejó pasar una clave |
 | Reglas de gitleaks por defecto | Se añade una para `APP_KEY` | No reconocía la clave de Laravel |

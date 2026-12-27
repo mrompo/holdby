@@ -112,3 +112,36 @@ test('C14: la guía del entorno pide lo mismo que comprueba el guion', function 
 
     expect($documented[1])->toBe(explode(' ', $tools[1] ?? ''));
 });
+
+test('C14: el registro de cambios tiene un formato válido', function () {
+    $changelog = projectFile('CHANGELOG.md');
+    preg_match_all('/^## (.+)$/m', $changelog, $headings);
+    preg_match_all('/^### (.+)$/m', $changelog, $sections);
+
+    expect(array_shift($headings[1]))->toBe('[Sin publicar]')
+        ->and($headings[1])->not->toBeEmpty()
+        ->and(array_diff($sections[1], ['Añadido', 'Cambiado', 'Obsoleto', 'Eliminado', 'Corregido', 'Seguridad']))->toBe([]);
+
+    $versions = [];
+
+    foreach ($headings[1] as $heading) {
+        expect(preg_match('/^\[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$/', $heading, $match))->toBe(1, $heading)
+            ->and(checkdate((int) $match[3], (int) $match[4], (int) $match[2]))->toBeTrue($heading);
+        $versions[] = $match[1];
+    }
+
+    $sorted = $versions;
+    usort($sorted, fn (string $a, string $b): int => version_compare($b, $a));
+    expect($versions)->toBe(array_values(array_unique($sorted)));
+
+    // Cada versión enlaza con lo que cambió desde la anterior.
+    $links = ["[Sin publicar]: https://github.com/mrompo/holdby/compare/v{$versions[0]}...main"];
+
+    foreach ($versions as $index => $version) {
+        $previous = $versions[$index + 1] ?? '0.0.0';
+        $links[] = "[{$version}]: https://github.com/mrompo/holdby/compare/v{$previous}...v{$version}";
+    }
+
+    preg_match_all('/^\[.+\]: .+$/m', $changelog, $found);
+    expect($found[0])->toBe($links);
+});
