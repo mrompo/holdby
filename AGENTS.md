@@ -43,7 +43,7 @@ Una norma nueva se convierte en prueba siempre que se pueda. Al documento solo v
 ## Antes de dar algo por terminado
 
 1. Archiva el cambio de OpenSpec: va en el mismo pull request que el código.
-2. Lee el README entero y corrige lo que haya dejado de ser cierto, sobre todo qué funciona hoy, la instalación y las variables. Haz lo mismo con los ADR afectados. Si no cambia nada, dilo con el motivo.
+2. Lee el README entero y corrige lo que haya dejado de ser cierto, sobre todo qué funciona hoy, la instalación y las variables. Haz lo mismo con los ADR afectados y apunta el cambio en `CHANGELOG.md`. Si no cambia nada, dilo con el motivo.
 3. Ejecuta formato, análisis, pruebas y validación de especificaciones, y enseña el resultado. «Debería funcionar» no es una prueba.
 4. Pasa la skill `revisar` ([instrucciones](.agents/skills/revisar/SKILL.md)).
 5. Anota en `docs/bitacora-ia.md` lo que se rechazó y por qué.

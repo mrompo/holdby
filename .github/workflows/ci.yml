@@ -23,6 +23,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: scripts/gitleaks.sh history
+      - run: scripts/check-changelog.sh
       - if: github.event_name == 'pull_request'
         run: scripts/check-commit-message.sh --range "$BASE..$HEAD"
         env:

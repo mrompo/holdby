@@ -26,7 +26,8 @@ Cuando la decisión costaría deshacerla, limita las siguientes o alguien pregun
 | Una persona la aprueba | Pasa a «aceptada» en ese mismo pull request. Si aún no está en el código, se anota en «Evolución» qué falta |
 | Se aprende algo o cambia una consecuencia, pero la decisión se mantiene | Se añade una línea con fecha en «Evolución» |
 | Se cumple lo que dice «Cuándo revisarla» | Se revisa. Si se mantiene, se anota en «Evolución» con el motivo |
-| La decisión cambia | ADR nuevo que explica qué ha cambiado. El viejo pasa a «sustituida por» y los dos se enlazan |
+| Cambia una parte, pero lo principal se mantiene | Se añade una línea con fecha en «Evolución» que dice qué parte ya no vale y por qué |
+| Cambia lo principal de la decisión | ADR nuevo que explica qué ha cambiado. El viejo pasa a «sustituida por» y los dos se enlazan |
 | Se propuso y no se hará | Estado «descartada», con el motivo en «Evolución» |
 
 El contexto, la decisión y las alternativas de un ADR aceptado no se reescriben: contarían una historia que no ocurrió. **Si el código contradice un ADR, uno de los dos está mal y se arregla en ese mismo cambio.**

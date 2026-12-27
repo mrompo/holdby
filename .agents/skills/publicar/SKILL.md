@@ -13,6 +13,7 @@ Un pull request está bien escrito si quien lo revisa sabe qué mirar, en qué o
 - [ ] La skill `revisar` no deja nada que bloquee.
 - [ ] El cambio de OpenSpec está archivado, si lo había.
 - [ ] El README y los ADR afectados dicen la verdad con este cambio puesto.
+- [ ] `CHANGELOG.md` cuenta el cambio ([cómo](../../../docs/flujo-de-trabajo.md#registro-de-cambios)). Con los commits creados, `scripts/check-changelog.sh` pasa.
 - [ ] La rama sale de `main` y trata de un solo asunto.
 
 Si algo falla, para y dilo. Si pasa de 400 líneas, sin contar documentación ni archivos generados, propón cómo dividirlo. Si no se divide, explica el motivo en «Cómo revisarlo».

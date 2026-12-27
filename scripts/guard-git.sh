@@ -1,6 +1,6 @@
 #!/bin/sh
 # Impide que un agente fusione, suba cambios a main o se salte los hooks. Claude Code lo ejecuta antes de cada orden (.claude/settings.json).
-# Es una ayuda contra despistes. La barrera real será proteger la rama en GitHub.
+# Es una ayuda contra despistes. La barrera real es la protección de la rama en GitHub.
 set -u
 export LC_ALL=C
 
