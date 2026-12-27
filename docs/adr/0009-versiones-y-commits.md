@@ -31,3 +31,7 @@ Hay que poder decir qué versión está publicada, qué trae y cómo volver atr�
 ## Cuándo revisarla
 
 Al cerrar el hito 6, para publicar la 1.0.0, o si trabaja en el proyecto más de una persona.
+
+## Evolución
+
+- **27 de diciembre de 2026.** Se fusiona con un commit de fusión en lugar de *rebase*. Los commits siguen llegando enteros, y además se ve qué entró en cada pull request y se puede deshacer de una vez. El resto de la decisión se mantiene.
