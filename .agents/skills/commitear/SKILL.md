@@ -53,7 +53,7 @@ No hay un número de líneas correcto. Una tarea normal suele acabar en uno a ci
 | --- | --- | --- |
 | `feat` | Quien usa la app puede hacer algo nuevo | 0.**1**.0 |
 | `fix`, `perf` | Algo que ya se publicó funciona mejor | 0.0.**1** |
-| `revert` | Se deshace un commit. El cuerpo dice `This reverts commit <commit>.`, como lo escribe `git revert` | 0.0.**1** |
+| `revert` | Se deshace un commit. El cuerpo dice `This reverts commit <commit>.`, como lo escribe `git revert`. Para un pull request entero, sigue [estos pasos](../../../docs/flujo-de-trabajo.md#ver-qué-ha-entrado-y-deshacerlo) | 0.0.**1** |
 | `refactor`, `docs`, `test`, `build`, `ci`, `chore` | Quien usa la app no nota nada | No cambia |
 | Cualquiera con `!` | Deja de funcionar algo que se usaba: un enlace, una variable, los datos | 0.**1**.0; desde la 1.0, **1**.0.0 |
 

@@ -29,8 +29,19 @@ Se decide al planificar, se escribe con el código y se justifica en el pull req
 
 - Una rama corta por asunto y un pull request que se pueda revisar de una vez: unas 400 líneas, sin documentación.
 - Las cuatro comprobaciones en verde y todos los hilos contestados.
-- Se fusiona con *rebase*: cada commit llega a `main` tal como se revisó, sin commits de fusión. Antes se unen los `fixup!`.
+- Se fusiona con un **commit de fusión**, el único método activado en GitHub. Los commits llegan a `main` tal como se revisaron y la fusión marca dónde entró cada cambio. Antes se unen los `fixup!`.
 - Fusiona una persona. [`guard-git.sh`](../scripts/guard-git.sh) para a Claude Code si intenta fusionar, subir cambios a `main` o saltarse los hooks. Evita despistes, no es una barrera: esa será proteger `main` en GitHub, que está pendiente.
+
+### Ver qué ha entrado y deshacerlo
+
+`git log --first-parent main` enseña una línea por pull request. Para retirar uno entero, en una rama nueva y con su pull request:
+
+```bash
+git revert -m 1 --no-commit <commit de fusión>
+git commit -m "revert: qué se retira" -m "This reverts commit <commit de fusión>."
+```
+
+El mensaje que propone Git no sirve: el hook lo rechaza y no publicaría versión. Deshacer la fusión no deshace las migraciones ya ejecutadas. Para volver a meter ese cambio más adelante, primero se deshace el `revert`: Git considera que la rama ya está fusionada.
 
 ## Claves
 
