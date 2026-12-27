@@ -14,7 +14,7 @@ HoldBy lo cuenta en lenguaje claro, sin pedir cuenta para verlo.
 
 ## Instalación
 
-Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/) con Compose.
+Necesitas [Git](https://git-scm.com/downloads) y [Docker](https://docs.docker.com/get-started/get-docker/) con Compose y Buildx, que Docker Desktop ya incluye. PHP y PostgreSQL van dentro de Docker.
 
 ```sh
 git clone https://github.com/mrompo/holdby.git
@@ -54,6 +54,17 @@ docker compose exec web composer format:check
 ```
 
 Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída.
+
+## Contribuir
+
+Activa una vez los controles que buscan claves y revisan los mensajes de cada commit, y comprueba tu equipo:
+
+```sh
+git config core.hooksPath .githooks
+scripts/check-environment.sh
+```
+
+Qué instalar y por qué está en [Entorno de desarrollo](docs/entorno.md). Cómo llega un cambio a `main`, en el [flujo de trabajo](docs/flujo-de-trabajo.md).
 
 ## Stack y arquitectura
 

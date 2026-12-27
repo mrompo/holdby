@@ -30,3 +30,61 @@ Diez hallazgos. Los tres que se podían provocar a mano se reprodujeron antes de
 | `artisan --opción key:generate` no queda exento | Rechazado | Reproducido, pero falla con un mensaje claro y nada en el proyecto lo escribe así |
 | Restricciones `CHECK` en la tabla `jobs` | Rechazado | La tabla es de Laravel. Las restricciones propias irán en las tablas de HoldBy |
 | Proteger `report()` en `/health` | Rechazado | Solo afecta si también falla el registro. La comprobación falla igual, que es lo que importa |
+
+## Arnés de desarrollo
+
+**Encargo:** normas por zona y una skill de revisión para trabajar con agentes. Ideas tomadas de [CodelyTV/agent-harness](https://github.com/CodelyTV/agent-harness).
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un `AGENTS.md` dentro de cada carpeta | Rechazado: las normas están en `docs/normas` | Back abarca varias carpetas, y crear `app/Domain` solo para guardarlo haría fallar el control de cobertura |
+| Escribir todas las normas como texto | Corregido: las que se pueden comprobar son pruebas | Un texto se puede ignorar; una prueba en rojo, no |
+| Pruebas de arquitectura con `expect([a, b])->not->toBeUsedIn()` | Corregido | Pasaban con el código roto: solo fallan si se usan todos los elementos a la vez. Se vio al incumplir cada norma a propósito |
+
+**Primera revisión con la skill:** diez hallazgos en el propio arnés. Seis normas se podían esquivar (por ejemplo, con `new DateTimeImmutable('today')` o con componentes de Livewire de un solo archivo) y tres rechazaban código correcto. Se corrigieron. Queda a la vista de quien revisa que una pantalla no cambie datos con Eloquent: aún no hay modelos con los que escribir la prueba.
+
+**Comprobado:** cada norma automática falla con los incumplimientos ensayados. Claude Code carga la de cada zona al leer uno de sus archivos.
+
+### Especificaciones
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Copiar las especificaciones de Notion a `docs` | Sustituido por OpenSpec (ADR 0008) | Habría dos versiones del mismo texto |
+| El flujo estándar de OpenSpec, con cuatro documentos por cambio | Reducido a dos | Demasiado que revisar para una sola persona |
+
+**Comprobado:** RNF-06 ha recorrido el flujo hasta archivarse. Una especificación mal escrita y un escenario sin prueba dan error.
+
+### Commits, versiones y claves
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Fusionar con *squash* | Cambiado a *rebase* (ADR 0009) | Se perderían los commits atómicos |
+| semantic-release con sus complementos por defecto | Se retira el de npm | No se usa y traía 18 vulnerabilidades |
+| gitleaks leyendo el repositorio desde el contenedor | Corregido: recibe las líneas por la entrada estándar | En un ensayo revisó 0 bytes y dejó pasar una clave |
+| Reglas de gitleaks por defecto | Se añade una para `APP_KEY` | No reconocía la clave de Laravel |
+
+**Segunda revisión con la skill:** trece hallazgos, todos ciertos. Los más graves eran controles que daban el visto bueno sin mirar: gitleaks ignora los binarios, así que una clave en UTF-16 o un `.p12` con otro nombre entraban, y `check-commits.sh` terminaba bien si la rama no existía. Se vio fallar cada caso antes de corregirlo.
+
+**Comprobado:** 74 ensayos con claves inventadas y mensajes incorrectos, y la secuencia de versiones de la 0.0.0 a la 1.0.0 en un repositorio de usar y tirar.
+
+### Documentación viva y entorno
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| «Una decisión aceptada no se reescribe» como única regla | Ampliado: cada ADR dice cuándo revisarlo y anota su evolución | Una decisión que nadie vuelve a mirar acaba siendo falsa |
+| «Solo necesitas Docker» en el README | Corregido | También hacen falta Git, Buildx y activar los hooks |
+| Recordar en un texto que se actualice el README | Una prueba compara las variables y las versiones | Lo que se puede comprobar no depende de acordarse |
+
+**Comprobado:** 15 incoherencias provocadas entre documentos y código; las pruebas las detectan todas.
+
+### Revisión de CodeRabbit del arnés
+
+Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince hallazgos y dos observaciones. Los fallos que se podían provocar se vieron fallar antes.
+
+| Hallazgo | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Varias normas de front y del reloj se podían esquivar, por ejemplo con `border: 1px solid red` | Corregido | Reproducido |
+| Una clave en `composer.lock` o en un `.env.example` ilegible pasaba el hook | Corregido | Se excluían sin motivo: los archivos reales no dan falsas alarmas |
+| `git switch main && git push` esquivaba el bloqueo | Corregido | Reproducido |
+| Admitir mensajes de una sola letra, como `fix: x` | Rechazado | Un mensaje así no explica nada |
+| La publicación no comprueba quién autorizó el cambio | Rechazado | Lo garantizará proteger `main`, que ya está previsto |

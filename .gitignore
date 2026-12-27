@@ -13,7 +13,7 @@
 /.vscode
 /.zed
 /auth.json
-/node_modules
+node_modules
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
@@ -26,3 +26,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /storage/coverage.xml
+/.claude/settings.local.json

@@ -13,6 +13,22 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  commits:
+    name: Claves y mensajes de commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: scripts/gitleaks.sh history
+      - if: github.event_name == 'pull_request'
+        run: scripts/check-commit-message.sh --range "$BASE..$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
   calidad:
     name: Formato, análisis y dependencias
     runs-on: ubuntu-24.04
@@ -33,6 +49,7 @@ jobs:
       - run: docker compose run --rm --no-deps preparar composer format:check
       - run: docker compose run --rm --no-deps preparar composer analyse
       - run: docker compose run --rm --no-deps preparar composer audit
+      - run: scripts/openspec.sh validate --all --strict
 
   pruebas:
     name: Pruebas y cobertura
@@ -73,3 +90,27 @@ jobs:
           cache-from: type=gha,scope=prod
           cache-to: type=gha,scope=prod,mode=max
       - run: scripts/test-image.sh holdby:prueba "$GITHUB_SHA"
+
+  version:
+    name: Publicar versión
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [commits, calidad, pruebas, imagen]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Comprobar que hay una versión de partida
+        # Sin ella, semantic-release empezaría en la 1.0.0.
+        run: git rev-parse --verify --quiet refs/tags/v0.0.0 || { echo 'Falta la etiqueta v0.0.0'; exit 1; }
+      - run: npm ci --prefix .github/release --ignore-scripts --no-fund
+      - run: .github/release/node_modules/.bin/semantic-release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

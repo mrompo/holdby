@@ -1,0 +1,6 @@
+#!/bin/sh
+# Impide que entren claves en un commit.
+scripts/gitleaks.sh staged && exit 0
+
+echo 'Commit cancelado: hay una posible clave o no se ha podido buscar (¿está Docker en marcha?).' >&2
+exit 1

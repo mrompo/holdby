@@ -1,0 +1,5 @@
+{
+    "name": "@semantic-release/npm",
+    "version": "14.0.0",
+    "description": "Vacío a propósito: HoldBy no publica en npm y el original arrastra npm entero (ADR 0009)."
+}

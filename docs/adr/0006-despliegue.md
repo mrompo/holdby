@@ -1,6 +1,6 @@
 # 0006. Dónde y cómo se despliega
 
-**Estado:** la imagen está aceptada; el proveedor, propuesto. El despliegue se aplaza hasta que haya algo funcional (26 de diciembre de 2026)
+**Estado:** propuesta
 
 ## Contexto
 
@@ -38,3 +38,11 @@ Con el consumo medido, HoldBy debería caber en los 5 $ de Railway. Es una estim
 - Los precios hay que volver a mirarlos antes de elegir.
 - La misma imagen se puede llevar a otro proveedor.
 - Con el proveedor hay que decidir en qué proxies confiar. Sin eso, la app no sabrá que va por HTTPS ni la IP real de cada visita.
+
+## Cuándo revisarla
+
+Al terminar el primer flujo que se pueda enseñar: entonces se elige proveedor.
+
+## Evolución
+
+- **26 de diciembre de 2026.** La imagen única ya se usa en la integración continua. El despliegue se aplaza hasta que haya algo funcional, así que el proveedor sigue propuesto.

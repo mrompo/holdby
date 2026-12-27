@@ -1,6 +1,6 @@
 # 0004. Los correos salen de una cola en la base de datos
 
-**Estado:** propuesta. La cola ya funciona; los correos llegan en el hito 3
+**Estado:** propuesta
 
 ## Contexto
 
@@ -19,3 +19,11 @@ La cola de Laravel sobre PostgreSQL. El trabajo se guarda en la misma transacci�
 
 - Hay que mantener un proceso para la cola. `/health` comprueba que ha trabajado en los últimos tres minutos: una caída más reciente todavía no se ve.
 - La clave única reduce los duplicados, pero no los elimina: si el proceso cae justo después de enviar, el correo puede repetirse.
+
+## Cuándo revisarla
+
+Al enviar el primer correo real, en el hito 3, o si los avisos esperan en la cola más de lo aceptable.
+
+## Evolución
+
+- **26 de diciembre de 2026.** La cola ya funciona. Se aprobará en el hito 3, al ver salir los primeros correos: queda por elegir cómo se envían.
