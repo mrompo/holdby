@@ -35,3 +35,4 @@ Si una regla de negocio necesita el framework para funcionar, o si otra aplicaci
 ## Evolución
 
 - **27 de diciembre de 2026.** `Infrastructure` y `Http` ya existen. `Domain` y `Application` llegan con el primer requisito del hito 2.
+- **27 de diciembre de 2026.** Las transiciones pasan de 19 a 22, por las respuestas fuera de plazo. Los permisos los gestiona una librería ([ADR 0010](0010-roles-y-permisos.md)) y se propone otra para guardar los estados sin sacar las reglas del dominio ([ADR 0011](0011-maquina-de-estados.md)).
