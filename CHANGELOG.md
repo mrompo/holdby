@@ -11,6 +11,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 ### Cambiado
 
 - Los pull requests entran en `main` con un commit de fusión, para ver qué trajo cada uno y poder deshacerlo entero.
+- `main` está protegida: solo se entra con un pull request y las comprobaciones en verde.
 
 ## [0.1.0] - 2026-12-27
 

@@ -31,7 +31,8 @@ Se decide al planificar, se escribe con el código y se justifica en el pull req
 - Una rama corta por asunto y un pull request que se pueda revisar de una vez: unas 400 líneas, sin documentación.
 - Las cuatro comprobaciones en verde y todos los hilos contestados.
 - Se fusiona con un **commit de fusión**, el único método activado en GitHub. Los commits llegan a `main` tal como se revisaron y la fusión marca dónde entró cada cambio. Antes se unen los `fixup!`.
-- Fusiona una persona. [`guard-git.sh`](../scripts/guard-git.sh) para a Claude Code si intenta fusionar, subir cambios a `main` o saltarse los hooks. Evita despistes, no es una barrera: esa será proteger `main` en GitHub, que está pendiente.
+- Fusiona una persona. [`guard-git.sh`](../scripts/guard-git.sh) para a Claude Code si intenta fusionar, subir cambios a `main` o saltarse los hooks. Evita despistes, no es una barrera.
+- La barrera es la protección de `main` en GitHub: solo se entra con un pull request y las cuatro comprobaciones en verde, y la rama no se puede reescribir ni borrar. No pide aprobaciones, porque nadie puede aprobar su propio pull request.
 
 ### Ver qué ha entrado y deshacerlo
 
