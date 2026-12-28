@@ -15,6 +15,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 - **«Por aprobar» va arriba en la página de inicio** de quien puede aprobar, porque lo que está por aprobar no sale en el tablero y el primer correo se puede perder.
 - **El correo no lleva el contexto,** porque puede reenviarse y acabar fuera de la organización.
 - **La petición dice a quién acudir sin nombrar a nadie,** como la entrada: quien responde puede no estar en ningún proyecto y no ve quién administra.
+- **La dirección del enlace existe ya en este cambio,** en lugar de llevar a una página que no existe: pide entrar con la cuenta (CA-84) y solo dice que todavía no se puede responder desde HoldBy. No enseña ningún dato del bloqueo. `responder-bloqueos` la sustituye. Condición: no se despliega con personas reales antes de `responder-bloqueos`.
 - **El enlace no da acceso por sí solo.** Por eso el líder lo puede copiar y mandar por otra vía.
 - **El permiso depende del rol en ese momento,** no de quién era líder al crearlo: así un cambio de líder no deja nada sin dueño.
 - **Al aprobar, devolver y descartar se comprueba la versión que se ha leído,** como al corregir. Al aprobar entra también el nombre de la feature, porque se publicará.
@@ -27,7 +28,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 
 ## Fuera de este cambio
 
-- Responder, y la página que abre el enlace del correo: cambio `responder-bloqueos`.
+- Responder, y la petición que sustituye al aviso provisional: cambio `responder-bloqueos`.
 - El tablero de la organización: cambio `tablero-publico`.
 - Contar días laborables, el máximo de días y vencer: va con los plazos.
 - Recordar al líder lo que sigue por aprobar: cambio `plazos`, que trae los días laborables y los recordatorios.
@@ -48,6 +49,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 
 - [ ] Elegir el proveedor de correo y anotarlo en el ADR 0004
 - [ ] Escribir las pruebas de los correos de RF-06, RF-07 y RF-09, y verlas fallar
+- [ ] Crear la dirección de la petición, que pide entrar y solo dice que todavía no se puede responder desde HoldBy, con su prueba
 - [ ] Guardar cada correo en la misma transacción, con su clave única y sus reintentos
 - [ ] Comprobar al enviar que el correo sigue teniendo sentido y que la cuenta no está desactivada
 - [ ] Enseñar al líder el correo que no ha salido, con enviar otra vez y copiar el enlace
