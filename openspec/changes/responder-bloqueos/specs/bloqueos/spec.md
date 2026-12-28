@@ -149,6 +149,114 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 
 ## MODIFIED Requirements
 
+### Requirement: RF-06: Aprobar un bloqueo
+La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar» eligiendo un área, una persona de esa área, un resumen para toda la organización y una fecha límite. Al aprobarlo queda «Esperando», empieza el plazo y sale un correo a la persona elegida. Uno «Con objeción» por «Falta información» se puede aprobar otra vez sin cambiar su texto, con una nota que diga qué se aclaró.
+
+#### Scenario: CA-02: aprobar un bloqueo completo
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** el líder o su suplente lo aprueba con área, persona, resumen y fecha
+- **THEN** queda «Esperando» a esa persona hasta esa fecha, y sale un solo correo, dirigido a ella
+
+#### Scenario: CA-01: sin persona elegida no se aprueba
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se intenta aprobar sin área, sin persona, sin resumen o sin fecha
+- **THEN** se rechaza, el error aparece junto a cada campo que falta, se conserva lo escrito y no sale ningún correo
+
+#### Scenario: CA-80: lo sugerido aparece relleno y se puede cambiar
+- **GIVEN** un bloqueo con un área y una fecha sugeridas
+- **WHEN** el líder abre el formulario de aprobar
+- **THEN** las ve ya puestas, marcadas como sugerencia, y puede cambiarlas; una fecha sugerida que ya ha pasado no se rellena
+
+#### Scenario: RF-06: el resumen empieza con lo que está parado
+- **GIVEN** un bloqueo que nunca se ha aprobado
+- **WHEN** el líder abre el formulario de aprobar
+- **THEN** el resumen ya tiene lo que se escribió en qué está parado, y puede cambiarlo
+
+#### Scenario: CA-81: no se elige a quien no ha activado su cuenta
+- **GIVEN** un área con una persona activada y otra sin activar
+- **WHEN** el líder elige a quién preguntar
+- **THEN** ve a las dos, pero la segunda sale como «Sin activar», no se puede elegir y se lee que, para elegirla, pida a quien administra la organización que le dé un enlace, sin nombrar a nadie
+
+#### Scenario: RF-06: la persona tiene que ser del área elegida
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se envía directamente al servidor una persona que no es de esa área, que no ha activado su cuenta o que es de otra organización
+- **THEN** se rechaza, sigue «Por aprobar» y no sale ningún correo
+
+#### Scenario: RF-06: la fecha límite es posterior a hoy
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se intenta aprobar con la fecha de hoy o una anterior
+- **THEN** se rechaza, el error aparece junto a la fecha y sigue «Por aprobar»
+
+#### Scenario: T2: lo que crea el líder con todos los datos no necesita aprobación
+- **GIVEN** el líder o su suplente, que crea un bloqueo
+- **WHEN** lo envía con área, persona, resumen y fecha
+- **THEN** queda «Esperando» y sale el correo a la persona elegida; si deja esos datos sin rellenar, queda «Por aprobar»
+
+#### Scenario: CA-03: un miembro no puede aprobar
+- **GIVEN** un miembro que no es líder ni suplente, y una persona de otra organización
+- **WHEN** cada uno intenta aprobar directamente en el servidor
+- **THEN** el primero recibe un 403, la segunda un 404 y nada cambia
+
+#### Scenario: CA-22: dos aprobaciones a la vez
+- **GIVEN** un bloqueo «Por aprobar» abierto por el líder y su suplente
+- **WHEN** los dos lo aprueban al mismo tiempo
+- **THEN** solo vale una aprobación y sale un solo correo; la otra persona recibe un 409 y ve que ya está aprobado
+
+#### Scenario: CA-82: no se aprueba un texto que ha cambiado
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
+- **WHEN** quien lo creó lo corrige y después el líder lo aprueba sin haber visto el cambio
+- **THEN** recibe un 409, ve qué ha cambiado, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
+
+#### Scenario: RF-06: no se aprueba si la feature ha cambiado de nombre
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
+- **WHEN** alguien cambia el nombre de su feature y después el líder lo aprueba sin haberlo visto
+- **THEN** recibe un 409, ve el nombre nuevo, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
+
+#### Scenario: T3: solo se aprueba lo que está por aprobar
+- **GIVEN** un bloqueo en cualquier otro estado, salvo «Con objeción» por «Falta información»
+- **WHEN** se intenta aprobar
+- **THEN** se rechaza y nada cambia
+
+#### Scenario: CA-15: aprobar con el correo caído
+- **GIVEN** el servicio de correo caído
+- **WHEN** el líder aprueba
+- **THEN** el bloqueo queda «Esperando» con su fecha y el correo se reintenta solo
+
+#### Scenario: CA-83: si el correo no sale, el líder lo ve y puede actuar
+- **GIVEN** un bloqueo «Esperando» cuyo correo ha fallado en todos los intentos
+- **WHEN** el líder o su suplente lo abre
+- **THEN** ve que el correo no ha salido y que el plazo sigue, y puede enviarlo otra vez o copiar el enlace
+
+#### Scenario: CA-84: el correo no cuenta el contexto
+- **GIVEN** un bloqueo aprobado
+- **WHEN** la persona elegida recibe el correo
+- **THEN** ve el proyecto, el resumen, la fecha límite y un enlace para responder que pide entrar con su cuenta, y nada más del bloqueo; lee además que, si no puede entrar, pida un enlace nuevo a quien administra su organización, sin nombrar a nadie
+
+#### Scenario: RF-06: si solo faltaba información, se aprueba el mismo texto
+- **GIVEN** un bloqueo «Con objeción» por «Falta información»
+- **WHEN** el líder o su suplente escribe qué se aclaró y lo aprueba sin cambiar su texto, con área, persona, resumen y una fecha límite
+- **THEN** queda «Esperando» a esa persona hasta esa fecha, ella recibe la petición y el historial guarda la nota, quién la escribió y cuándo
+
+#### Scenario: RF-06: sin nota no se aprueba otra vez el mismo texto
+- **GIVEN** un bloqueo «Con objeción» por «Falta información»
+- **WHEN** el líder lo aprueba con la nota vacía o solo con espacios
+- **THEN** se rechaza, el error aparece junto a la nota, sigue «Con objeción» y no sale ningún correo
+
+#### Scenario: RF-06: la fecha tiene que valer al aprobar otra vez
+- **GIVEN** un bloqueo «Con objeción» por «Falta información», cuya fecha anterior ya ha pasado
+- **WHEN** el líder abre el formulario e intenta aprobarlo sin fecha, con la de hoy o con una anterior
+- **THEN** la fecha aparece vacía, se rechaza y el bloqueo sigue «Con objeción»
+
+#### Scenario: RF-06: con «No estoy de acuerdo» hay que corregir el texto
+- **GIVEN** un bloqueo «Con objeción» por «No estoy de acuerdo»
+- **WHEN** el líder intenta aprobarlo sin corregirlo, también directamente en el servidor
+- **THEN** se rechaza y sigue «Con objeción»
+
+#### Scenario: RF-06: la nota la ve quien ve el historial
+- **GIVEN** un bloqueo aprobado otra vez con su nota
+- **WHEN** lo abren el equipo del proyecto, la persona elegida sin rol en él y un visitante del tablero
+- **THEN** la nota la ve el equipo en el historial; no sale en la petición, en el correo ni en el tablero
+
 ### Requirement: RF-08: Corregir un bloqueo
 La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrijan mientras está «Por aprobar», «Devuelto» o «Con objeción». Al corregirlo queda «Por aprobar» y consta qué ha cambiado.
 

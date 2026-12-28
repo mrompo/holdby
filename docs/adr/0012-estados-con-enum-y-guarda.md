@@ -35,3 +35,4 @@ Si hace falta cambiar estados en bloque con una consulta, o si otra aplicación 
 
 - **27 de diciembre de 2026.** Decidida antes de programarla. El `enum` llega con la primera especificación del hito 2. La guarda, el `CHECK` y la prueba que cierra los otros dos caminos llegan con la tabla de bloqueos, en el hito 3.
 - **28 de diciembre de 2026.** El acceso se adelantó a los bloqueos, así que el `enum` llega con ellos, en el hito 3, junto a la guarda. Nace con los nueve estados del MVP. «Con plan B» se añade con las mejoras.
+- **28 de diciembre de 2026.** Las especificaciones añaden una transición, de «Con objeción» a «Esperando», para cuando solo faltaba información. La decisión no cambia.
