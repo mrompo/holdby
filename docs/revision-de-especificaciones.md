@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 8 aprobados. El siguiente es el 9, Plazos.
+Bloques 1 a 9 aprobados. El siguiente es el 10, Demo.
 
 ## Cómo se revisa un bloque
 
@@ -28,7 +28,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-- **Bloque 9:** si al cambiar de persona cuenta como que nadie lo ha visto todavía; y corregir o decir «no me corresponde» en un bloqueo «Sin resolver»; y cómo se ve en el tablero.
+- **Bloque 11:** todos los estados tienen salida, ahora que están escritos los nueve.
 
 ## Primera parte: el MVP
 
@@ -42,11 +42,11 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RF-32, RF-39, RNF-10 | Aprobada |
 | **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-08, RF-10, RF-11, RF-25, RF-40 | Aprobada |
 | **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03, RNF-08 | Aprobada |
-| **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-14, RF-15, RF-26 | Sin escribir |
+| **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42, RF-43 | Aprobada |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RNF-07, RNF-11, RNF-12 | Sin escribir |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
 
-Del bloque 9 hay un borrador aparcado con el recorrido de una decisión.
+Del bloque 14 hay un borrador aparcado con el paso al suplente.
 
 ## Segunda parte: las mejoras
 
@@ -56,7 +56,7 @@ Se revisa al acabar la primera, con lo aprendido.
 | --- | --- | --- | --- |
 | **12. Plan B** | Entregas, aceptar el plan B y lo provisional | RF-12, RF-13, RF-16 | Sin escribir |
 | **13. Cerrar features** | Cerrar, reabrir e histórico | RF-22, RF-23, RF-24 | Sin escribir |
-| **14. Retrasos** | Respuestas tardías, paso al suplente, cambio de fecha y resumen | RF-19, RF-27, RF-28 | Sin escribir |
+| **14. Retrasos** | Paso al suplente, cambio de fecha y resumen | RF-19, RF-28, RF-31 | Sin escribir |
 | **15. Configuración** | Archivar, roles propios y miembros que añade el líder | RF-01, RF-29, RF-30 | Sin escribir |
 | **16. Repaso final** | Todo junto | Los anteriores | Al final |
 
@@ -140,3 +140,11 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | Tras una objeción o un «no me corresponde», el bloqueo sigue en el tablero «En revisión» | 28 de diciembre de 2026 |
 | Lo que cada persona tiene por responder se ve al entrar, arriba | 28 de diciembre de 2026 |
 | El administrador cambia o apaga el enlace del tablero | 28 de diciembre de 2026 |
+
+### 9. Plazos, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Tras vencer, el líder da otra fecha, con la misma persona o con otra | 28 de diciembre de 2026 |
+| La respuesta tardía entra en el MVP: se puede enviar, pero alguien del equipo tiene que aceptarla | 28 de diciembre de 2026 |
+| Un solo recordatorio, el día laborable antes | 28 de diciembre de 2026 |

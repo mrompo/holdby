@@ -1,0 +1,222 @@
+## ADDED Requirements
+
+### Requirement: RF-14: Vencer el plazo
+La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el día de su fecha límite, en la hora de Madrid, sin respuesta. La fecha límite es un día de lunes a viernes, entre 1 y 60 días laborables después de hoy. Los festivos cuentan como laborables.
+
+#### Scenario: CA-17: el fin de semana no cuenta
+- **GIVEN** un bloqueo aprobado un viernes con fecha límite el lunes
+- **WHEN** pasan el sábado, el domingo y el lunes hasta las 23:59
+- **THEN** sigue «Esperando», y el martes a las 00:00 ya no se puede responder a tiempo
+
+#### Scenario: CA-114: al vencer se avisa a quien le afecta
+- **GIVEN** un bloqueo «Esperando»
+- **WHEN** vence
+- **THEN** queda «Sin resolver», y quien lo creó, el líder, su suplente y la persona elegida reciben un correo cada uno, solo uno aunque alguien tenga dos papeles
+
+#### Scenario: CA-05: el equipo sabe si llegó a verlo
+- **GIVEN** dos bloqueos vencidos, uno que la persona elegida abrió antes de vencer y otro que no
+- **WHEN** el líder los abre
+- **THEN** en uno ve cuándo se abrió y en el otro que no se llegó a ver; los dos están «Sin resolver» y ninguno ha pasado solo a otra persona
+
+#### Scenario: CA-115: al cambiar de persona, la nueva aún no lo ha visto
+- **GIVEN** un bloqueo que la persona elegida ha abierto
+- **WHEN** el líder elige a otra
+- **THEN** consta como no visto hasta que lo abra la nueva
+
+#### Scenario: CA-16: vencer dos veces da lo mismo
+- **GIVEN** un bloqueo que acaba de vencer
+- **WHEN** la app repite la comprobación de los plazos
+- **THEN** nada cambia y no sale otro correo
+
+#### Scenario: CA-116: si la app ha estado parada, vence al volver
+- **GIVEN** un bloqueo cuya fecha pasó mientras la app no funcionaba
+- **WHEN** vuelve a funcionar
+- **THEN** queda «Sin resolver» y consta la fecha en que venció, no la de la vuelta
+
+#### Scenario: RF-14: no se elige un fin de semana ni una fecha demasiado lejana
+- **GIVEN** alguien que sugiere, aprueba o cambia una fecha
+- **WHEN** elige un sábado, un domingo o un día a más de 60 días laborables
+- **THEN** se rechaza, el error lo explica junto a la fecha y nada cambia
+
+### Requirement: RF-15: Nada se aprueba por silencio
+La app SHALL exigir siempre una acción de una persona para aprobar o resolver un bloqueo.
+
+#### Scenario: CA-04: una decisión vista que vence queda sin resolver
+- **GIVEN** un bloqueo «Esperando» con una opción recomendada, que la persona ha visto
+- **WHEN** vence sin respuesta
+- **THEN** queda «Sin resolver», nunca «Resuelto», y no consta ninguna opción elegida
+
+### Requirement: RF-43: Recordar que se acaba el plazo
+La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Madrid del día laborable anterior a la fecha límite.
+
+#### Scenario: CA-117: se recuerda el día laborable antes
+- **GIVEN** un bloqueo aprobado un miércoles, con fecha límite el lunes siguiente
+- **WHEN** llega el viernes a las 9:00 y sigue «Esperando»
+- **THEN** la persona elegida recibe un correo con el resumen, la fecha y el enlace, y no recibe ningún otro recordatorio
+
+#### Scenario: CA-118: no se recuerda lo que acaba de llegar o ya no espera
+- **GIVEN** un bloqueo aprobado hoy con fecha límite el siguiente día laborable, y otro ya respondido, con objeción o cancelado
+- **WHEN** llega la hora del recordatorio
+- **THEN** no sale ninguno
+
+#### Scenario: RF-43: al cambiar la fecha se recuerda la nueva
+- **GIVEN** un bloqueo «Esperando» del que ya se envió el recordatorio
+- **WHEN** el líder pone una fecha posterior, a más de un día laborable
+- **THEN** sale otro recordatorio el día laborable anterior a la fecha nueva
+
+### Requirement: RF-26: Marcar fuera de plazo
+La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días laborables que lleva, contados desde el siguiente a la fecha límite. La marca se cierra al resolverlo, cancelarlo o empezar un plazo nuevo, y el historial guarda cuántos días duró.
+
+#### Scenario: CA-119: se ven los días que lleva
+- **GIVEN** un bloqueo que venció un viernes
+- **WHEN** el equipo abre el panel el miércoles siguiente
+- **THEN** está entre los primeros, «Sin resolver» y «Fuera de plazo», con tres días laborables
+
+#### Scenario: CA-120: el tablero lo enseña con el área, sin la persona
+- **GIVEN** un bloqueo «Fuera de plazo»
+- **WHEN** alguien abre el tablero sin cuenta
+- **THEN** lo ve antes que los que esperan, con el área y los días que lleva, y sin decir quién tenía que responder ni si lo vio
+
+#### Scenario: RF-26: la marca queda en el historial
+- **GIVEN** un bloqueo que lleva dos días «Fuera de plazo»
+- **WHEN** se resuelve, se cancela o el líder le da otra fecha
+- **THEN** deja de estar marcado, y el historial dice que estuvo dos días fuera de plazo
+
+### Requirement: RF-42: Dar otra fecha
+La app SHALL dejar que el líder o su suplente den una fecha nueva a un bloqueo «Sin resolver», con la misma persona o con otra. Vuelve a «Esperando» sin aprobarlo de nuevo, porque su texto no cambia.
+
+#### Scenario: CA-121: con otra fecha vuelve a esperar
+- **GIVEN** un bloqueo «Sin resolver»
+- **WHEN** el líder elige una fecha nueva, y si quiere otra persona
+- **THEN** queda «Esperando», empieza el plazo nuevo y la persona elegida recibe un correo; si ha cambiado, la anterior recibe otro que le dice que ya no tiene que hacer nada
+
+#### Scenario: RF-42: se comprueba lo mismo que al aprobar
+- **GIVEN** un bloqueo «Sin resolver»
+- **WHEN** lo intenta un miembro, o se elige una fecha que no vale, una persona sin activar o una que no es del área
+- **THEN** se rechaza, sigue «Sin resolver» y no sale ningún correo
+
+#### Scenario: RF-42: solo se da otra fecha a lo que está sin resolver
+- **GIVEN** un bloqueo en cualquier otro estado, salvo «Esperando», que tiene su propia forma de cambiarla
+- **WHEN** se intenta dar otra fecha
+- **THEN** se rechaza y nada cambia
+
+### Requirement: RF-27: Responder fuera de plazo
+La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». Su respuesta no se aplica sola: queda «Por revisar» hasta que la acepte o la rechace quien creó el bloqueo, el líder o su suplente.
+
+#### Scenario: CA-25: elegir fuera de plazo
+- **GIVEN** un bloqueo «Sin resolver»
+- **WHEN** la persona elegida lo abre y responde
+- **THEN** antes de enviar ve que está fuera de plazo y que alguien del equipo tiene que aceptarla; queda «Por revisar», nunca «Resuelto», y quien lo creó, el líder y su suplente reciben un correo
+
+#### Scenario: CA-26: aceptar una respuesta tardía
+- **GIVEN** un bloqueo «Por revisar»
+- **WHEN** se acepta la respuesta
+- **THEN** queda «Resuelto» con esa respuesta, constan los días fuera de plazo y la persona que respondió recibe un correo
+
+#### Scenario: CA-27: no aceptar una respuesta tardía
+- **GIVEN** un bloqueo «Por revisar»
+- **WHEN** se rechaza la respuesta con un motivo
+- **THEN** vuelve a «Sin resolver», sigue «Fuera de plazo», la respuesta y el motivo quedan en el historial y la persona que respondió recibe el motivo por correo
+
+#### Scenario: RF-27: sin motivo no se rechaza
+- **GIVEN** un bloqueo «Por revisar»
+- **WHEN** se rechaza con el motivo vacío o solo con espacios
+- **THEN** no se guarda y sigue «Por revisar»
+
+#### Scenario: CA-122: nadie acepta su propia respuesta
+- **GIVEN** un líder al que se eligió para responder y que lo hizo fuera de plazo
+- **WHEN** intenta aceptar o rechazar su respuesta
+- **THEN** recibe un 403 y sigue «Por revisar»; pueden hacerlo quien creó el bloqueo, si es otra persona, o su suplente
+
+#### Scenario: RF-27: otro miembro no la revisa
+- **GIVEN** un miembro que no creó el bloqueo
+- **WHEN** intenta aceptar o rechazar la respuesta directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
+
+#### Scenario: RF-27: dos personas la revisan a la vez
+- **GIVEN** un bloqueo «Por revisar» abierto por el líder y por quien lo creó
+- **WHEN** uno acepta y el otro rechaza al mismo tiempo
+- **THEN** solo vale lo primero, y la otra persona recibe un 409 y ve qué ha pasado
+
+#### Scenario: CA-123: responder justo después de la hora cuenta como tarde
+- **GIVEN** un bloqueo cuyo plazo terminó hace un minuto y que aún no se ha marcado
+- **WHEN** la persona envía la respuesta que tenía abierta
+- **THEN** no queda «Resuelto»: conserva lo escrito, se le explica que ha vencido y puede enviarla para que la revisen
+
+#### Scenario: CA-124: oponerse tarde no necesita revisión
+- **GIVEN** un bloqueo «Sin resolver»
+- **WHEN** la persona elegida se opone con su razón y su motivo
+- **THEN** queda «Con objeción», igual que dentro de plazo
+
+#### Scenario: CA-125: lo vencido sigue en «Por responder»
+- **GIVEN** una persona con un bloqueo «Sin resolver» y otro «Esperando»
+- **WHEN** entra
+- **THEN** ve los dos, primero el vencido, marcado «Fuera de plazo»; al responderlo desaparece, y vuelve si se rechaza su respuesta
+
+#### Scenario: RF-27: mientras se revisa, el tablero no cambia
+- **GIVEN** un bloqueo «Por revisar»
+- **WHEN** alguien abre el tablero sin cuenta
+- **THEN** lo sigue viendo «Sin resolver» y «Fuera de plazo»
+
+#### Scenario: T18: lo que está por revisar se puede cancelar
+- **GIVEN** un bloqueo «Por revisar»
+- **WHEN** el líder lo cancela con un motivo
+- **THEN** queda «Cancelado», y la persona que respondió y quien lo creó reciben un correo
+
+## MODIFIED Requirements
+
+### Requirement: RF-08: Corregir un bloqueo
+La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrijan mientras está «Por aprobar», «Devuelto», «Con objeción» o «Sin resolver». Al corregirlo queda «Por aprobar» y consta qué ha cambiado.
+
+#### Scenario: CA-78: se corrige mientras está por aprobar
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** quien lo creó, el líder o su suplente cambia un texto
+- **THEN** sigue «Por aprobar» con el texto nuevo, y el equipo ve quién lo cambió, cuándo y qué ponía antes
+
+#### Scenario: CA-11: al corregir uno devuelto vuelve a por aprobar
+- **GIVEN** un bloqueo «Devuelto»
+- **WHEN** quien lo creó lo corrige y lo reenvía
+- **THEN** queda «Por aprobar», y el líder ve el texto nuevo y qué ha cambiado
+
+#### Scenario: RF-08: otro miembro no puede corregirlo
+- **GIVEN** un bloqueo «Por aprobar» creado por otra persona
+- **WHEN** un miembro que no es líder ni suplente intenta cambiarlo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
+
+#### Scenario: CA-79: no se corrige sobre un texto que ya no es el último
+- **GIVEN** un bloqueo «Por aprobar» abierto por dos personas
+- **WHEN** una lo cambia o lo aprueba, y después la otra envía su corrección
+- **THEN** la segunda recibe un 409 que explica qué ha pasado, conserva lo que había escrito y el bloqueo no cambia
+
+#### Scenario: T6: no se corrige en los demás estados
+- **GIVEN** un bloqueo «Esperando», «Por revisar», «Resuelto», «Descartado» o «Cancelado»
+- **WHEN** se intenta corregir
+- **THEN** se rechaza y nada cambia
+
+#### Scenario: CA-100: tras una objeción se corrige y se aprueba otra vez
+- **GIVEN** un bloqueo «Con objeción»
+- **WHEN** quien lo creó, el líder o su suplente lo corrige y lo reenvía
+- **THEN** queda «Por aprobar», el líder y su suplente reciben un correo, y al aprobarlo encuentran puestos el resumen, el área y la persona, pero no la fecha
+
+#### Scenario: CA-126: corregir uno vencido obliga a aprobarlo otra vez
+- **GIVEN** un bloqueo «Sin resolver»
+- **WHEN** quien lo creó, el líder o su suplente cambia el texto
+- **THEN** queda «Por aprobar» y sigue «Fuera de plazo» hasta que se apruebe con una fecha nueva; la persona elegida recibe un correo que le dice que ya no tiene que responder
+
+### Requirement: RF-25: No me corresponde
+La app SHALL dejar que la persona elegida diga que un bloqueo «Esperando» o «Sin resolver» no le corresponde. Vuelve a «Por aprobar» para que el líder elija a otra. Explicar a quién le corresponde es opcional.
+
+#### Scenario: CA-19: si no le corresponde vuelve a por aprobar
+- **GIVEN** un bloqueo «Esperando» a Marta, o «Sin resolver» tras vencer su plazo
+- **WHEN** Marta dice que no le corresponde, con una explicación o sin ella
+- **THEN** queda «Por aprobar», sin persona ni plazo; el líder y su suplente reciben un correo, el equipo ve la explicación si la hay, y Marta ya no puede verlo ni responder
+
+#### Scenario: CA-98: al elegir a otra no se escribe todo de nuevo
+- **GIVEN** un bloqueo que ha vuelto a «Por aprobar» porque a Marta no le correspondía
+- **WHEN** el líder abre el formulario de aprobar
+- **THEN** el resumen y el área ya están puestos, la persona y la fecha están vacías, y junto a Marta se ve que dijo que no le corresponde
+
+#### Scenario: T19: no se rechaza el encargo en los demás estados
+- **GIVEN** un bloqueo que no está «Esperando» ni «Sin resolver»
+- **WHEN** se intenta decir que no le corresponde
+- **THEN** se rechaza y nada cambia
