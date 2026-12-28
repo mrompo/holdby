@@ -53,6 +53,7 @@ De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 - [ ] Rellenar el formulario de aprobar con lo que ya se había elegido
 - [ ] Dejar aprobar otra vez el mismo texto cuando falta información, con su nota en el historial
 - [ ] Avisar al líder y a su suplente cuando la persona deja el área o se desactiva su cuenta
+- [ ] Señalar en el bloqueo que hay que elegir a otra persona
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

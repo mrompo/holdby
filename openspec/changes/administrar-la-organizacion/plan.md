@@ -39,7 +39,7 @@
 - [ ] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
 - [ ] Crear la lista de organizaciones, su formulario y el cambio de nombre
 - [ ] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
-- [ ] Enseñar el mensaje para copiar, y en la lista quién está «Sin activar» y desde cuándo
+- [ ] Enseñar el mensaje para copiar junto a cada enlace
 - [ ] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
 - [ ] Anotar en el ADR 0014 que la activación es pública
 - [ ] Explicar la primera cuenta en el README y apuntar el cambio en `CHANGELOG.md`
@@ -52,6 +52,7 @@
 - [ ] Crear las áreas y su relación con las personas, sin mezclar organizaciones
 - [ ] Crear la lista y los formularios de áreas
 - [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace, quién dio el último y el registro de enlaces
+- [ ] Enseñar en la lista de personas quién está «Sin activar» y desde cuándo
 - [ ] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
 - [ ] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
 - [ ] Añadir áreas a los datos de ejemplo

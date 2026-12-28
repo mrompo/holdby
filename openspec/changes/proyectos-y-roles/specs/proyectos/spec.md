@@ -108,6 +108,11 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **WHEN** cada uno añade a una
 - **THEN** las dos quedan como miembros y ven el proyecto en «Mis proyectos»
 
+#### Scenario: RF-01: un formulario antiguo no quita a quien se acaba de añadir
+- **GIVEN** el administrador con el formulario de un proyecto abierto
+- **WHEN** el líder añade a un miembro y después el administrador guarda sus cambios
+- **THEN** recibe un 409, ve al miembro nuevo, conserva lo que había cambiado y el equipo no cambia
+
 #### Scenario: RF-01: al añadir solo se ven nombres y áreas
 - **GIVEN** un líder que no administra la organización
 - **WHEN** busca a quién añadir a su proyecto

@@ -10,7 +10,8 @@
 - **Los cambios de rol de un proyecto se guardan juntos,** en lugar de uno a uno: al cambiar de líder habría un momento sin ninguno o con dos.
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
 - **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
-- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo que ya se ve al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
+- **Guardar el formulario del proyecto comprueba que el equipo no ha cambiado desde que se abrió,** porque ahora lo cambian dos personas y el administrador quitaría sin saberlo a quien se acaba de añadir.
+- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
 
 ## Documentación
 
@@ -38,16 +39,16 @@
 - [ ] Escribir las pruebas de RF-01 y verlas fallar
 - [ ] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
 - [ ] Guardar de una vez los cambios de nombre y de roles
-- [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto
 - [ ] Pedir otro líder antes de desactivar a quien lidera, y sacar de sus proyectos a quien se desactiva
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Pasar formato, análisis y pruebas
 
 ## Fase 3: cada persona ve sus proyectos
 
-- [ ] Escribir las pruebas de RF-34 y RNF-02, y verlas fallar
+- [ ] Escribir las pruebas de RF-34, RNF-02 y de añadir miembros (RF-01), y verlas fallar
 - [ ] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro
 - [ ] Completar «Mis proyectos» y crear la página del proyecto, con su nombre, su equipo y el rol de cada persona
+- [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto, y no perderlos al guardar un formulario antiguo
 - [ ] Enseñar «Configuración» en el menú solo a quien administra
 - [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

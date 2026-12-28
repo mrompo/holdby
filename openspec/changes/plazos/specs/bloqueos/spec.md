@@ -99,13 +99,18 @@ La app SHALL enviar un recordatorio a la persona elegida a las 9:00 de Madrid de
 - **WHEN** llega el segundo día laborable desde que quedó por aprobar
 - **THEN** el recordatorio sale entonces, una sola vez, a quien lidera y suple en ese momento
 
+#### Scenario: RF-43: quien llega después no recibe un recordatorio que ya salió
+- **GIVEN** un bloqueo «Por aprobar» del que ya se envió el recordatorio
+- **WHEN** el administrador cambia al líder o nombra un suplente y se repite la comprobación
+- **THEN** no sale ningún recordatorio más; quien llega lo ve en «Por aprobar»
+
 #### Scenario: RF-43: volver a quedar por aprobar empieza otra cuenta
 - **GIVEN** un bloqueo del que ya se recordó, que se devuelve y se reenvía, u otro al que la persona dice que no le corresponde
 - **WHEN** pasan dos días laborables desde que vuelve a quedar «Por aprobar»
 - **THEN** sale un recordatorio nuevo
 
 #### Scenario: RF-43: lo decidido o lo que no puede recibirlo no se recuerda al líder
-- **GIVEN** un bloqueo aprobado, devuelto, descartado o cancelado antes de los dos días, y otro por aprobar de un proyecto cuyo suplente tiene la cuenta desactivada
+- **GIVEN** un bloqueo aprobado, devuelto, descartado o cancelado antes de los dos días, y otro por aprobar de un proyecto sin suplente
 - **WHEN** llega la hora del recordatorio
 - **THEN** de los primeros no sale ninguno, y del último solo lo recibe el líder
 

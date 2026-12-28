@@ -40,8 +40,8 @@ Lo hace una persona:
 
 ## Fase 1: la demo pública
 
-- [ ] Escribir las pruebas de RF-44 y RNF-12, y verlas fallar
-- [ ] Borrar entera cada demo a las 24 horas
+- [ ] Escribir las pruebas de RF-18, RF-44 y RNF-12, y verlas fallar
+- [ ] Borrar entera cada demo a las 24 horas, y que los disparadores solo dejen borrar lo de una demo
 - [ ] Dejar de guardar la dirección y el navegador en las sesiones
 - [ ] Crear la guía, que se marca sola
 - [ ] Limitar cuántas se abren
