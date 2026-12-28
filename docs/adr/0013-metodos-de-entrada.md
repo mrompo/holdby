@@ -36,3 +36,4 @@ Al añadir el primer proveedor externo: habrá que decidir si basta el correo o 
 ## Evolución
 
 - **27 de diciembre de 2026.** Decidida antes de programarla. El contrato, el método de contraseña y el paso común llegan con la página de entrada, en el hito 2.
+- **28 de diciembre de 2026.** La demo añade dos precisiones. El paso común no busca entre las personas de una demo, porque su correo puede repetir el de una real. Y el usuario fijo de la entrega es la única entrada que crea algo: una demo con sus propias cuentas.

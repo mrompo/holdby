@@ -6,7 +6,7 @@ La app SHALL enseñar a quien tiene un rol en un proyecto todos sus bloqueos por
 #### Scenario: CA-110: el panel empieza por lo que hay que hacer
 - **GIVEN** un proyecto con bloqueos en todos los estados
 - **WHEN** alguien de su equipo abre el panel
-- **THEN** ve primero los que están por aprobar, devueltos o con objeción, después los que esperan, con su persona y su fecha, y aparte los terminados
+- **THEN** ve primero los que están por revisar; después los demás «Fuera de plazo», los que más días llevan delante; después los que están por aprobar, devueltos o con objeción; después los que esperan, con su persona y su fecha, y aparte los terminados
 
 #### Scenario: CA-111: cada persona ve solo las acciones que puede hacer
 - **GIVEN** un bloqueo «Por aprobar»
@@ -29,6 +29,6 @@ La app SHALL enseñar a quien tiene un rol en un proyecto todos sus bloqueos por
 - **THEN** solo se ven los que cumplen las dos cosas, y si no hay ninguno se ofrece quitar los filtros
 
 #### Scenario: CA-141: al borrar una demo se borra su historial, y ningún otro
-- **GIVEN** una demo que ha cumplido 24 horas y una organización real, las dos con historial
+- **GIVEN** una demo que ha cumplido 24 horas y una organización real, las dos con historial y enlaces apuntados
 - **WHEN** la app borra la demo
-- **THEN** no queda nada de su historial, y el de la organización real sigue igual; pedir lo mismo para una organización real se rechaza
+- **THEN** no queda nada de su historial ni de su registro de enlaces, y los de la organización real siguen igual; pedir lo mismo para una organización real se rechaza

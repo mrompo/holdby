@@ -5,7 +5,7 @@ Deja probar HoldBy entero en unos minutos, sin crear una cuenta, sin esperar dí
 ## ADDED Requirements
 
 ### Requirement: RF-44: Probar la demo sin registro
-La app SHALL dar a cada visitante que abre la demo una organización de ejemplo propia, con datos inventados y una guía. En ella puede cambiar de papel, avanzar el tiempo y leer los correos. Se borra a las 24 horas. Los nombres y los correos de una demo no cuentan para las reglas de las organizaciones reales, ni al revés.
+La app SHALL dar a cada visitante que abre la demo una organización de ejemplo propia, con datos inventados y una guía. En ella puede cambiar de papel, avanzar el tiempo y leer los correos. Se borra a las 24 horas. Los nombres y los correos de una demo no cuentan para las reglas de las organizaciones reales, ni al revés. La entrada, la consola del servidor y cualquier búsqueda por correo ignoran a las personas de una demo.
 
 #### Scenario: CA-18: el recorrido principal sin crear cuenta
 - **GIVEN** un visitante sin cuenta
@@ -31,6 +31,11 @@ La app SHALL dar a cada visitante que abre la demo una organización de ejemplo 
 - **GIVEN** dos demos abiertas, una de ellas con un bloqueo que vence hoy
 - **WHEN** el visitante de esa demo pulsa «Avanzar un día»
 - **THEN** ve la fecha nueva, el bloqueo queda «Sin resolver» y los recordatorios y avisos de ese día están en la bandeja; la otra demo y las organizaciones reales no cambian
+
+#### Scenario: RF-44: avanzar un día suma un día del calendario
+- **GIVEN** una demo poco antes de la medianoche, la víspera de un cambio de hora en Madrid
+- **WHEN** el visitante avanza un día
+- **THEN** la fecha es el día siguiente del calendario de Madrid, sin saltarse ni repetir ninguno
 
 #### Scenario: CA-131: los correos se leen dentro y nunca salen
 - **GIVEN** una demo en la que se aprueba un bloqueo, o en la que se ha creado a una persona con un correo que existe
@@ -70,12 +75,22 @@ La app SHALL dar a cada visitante que abre la demo una organización de ejemplo 
 #### Scenario: CA-150: una demo no choca con lo real ni con otra demo
 - **GIVEN** una organización real con una persona, y dos demos abiertas
 - **WHEN** en una demo se crea a alguien con el correo de esa persona, y después una organización real crea a otra con un correo usado en una demo
-- **THEN** las dos se crean, sin ninguna pista de que ese correo tenga cuenta; las dos demos se llaman igual y ninguna sale en la lista de quien administra HoldBy
+- **THEN** las dos se crean, sin ninguna pista de que ese correo tenga cuenta, y la persona real sigue entrando con su contraseña en su organización; las dos demos se llaman igual y ninguna sale en la lista de quien administra HoldBy
+
+#### Scenario: RF-44: la consola no encuentra a las personas de una demo
+- **GIVEN** un correo que solo tienen personas de demos
+- **WHEN** se ejecuta el comando de la primera cuenta con él, o alguien intenta entrar con él
+- **THEN** el comando crea la cuenta como si el correo no existiera, y la entrada responde lo mismo que con un correo sin cuenta
 
 #### Scenario: CA-151: se puede volver a la demo mientras dura
 - **GIVEN** una demo abierta hace 12 horas, sin usarla desde entonces, y otra de la que se ha salido
 - **WHEN** cada visitante vuelve a la portada con el mismo navegador
 - **THEN** los dos ven «Volver a la demo», y al pulsarlo la encuentran como estaba, sin que se les pida entrar
+
+#### Scenario: RF-44: solo vuelve a una demo el navegador que la abrió
+- **GIVEN** una demo abierta
+- **WHEN** otro navegador intenta volver a ella con una marca inventada o sacada de otra demo
+- **THEN** no entra en ella, y la marca buena tiene al menos 128 bits al azar
 
 ### Requirement: RF-45: Demo de la entrega
 La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra con el usuario fijo de la entrega. Esos datos y esa contraseña se configuran en el servidor y no están en el repositorio. Es la única entrada que crea algo nuevo.
