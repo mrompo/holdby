@@ -1,0 +1,76 @@
+# Revisión de especificaciones
+
+El orden en que se revisa qué hará HoldBy, antes de programarlo. Cuando todos los bloques estén aprobados, las especificaciones estarán revisadas enteras.
+
+Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo se sigue la revisión.
+
+## Por dónde vamos
+
+**Bloque 1, Administración.** Marca cada punto cuando lo hayas leído y te parezca bien:
+
+- [ ] [Crear organizaciones con su primer administrador](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L7)
+- [ ] [Crear la primera cuenta desde el servidor](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L35)
+- [ ] [Crear áreas y personas, y ponerlas en varias áreas](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L48)
+- [ ] [Correos: uno por cuenta, y cuándo se corrigen](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L76)
+- [ ] [Quién puede administrar, y solo lo suyo](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L86)
+
+**Duda abierta:** ¿puede haber varios administradores por organización desde el MVP? Recomendación: sí, y siempre queda al menos uno.
+
+| Decidido en este bloque | Fecha |
+| --- | --- |
+| Dos niveles: quien administra HoldBy y el administrador de cada organización | 28 de diciembre de 2026 |
+| El administrador crea también los proyectos (se detalla en el bloque 4) | 28 de diciembre de 2026 |
+
+## Cómo se revisa un bloque
+
+1. **Preparar.** La IA escribe o actualiza la especificación en `openspec/changes` y resume qué hará la app, qué ha decidido por su cuenta y qué queda fuera.
+2. **Decidir.** Las dudas se resuelven de una en una, cada una con su recomendación.
+3. **Corregir.** Los cambios se escriben y se comprueba que no contradicen los bloques ya aprobados.
+4. **Aprobar.** Lo hace una persona. Solo entonces se marca aquí, con su fecha.
+
+Cada versión aprobada se guarda en un commit. Lo que cambie después se queda sin commit hasta que se apruebe, así que el editor enseña solo lo nuevo.
+
+Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve a «En revisión».
+
+| Estado | Qué significa |
+| --- | --- |
+| Sin escribir | Hay requisitos, pero falta la especificación |
+| Escrita | Se puede revisar |
+| En revisión | Es el bloque actual. Solo hay uno |
+| Aprobada | Una persona la ha dado por buena |
+
+## Primera parte: el MVP
+
+| Bloque | Qué se decide | Requisitos | Estado |
+| --- | --- | --- | --- |
+| **1. Administración** | Quién crea organizaciones, áreas y personas, y qué ve cada administrador | RF-01, RF-36, RF-37 | En revisión |
+| **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Escrita |
+| **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Escrita |
+| **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Escrita |
+| **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Sin escribir |
+| **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RNF-10 | Sin escribir |
+| **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-10, RF-11, RF-25 | Sin escribir |
+| **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RNF-03, RNF-08 | Sin escribir |
+| **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-14, RF-15, RF-26 | Sin escribir |
+| **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RNF-07, RNF-11, RNF-12 | Sin escribir |
+| **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
+
+De los bloques 5, 6, 7 y 9 hay un borrador aparcado con el recorrido de una decisión. Se reparte entre ellos.
+
+## Segunda parte: las mejoras
+
+Se revisa al acabar la primera, con lo aprendido.
+
+| Bloque | Qué se decide | Requisitos | Estado |
+| --- | --- | --- | --- |
+| **12. Plan B** | Entregas, aceptar el plan B y lo provisional | RF-12, RF-13, RF-16 | Sin escribir |
+| **13. Cerrar features** | Cerrar, reabrir e histórico | RF-22, RF-23, RF-24 | Sin escribir |
+| **14. Retrasos** | Respuestas tardías, paso al suplente, cambio de fecha y resumen | RF-19, RF-27, RF-28 | Sin escribir |
+| **15. Configuración** | Archivar, roles propios y miembros que añade el líder | RF-01, RF-29, RF-30 | Sin escribir |
+| **16. Repaso final** | Todo junto | Los anteriores | Al final |
+
+Fuera de la revisión: RF-21, el aviso a Teams, porque está en el backlog; y RNF-06, RNF-09, RNF-13, RNF-14 y RNF-15, que tratan de cómo se construye y se publica, no de lo que hace la app.
+
+## Bloques aprobados
+
+Ninguno todavía.
