@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 6 aprobados. El siguiente es el 7, Responder.
+Bloques 1 a 7 aprobados. El siguiente es el 8, Tablero y panel.
 
 ## Cómo se revisa un bloque
 
@@ -28,9 +28,8 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-- **Bloque 7:** cómo se responde con texto libre, y qué pasa si la persona elegida deja el área.
-- **Bloque 8:** al aprobar, el bloqueo aparece en el tablero (CA-02).
-- **Bloque 9:** si al cambiar de persona cuenta como que nadie lo ha visto todavía.
+- **Bloque 8:** al aprobar, el bloqueo aparece en el tablero (CA-02); y dónde ve cada persona lo que tiene por responder, sin buscar el correo.
+- **Bloque 9:** si al cambiar de persona cuenta como que nadie lo ha visto todavía; y corregir o decir «no me corresponde» en un bloqueo «Sin resolver».
 
 ## Primera parte: el MVP
 
@@ -42,13 +41,13 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Aprobada |
 | **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Aprobada |
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RF-32, RF-39, RNF-10 | Aprobada |
-| **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-10, RF-11, RF-25 | Sin escribir |
+| **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-08, RF-10, RF-11, RF-25, RF-40 | Aprobada |
 | **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RNF-03, RNF-08 | Sin escribir |
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-14, RF-15, RF-26 | Sin escribir |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RNF-07, RNF-11, RNF-12 | Sin escribir |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
 
-De los bloques 7 y 9 hay un borrador aparcado con el recorrido de una decisión. Se reparte entre ellos.
+Del bloque 9 hay un borrador aparcado con el recorrido de una decisión.
 
 ## Segunda parte: las mejoras
 
@@ -124,3 +123,12 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | Después de aprobar se puede cambiar la persona o la fecha, pero no el texto | 28 de diciembre de 2026 |
 | El líder y su suplente reciben un correo cuando hay algo por aprobar | 28 de diciembre de 2026 |
 | Si el correo no sale, el plazo sigue y se avisa al líder | 28 de diciembre de 2026 |
+
+### 7. Responder, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Una respuesta de texto libre resuelve el bloqueo, sin que nadie la confirme | 28 de diciembre de 2026 |
+| Falta de información y desacuerdo van en la misma objeción, con dos razones | 28 de diciembre de 2026 |
+| Una respuesta enviada no se cambia; se confirma antes | 28 de diciembre de 2026 |
+| Si la persona elegida deja el área, el bloqueo sigue y se avisa al líder | 28 de diciembre de 2026 |
