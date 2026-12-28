@@ -32,3 +32,4 @@ Si una pantalla necesita responder sin esperar al servidor, como arrastrar tarje
 
 - **27 de diciembre de 2026.** El CSS propio ya se usa. Livewire aún no está instalado: llega con la primera pantalla que lo necesite.
 - **27 de diciembre de 2026.** Las piezas del sistema de diseño se convierten en componentes de Blade (`x-hb.…`) con la primera pantalla que las usa. Se ven todas en `/componentes`, que no existe en producción. Una prueba impide repetir su HTML en las pantallas.
+- **28 de diciembre de 2026.** Se confirma el diseño propio tras compararlo con otros en una prueba. La base de Primer, Framework7 y Tabler funcionan sin Node y tienen licencia MIT, pero obligaban a rehacer el CSS o los componentes para ganar poco: las piezas del MVP ya están diseñadas. El de Atlassian y los recursos de Apple se descartan por su licencia: están pensados para productos integrados con Atlassian y para maquetas de apps de Apple.

@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-12-28
+
+Más espacio para el contenido. Todavía no se pueden crear bloqueos.
+
 ### Añadido
 
 - Los primeros componentes de la interfaz, con un catálogo en `/componentes` para quien desarrolla.
@@ -13,6 +17,11 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 - Los pull requests entran en `main` con un commit de fusión, para ver qué trajo cada uno y poder deshacerlo entero.
 - `main` está protegida: solo se entra con un pull request y las comprobaciones en verde.
+- La cabecera es más baja en las pantallas de trabajo y las tarjetas de bloqueo ocupan menos. La cabecera grande queda para la portada.
+
+### Corregido
+
+- Una palabra muy larga ya no se sale de la tarjeta de un bloqueo.
 
 ## [0.1.0] - 2026-12-27
 
@@ -39,5 +48,6 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.1.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.1.1...main
+[0.1.1]: https://github.com/mrompo/holdby/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mrompo/holdby/compare/v0.0.0...v0.1.0
