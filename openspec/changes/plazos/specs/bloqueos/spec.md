@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: RF-14: Vencer el plazo
-La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el día de su fecha límite, en la hora de Madrid, sin respuesta. La fecha límite es un día de lunes a viernes, entre 1 y 60 días laborables después de hoy. Los festivos cuentan como laborables. Toda acción sobre un bloqueo aplica antes el vencimiento que le toque, en la misma transacción, aunque la tarea que lo marca aún no haya pasado.
+La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el día de su fecha límite, en la hora de Madrid, sin respuesta. La fecha límite es un día de lunes a viernes, entre 1 y 60 días laborables después de hoy. Los festivos cuentan como laborables. Antes de cualquier acción se aplica y se guarda el vencimiento que le toque, sin que nadie más pueda cambiar el bloqueo entre las dos cosas; si la acción se rechaza, el vencimiento se conserva.
 
 #### Scenario: CA-17: el fin de semana no cuenta
 - **GIVEN** un bloqueo aprobado un viernes con fecha límite el lunes
@@ -37,6 +37,11 @@ La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el d
 - **GIVEN** un bloqueo cuyo plazo terminó ayer y que no se ha marcado porque la tarea está parada
 - **WHEN** el líder cambia su fecha o su persona, lo cancela o lo corrige, o la persona elegida se opone o dice que no le corresponde
 - **THEN** primero queda «Sin resolver» y «Fuera de plazo», con su historial y sus avisos, y después se trata como tal: cambiar la fecha o la persona como si siguiera esperando recibe un 409 que ofrece dar otra fecha, y las demás acciones se aplican
+
+#### Scenario: RF-14: el vencimiento se conserva aunque la acción se rechace
+- **GIVEN** un bloqueo cuyo plazo terminó ayer y que no se ha marcado
+- **WHEN** el líder intenta cambiar su fecha como si siguiera esperando
+- **THEN** recibe un 409, el bloqueo queda guardado «Sin resolver» y «Fuera de plazo», con su historial y sus avisos, y del cambio no se guarda nada
 
 #### Scenario: RF-14: no se elige un fin de semana ni una fecha demasiado lejana
 - **GIVEN** alguien que sugiere, aprueba o cambia una fecha
