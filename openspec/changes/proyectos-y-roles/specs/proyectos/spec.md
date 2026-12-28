@@ -38,7 +38,7 @@ La app SHALL dar a cada persona, en cada proyecto, solo los permisos de su rol e
 #### Scenario: CA-45: el líder y su suplente tienen todos los permisos del proyecto
 - **GIVEN** el líder y el suplente de un proyecto
 - **WHEN** se comprueba cada permiso en ese proyecto
-- **THEN** los tienen todos: ver el panel; crear bloqueos y features; proponer y decidir retrasos; aprobar, devolver, descartar y cancelar; revisar respuestas; cerrar y reabrir features; y añadir y quitar miembros
+- **THEN** los tienen todos: ver el panel; crear bloqueos y features; proponer y decidir retrasos; aprobar, devolver, descartar y cancelar; revisar respuestas; cerrar y reabrir features; y añadir miembros
 
 #### Scenario: CA-45: un miembro solo puede ver, crear y proponer retrasos
 - **GIVEN** un miembro de un proyecto
@@ -71,7 +71,7 @@ La app SHALL dar a cada persona, en cada proyecto, solo los permisos de su rol e
 - **THEN** no tiene ninguno
 
 ### Requirement: RF-01: Crear proyectos
-La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles.
+La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles. El líder y su suplente pueden añadir a su proyecto, como miembros, a personas de la organización con la cuenta activada, y nada más.
 
 #### Scenario: CA-61: un proyecto se crea con sus personas
 - **GIVEN** el administrador de una organización con cuatro personas
@@ -103,6 +103,31 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **WHEN** el administrador elige a ese miembro como líder
 - **THEN** pasa a liderarlo, quien lo lideraba queda como miembro y el proyecto tiene un solo líder
 
+#### Scenario: RF-01: el líder y su suplente añaden miembros a su proyecto
+- **GIVEN** el líder y el suplente de un proyecto, y dos personas activadas de la organización que no están en él
+- **WHEN** cada uno añade a una
+- **THEN** las dos quedan como miembros y ven el proyecto en «Mis proyectos»
+
+#### Scenario: RF-01: al añadir solo se ven nombres y áreas
+- **GIVEN** un líder que no administra la organización
+- **WHEN** busca a quién añadir a su proyecto
+- **THEN** ve el nombre y las áreas de las personas activadas que no están en él, sin correos, sin sus otros proyectos y sin las que están sin activar o desactivadas
+
+#### Scenario: RF-01: solo se añade a quien tiene la cuenta activada en la organización
+- **GIVEN** el líder de un proyecto
+- **WHEN** intenta añadir directamente en el servidor a una persona sin activar o desactivada, a una que ya está en el proyecto o a una de otra organización
+- **THEN** se rechaza y nada cambia; la de otra organización, con un 404
+
+#### Scenario: RF-01: añadir es lo único que el líder cambia del equipo
+- **GIVEN** el líder o el suplente de un proyecto que no administra la organización
+- **WHEN** intenta directamente en el servidor quitar a alguien, dar otro rol, añadir a un proyecto que no lidera ni suple o crear una persona
+- **THEN** recibe un 403 y nada cambia
+
+#### Scenario: RF-01: un miembro no añade a nadie
+- **GIVEN** un miembro de un proyecto
+- **WHEN** intenta añadir a una persona directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
+
 #### Scenario: RF-01: un proyecto no admite personas de otra organización
 - **GIVEN** dos organizaciones
 - **WHEN** el administrador de una pone en su proyecto a una persona de la otra
@@ -110,7 +135,7 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 
 #### Scenario: RF-01: solo el administrador crea y cambia proyectos
 - **GIVEN** el líder de un proyecto que no es administrador, y alguien que administra HoldBy
-- **WHEN** cada uno intenta crear un proyecto o cambiar sus roles directamente en el servidor
+- **WHEN** cada uno intenta crear un proyecto, cambiar su nombre o cambiar los roles de quienes están en él directamente en el servidor
 - **THEN** recibe un 403 y nada cambia
 
 #### Scenario: CA-144: quien lidera un proyecto no se desactiva sin elegir a otra persona

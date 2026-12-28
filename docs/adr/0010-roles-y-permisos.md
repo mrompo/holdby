@@ -36,3 +36,4 @@ Si hace falta un permiso que no dependa de un proyecto, o si una persona tiene q
 ## Evolución
 
 - **28 de diciembre de 2026.** Por encima del administrador de cada organización hay ahora quien administra HoldBy, que crea las organizaciones ([ADR 0015](0015-dos-niveles-de-administracion.md)). Tampoco es un rol de la librería. Lo demás no cambia.
+- **28 de diciembre de 2026.** El líder y su suplente pueden añadir miembros a su proyecto. La consecuencia de que el líder no reparte roles se mantiene: no los elige, solo se da el de miembro, que es fijo.

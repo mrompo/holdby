@@ -63,7 +63,7 @@ Se revisa al acabar la primera, con lo aprendido.
 | **12. Plan B** | Entregas, aceptar el plan B y lo provisional | RF-12, RF-13, RF-16 | Sin escribir |
 | **13. Cerrar features** | Cerrar, reabrir e histórico | RF-22, RF-23, RF-24 | Sin escribir |
 | **14. Retrasos** | Paso al suplente, cambio de fecha y resumen | RF-19, RF-28, RF-31 | Sin escribir |
-| **15. Configuración** | Archivar, roles propios y miembros que añade el líder | RF-01, RF-29, RF-30 | Sin escribir |
+| **15. Configuración** | Archivar, roles propios y que el líder quite miembros | RF-01, RF-29, RF-30 | Sin escribir |
 | **16. Repaso final** | Todo junto | Los anteriores | Al final |
 
 Fuera de la revisión: RF-21, el aviso a Teams, porque está en el backlog; y RNF-06, RNF-09, RNF-13, RNF-14 y RNF-15, que tratan de cómo se construye y se publica, no de lo que hace la app.

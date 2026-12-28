@@ -9,17 +9,18 @@
 - **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que usan la pantalla y los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
 - **Los cambios de rol de un proyecto se guardan juntos,** en lugar de uno a uno: al cambiar de líder habría un momento sin ninguno o con dos.
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
-- **El permiso de añadir y quitar miembros todavía no autoriza nada.** El líder lo tiene desde ahora, pero en el MVP solo el administrador cambia quién está en un proyecto.
+- **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
+- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo que ya se ve al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
 
 ## Documentación
 
-- **ADR:** el 0010 anota en su evolución dónde se guarda el líder y que la librería ya está instalada.
-- **README:** se añade cómo crear un proyecto y que cada persona ve los suyos y su rol.
+- **ADR:** el 0010 anota en su evolución dónde se guarda el líder, que la librería ya está instalada y que el líder añade miembros.
+- **README:** se añade cómo crear un proyecto, quién añade miembros y que cada persona ve los suyos y su rol.
 - **CHANGELOG:** se apuntan crear proyectos, «Mis proyectos» y los roles iniciales.
 
 ## Fuera de este cambio
 
-- Que el líder añada miembros, definir roles propios y archivar proyectos: hito 10.
+- Que el líder quite miembros o reparta otros roles, definir roles propios y archivar proyectos: hito 10.
 - Las acciones de cada permiso. La primera, crear un bloqueo, llega en el hito 3. Cada una comprobará su permiso en el servidor, con su prueba.
 
 ## Fase 1: cada rol tiene sus permisos
@@ -37,6 +38,7 @@
 - [ ] Escribir las pruebas de RF-01 y verlas fallar
 - [ ] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
 - [ ] Guardar de una vez los cambios de nombre y de roles
+- [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto
 - [ ] Pedir otro líder antes de desactivar a quien lidera, y sacar de sus proyectos a quien se desactiva
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Pasar formato, análisis y pruebas
