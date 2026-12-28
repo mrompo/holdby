@@ -1,5 +1,5 @@
 <x-page title="Catálogo de componentes">
-    <x-hb.header title="Catálogo de componentes" subtitle="Solo para desarrollar" text="Lo que ya se puede usar en las pantallas. Esta cabecera también es un componente." />
+    <x-hb.header title="Catálogo de componentes" subtitle="Solo para desarrollar" text="Lo que ya se puede usar en las pantallas. Esta cabecera también es un componente; la grande está en la portada." />
 
     <section class="catalogue" aria-labelledby="buttons">
         <h2 class="hb-heading" id="buttons">Botones</h2>

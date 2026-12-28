@@ -1,5 +1,5 @@
 <x-page title="Qué está parado y quién puede desbloquearlo" description="Un tablero que enseña a toda la organización qué trabajo está parado y qué área puede desbloquearlo.">
-    <x-hb.header title="HoldBy" subtitle="Qué está parado y qué área puede desbloquearlo" text="Un tablero que entiende cualquier persona de la organización, aunque no use las herramientas del equipo de desarrollo." />
+    <x-hb.header large title="HoldBy" subtitle="Qué está parado y qué área puede desbloquearlo" text="Un tablero que entiende cualquier persona de la organización, aunque no use las herramientas del equipo de desarrollo." />
 
     <section class="hb-card" aria-labelledby="status-title">
         <h2 class="hb-heading" id="status-title">En construcción</h2>

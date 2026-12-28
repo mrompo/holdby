@@ -90,6 +90,12 @@ test('C10: la cabecera lleva el título de la página y omite lo que falta', fun
         ->assertDontSee('hb-header__text', false);
 });
 
+test('C10: la cabecera es baja salvo que se pida grande', function () {
+    $this->blade('<x-hb.header title="Mis proyectos" />')->assertDontSee('hb-header--large', false);
+    $this->blade('<x-hb.header title="HoldBy" large />')->assertSee('class="hb-header hb-header--large"', false);
+    $this->get('/')->assertSee('class="hb-header hb-header--large"', false);
+});
+
 test('C10: los menús marcan la página actual y su contador', function () {
     $this->blade(<<<'BLADE'
         <x-hb.side-nav user="Leo, del equipo">
