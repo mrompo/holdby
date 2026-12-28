@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 7 aprobados. El siguiente es el 8, Tablero y panel.
+Bloques 1 a 8 aprobados. El siguiente es el 9, Plazos.
 
 ## Cómo se revisa un bloque
 
@@ -28,8 +28,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-- **Bloque 8:** al aprobar, el bloqueo aparece en el tablero (CA-02); y dónde ve cada persona lo que tiene por responder, sin buscar el correo.
-- **Bloque 9:** si al cambiar de persona cuenta como que nadie lo ha visto todavía; y corregir o decir «no me corresponde» en un bloqueo «Sin resolver».
+- **Bloque 9:** si al cambiar de persona cuenta como que nadie lo ha visto todavía; y corregir o decir «no me corresponde» en un bloqueo «Sin resolver»; y cómo se ve en el tablero.
 
 ## Primera parte: el MVP
 
@@ -42,7 +41,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Aprobada |
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RF-32, RF-39, RNF-10 | Aprobada |
 | **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-08, RF-10, RF-11, RF-25, RF-40 | Aprobada |
-| **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RNF-03, RNF-08 | Sin escribir |
+| **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03, RNF-08 | Aprobada |
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-14, RF-15, RF-26 | Sin escribir |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RNF-07, RNF-11, RNF-12 | Sin escribir |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
@@ -132,3 +131,12 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | Falta de información y desacuerdo van en la misma objeción, con dos razones | 28 de diciembre de 2026 |
 | Una respuesta enviada no se cambia; se confirma antes | 28 de diciembre de 2026 |
 | Si la persona elegida deja el área, el bloqueo sigue y se avisa al líder | 28 de diciembre de 2026 |
+
+### 8. Tablero y panel, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| El tablero enseña también qué pasa si no llega, pero no la respuesta | 28 de diciembre de 2026 |
+| Tras una objeción o un «no me corresponde», el bloqueo sigue en el tablero «En revisión» | 28 de diciembre de 2026 |
+| Lo que cada persona tiene por responder se ve al entrar, arriba | 28 de diciembre de 2026 |
+| El administrador cambia o apaga el enlace del tablero | 28 de diciembre de 2026 |
