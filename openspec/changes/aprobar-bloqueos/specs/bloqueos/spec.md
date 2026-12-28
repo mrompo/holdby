@@ -148,7 +148,7 @@ La app SHALL dejar que el líder o su suplente cancelen, con un motivo, cualquie
 - **THEN** queda «Cancelado», el equipo ve el motivo y ya no admite más acciones
 
 #### Scenario: CA-87: al cancelar se avisa a quien le afecta
-- **GIVEN** un bloqueo «Esperando»
+- **GIVEN** un bloqueo «Esperando» o «Sin resolver»
 - **WHEN** el líder lo cancela
 - **THEN** la persona elegida recibe un correo que le dice que ya no tiene que responder, y quien lo creó, otro con el motivo
 

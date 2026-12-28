@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: RF-14: Vencer el plazo
-La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el día de su fecha límite, en la hora de Madrid, sin respuesta. La fecha límite es un día de lunes a viernes, entre 1 y 60 días laborables después de hoy. Los festivos cuentan como laborables.
+La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el día de su fecha límite, en la hora de Madrid, sin respuesta. La fecha límite es un día de lunes a viernes, entre 1 y 60 días laborables después de hoy. Los festivos cuentan como laborables. Toda acción sobre un bloqueo aplica antes el vencimiento que le toque, en la misma transacción, aunque la tarea que lo marca aún no haya pasado.
 
 #### Scenario: CA-17: el fin de semana no cuenta
 - **GIVEN** un bloqueo aprobado un viernes con fecha límite el lunes
@@ -33,10 +33,20 @@ La app SHALL dejar «Sin resolver» un bloqueo «Esperando» cuando termina el d
 - **WHEN** vuelve a funcionar
 - **THEN** queda «Sin resolver» y consta la fecha en que venció, no la de la vuelta
 
+#### Scenario: RF-14: actuar sobre algo vencido y sin marcar lo vence primero
+- **GIVEN** un bloqueo cuyo plazo terminó ayer y que no se ha marcado porque la tarea está parada
+- **WHEN** el líder cambia su fecha o su persona, lo cancela o lo corrige, o la persona elegida se opone o dice que no le corresponde
+- **THEN** primero queda «Sin resolver» y «Fuera de plazo», con su historial y sus avisos, y después se trata como tal: cambiar la fecha o la persona como si siguiera esperando recibe un 409 que ofrece dar otra fecha, y las demás acciones se aplican
+
 #### Scenario: RF-14: no se elige un fin de semana ni una fecha demasiado lejana
 - **GIVEN** alguien que sugiere, aprueba o cambia una fecha
 - **WHEN** elige un sábado, un domingo o un día a más de 60 días laborables
 - **THEN** se rechaza, el error lo explica junto a la fecha y nada cambia
+
+#### Scenario: RF-14: la petición dice hasta cuándo se puede responder
+- **GIVEN** una persona elegida
+- **WHEN** abre su petición
+- **THEN** lee la fecha límite y que puede responder hasta el final de ese día, hora de Madrid
 
 ### Requirement: RF-15: Nada se aprueba por silencio
 La app SHALL exigir siempre una acción de una persona para aprobar o resolver un bloqueo.
@@ -47,7 +57,7 @@ La app SHALL exigir siempre una acción de una persona para aprobar o resolver u
 - **THEN** queda «Sin resolver», nunca «Resuelto», y no consta ninguna opción elegida
 
 ### Requirement: RF-43: Recordar que se acaba el plazo
-La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Madrid del día laborable anterior a la fecha límite.
+La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Madrid del día laborable anterior a la fecha límite. No hay recordatorio si esa fecha o esa persona se fijaron ese día o después. Si la app no funcionaba a esa hora, sale al volver, mientras el bloqueo siga «Esperando».
 
 #### Scenario: CA-117: se recuerda el día laborable antes
 - **GIVEN** un bloqueo aprobado un miércoles, con fecha límite el lunes siguiente
@@ -64,13 +74,28 @@ La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Mad
 - **WHEN** el líder pone una fecha posterior, a más de un día laborable
 - **THEN** sale otro recordatorio el día laborable anterior a la fecha nueva
 
+#### Scenario: RF-43: lo que se fija cuando ya tocaba recordar no tiene recordatorio
+- **GIVEN** un bloqueo aprobado un sábado con fecha límite el lunes, otro al que se le adelanta la fecha al día siguiente laborable y otro en el que se elige a otra persona después de enviado el recordatorio
+- **WHEN** pasa la comprobación de los plazos
+- **THEN** no sale ningún recordatorio por ninguno de esos cambios
+
+#### Scenario: RF-43: si la app estaba parada a las 9:00, se recuerda al volver
+- **GIVEN** un bloqueo cuyo recordatorio tocaba mientras la app no funcionaba
+- **WHEN** vuelve a funcionar antes de que venza y repite la comprobación
+- **THEN** el recordatorio sale una sola vez
+
+#### Scenario: RF-43: se avisa al elegir una fecha sin recordatorio
+- **GIVEN** el líder, que aprueba, cambia una fecha o da otra
+- **WHEN** elige una fecha para la que ya no habrá recordatorio
+- **THEN** lee junto a la fecha que la persona elegida no lo recibirá
+
 ### Requirement: RF-26: Marcar fuera de plazo
 La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días laborables que lleva, contados desde el siguiente a la fecha límite. La marca se cierra al resolverlo, cancelarlo, descartarlo o empezar un plazo nuevo, y el historial guarda cuántos días duró.
 
 #### Scenario: CA-119: se ven los días que lleva
 - **GIVEN** un bloqueo que venció un viernes
 - **WHEN** el equipo abre el panel el miércoles siguiente
-- **THEN** está entre los primeros, «Sin resolver» y «Fuera de plazo», con tres días laborables
+- **THEN** está por delante de los que no están fuera de plazo, «Sin resolver» y «Fuera de plazo», con tres días laborables
 
 #### Scenario: CA-120: el tablero lo enseña con el área, sin la persona
 - **GIVEN** un bloqueo «Fuera de plazo»
@@ -186,7 +211,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 #### Scenario: CA-153: lo que hay que revisar está arriba en el panel
 - **GIVEN** un proyecto con un bloqueo «Por revisar» y otros que esperan
 - **WHEN** su equipo abre el panel
-- **THEN** el que hay que revisar está entre los primeros, con la respuesta propuesta, y solo quien puede aceptarla o rechazarla ve cómo hacerlo
+- **THEN** el que hay que revisar va el primero, con la respuesta propuesta, y solo quien puede aceptarla o rechazarla ve cómo hacerlo
 
 #### Scenario: CA-157: no se acepta una respuesta que ya se sustituyó
 - **GIVEN** una respuesta tardía que quien creó el bloqueo tiene abierta, y que el líder rechaza
@@ -255,3 +280,99 @@ La app SHALL dejar que la persona elegida diga que un bloqueo «Esperando» o «
 - **GIVEN** un bloqueo que no está «Esperando» ni «Sin resolver»
 - **WHEN** se intenta decir que no le corresponde
 - **THEN** se rechaza y nada cambia
+
+### Requirement: RF-11: Responder una decisión
+La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» eligiendo una opción o con texto libre, según se haya creado, o se oponga con un motivo. Al responder queda «Resuelto»; al oponerse, «Con objeción». En uno «Sin resolver» también puede responder, y entonces queda «Por revisar» (RF-27), u oponerse. La respuesta enviada no se puede cambiar.
+
+#### Scenario: T7: al elegir una opción queda resuelto
+- **GIVEN** un bloqueo «Esperando» que se responde eligiendo
+- **WHEN** la persona elige una opción y lo confirma, con un comentario o sin él
+- **THEN** queda «Resuelto», y el equipo ve la opción, el comentario, quién respondió y cuándo
+
+#### Scenario: CA-93: al escribir la respuesta queda resuelto
+- **GIVEN** un bloqueo «Esperando» de respuesta libre
+- **WHEN** la persona escribe su respuesta y la confirma
+- **THEN** queda «Resuelto», sin que nadie más tenga que aceptarla, y el equipo ve la respuesta, quién la dio y cuándo
+
+#### Scenario: CA-20: ninguna opción aparece marcada
+- **GIVEN** un bloqueo con tres opciones, una de ellas recomendada
+- **WHEN** la persona lo abre y no ha elegido nada
+- **THEN** no hay ninguna marcada, la recomendada solo lleva una etiqueta, y si intenta enviar, el error le pide elegir una
+
+#### Scenario: CA-94: antes de enviar se confirma
+- **GIVEN** una persona que ha preparado su respuesta
+- **WHEN** va a enviarla
+- **THEN** ve lo que va a responder y que después no se podrá cambiar, y puede volver atrás sin perder nada
+
+#### Scenario: CA-95: una respuesta enviada no se cambia
+- **GIVEN** un bloqueo «Resuelto»
+- **WHEN** la persona vuelve a abrirlo, o envía otra respuesta directamente al servidor
+- **THEN** ve lo que respondió, la segunda respuesta se rechaza y nada cambia
+
+#### Scenario: RF-11: una respuesta vacía o que no corresponde se rechaza
+- **GIVEN** un bloqueo «Esperando»
+- **WHEN** se envía un texto vacío o solo con espacios, uno de más de 2000 caracteres o una opción que no es de ese bloqueo
+- **THEN** se rechaza, el error dice qué hay que cambiar, se conserva lo escrito y sigue «Esperando»
+
+#### Scenario: CA-96: si falta información o no está de acuerdo, se opone
+- **GIVEN** un bloqueo «Esperando»
+- **WHEN** la persona pulsa «No puedo decidirlo así», elige «Falta información» o «No estoy de acuerdo» y escribe el motivo
+- **THEN** queda «Con objeción», deja de correr el plazo y el equipo ve la razón y el motivo
+
+#### Scenario: T8: sin motivo no hay objeción
+- **GIVEN** un bloqueo «Esperando»
+- **WHEN** la persona se opone sin elegir la razón, o con el motivo vacío o solo con espacios
+- **THEN** se rechaza y sigue «Esperando»
+
+#### Scenario: CA-97: quien lo creó se entera
+- **GIVEN** un bloqueo «Esperando»
+- **WHEN** la persona responde o se opone
+- **THEN** quien lo creó recibe un solo correo que dice qué ha pasado, con un enlace para verlo y sin el texto de la respuesta; si ya no está en el proyecto, lo reciben el líder y su suplente
+
+#### Scenario: RF-11: responder a la vez que se cancela
+- **GIVEN** un bloqueo «Esperando» que la persona tiene abierto
+- **WHEN** el líder lo cancela y después ella envía su respuesta
+- **THEN** recibe un 409 que explica que se ha cancelado, y el bloqueo sigue «Cancelado»
+
+#### Scenario: RF-11: enviarla dos veces cuenta como una
+- **GIVEN** una respuesta confirmada
+- **WHEN** se pulsa «Enviar» dos veces seguidas
+- **THEN** se guarda una sola y sale un solo correo
+
+#### Scenario: RF-11: solo se responde lo que está esperando
+- **GIVEN** un bloqueo en cualquier estado salvo «Esperando» y «Sin resolver»
+- **WHEN** se intenta responder u oponerse
+- **THEN** se rechaza y nada cambia
+
+#### Scenario: CA-156: no se responde a un texto que ha cambiado
+- **GIVEN** una persona con la petición abierta en dos pestañas, que en una se opone; el bloqueo se corrige y se aprueba otra vez para ella
+- **WHEN** responde, se opone o dice que no le corresponde desde la otra pestaña, que aún tiene el texto anterior
+- **THEN** recibe un 409, ve el texto nuevo, conserva lo que había escrito y el bloqueo sigue «Esperando»
+
+### Requirement: RF-18: Panel del proyecto
+La app SHALL enseñar a quien tiene un rol en un proyecto todos sus bloqueos por estado, y de cada uno su detalle y su historial, que nadie puede cambiar.
+
+#### Scenario: CA-110: el panel empieza por lo que hay que hacer
+- **GIVEN** un proyecto con bloqueos en todos los estados
+- **WHEN** alguien de su equipo abre el panel
+- **THEN** ve primero los que están por revisar; después los demás «Fuera de plazo», los que más días llevan delante; después los que están por aprobar, devueltos o con objeción; después los que esperan, con su persona y su fecha, y aparte los terminados
+
+#### Scenario: CA-111: cada persona ve solo las acciones que puede hacer
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** lo abren el líder y un miembro que no lo creó
+- **THEN** el líder ve aprobar, corregir, devolver, descartar y cancelar, y el miembro solo el detalle y el historial
+
+#### Scenario: CA-24: cada cambio deja un evento
+- **GIVEN** un bloqueo
+- **WHEN** se crea, se corrige, se aprueba, cambia de persona o de fecha, se responde o cambia de estado por cualquier otra acción
+- **THEN** su historial dice quién, qué y cuándo, con el motivo si lo hay; si el evento no se puede guardar, el bloqueo tampoco cambia
+
+#### Scenario: RF-18: el historial no se cambia ni se borra
+- **GIVEN** un evento del historial
+- **WHEN** se intenta cambiar o borrar, también directamente en la base de datos con el usuario de la app
+- **THEN** se rechaza y sigue igual
+
+#### Scenario: RF-18: se filtra por feature y por estado
+- **GIVEN** un panel con bloqueos de varias features
+- **WHEN** se elige una feature y un estado
+- **THEN** solo se ven los que cumplen las dos cosas, y si no hay ninguno se ofrece quitar los filtros

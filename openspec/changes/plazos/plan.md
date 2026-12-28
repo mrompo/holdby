@@ -1,10 +1,11 @@
 # Plazos
 
-**Requisitos:** RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42 y RF-43; CA-04, CA-05, CA-16, CA-17, CA-25 a CA-27, CA-114 a CA-126, CA-146, CA-148, CA-152, CA-153 y CA-157. RF-42, RF-43 y los criterios desde el CA-114 son nuevos: se crean en Notion al aprobar esta especificación. RF-27 se adelanta desde las mejoras. Va después de `tablero-y-panel`, y amplía RF-08 y RF-25.
+**Requisitos:** RF-08, RF-11, RF-14, RF-15, RF-18, RF-25, RF-26, RF-27, RF-42 y RF-43; CA-04, CA-05, CA-16, CA-17, CA-25 a CA-27, CA-114 a CA-126, CA-146, CA-148, CA-152, CA-153 y CA-157. RF-42, RF-43 y los criterios desde el CA-114 son nuevos: se crean en Notion al aprobar esta especificación. RF-27 se adelanta desde las mejoras. Va después de `tablero-y-panel`, y amplía RF-08, RF-11, RF-18 y RF-25.
 
 ## Decisiones
 
 - **La fecha límite manda al responder, no el estado.** Si la tarea que marca lo vencido se retrasa, una respuesta tardía no se cuela como si hubiera llegado a tiempo.
+- **Cada acción aplica antes el vencimiento,** con la misma regla que la tarea, en lugar de esperar a que pase: con la tarea parada, cambiar la fecha borraría que se llegó tarde. El vencimiento queda guardado aunque la acción se rechace.
 - **Una tarea cada minuto marca lo que ha vencido y envía los recordatorios.** Repetirla no cambia nada: cada aviso lleva su clave única (ADR 0004).
 - **El reloj se recibe de fuera en `Domain`,** en lugar de leerlo dentro, para probar cualquier día y cualquier hora sin esperar.
 - **Se guarda la fecha, no un número de días.** Los días laborables solo se calculan para comprobar el límite, para el recordatorio y para contar los que lleva fuera de plazo.
@@ -24,12 +25,19 @@
 - Festivos y una zona horaria por organización: no están previstos.
 - Parar los plazos al cerrar una feature: segunda parte.
 
+## Límites conocidos
+
+- **Un festivo puede ser la fecha límite o el día del recordatorio.** Los calendarios de festivos son el primer ajuste para después del MVP.
+- **Un bloqueo «Por revisar» puede quedarse sin quien lo revise:** si el líder sin suplente fue quien respondió, y quien lo creó sale del proyecto después. El líder solo puede cancelarlo hasta que el administrador ponga suplente.
+
 ## Fase 1: los plazos vencen
 
 - [ ] Escribir las pruebas de RF-14, RF-15 y RF-26, y verlas fallar
 - [ ] Crear en `Domain` el cálculo de los días laborables y vencer, con el reloj recibido
 - [ ] Guardar cuándo abre la petición la persona elegida
 - [ ] Marcar lo vencido cada minuto, con sus correos y sin repetirlos
+- [ ] Aplicar el vencimiento antes de cada acción
+- [ ] Ordenar el panel y decir en la petición hasta cuándo se puede responder
 - [ ] Enseñar «Sin resolver» y «Fuera de plazo» en el panel y en el tablero
 - [ ] Rechazar en todos los formularios las fechas que no valen
 - [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
@@ -39,7 +47,7 @@
 - [ ] Escribir las pruebas de RF-08, RF-25, RF-27, RF-42 y RF-43, y verlas fallar
 - [ ] Dar otra fecha, corregir y decir «no me corresponde» en lo vencido
 - [ ] Responder tarde, y aceptar o rechazar esa respuesta
-- [ ] Enviar el recordatorio
+- [ ] Enviar el recordatorio, y avisar al elegir una fecha que no lo tendrá
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones
