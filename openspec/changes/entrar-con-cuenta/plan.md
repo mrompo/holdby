@@ -21,7 +21,7 @@
 
 - Entrar con Google, Microsoft u otro proveedor: queda preparado, pero no se programa. Va al backlog.
 - Crear organizaciones y personas, y activar la cuenta con un enlace: cambio `administrar-la-organizacion`. Hasta entonces, las personas salen de datos de ejemplo.
-- Recuperar la contraseña: hito 10.
+- Recuperar la contraseña por correo: hito 10. Hasta entonces, un administrador regenera el enlace.
 - Los datos de ejemplo en producción: se decide al desplegar, en el hito 3.
 - Proyectos y roles: cambio `proyectos-y-roles`.
 

@@ -5,7 +5,7 @@ Decide quién crea las organizaciones, sus áreas y sus personas, y qué puede g
 ## ADDED Requirements
 
 ### Requirement: RF-36: Organizaciones
-La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. Quien administra HoldBy no pertenece a ninguna organización ni ve sus áreas, sus personas ni sus proyectos.
+La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos. Nunca ve sus áreas, sus demás personas ni sus proyectos.
 
 #### Scenario: CA-51: una organización se crea con su primer administrador
 - **GIVEN** alguien que administra HoldBy
@@ -25,7 +25,17 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 #### Scenario: RF-36: quien administra HoldBy llega a las organizaciones
 - **GIVEN** alguien que administra HoldBy
 - **WHEN** entra sin haber pedido otra página
-- **THEN** ve la lista de organizaciones, con sus nombres y nada de lo que hay dentro
+- **THEN** ve la lista de organizaciones, con el nombre de cada una y el nombre y el correo de sus administradores, y nada más de lo que hay dentro
+
+#### Scenario: CA-65: quien administra HoldBy regenera el enlace de un administrador
+- **GIVEN** el administrador de una organización, haya activado ya su cuenta o no
+- **WHEN** quien administra HoldBy regenera su enlace
+- **THEN** recibe uno nuevo que vale 48 horas, el anterior deja de valer y los administradores de esa organización ven quién lo dio y cuándo
+
+#### Scenario: RF-36: quien administra HoldBy no regenera otros enlaces
+- **GIVEN** una persona que no administra su organización, o que ha dejado de hacerlo
+- **WHEN** quien administra HoldBy intenta regenerar su enlace directamente en el servidor
+- **THEN** recibe un 403 y el enlace que tuviera sigue valiendo
 
 #### Scenario: CA-52: quien administra HoldBy no gestiona lo de dentro
 - **GIVEN** alguien que administra HoldBy
@@ -33,15 +43,25 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **THEN** recibe un 403 y nada cambia
 
 ### Requirement: RF-37: Primera cuenta
-La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía.
+La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía, y ponerle una contraseña nueva si se olvida. La contraseña cumple las mismas reglas que al activar una cuenta.
 
 #### Scenario: CA-53: la primera cuenta se crea desde la consola
 - **GIVEN** una instalación sin ninguna cuenta
 - **WHEN** se ejecuta el comando y se escriben el nombre, el correo y la contraseña
 - **THEN** esa persona puede entrar y crear organizaciones, y la contraseña no se ha visto en la pantalla
 
-#### Scenario: RF-37: el comando rechaza un correo que ya tiene cuenta
-- **GIVEN** una persona con cuenta
+#### Scenario: CA-67: quien administra HoldBy recupera su cuenta desde la consola
+- **GIVEN** alguien que administra HoldBy, ha olvidado su contraseña y tiene la app abierta en otro equipo
+- **WHEN** se ejecuta el comando con su correo, se confirma y se escribe una contraseña nueva
+- **THEN** entra con la nueva, la anterior deja de valer y en el otro equipo tiene que volver a entrar
+
+#### Scenario: RF-37: sin confirmar, el comando no cambia nada
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** se ejecuta el comando con su correo y no se confirma
+- **THEN** su contraseña y sus sesiones siguen igual
+
+#### Scenario: RF-37: el comando rechaza el correo de una organización
+- **GIVEN** una persona de una organización
 - **WHEN** se ejecuta el comando con su correo
 - **THEN** se rechaza con un error y su cuenta no cambia
 

@@ -12,11 +12,11 @@ Hay dos niveles, y cada uno termina donde empieza el otro:
 
 | Quién | Qué hace | Qué no ve |
 | --- | --- | --- |
-| **Quien administra HoldBy** | Crea organizaciones y a su primer administrador | Las áreas, las personas y los proyectos |
+| **Quien administra HoldBy** | Crea organizaciones y a su primer administrador, y regenera el enlace de cualquier administrador | Las áreas, las demás personas y los proyectos |
 | **El administrador de una organización** | Crea sus áreas, sus personas y sus proyectos, y nombra a otros administradores | Las demás organizaciones |
 
 - **Quien administra HoldBy no pertenece a ninguna organización.** Los dos niveles no se juntan en la misma cuenta.
-- **La primera cuenta se crea desde la consola del servidor.** No hay ninguna página para hacerse administrador.
+- **La primera cuenta se crea, y se recupera, desde la consola del servidor.** No hay ninguna página para hacerse administrador.
 - **Ninguno de los dos es un rol de proyecto.** Administrar no da permisos sobre los bloqueos.
 
 ## Alternativas descartadas
@@ -27,7 +27,8 @@ Hay dos niveles, y cada uno termina donde empieza el otro:
 
 ## Consecuencias
 
-- La regla «cada consulta filtra por organización» no tiene excepciones: la lista de organizaciones solo enseña sus nombres.
+- La regla «cada consulta filtra por organización» tiene una sola excepción: la lista de organizaciones, que enseña el nombre de cada una y sus administradores.
+- **Quien administra HoldBy podría entrar en una organización** usando el enlace de uno de sus administradores. Se acepta para que ninguna se quede sin acceso. No pasa inadvertido: la contraseña anterior deja de valer, y los administradores ven quién dio el enlace y cuándo.
 - Quien administra HoldBy y además trabaja en una organización necesita dos cuentas, con dos correos.
 - Una organización puede tener varios administradores, y siempre queda al menos uno con la cuenta activada. Así no depende de una sola persona ni de quien administra HoldBy.
 

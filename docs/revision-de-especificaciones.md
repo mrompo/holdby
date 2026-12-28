@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloque 1 aprobado. El siguiente es el 2, Activar la cuenta.
+Bloques 1 y 2 aprobados. El siguiente es el 3, Entrar con cuenta.
 
 ## Cómo se revisa un bloque
 
@@ -31,7 +31,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | Bloque | Qué se decide | Requisitos | Estado |
 | --- | --- | --- | --- |
 | **1. Administración** | Quién crea organizaciones, áreas y personas, y qué ve cada administrador | RF-01, RF-36, RF-37, RF-38 | Aprobada |
-| **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Escrita |
+| **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Aprobada |
 | **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Escrita |
 | **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Escrita |
 | **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Sin escribir |
@@ -67,3 +67,17 @@ Fuera de la revisión: RF-21, el aviso a Teams, porque está en el backlog; y RN
 | Dos niveles: quien administra HoldBy y el administrador de cada organización | 28 de diciembre de 2026 |
 | Varios administradores por organización desde el MVP, y siempre queda uno con la cuenta activada | 28 de diciembre de 2026 |
 | El administrador crea también los proyectos (se detalla en el bloque 4) | 28 de diciembre de 2026 |
+
+### 2. Activar la cuenta, el 28 de diciembre de 2026
+
+Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace de cualquier administrador y recupera su cuenta desde el servidor.
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Enlace de un solo uso, que caduca a las 48 horas, en lugar de que alguien elija la contraseña de otro | 28 de diciembre de 2026 |
+| El administrador puede regenerar el enlace, también a quien olvidó su contraseña, y el anterior deja de valer | 28 de diciembre de 2026 |
+| Quien administra HoldBy puede regenerar siempre el enlace de los administradores de cualquier organización | 28 de diciembre de 2026 |
+| Con otra cuenta abierta hay que salir antes de usar un enlace | 28 de diciembre de 2026 |
+| En el MVP nadie cambia su contraseña por su cuenta: pide un enlace | 28 de diciembre de 2026 |
+| Se rechazan las contraseñas más comunes, el nombre y el correo, sin consultar servicios externos | 28 de diciembre de 2026 |
+| Quien administra HoldBy recupera su cuenta desde el servidor | 28 de diciembre de 2026 |
