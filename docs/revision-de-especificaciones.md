@@ -205,6 +205,9 @@ Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloq
 | Con «Falta información» se puede aprobar otra vez el mismo texto, con una nota que ve el equipo | 6 y 7 |
 | El líder y su suplente añaden miembros a su proyecto | 4 |
 | Los cambios se programan en otro orden, con el tablero y la demo partidos en dos | 8 y 10 |
+| Al dar otra fecha se puede elegir a alguien de otra área, y el tablero enseña la nueva | 8 y 9 |
+| El vencimiento se conserva aunque la acción que lo aplica se rechace | 9 |
+| Hasta que se pueda responder, el enlace de la petición solo lo dice, y no se despliega con personas reales | 6 y 7 |
 
 Después del MVP: contar los días en «Devuelto» y «Con objeción», y avisar al líder en su inicio de un correo que no ha salido.
 

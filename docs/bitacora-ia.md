@@ -171,3 +171,5 @@ Otros dos revisores, uno técnico y de seguridad y otro de producto, leyeron las
 | Contar días en «Devuelto» y «Con objeción», y avisar en el inicio de un correo que no ha salido (revisor) | Fuera del MVP: límites conocidos | No se han decidido, y el MVP funciona sin ellos |
 
 **Comprobado:** los once cambios archivan en orden sobre una copia y las especificaciones finales tienen todos sus escenarios, sin perder ninguno. La revisión propia encontró ocho fallos y un revisor intentó desmentirlos: siete se sostuvieron, al menos en parte, y están corregidos.
+
+Una última lectura de los cambios encontró tres huecos, corregidos: al dar otra fecha a otra área el tablero conservaba la anterior, no se decía si el vencimiento sobrevivía a una acción rechazada y el enlace de la petición llevaba a una página que aún no existe.
