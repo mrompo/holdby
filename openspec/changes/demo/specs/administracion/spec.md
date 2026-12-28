@@ -13,6 +13,11 @@ La app SHALL guardar de cada persona solo su nombre, su correo, sus áreas, sus 
 - **WHEN** pasa la hora que cuenta para el límite
 - **THEN** la app ya no guarda su dirección, tampoco en su sesión
 
+#### Scenario: RNF-11: las sesiones no guardan la dirección ni el navegador
+- **GIVEN** una persona que ha entrado con su cuenta y un visitante de una demo
+- **WHEN** se mira lo guardado de sus sesiones
+- **THEN** no aparece la dirección ni el navegador de ninguno
+
 ## MODIFIED Requirements
 
 ### Requirement: RF-36: Organizaciones
@@ -92,7 +97,7 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **THEN** se rechaza con el mismo mensaje en los dos casos, sin decir de qué organización es
 
 #### Scenario: RF-01: el correo se corrige mientras la cuenta no esté activada
-- **GIVEN** una persona sin activar con el correo mal escrito y otra ya activada
+- **GIVEN** una persona que nunca ha activado su cuenta, con el correo mal escrito, y otra que la activó, aunque después se desactivara y se volviera a activar
 - **WHEN** el administrador cambia el correo de cada una
 - **THEN** cambia el de la primera, su enlace anterior deja de valer, y el de la segunda se rechaza
 
@@ -105,3 +110,64 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **GIVEN** dos organizaciones con sus administradores
 - **WHEN** uno abre o cambia un área o una persona de la otra, o pone a una persona suya en un área de la otra
 - **THEN** recibe un 404 y nada cambia
+
+### Requirement: RF-37: Primera cuenta
+La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía, y ponerle una contraseña nueva si se olvida. La contraseña cumple las mismas reglas que al activar una cuenta. No ve a las personas de una demo.
+
+#### Scenario: CA-53: la primera cuenta se crea desde la consola
+- **GIVEN** una instalación sin ninguna cuenta
+- **WHEN** se ejecuta el comando y se escriben el nombre, el correo y la contraseña
+- **THEN** esa persona puede entrar y crear organizaciones, y la contraseña no se ha visto en la pantalla
+
+#### Scenario: CA-67: quien administra HoldBy recupera su cuenta desde la consola
+- **GIVEN** alguien que administra HoldBy, ha olvidado su contraseña y tiene la app abierta en otro equipo
+- **WHEN** se ejecuta el comando con su correo, se confirma y se escribe una contraseña nueva
+- **THEN** entra con la nueva, la anterior deja de valer y en el otro equipo tiene que volver a entrar
+
+#### Scenario: RF-37: sin confirmar, el comando no cambia nada
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** se ejecuta el comando con su correo y no se confirma
+- **THEN** su contraseña y sus sesiones siguen igual
+
+#### Scenario: RF-37: el comando rechaza el correo de una organización
+- **GIVEN** una persona de una organización real
+- **WHEN** se ejecuta el comando con su correo
+- **THEN** se rechaza con un error y su cuenta no cambia
+
+### Requirement: RF-46: Desactivar una cuenta
+La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre. En una demo, donde no se eligen contraseñas, volver a activar a una persona de ejemplo la deja activada y sin enlace.
+
+#### Scenario: CA-142: quien se desactiva deja de entrar al momento
+- **GIVEN** una persona dentro de la app en dos equipos y con un enlace sin usar
+- **WHEN** el administrador confirma que desactiva su cuenta
+- **THEN** en los dos equipos se le pide entrar, no puede hacerlo y ve el mismo mensaje que con un dato incorrecto, y su enlace deja de valer
+
+#### Scenario: RF-46: al desactivarla pierde sus áreas y la administración
+- **GIVEN** una persona con dos áreas que también administra la organización
+- **WHEN** otro administrador desactiva su cuenta
+- **THEN** ya no está en ninguna área ni administra, y sigue en la lista de personas como «Desactivada»
+
+#### Scenario: CA-143: volver a activarla da un enlace nuevo
+- **GIVEN** una cuenta desactivada de una organización real
+- **WHEN** el administrador la vuelve a activar
+- **THEN** recibe un enlace para que esa persona elija otra contraseña, la anterior no vale, empieza sin áreas y está «Sin activar» hasta que use el enlace; sin volver a activarla, regenerar su enlace se rechaza
+
+#### Scenario: RF-46: no se desactiva al último administrador
+- **GIVEN** una organización con un solo administrador con la cuenta activada
+- **WHEN** intenta desactivar su propia cuenta
+- **THEN** se rechaza, se le dice que antes nombre a otro y nada cambia
+
+#### Scenario: RF-46: dejar de administrar y desactivar a la vez no deja sin administrador
+- **GIVEN** una organización con dos administradores con la cuenta activada
+- **WHEN** al mismo tiempo uno quita al otro como administrador y el otro desactiva la cuenta del primero
+- **THEN** solo se aplica uno de los dos cambios y queda un administrador con la cuenta activada
+
+#### Scenario: RF-46: solo la desactiva quien administra su organización
+- **GIVEN** una persona que no administra, el administrador de otra organización y alguien que administra HoldBy
+- **WHEN** cada uno intenta desactivarla directamente en el servidor
+- **THEN** la primera y quien administra HoldBy reciben un 403, el de otra organización un 404 y nada cambia
+
+#### Scenario: RF-46: en una demo se vuelve a activar sin contraseña
+- **GIVEN** una persona de ejemplo de una demo, desactivada
+- **WHEN** el visitante la vuelve a activar
+- **THEN** queda activada, sin áreas y sin enlace, y se la puede elegir para responder cuando tenga área

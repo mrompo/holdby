@@ -27,4 +27,4 @@ Al enviar el primer correo real, en el hito 3, o si los avisos esperan en la col
 ## Evolución
 
 - **26 de diciembre de 2026.** La cola ya funciona. Se aprobará en el hito 3, al ver salir los primeros correos: queda por elegir cómo se envían.
-- **28 de diciembre de 2026.** Al especificar el MVP se concreta: el evento de la clave es el del historial, y antes de enviar se vuelve a mirar el bloqueo y la cuenta, porque un reintento puede llegar cuando ya no hay nada que hacer.
+- **28 de diciembre de 2026.** Al especificar el MVP se concreta: el evento de la clave es el del historial, con el tipo de aviso, porque un mismo evento puede dar lugar a una petición y a un recordatorio, y antes de enviar se vuelve a mirar el bloqueo y la cuenta, porque un reintento puede llegar cuando ya no hay nada que hacer.

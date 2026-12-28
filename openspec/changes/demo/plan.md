@@ -1,6 +1,6 @@
 # Demo
 
-**Requisitos:** RF-01, RF-04, RF-18, RF-33, RF-35, RF-36, RF-44, RF-45, RNF-01, RNF-03, RNF-07, RNF-11 y RNF-12; CA-18, CA-23 y CA-127 a CA-141, CA-150 y CA-151. RF-44, RF-45 y los criterios desde el CA-127 son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `plazos`, y amplía RF-01, RF-04, RF-18, RF-33, RF-35, RF-36, RNF-01 y RNF-03.
+**Requisitos:** RF-01, RF-04, RF-18, RF-33, RF-35, RF-36, RF-37, RF-44, RF-45, RF-46, RNF-01, RNF-03, RNF-07, RNF-11 y RNF-12; CA-18, CA-23 y CA-127 a CA-141, CA-150 y CA-151. RF-44, RF-45 y los criterios desde el CA-127 son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `plazos`, y amplía RF-01, RF-04, RF-18, RF-33, RF-35, RF-36, RF-37, RF-46, RNF-01 y RNF-03.
 
 ## Los datos
 
@@ -31,7 +31,7 @@ Solo se usan los nombres de pila: ni marcas, ni lugares, ni imágenes, ni textos
 - **Avanzar cuenta días naturales,** para que se vea que el fin de semana no gasta plazo. Como máximo, 90.
 - **Los correos y los nombres son únicos entre organizaciones reales y, aparte, dentro de cada demo.** Si se mezclaran, un visitante anónimo podría averiguar quién tiene cuenta u ocupar su correo.
 - **La entrada, la consola y cualquier búsqueda por correo ignoran a las personas de demo.** Como el correo se puede repetir, un visitante podría crear en su demo a alguien con el de una persona real y dejarla sin entrar.
-- **Las personas de ejemplo de una demo nacen activadas y sin contraseña,** para poder elegirlas. Las que crea el visitante se quedan sin activar.
+- **Las personas de ejemplo de una demo nacen activadas y sin contraseña,** para poder elegirlas. Las que crea el visitante se quedan sin activar, y las de ejemplo que desactiva vuelven activadas.
 - **Las sesiones no guardan la dirección ni el navegador,** tampoco las de cuentas reales: la tabla de Laravel trae las dos columnas y nada las usa (RNF-11).
 - **Para volver a una demo, el navegador guarda una clave al azar** de al menos 128 bits, que solo vale para esa demo y caduca con ella.
 - **Los disparadores del historial y del registro de enlaces solo dejan borrar lo de una demo.**

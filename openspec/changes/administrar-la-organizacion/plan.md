@@ -12,7 +12,7 @@
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
 - **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.
-- **Que una cuenta está activada se guarda como un dato propio,** en lugar de deducirlo de que tenga contraseña: hay métodos de entrada sin ella (ADR 0013), y una cuenta que se vuelve a activar está «Sin activar».
+- **Que una cuenta está activada se guarda como un dato propio,** en lugar de deducirlo de que tenga contraseña: hay métodos de entrada sin ella (ADR 0013), y una cuenta que se vuelve a activar está «Sin activar». También se guarda si se activó alguna vez: entonces su correo ya no se corrige, o su historial pasaría a otra dirección.
 - **Contraseñas de 12 caracteres como mínimo,** sin exigir símbolos ni mayúsculas: la longitud protege más y se recuerda mejor. Se rechazan las más comunes, con una lista incluida en la app, en lugar de consultar un servicio de contraseñas filtradas: sería otra dependencia y habría que decidir qué pasa si no responde. La misma regla vale para el comando.
 - **Formularios normales, sin Livewire,** como la entrada.
 - **La zona horaria de una organización es `Europe/Madrid`** para todas, y no se pregunta ni se guarda. El MVP no necesita más.

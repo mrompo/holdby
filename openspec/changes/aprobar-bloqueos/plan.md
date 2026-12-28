@@ -8,7 +8,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 
 - **Las transiciones se escriben por acción,** con sus estados de origen y su destino, en lugar de una lista de estados a los que puede pasar cada uno. Aprobar y cambiar la persona acaban en «Esperando»: mirando solo los estados, se podría aprobar algo que no está por aprobar.
 - **El correo se guarda en la cola en la misma transacción que el cambio** (ADR 0004). Si falla el guardado no sale, y si falla el envío no se pierde la aprobación.
-- **Cada correo lleva una clave única** con el evento del historial que lo provoca y el destinatario, para que un reintento no lo duplique. Cada cambio es un evento nuevo, así que dos cambios seguidos avisan dos veces aunque el texto sea el mismo. Enviarlo otra vez a mano crea un aviso nuevo. «Un solo correo» quiere decir que se registra una vez: si el proceso cae justo después de enviarlo, puede llegar repetido, como ya acepta el ADR 0004.
+- **Cada correo lleva una clave única** con el evento del historial que lo provoca, el tipo de aviso y el destinatario, para que un reintento no lo duplique. Cada cambio es un evento nuevo, así que dos cambios seguidos avisan dos veces aunque el texto sea el mismo. Enviarlo otra vez a mano crea un aviso nuevo. «Un solo correo» quiere decir que se registra una vez: si el proceso cae justo después de enviarlo, puede llegar repetido, como ya acepta el ADR 0004.
 - **Se intenta cinco veces en una hora, más o menos,** cada vez más espaciadas, en lugar de sin límite: después lo sabe el líder, que puede hacer algo.
 - **Los eventos del historial se guardan desde aquí,** en la misma transacción que cada acción, también crear y corregir, porque la clave de los correos los necesita. Enseñar el historial e impedir que se cambie va con el panel.
 - **Antes de enviar se vuelve a mirar el bloqueo y la cuenta,** porque un reintento puede llegar una hora después. Un correo que pide hacer algo no sale si ya no hay nada que hacer, y ninguno sale a una cuenta desactivada.
@@ -46,7 +46,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 - [ ] Elegir el proveedor de correo y anotarlo en el ADR 0004
 - [ ] Escribir las pruebas de los correos de RF-06, RF-07 y RF-09, y verlas fallar
 - [ ] Guardar cada correo en la misma transacción, con su clave única y sus reintentos
-- [ ] Comprobar al enviar que el correo sigue teniendo sentido y que la cuenta está activada
+- [ ] Comprobar al enviar que el correo sigue teniendo sentido y que la cuenta no está desactivada
 - [ ] Enseñar al líder el correo que no ha salido, con enviar otra vez y copiar el enlace
 - [ ] Enseñar los días que lleva cada bloqueo por aprobar
 - [ ] Añadir las variables del correo a `RequiredVariables` y a `.env.example`

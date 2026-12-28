@@ -104,7 +104,7 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **THEN** se rechaza con el mismo mensaje en los dos casos, sin decir de qué organización es
 
 #### Scenario: RF-01: el correo se corrige mientras la cuenta no esté activada
-- **GIVEN** una persona sin activar con el correo mal escrito y otra ya activada
+- **GIVEN** una persona que nunca ha activado su cuenta, con el correo mal escrito, y otra que la activó, aunque después se desactivara y se volviera a activar
 - **WHEN** el administrador cambia el correo de cada una
 - **THEN** cambia el de la primera, su enlace anterior deja de valer, y el de la segunda se rechaza
 
