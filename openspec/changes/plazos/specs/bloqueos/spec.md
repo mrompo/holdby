@@ -158,6 +158,11 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **WHEN** la persona elegida se opone con su razón y su motivo
 - **THEN** queda «Con objeción», igual que dentro de plazo
 
+#### Scenario: RF-27: tampoco se responde tarde a un texto que ha cambiado
+- **GIVEN** un bloqueo que se corrigió, se aprobó otra vez y ha vencido, y la persona elegida con una pestaña del texto anterior
+- **WHEN** responde o se opone desde ella
+- **THEN** recibe un 409, ve el texto nuevo, conserva lo que había escrito y el bloqueo sigue «Sin resolver»
+
 #### Scenario: CA-125: lo vencido sigue en «Por responder»
 - **GIVEN** una persona con un bloqueo «Sin resolver» y otro «Esperando»
 - **WHEN** entra
@@ -185,7 +190,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 
 #### Scenario: CA-157: no se acepta una respuesta que ya se sustituyó
 - **GIVEN** una respuesta tardía que quien creó el bloqueo tiene abierta, y que el líder rechaza
-- **WHEN** la persona envía otra y, sin haberla visto, quien creó el bloqueo acepta la primera
+- **WHEN** la persona envía otra y, sin haberla visto, quien creó el bloqueo acepta o rechaza la primera
 - **THEN** recibe un 409, ve la respuesta nueva y el bloqueo sigue «Por revisar»
 
 ## MODIFIED Requirements

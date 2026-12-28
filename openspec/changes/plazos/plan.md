@@ -10,7 +10,7 @@
 - **Se guarda la fecha, no un número de días.** Los días laborables solo se calculan para comprobar el límite, para el recordatorio y para contar los que lleva fuera de plazo.
 - **Una sola zona horaria, la de Madrid,** en lugar de una por organización: el MVP no lo necesita, y añadirla después no cambia estas reglas.
 - **Dar otra fecha no pide aprobar de nuevo,** porque el texto es el que ya se aprobó. Si cambia el texto, sí.
-- **La respuesta tardía se guarda como propuesta,** aparte de la respuesta del bloqueo, para que nada la dé por buena antes de aceptarla.
+- **La respuesta tardía se guarda como propuesta,** aparte de la respuesta del bloqueo, para que nada la dé por buena antes de aceptarla. Aceptar o rechazar señala una respuesta concreta, no el bloqueo: entre dos respuestas el texto no cambia, así que ningún contador lo detectaría.
 
 ## Documentación
 

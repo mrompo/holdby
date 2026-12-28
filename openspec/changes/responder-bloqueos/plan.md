@@ -8,7 +8,8 @@ De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 
 - **La petición tiene su propia página,** separada de la del bloqueo que ve el equipo, en lugar de una sola que esconda partes. Así no se enseña por error algo del proyecto.
 - **Quién puede responder se comprueba en el servidor al enviar,** no solo al abrir la página: mientras escribe, el líder puede haber elegido a otra persona.
-- **La respuesta lleva la versión del texto que se leyó,** y se comprueba en la misma transacción, como al corregir y al aprobar.
+- **Responder, oponerse y «no me corresponde» llevan el contador del texto que se leyó,** y se comprueba en la misma transacción, como al corregir y al aprobar.
+- **La petición enseña el último texto aprobado,** del que se guarda una copia al aprobar, en lugar del texto actual del bloqueo: la persona elegida no ve una corrección que ningún líder ha revisado.
 - **La respuesta se guarda aparte y una sola vez por aprobación.** Lo asegura la base de datos, no solo el botón.
 - **Falta de información y desacuerdo son la misma acción con dos razones,** en lugar de una conversación aparte: las dos detienen la decisión hasta que se corrige.
 - **El correo no lleva el texto de la respuesta,** igual que el de aprobar no lleva el contexto.
@@ -31,6 +32,7 @@ De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 
 - [ ] Escribir las pruebas de RF-10 y RF-11, y verlas fallar
 - [ ] Crear en `Domain` responder y oponerse, con lo que exige cada una
+- [ ] Guardar al aprobar la copia del texto que ve la persona elegida
 - [ ] Crear la página de la petición, con sus opciones o su texto y la confirmación
 - [ ] Rechazar la respuesta de quien ya no es la persona elegida, la repetida y la que llega tras cancelar
 - [ ] Enviar el correo a quien creó el bloqueo

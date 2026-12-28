@@ -18,6 +18,11 @@ La app SHALL enseñar a la persona elegida solo su petición, y dejar que respon
 - **WHEN** el líder del proyecto intenta responder directamente en el servidor
 - **THEN** recibe un 403 y nada cambia, aunque sí puede ver el bloqueo
 
+#### Scenario: RF-10: mientras se corrige, la persona elegida ve el último texto aprobado
+- **GIVEN** un bloqueo al que Marta se opuso y que ya se ha corregido, pero que aún no se ha aprobado otra vez
+- **WHEN** Marta abre su petición
+- **THEN** ve el último texto aprobado y que está en revisión, nada del texto nuevo, y no puede responder
+
 #### Scenario: CA-92: si se elige a otra persona, la anterior ya no responde
 - **GIVEN** Marta, que tiene abierta su petición y ha empezado a escribir
 - **WHEN** el líder elige a otra persona y después Marta envía su respuesta
@@ -88,7 +93,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» elig
 
 #### Scenario: CA-156: no se responde a un texto que ha cambiado
 - **GIVEN** una persona con la petición abierta en dos pestañas, que en una se opone; el bloqueo se corrige y se aprueba otra vez para ella
-- **WHEN** responde desde la otra pestaña, que aún tiene el texto anterior
+- **WHEN** responde, se opone o dice que no le corresponde desde la otra pestaña, que aún tiene el texto anterior
 - **THEN** recibe un 409, ve el texto nuevo, conserva lo que había escrito y el bloqueo sigue «Esperando»
 
 ### Requirement: RF-25: No me corresponde
@@ -131,6 +136,11 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 - **GIVEN** un bloqueo «Esperando» a Marta
 - **WHEN** el administrador desactiva la cuenta de Marta
 - **THEN** sigue «Esperando» con la misma fecha, el líder y su suplente reciben un correo que les pide elegir a otra persona, el panel lo señala y a Marta no le llega ningún correo más
+
+#### Scenario: RF-40: no se da una fecha nueva a una cuenta desactivada
+- **GIVEN** un bloqueo «Esperando» a Marta, que tiene la cuenta desactivada
+- **WHEN** el líder cambia la fecha sin elegir a otra persona
+- **THEN** se rechaza, se le explica que antes elija a otra, nada cambia y no sale ningún correo
 
 ## MODIFIED Requirements
 
