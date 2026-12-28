@@ -1,4 +1,31 @@
 /* Disposición de las páginas. Los componentes están en holdby.css. */
 body { margin: 0; }
 .page { max-width: 880px; margin: 0 auto; padding: var(--space-4); }
+.page:focus { outline: none; }
 .page .hb-heading { margin-bottom: var(--space-2); }
+
+/* Solo se ve al llegar con el teclado */
+.page-skip { position: absolute; top: -100px; left: var(--space-4); z-index: 3; }
+.page-skip:focus { top: var(--space-4); }
+
+.page-top { position: sticky; top: var(--space-4); z-index: 2; max-width: 880px; margin: var(--space-4) auto 0; padding: 0 var(--space-4); }
+.page .hb-actionbar { position: sticky; bottom: 22px; z-index: 1; }
+.page-notice { display: flex; align-items: center; gap: var(--space-3); }
+
+/* Con cuenta: barra inferior en el móvil y menú lateral en el ordenador */
+.page-side { display: none; }
+.page-tabs { position: fixed; right: var(--space-4); bottom: 22px; left: var(--space-4); z-index: 2; }
+.page--account { padding-bottom: 120px; }
+.page--account .hb-actionbar { bottom: 100px; }
+@media (min-width: 760px) {
+    .page-side { position: fixed; top: var(--space-4); bottom: var(--space-4); left: var(--space-4); z-index: 2; display: flex; }
+    .page-side > .hb-sidenav { overflow-y: auto; }
+    .page-tabs { display: none; }
+    .page--account { max-width: none; margin: 0; padding: var(--space-4) var(--space-4) 40px 276px; }
+    .page--account .hb-actionbar { bottom: 22px; }
+}
+
+/* Catálogo de componentes */
+.catalogue { display: flex; flex-direction: column; gap: var(--space-3); }
+.catalogue__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--space-4); }
+.catalogue__icons li { display: flex; flex-direction: column; align-items: center; gap: 6px; }

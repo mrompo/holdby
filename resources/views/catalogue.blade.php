@@ -1,0 +1,65 @@
+<x-page title="Catálogo de componentes">
+    <x-hb.header title="Catálogo de componentes" subtitle="Solo para desarrollar" text="Lo que ya se puede usar en las pantallas. Esta cabecera también es un componente." />
+
+    <section class="catalogue" aria-labelledby="buttons">
+        <h2 class="hb-heading" id="buttons">Botones</h2>
+        <div class="hb-row">
+            <x-hb.button variant="primary" icon="plus">Crear bloqueo</x-hb.button>
+            <x-hb.button icon="copy">Copiar resumen</x-hb.button>
+            <x-hb.button variant="quiet">Quitar filtros</x-hb.button>
+            <x-hb.button variant="danger">Descartar</x-hb.button>
+            <x-hb.button variant="primary" disabled>Elige una opción</x-hb.button>
+            <x-hb.button icon="back" label="Volver" />
+            <x-hb.button href="#buttons">Un enlace</x-hb.button>
+        </div>
+        <x-hb.button variant="primary" large block>Confirmar mi decisión</x-hb.button>
+    </section>
+
+    <section class="catalogue" aria-labelledby="fields">
+        <h2 class="hb-heading" id="fields">Campos</h2>
+        <x-hb.field name="missing" label="¿Qué falta?" value="Textos del pago en francés" />
+        <x-hb.field name="email" type="email" label="Correo" hint="El que usas en tu organización." />
+        <x-hb.field name="password" type="password" label="Contraseña" error="Escribe tu contraseña." />
+    </section>
+
+    <section class="catalogue" aria-labelledby="notices">
+        <h2 class="hb-heading" id="notices">Avisos y listas vacías</h2>
+        <x-hb.notice>Has salido de tu cuenta.</x-hb.notice>
+        <x-hb.notice type="error">No hemos podido entrar. Revisa el correo y la contraseña.</x-hb.notice>
+        <x-hb.empty-state>Nadie espera nada con estos filtros.</x-hb.empty-state>
+    </section>
+
+    <section class="catalogue" aria-labelledby="navigation">
+        <h2 class="hb-heading" id="navigation">Navegación</h2>
+        <x-hb.top-bar context="Organización Norte">
+            <x-hb.button variant="primary" href="#navigation">Entrar</x-hb.button>
+        </x-hb.top-bar>
+        <x-hb.side-nav user="Leo, del equipo" label="Ejemplo de menú lateral">
+            <x-hb.side-nav.link href="#navigation" icon="board" :count="4" current>Estado</x-hb.side-nav.link>
+            <x-hb.side-nav.link href="#navigation" icon="list" :count="8">Bloqueos</x-hb.side-nav.link>
+            <x-hb.side-nav.link href="#navigation" icon="layers">Features</x-hb.side-nav.link>
+        </x-hb.side-nav>
+        <x-hb.tab-bar label="Ejemplo de menú del móvil">
+            <x-hb.tab-bar.link href="#navigation" icon="board" current>Estado</x-hb.tab-bar.link>
+            <x-hb.tab-bar.link href="#navigation" icon="list">Bloqueos</x-hb.tab-bar.link>
+            <x-hb.tab-bar.link href="#navigation" icon="inbox">Por aprobar</x-hb.tab-bar.link>
+        </x-hb.tab-bar>
+    </section>
+
+    <section class="catalogue" aria-labelledby="icons">
+        <h2 class="hb-heading" id="icons">Iconos</h2>
+        <ul class="catalogue__icons">
+            @foreach ($icons as $icon)
+                <li><x-hb.icon :name="$icon" />{{ $icon }}</li>
+            @endforeach
+        </ul>
+    </section>
+
+    <section class="catalogue" aria-labelledby="actions">
+        <h2 class="hb-heading" id="actions">Barra de acciones</h2>
+        <x-hb.action-bar>
+            <x-hb.button variant="quiet">Atrás</x-hb.button>
+            <x-hb.button variant="primary" large>Continuar</x-hb.button>
+        </x-hb.action-bar>
+    </section>
+</x-page>

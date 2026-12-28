@@ -43,6 +43,10 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 
 HoldBy no usa todavía ningún servicio externo.
 
+## Componentes
+
+Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo la página con menú lateral e inferior, que se verá en la primera pantalla que la use. En producción el catálogo no existe.
+
 ## Pruebas
 
 Con la app en marcha:

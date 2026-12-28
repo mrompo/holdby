@@ -1,0 +1,31 @@
+@props(['title', 'description' => null, 'top' => null, 'side' => null, 'tabs' => null])
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} · HoldBy</title>
+    @if (filled($description))
+        <meta name="description" content="{{ $description }}">
+    @endif
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ asset('css/tokens.css') }}?v={{ config('holdby.version') }}">
+    <link rel="stylesheet" href="{{ asset('css/holdby.css') }}?v={{ config('holdby.version') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages.css') }}?v={{ config('holdby.version') }}">
+</head>
+<body class="hb">
+<x-hb.button variant="primary" href="#contenido" class="page-skip">Ir al contenido</x-hb.button>
+@if ($top !== null)
+    <div class="page-top">{{ $top }}</div>
+@endif
+@if ($side !== null)
+    <div class="page-side">{{ $side }}</div>
+@endif
+<main id="contenido" tabindex="-1" @class(['page', 'hb-stack', 'page--account' => $side !== null])>
+    {{ $slot }}
+</main>
+@if ($tabs !== null)
+    <div class="page-tabs">{{ $tabs }}</div>
+@endif
+</body>
+</html>

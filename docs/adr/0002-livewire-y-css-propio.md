@@ -31,3 +31,4 @@ Si una pantalla necesita responder sin esperar al servidor, como arrastrar tarje
 ## Evolución
 
 - **27 de diciembre de 2026.** El CSS propio ya se usa. Livewire aún no está instalado: llega con la primera pantalla que lo necesite.
+- **27 de diciembre de 2026.** Las piezas del sistema de diseño se convierten en componentes de Blade (`x-hb.…`) con la primera pantalla que las usa. Se ven todas en `/componentes`, que no existe en producción. Una prueba impide repetir su HTML en las pantallas.
