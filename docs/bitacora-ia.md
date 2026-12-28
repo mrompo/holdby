@@ -129,3 +129,17 @@ Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince 
 | Usar los recursos de diseño de Apple | Rechazado | Su licencia prohíbe usarlos en contenido web |
 
 **Comprobado:** comparar sirvió para mejorar el diseño propio. La cabecera de las pantallas de trabajo pasa de 134 a 80 px, la tarjeta de ejemplo de la portada baja de 126 a 112 px, y desde 760 px de ancho el nombre del área ya no se descoloca. La revisión encontró que una palabra muy larga se salía de la tarjeta, y se corrigió.
+
+### Especificaciones del MVP
+
+**Encargo:** revisar las especificaciones por bloques, con preguntas de una en una, hasta cubrir el MVP.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Dejar la respuesta fuera de plazo para después del MVP | Rechazado: entra, y alguien del equipo la acepta | Quien llega un día tarde con la respuesta clara tiene que poder darla |
+| Regenerar los enlaces de un administrador solo hasta que active su cuenta | Rechazado: siempre | Si olvida la contraseña, nadie más podría ayudarle |
+| Usar nombres reales en los datos de la demo pública | Rechazado: se inventan, y los de la entrega quedan fuera del repositorio | Es público, y atribuiría decisiones inventadas a personas reales |
+| Permitir aprobar de nuevo el mismo texto tras una objeción (revisor) | Rechazado | La objeción detiene la decisión hasta que se corrige. Para cambiar solo de persona está «no me corresponde» |
+| Dar un único resultado al tablero con el enlace apagado (revisor) | Rechazado | Ya lo tiene: un 404, para no confirmar a nadie que ha acertado |
+
+**Comprobado:** quien escribió las especificaciones las repasó y encontró cinco fallos. Un revisor nuevo encontró 18 más, y otro, con el encargo de desmentirlos, confirmó 12. El más grave: desde la demo, un visitante anónimo podía averiguar quién tiene cuenta.

@@ -29,7 +29,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 ## Fase 1: se crean features y bloqueos
 
 - [ ] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar
-- [ ] Crear en `Domain` el bloqueo, sus estados y lo que exige para crearse
+- [ ] Crear en `Domain` el bloqueo, los nueve estados del MVP y lo que exige para crearse
 - [ ] Crear las features, su formulario y su lista en la página del proyecto
 - [ ] Instalar Livewire y crear el formulario del bloqueo en tres pasos
 - [ ] Enseñar los bloqueos por aprobar en la página del proyecto, y el detalle de cada uno

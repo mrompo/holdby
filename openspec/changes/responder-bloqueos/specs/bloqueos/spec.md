@@ -92,7 +92,7 @@ La app SHALL dejar que la persona elegida diga que un bloqueo «Esperando» no l
 #### Scenario: CA-19: si no le corresponde vuelve a por aprobar
 - **GIVEN** un bloqueo «Esperando» a Marta
 - **WHEN** Marta dice que no le corresponde, con una explicación o sin ella
-- **THEN** queda «Por aprobar», sin persona ni plazo; el líder y su suplente reciben un correo, el equipo ve la explicación si la hay, y Marta ya no puede verlo ni responder
+- **THEN** queda «Por aprobar», sin persona ni plazo; el líder y su suplente reciben un correo, el equipo ve la explicación si la hay, y Marta ya no puede abrir la petición ni responder; solo sigue viendo el bloqueo si tiene un rol en el proyecto
 
 #### Scenario: CA-98: al elegir a otra no se escribe todo de nuevo
 - **GIVEN** un bloqueo que ha vuelto a «Por aprobar» porque a Marta no le correspondía

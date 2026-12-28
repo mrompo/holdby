@@ -48,7 +48,7 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 - **THEN** solo se ven los que cumplen las dos cosas, y la dirección guarda los filtros para compartirlos
 
 #### Scenario: RF-17: lo más urgente va primero
-- **GIVEN** un tablero con bloqueos en espera, en revisión y resueltos
+- **GIVEN** un tablero sin nada fuera de plazo, con bloqueos en espera, en revisión y resueltos
 - **WHEN** se abre
 - **THEN** primero están los que esperan, por fecha límite; después los que están en revisión, y al final los resueltos
 

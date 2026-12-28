@@ -5,7 +5,7 @@ Deja probar HoldBy entero en unos minutos, sin crear una cuenta, sin esperar dí
 ## ADDED Requirements
 
 ### Requirement: RF-44: Probar la demo sin registro
-La app SHALL dar a cada visitante que abre la demo una organización de ejemplo propia, con datos inventados y una guía. En ella puede cambiar de papel, avanzar el tiempo y leer los correos. Se borra a las 24 horas.
+La app SHALL dar a cada visitante que abre la demo una organización de ejemplo propia, con datos inventados y una guía. En ella puede cambiar de papel, avanzar el tiempo y leer los correos. Se borra a las 24 horas. Los nombres y los correos de una demo no cuentan para las reglas de las organizaciones reales, ni al revés.
 
 #### Scenario: CA-18: el recorrido principal sin crear cuenta
 - **GIVEN** un visitante sin cuenta
@@ -15,7 +15,7 @@ La app SHALL dar a cada visitante que abre la demo una organización de ejemplo 
 #### Scenario: CA-127: hay algo que ver desde el principio
 - **GIVEN** una demo recién abierta
 - **WHEN** se abren el panel y el tablero
-- **THEN** hay dos proyectos con bloqueos «Por aprobar», «Esperando», «Con objeción», «Sin resolver» y «Resuelto»; las fechas se calculan desde ese día, así que nunca está todo vencido
+- **THEN** hay dos proyectos con bloqueos «Por aprobar», «Esperando», «Con objeción», «Sin resolver» y «Resuelto»; las fechas se calculan desde ese día, así que nunca está todo vencido, y el enlace del tablero está encendido
 
 #### Scenario: CA-128: la guía acompaña sin obligar
 - **GIVEN** una demo recién abierta
@@ -40,7 +40,7 @@ La app SHALL dar a cada visitante que abre la demo una organización de ejemplo 
 #### Scenario: CA-132: la administración se puede probar
 - **GIVEN** una demo con el papel de administrar
 - **WHEN** el visitante crea un área, una persona y un proyecto, y apaga el enlace del tablero
-- **THEN** funciona como en una organización real, pero la persona nueva se queda «Sin activar» y su enlace explica que en la demo no se eligen contraseñas
+- **THEN** funciona como en una organización real, y al mirar sin cuenta ya no se ve el tablero; pero la persona nueva se queda «Sin activar» y su enlace explica que en la demo no se eligen contraseñas
 
 #### Scenario: CA-133: a las 24 horas se borra
 - **GIVEN** una demo abierta hace 24 horas de verdad, aunque se haya avanzado su fecha
@@ -67,8 +67,18 @@ La app SHALL dar a cada visitante que abre la demo una organización de ejemplo 
 - **WHEN** abre la dirección de la demo
 - **THEN** se le explica que antes tiene que salir, y sigue dentro de su cuenta
 
+#### Scenario: CA-150: una demo no choca con lo real ni con otra demo
+- **GIVEN** una organización real con una persona, y dos demos abiertas
+- **WHEN** en una demo se crea a alguien con el correo de esa persona, y después una organización real crea a otra con un correo usado en una demo
+- **THEN** las dos se crean, sin ninguna pista de que ese correo tenga cuenta; las dos demos se llaman igual y ninguna sale en la lista de quien administra HoldBy
+
+#### Scenario: CA-151: se puede volver a la demo mientras dura
+- **GIVEN** una demo abierta hace 12 horas, sin usarla desde entonces, y otra de la que se ha salido
+- **WHEN** cada visitante vuelve a la portada con el mismo navegador
+- **THEN** los dos ven «Volver a la demo», y al pulsarlo la encuentran como estaba, sin que se les pida entrar
+
 ### Requirement: RF-45: Demo de la entrega
-La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra con el usuario fijo de la entrega. Esos datos y esa contraseña se configuran en el servidor y no están en el repositorio.
+La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra con el usuario fijo de la entrega. Esos datos y esa contraseña se configuran en el servidor y no están en el repositorio. Es la única entrada que crea algo nuevo.
 
 #### Scenario: CA-134: cada entrada recibe su propia copia
 - **GIVEN** el usuario fijo y los datos de la entrega configurados

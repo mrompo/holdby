@@ -168,3 +168,13 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | Se puede dar otra fecha a la misma persona aunque haya dejado el área | 28 de diciembre de 2026 |
 | Una respuesta tardía que nadie podría revisar no se envía | 28 de diciembre de 2026 |
 | Solo el líder o su suplente cambian el nombre de una feature del tablero | 28 de diciembre de 2026 |
+
+Después lo leyeron dos revisores que no habían escrito las especificaciones. Se corrigió lo que confirmaron:
+
+| Qué se corrigió | Fecha |
+| --- | --- |
+| Una demo no comparte nombres ni correos con lo real, y se puede volver a ella mientras dura | 28 de diciembre de 2026 |
+| Lo vencido que vuelve al equipo sale en el tablero «En revisión» y «Fuera de plazo», entre lo primero | 28 de diciembre de 2026 |
+| El administrador de una organización no ve la lista de las demás | 28 de diciembre de 2026 |
+| La hora de Madrid vale para todas las organizaciones | 28 de diciembre de 2026 |
+| El enlace de activación no se envía por correo en el MVP | 28 de diciembre de 2026 |

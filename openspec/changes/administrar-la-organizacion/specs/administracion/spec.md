@@ -42,6 +42,11 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **WHEN** abre las áreas o las personas, o envía un cambio directamente al servidor
 - **THEN** recibe un 403 y nada cambia
 
+#### Scenario: CA-154: quien administra una organización no ve las demás
+- **GIVEN** el administrador de una organización
+- **WHEN** abre la lista de organizaciones, o intenta crear una o cambiar su nombre directamente en el servidor
+- **THEN** recibe un 403, no ve ningún nombre ni correo de otra y nada cambia
+
 ### Requirement: RF-37: Primera cuenta
 La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía, y ponerle una contraseña nueva si se olvida. La contraseña cumple las mismas reglas que al activar una cuenta.
 

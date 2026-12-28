@@ -1,6 +1,6 @@
 # Demo
 
-**Requisitos:** RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11 y RNF-12; CA-18, CA-23 y CA-127 a CA-141. RF-44, RF-45 y los criterios desde el CA-127 son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `plazos`, y amplía RF-18 y RNF-01.
+**Requisitos:** RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11 y RNF-12; CA-18, CA-23 y CA-127 a CA-141, CA-150 y CA-151. RF-44, RF-45 y los criterios desde el CA-127 son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `plazos`, y amplía RF-18 y RNF-01.
 
 ## Los datos
 
@@ -29,11 +29,13 @@ Solo se usan los nombres de pila: ni marcas, ni lugares, ni imágenes, ni textos
 - **El reloj de cada demo es la hora real más los días avanzados.** Los plazos ya reciben el reloj de fuera.
 - **Los correos de una demo se guardan en lugar de enviarse,** y se decide por la organización, no por la pantalla, para que ninguno se escape.
 - **Avanzar cuenta días naturales,** para que se vea que el fin de semana no gasta plazo. Como máximo, 90.
+- **Los correos y los nombres son únicos entre organizaciones reales y, aparte, dentro de cada demo.** Si se mezclaran, un visitante anónimo podría averiguar quién tiene cuenta u ocupar su correo.
+- **La sesión de una demo dura lo que la demo,** en lugar de 10 horas: el visitante no tiene contraseña para volver a entrar.
 - **El usuario fijo no abre una sesión compartida:** al entrar crea una copia.
 
 ## Documentación
 
-- **ADR:** uno nuevo, sobre la demo como organización propia y sus datos privados. El 0014 añade el inicio de la demo a las páginas públicas.
+- **ADR:** uno nuevo, sobre la demo como organización propia y sus datos privados. El 0013 anota la única excepción a que entrar no crea nada: el usuario fijo. El 0014 añade el inicio de la demo a las páginas públicas.
 - **README y portada:** se enlaza la demo y se explica cómo configurar el usuario fijo, sin dar su contraseña ni decir quién aparece en sus datos.
 - **`.env.example`:** el usuario fijo, su contraseña y la ruta del archivo, vacíos y opcionales.
 - **CHANGELOG:** se apunta la demo. Con ella se publica la versión 1.0.

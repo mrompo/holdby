@@ -171,9 +171,9 @@ La app SHALL avisar por correo al líder y a su suplente de cada bloqueo que que
 - **THEN** él no recibe ningún correo, y los demás a quienes les afecta sí
 
 #### Scenario: RF-09: quien ya no está en el proyecto no recibe sus correos
-- **GIVEN** una persona que creó un bloqueo y después salió del proyecto
-- **WHEN** el líder lo devuelve, lo descarta o lo cancela
-- **THEN** ella no recibe ningún correo, y el motivo queda en el bloqueo
+- **GIVEN** una persona que creó un bloqueo y después salió del proyecto, y otra que creó uno y tiene la cuenta desactivada
+- **WHEN** el líder los devuelve, los descarta o los cancela
+- **THEN** ninguna recibe un correo, y el motivo queda en cada bloqueo
 
 ### Requirement: RNF-10: Los fallos no dejan nada a medias
 La app SHALL guardar entera cada acción sobre un bloqueo, o no guardar nada, y explicar el fallo sin enseñar datos internos.

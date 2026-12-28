@@ -1,6 +1,6 @@
 # Plazos
 
-**Requisitos:** RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42 y RF-43; CA-04, CA-05, CA-16, CA-17, CA-25 a CA-27, CA-114 a CA-126, CA-146 y CA-148. RF-42, RF-43 y los criterios desde el CA-114 son nuevos: se crean en Notion al aprobar esta especificación. RF-27 se adelanta desde las mejoras. Va después de `tablero-y-panel`, y amplía RF-08 y RF-25.
+**Requisitos:** RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42 y RF-43; CA-04, CA-05, CA-16, CA-17, CA-25 a CA-27, CA-114 a CA-126, CA-146, CA-148, CA-152 y CA-153. RF-42, RF-43 y los criterios desde el CA-114 son nuevos: se crean en Notion al aprobar esta especificación. RF-27 se adelanta desde las mejoras. Va después de `tablero-y-panel`, y amplía RF-08 y RF-25.
 
 ## Decisiones
 
@@ -14,7 +14,7 @@
 
 ## Documentación
 
-- **ADR:** el 0012 añade «Sin resolver» y «Por revisar». Se comprueba que el 0004 sigue siendo cierto.
+- **ADR:** el 0012 anota cómo se llega a «Sin resolver» y a «Por revisar». Se comprueba que el 0004 sigue siendo cierto.
 - **README y portada:** se apunta cómo se cuentan los plazos y qué ocurre al vencer.
 - **CHANGELOG:** se apuntan los vencimientos, el recordatorio, «Fuera de plazo» y las respuestas tardías.
 
