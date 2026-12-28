@@ -1,6 +1,6 @@
 # Aprobar bloqueos y elegir quién responde
 
-**Requisitos:** RF-06, RF-07, RF-09, RF-32, RF-39 y RNF-10; CA-01, CA-02, CA-03, CA-15, CA-22 y CA-80 a CA-90. RF-32, RF-39 y los criterios desde el CA-80 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `crear-bloqueos`.
+**Requisitos:** RF-06, RF-07, RF-09, RF-32, RF-34, RF-39 y RNF-10; CA-01, CA-02, CA-03, CA-15, CA-22 y CA-80 a CA-90. RF-32, RF-39 y los criterios desde el CA-80 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `crear-bloqueos`.
 
 De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 
@@ -12,6 +12,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 - **Se intenta cinco veces en una hora, más o menos,** cada vez más espaciadas, en lugar de sin límite: después lo sabe el líder, que puede hacer algo.
 - **Cada acción nueva guarda su evento en el historial** (`crear-bloqueos`), que además da la clave de los correos.
 - **Antes de enviar se vuelve a mirar el bloqueo y la cuenta,** porque un reintento puede llegar una hora después. Un correo que pide hacer algo no sale si ya no hay nada que hacer, y ninguno sale a una cuenta desactivada.
+- **«Por aprobar» va arriba en la página de inicio** de quien puede aprobar, porque lo que está por aprobar no sale en el tablero y el primer correo se puede perder.
 - **El correo no lleva el contexto,** porque puede reenviarse y acabar fuera de la organización.
 - **La petición dice a quién acudir sin nombrar a nadie,** como la entrada: quien responde puede no estar en ningún proyecto y no ve quién administra.
 - **El enlace no da acceso por sí solo.** Por eso el líder lo puede copiar y mandar por otra vía.
@@ -21,7 +22,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 ## Documentación
 
 - **ADR:** el 0004 pasa a aceptado si salen los primeros correos, con el proveedor elegido, y el 0012 anota que las transiciones se escriben por acción.
-- **README y portada:** se apunta que ya se aprueba y qué variables pide el correo.
+- **README y portada:** se apunta que ya se aprueba, con «Por aprobar» en el inicio, y qué variables pide el correo.
 - **CHANGELOG:** se apuntan aprobar, devolver, descartar, cancelar y los avisos.
 
 ## Fuera de este cambio
@@ -29,7 +30,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 - Responder, y la página que abre el enlace del correo: cambio `responder-bloqueos`.
 - El tablero de la organización: cambio `tablero-publico`.
 - Contar días laborables, el máximo de días y vencer: va con los plazos.
-- Insistir al líder si no contesta: no está previsto. Se ve en los días que lleva.
+- Recordar al líder lo que sigue por aprobar: cambio `plazos`, que trae los días laborables y los recordatorios.
 
 ## Fase 1: se aprueba, se devuelve y se descarta
 
@@ -51,6 +52,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 - [ ] Comprobar al enviar que el correo sigue teniendo sentido y que la cuenta no está desactivada
 - [ ] Enseñar al líder el correo que no ha salido, con enviar otra vez y copiar el enlace
 - [ ] Enseñar los días que lleva cada bloqueo por aprobar
+- [ ] Enseñar «Por aprobar» arriba en la página de inicio de quien puede aprobarlo
 - [ ] Añadir las variables del correo a `RequiredVariables` y a `.env.example`
 - [ ] Pasar formato, análisis y pruebas
 

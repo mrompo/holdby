@@ -7,6 +7,8 @@
 - **La fecha límite manda al responder, no el estado.** Si la tarea que marca lo vencido se retrasa, una respuesta tardía no se cuela como si hubiera llegado a tiempo.
 - **Cada acción aplica antes el vencimiento,** con la misma regla que la tarea, en lugar de esperar a que pase: con la tarea parada, cambiar la fecha borraría que se llegó tarde. El vencimiento queda guardado aunque la acción se rechace. Vencer no sube ningún contador, así que corregir algo recién vencido no choca con la versión leída.
 - **Una tarea cada minuto marca lo que ha vencido y envía los recordatorios.** Repetirla no cambia nada: cada aviso lleva su clave única (ADR 0004). El recordatorio no tiene evento propio: su clave usa el que fijó la persona y la fecha, y que es un recordatorio, así que no se confunde con la petición.
+- **El recordatorio al líder cuenta desde que el bloqueo quedó «Por aprobar»,** sea al crearlo, al reenviarlo o al volver de la persona elegida. Corregirlo mientras sigue así no reinicia la cuenta, o bastaría retocarlo para que nunca saliera. Cambiar de líder tampoco: lo recibe quien lidere cuando toque, y si ya había salido, el nuevo lo ve en su inicio.
+- **Su clave usa el evento que lo dejó por aprobar,** y antes de enviarlo se comprueba que sigue así y que la cuenta no está desactivada.
 - **El reloj se recibe de fuera en `Domain`,** en lugar de leerlo dentro, para probar cualquier día y cualquier hora sin esperar.
 - **Se guarda la fecha, no un número de días.** Los días laborables solo se calculan para comprobar el límite, para el recordatorio y para contar los que lleva fuera de plazo.
 - **Una sola zona horaria, la de Madrid,** en lugar de una por organización: el MVP no lo necesita, y añadirla después no cambia estas reglas.
@@ -17,7 +19,7 @@
 
 - **ADR:** el 0012 anota cómo se llega a «Sin resolver» y a «Por revisar». Se comprueba que el 0004 sigue siendo cierto.
 - **README y portada:** se apunta cómo se cuentan los plazos y qué ocurre al vencer.
-- **CHANGELOG:** se apuntan los vencimientos, el recordatorio, «Fuera de plazo» y las respuestas tardías.
+- **CHANGELOG:** se apuntan los vencimientos, los recordatorios, «Fuera de plazo» y las respuestas tardías.
 
 ## Fuera de este cambio
 
@@ -28,6 +30,8 @@
 ## Límites conocidos
 
 - **Un festivo puede ser la fecha límite o el día del recordatorio.** Los calendarios de festivos son el primer ajuste para después del MVP.
+- **En «Devuelto» y «Con objeción» no se cuentan días ni se recuerda nada.** Para después del MVP.
+- **Un correo que no sale solo se ve abriendo el bloqueo,** sin aviso en el inicio del líder. Para después del MVP.
 - **Un bloqueo «Por revisar» puede quedarse sin quien lo revise:** si el líder sin suplente fue quien respondió, y quien lo creó sale del proyecto después. El líder solo puede cancelarlo hasta que el administrador ponga suplente.
 
 ## Fase 1: los plazos vencen
@@ -48,6 +52,7 @@
 - [ ] Dar otra fecha, corregir y decir «no me corresponde» en lo vencido
 - [ ] Responder tarde, y aceptar o rechazar esa respuesta
 - [ ] Enviar el recordatorio, y avisar al elegir una fecha que no lo tendrá
+- [ ] Enviar al líder y a su suplente el recordatorio de lo que sigue por aprobar
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

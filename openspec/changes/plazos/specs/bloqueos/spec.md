@@ -56,8 +56,8 @@ La app SHALL exigir siempre una acción de una persona para aprobar o resolver u
 - **WHEN** vence sin respuesta
 - **THEN** queda «Sin resolver», nunca «Resuelto», y no consta ninguna opción elegida
 
-### Requirement: RF-43: Recordar que se acaba el plazo
-La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Madrid del día laborable anterior a la fecha límite. No hay recordatorio si esa fecha o esa persona se fijaron ese día o después. Si la app no funcionaba a esa hora, sale al volver, mientras el bloqueo siga «Esperando».
+### Requirement: RF-43: Recordatorios
+La app SHALL enviar un recordatorio a la persona elegida a las 9:00 de Madrid del día laborable anterior a la fecha límite, salvo si esa fecha o ella se fijaron ese día o después. Y otro al líder y a su suplente de lo que sigue «Por aprobar», a las 9:00 del segundo día laborable desde que quedó así. Cada uno sale una vez; si la app estaba parada, al volver si todavía toca.
 
 #### Scenario: CA-117: se recuerda el día laborable antes
 - **GIVEN** un bloqueo aprobado un miércoles, con fecha límite el lunes siguiente
@@ -88,6 +88,31 @@ La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Mad
 - **GIVEN** el líder, que aprueba, cambia una fecha o da otra
 - **WHEN** elige una fecha para la que ya no habrá recordatorio
 - **THEN** lee junto a la fecha que la persona elegida no lo recibirá
+
+#### Scenario: RF-43: se recuerda al líder a los dos días laborables
+- **GIVEN** un bloqueo que queda «Por aprobar» un jueves, en un proyecto con líder y suplente
+- **WHEN** llega el lunes siguiente a las 9:00 y sigue «Por aprobar»
+- **THEN** los dos reciben un correo cada uno con el proyecto, qué está parado y el enlace para revisarlo, y ningún otro recordatorio después
+
+#### Scenario: RF-43: corregirlo o cambiar de líder no reinicia la cuenta
+- **GIVEN** un bloqueo «Por aprobar» desde el día anterior, que se corrige, y cuyo líder cambia
+- **WHEN** llega el segundo día laborable desde que quedó por aprobar
+- **THEN** el recordatorio sale entonces, una sola vez, a quien lidera y suple en ese momento
+
+#### Scenario: RF-43: volver a quedar por aprobar empieza otra cuenta
+- **GIVEN** un bloqueo del que ya se recordó, que se devuelve y se reenvía, u otro al que la persona dice que no le corresponde
+- **WHEN** pasan dos días laborables desde que vuelve a quedar «Por aprobar»
+- **THEN** sale un recordatorio nuevo
+
+#### Scenario: RF-43: lo decidido o lo que no puede recibirlo no se recuerda al líder
+- **GIVEN** un bloqueo aprobado, devuelto, descartado o cancelado antes de los dos días, y otro por aprobar de un proyecto cuyo suplente tiene la cuenta desactivada
+- **WHEN** llega la hora del recordatorio
+- **THEN** de los primeros no sale ninguno, y del último solo lo recibe el líder
+
+#### Scenario: RF-43: con la app parada, el recordatorio al líder sale al volver
+- **GIVEN** un bloqueo «Por aprobar» cuyo recordatorio tocaba mientras la app no funcionaba
+- **WHEN** vuelve a funcionar, sigue por aprobar y repite la comprobación
+- **THEN** el recordatorio sale una sola vez
 
 ### Requirement: RF-26: Marcar fuera de plazo
 La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días laborables que lleva, contados desde el siguiente a la fecha límite. La marca se cierra al resolverlo, cancelarlo, descartarlo o empezar un plazo nuevo, y el historial guarda cuántos días duró.
