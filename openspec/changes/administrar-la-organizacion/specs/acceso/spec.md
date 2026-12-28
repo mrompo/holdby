@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: RF-04: Activar la cuenta
-La app SHALL dar a quien crea una persona un enlace de un solo uso para que esa persona elija su contraseña. Caduca a los 7 días si la persona nunca ha activado su cuenta, y a las 48 horas si ya la activó alguna vez. El enlace se puede regenerar si se pierde, si caduca o si la persona olvida su contraseña. Quien lo da nunca elige ni ve la contraseña. Cada enlace que se da y cada uso de uno quedan en un registro que solo crece, y los administradores de esa organización lo ven.
+La app SHALL dar a quien crea una persona un enlace de un solo uso para que elija su contraseña, que quien lo da nunca ve. Caduca a los 7 días si nunca activó su cuenta, y a las 48 horas si ya la activó. Se puede regenerar, también si la olvida. Cada enlace dado y usado queda en un registro que solo crece, visible para los administradores de su organización.
 
 #### Scenario: CA-59: con el enlace se elige contraseña y se entra
 - **GIVEN** una persona recién creada y su enlace

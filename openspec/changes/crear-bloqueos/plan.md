@@ -1,6 +1,6 @@
 # Crear bloqueos y features
 
-**Requisitos:** RF-03, RF-05, RF-08 y RNF-04, y el aviso de RNF-11; CA-11, CA-73 a CA-79 y CA-146. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles`.
+**Requisitos:** RF-03, RF-05, RF-08, RF-18 (historial) y RNF-04, y el aviso de RNF-11; CA-11, CA-24, CA-73 a CA-79 y CA-146. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles`.
 
 De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con aprobar. De RF-08 falta corregir uno «Con objeción» o «Sin resolver»: va con responder y con los plazos.
 
@@ -11,6 +11,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 - **Cada envío del formulario lleva un identificador único** que la base de datos no deja repetir, en lugar de solo desactivar el botón, que no sirve si falla la red.
 - **La sugerencia se guarda aparte del área y del plazo definitivos,** para que nada la confunda con lo que decidió el líder.
 - **El formulario usa Livewire,** que se instala aquí: tres pasos que conservan lo escrito y una feature que se crea sin salir son la primera pantalla que lo necesita (ADR 0002).
+- **El historial nace aquí,** en la misma transacción que cada cambio, porque ya hace falta para ver qué se ha corregido. Un disparador de la base de datos impide editarlo y borrarlo: quitar permisos no basta si la app es dueña de sus tablas.
 - **La app no juzga si el contexto es suficiente,** solo que esté. Lo juzga el líder, que puede devolverlo.
 
 ## Documentación
@@ -21,7 +22,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 
 ## Fuera de este cambio
 
-- Aprobar, devolver, descartar y cancelar: bloque siguiente.
+- Aprobar, devolver, descartar y cancelar: cambio `aprobar-bloqueos`.
 - Guardar un borrador, y una skill de IA que ayude a redactar el bloqueo: backlog.
 - Pantallas, traducciones y otros tipos: hito 7.
 - Cerrar features: hito 8.
@@ -34,6 +35,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 - [ ] Instalar Livewire y crear el formulario del bloqueo en tres pasos
 - [ ] Enseñar los bloqueos por aprobar en la página del proyecto, y el detalle de cada uno
 - [ ] Impedir que el mismo envío cree dos bloqueos
+- [ ] Guardar un evento con cada cambio, e impedir que se edite o se borre
 - [ ] Anotar la evolución de los ADR 0002 y 0012
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`

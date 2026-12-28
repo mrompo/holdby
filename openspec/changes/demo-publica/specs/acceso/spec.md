@@ -1,18 +1,5 @@
 ## MODIFIED Requirements
 
-### Requirement: RNF-01: Todo cerrado por defecto
-La app SHALL pedir la cuenta en todas las páginas, salvo las que estén en una lista corta de páginas públicas.
-
-#### Scenario: CA-41: tras entrar se llega a la página que se pidió
-- **GIVEN** una persona sin entrar que abre una página con cuenta
-- **WHEN** la app le pide entrar y lo hace
-- **THEN** llega a la página que había pedido
-
-#### Scenario: RNF-01: solo son públicas las páginas de la lista
-- **GIVEN** la portada, la entrada, la activación de la cuenta, el tablero con su enlace encendido, el inicio de la demo, la comprobación del servicio y el catálogo de componentes, que en producción no existe
-- **WHEN** se abre sin cuenta cualquier otra página de la app
-- **THEN** la app pide entrar
-
 ### Requirement: RF-33: Entrar y salir con cuenta
 La app SHALL dejar entrar con correo y contraseña desde la portada, y salir desde cualquier página con cuenta. La sesión se cierra tras 10 horas sin usar HoldBy. En una demo la sesión dura lo que la demo y, desde el mismo navegador, se puede volver aunque se haya salido.
 
@@ -94,8 +81,21 @@ La app SHALL admitir varios métodos de entrada y ofrecer solo los activados. To
 - **WHEN** se intenta arrancar la app
 - **THEN** no arranca y el error dice qué métodos hay
 
+### Requirement: RNF-01: Todo cerrado por defecto
+La app SHALL pedir la cuenta en todas las páginas, salvo las que estén en una lista corta de páginas públicas.
+
+#### Scenario: CA-41: tras entrar se llega a la página que se pidió
+- **GIVEN** una persona sin entrar que abre una página con cuenta
+- **WHEN** la app le pide entrar y lo hace
+- **THEN** llega a la página que había pedido
+
+#### Scenario: RNF-01: solo son públicas las páginas de la lista
+- **GIVEN** la portada, la entrada, la activación de la cuenta, el tablero con su enlace encendido, el inicio de la demo, la comprobación del servicio y el catálogo de componentes, que en producción no existe
+- **WHEN** se abre sin cuenta cualquier otra página de la app
+- **THEN** la app pide entrar
+
 ### Requirement: RF-04: Activar la cuenta
-La app SHALL dar a quien crea una persona un enlace de un solo uso para que esa persona elija su contraseña. Caduca a los 7 días si la persona nunca ha activado su cuenta, y a las 48 horas si ya la activó alguna vez. El enlace se puede regenerar si se pierde, si caduca o si la persona olvida su contraseña. Quien lo da nunca elige ni ve la contraseña. Cada enlace que se da y cada uso de uno quedan en un registro que solo crece, y los administradores de esa organización lo ven; solo se borra al borrar una demo entera. En una demo no se eligen contraseñas.
+La app SHALL dar a quien crea una persona un enlace de un solo uso para que elija su contraseña, que quien lo da nunca ve. Caduca a los 7 días si nunca activó su cuenta, y a las 48 horas si ya la activó. Se puede regenerar, también si la olvida. Cada enlace dado y usado queda en un registro que solo crece, visible para los administradores de su organización; solo se borra al borrar una demo entera. En una demo no se eligen contraseñas.
 
 #### Scenario: CA-59: con el enlace se elige contraseña y se entra
 - **GIVEN** una persona recién creada en una organización real y su enlace

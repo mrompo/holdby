@@ -1,0 +1,19 @@
+## MODIFIED Requirements
+
+### Requirement: RF-18: Historial de cada bloqueo
+La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió y cuándo, y enseñarlo a quien puede ver el bloqueo. Nadie puede cambiarlo. Solo se borra al borrar una demo entera.
+
+#### Scenario: CA-24: cada cambio deja un evento
+- **GIVEN** un bloqueo
+- **WHEN** se crea, se corrige o cambia por cualquier acción
+- **THEN** su historial dice quién, qué y cuándo, con el motivo si lo hay; si el evento no se puede guardar, el bloqueo tampoco cambia
+
+#### Scenario: RF-18: el historial no se cambia ni se borra
+- **GIVEN** un evento del historial
+- **WHEN** se intenta cambiar o borrar, también directamente en la base de datos con el usuario de la app
+- **THEN** se rechaza y sigue igual
+
+#### Scenario: CA-141: al borrar una demo se borra su historial, y ningún otro
+- **GIVEN** una demo que ha cumplido 24 horas y una organización real, las dos con historial y enlaces apuntados
+- **WHEN** la app borra la demo
+- **THEN** no queda nada de su historial ni de su registro de enlaces, y los de la organización real siguen igual; pedir lo mismo para una organización real se rechaza

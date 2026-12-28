@@ -81,6 +81,11 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» elig
 - **WHEN** el líder lo cancela y después ella envía su respuesta
 - **THEN** recibe un 409 que explica que se ha cancelado, y el bloqueo sigue «Cancelado»
 
+#### Scenario: RF-39: no se cambia si ya se ha respondido
+- **GIVEN** un bloqueo «Esperando» que el líder tiene abierto
+- **WHEN** la persona elegida responde y después el líder envía el cambio
+- **THEN** recibe un 409, ve la respuesta y nada cambia
+
 #### Scenario: RF-11: enviarla dos veces cuenta como una
 - **GIVEN** una respuesta confirmada
 - **WHEN** se pulsa «Enviar» dos veces seguidas
@@ -135,7 +140,7 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 #### Scenario: CA-145: si se desactiva su cuenta, el líder tiene que elegir a otra
 - **GIVEN** un bloqueo «Esperando» a Marta
 - **WHEN** el administrador desactiva la cuenta de Marta
-- **THEN** sigue «Esperando» con la misma fecha, el líder y su suplente reciben un correo que les pide elegir a otra persona, el panel lo señala y a Marta no le llega ningún correo más
+- **THEN** sigue «Esperando» con la misma fecha, el líder y su suplente reciben un correo que les pide elegir a otra persona, el bloqueo lo señala y a Marta no le llega ningún correo más
 
 #### Scenario: RF-40: no se da una fecha nueva a una cuenta desactivada
 - **GIVEN** un bloqueo «Esperando» a Marta, que tiene la cuenta desactivada
@@ -164,7 +169,7 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 
 #### Scenario: CA-79: no se corrige sobre un texto que ya no es el último
 - **GIVEN** un bloqueo «Por aprobar» abierto por dos personas
-- **WHEN** una lo cambia o lo aprueba, y después la otra envía su corrección
+- **WHEN** una lo cambia o deja de estar por aprobar, y después la otra envía su corrección
 - **THEN** la segunda recibe un 409 que explica qué ha pasado, conserva lo que había escrito y el bloqueo no cambia
 
 #### Scenario: T6: no se corrige en los demás estados

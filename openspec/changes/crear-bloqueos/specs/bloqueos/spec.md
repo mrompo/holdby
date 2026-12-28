@@ -87,7 +87,7 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 
 #### Scenario: CA-79: no se corrige sobre un texto que ya no es el último
 - **GIVEN** un bloqueo «Por aprobar» abierto por dos personas
-- **WHEN** una lo cambia o lo aprueba, y después la otra envía su corrección
+- **WHEN** una lo cambia o deja de estar por aprobar, y después la otra envía su corrección
 - **THEN** la segunda recibe un 409 que explica qué ha pasado, conserva lo que había escrito y el bloqueo no cambia
 
 #### Scenario: T6: no se corrige en los demás estados
@@ -99,3 +99,16 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **GIVEN** una persona que creó un bloqueo «Por aprobar» y después salió del proyecto
 - **WHEN** intenta corregirlo directamente en el servidor
 - **THEN** recibe un 403 y nada cambia; lo pueden corregir el líder y su suplente
+
+### Requirement: RF-18: Historial de cada bloqueo
+La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió y cuándo, y enseñarlo a quien puede ver el bloqueo. Nadie puede cambiarlo.
+
+#### Scenario: CA-24: cada cambio deja un evento
+- **GIVEN** un bloqueo
+- **WHEN** se crea, se corrige o cambia por cualquier acción
+- **THEN** su historial dice quién, qué y cuándo, con el motivo si lo hay; si el evento no se puede guardar, el bloqueo tampoco cambia
+
+#### Scenario: RF-18: el historial no se cambia ni se borra
+- **GIVEN** un evento del historial
+- **WHEN** se intenta cambiar o borrar, también directamente en la base de datos con el usuario de la app
+- **THEN** se rechaza y sigue igual

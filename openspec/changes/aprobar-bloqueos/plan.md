@@ -2,7 +2,7 @@
 
 **Requisitos:** RF-06, RF-07, RF-09, RF-32, RF-39 y RNF-10; CA-01, CA-02, CA-03, CA-15, CA-22 y CA-80 a CA-90. RF-32, RF-39 y los criterios desde el CA-80 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `crear-bloqueos`.
 
-De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
+De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 
 ## Decisiones
 
@@ -10,7 +10,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 - **El correo se guarda en la cola en la misma transacción que el cambio** (ADR 0004). Si falla el guardado no sale, y si falla el envío no se pierde la aprobación.
 - **Cada correo lleva una clave única** con el evento del historial que lo provoca, el tipo de aviso y el destinatario, para que un reintento no lo duplique. Cada cambio es un evento nuevo, así que dos cambios seguidos avisan dos veces aunque el texto sea el mismo. Enviarlo otra vez a mano crea un aviso nuevo. «Un solo correo» quiere decir que se registra una vez: si el proceso cae justo después de enviarlo, puede llegar repetido, como ya acepta el ADR 0004.
 - **Se intenta cinco veces en una hora, más o menos,** cada vez más espaciadas, en lugar de sin límite: después lo sabe el líder, que puede hacer algo.
-- **Los eventos del historial se guardan desde aquí,** en la misma transacción que cada acción, también crear y corregir, porque la clave de los correos los necesita. Enseñar el historial e impedir que se cambie va con el panel.
+- **Cada acción nueva guarda su evento en el historial** (`crear-bloqueos`), que además da la clave de los correos.
 - **Antes de enviar se vuelve a mirar el bloqueo y la cuenta,** porque un reintento puede llegar una hora después. Un correo que pide hacer algo no sale si ya no hay nada que hacer, y ninguno sale a una cuenta desactivada.
 - **El correo no lleva el contexto,** porque puede reenviarse y acabar fuera de la organización.
 - **La petición dice a quién acudir sin nombrar a nadie,** como la entrada: quien responde puede no estar en ningún proyecto y no ve quién administra.
@@ -26,8 +26,8 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 
 ## Fuera de este cambio
 
-- Responder, y la página que abre el enlace del correo: bloque siguiente.
-- El tablero de la organización: va con el tablero y el panel.
+- Responder, y la página que abre el enlace del correo: cambio `responder-bloqueos`.
+- El tablero de la organización: cambio `tablero-publico`.
 - Contar días laborables, el máximo de días y vencer: va con los plazos.
 - Insistir al líder si no contesta: no está previsto. Se ve en los días que lleva.
 
@@ -38,7 +38,8 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 - [ ] Crear el formulario de aprobar, con lo sugerido ya puesto y las personas sin activar a la vista
 - [ ] Aprobar al crear, si lo hace el líder con todos los datos
 - [ ] Rechazar dos aprobaciones a la vez, y aprobar, devolver o descartar un texto que ha cambiado
-- [ ] Guardar un evento del historial con cada acción, también al crear y al corregir
+- [ ] Guardar el evento de cada acción en la misma transacción
+- [ ] Enseñar en la página del proyecto también los bloqueos que ya no están por aprobar, cada uno con su detalle
 - [ ] Anotar la evolución del ADR 0012
 - [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
 

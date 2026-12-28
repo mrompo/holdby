@@ -1,0 +1,58 @@
+# Demo pública
+
+**Requisitos:** RF-04, RF-18, RF-33, RF-35, RF-44, RF-45, RNF-01, RNF-07, RNF-11 y RNF-12; CA-18, CA-128, CA-133 a CA-141 y CA-151. RF-45 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `demo-de-ejemplo`, y amplía RF-04, RF-18, RF-33, RF-35 y RNF-01.
+
+## Los datos
+
+Los públicos son los de `demo-de-ejemplo`.
+
+**Demo de la entrega.** Una escuela de negocio que prepara un máster, con los mismos papeles y el mismo recorrido. Sus datos no están aquí, porque llevan nombres de personas reales y este repositorio es público.
+
+## Decisiones
+
+- **Los datos de la entrega se leen de un archivo del servidor,** indicado en la configuración, con el mismo formato que los públicos. Una prueba comprueba el formato con datos inventados.
+- **Las dos demos usan el mismo código** y solo cambian los datos, para no mantener dos recorridos.
+- **Las sesiones no guardan la dirección ni el navegador,** tampoco las de cuentas reales: la tabla de Laravel trae las dos columnas y nada las usa (RNF-11).
+- **Para volver a una demo, el navegador guarda una clave al azar** de al menos 128 bits, que solo vale para esa demo y caduca con ella.
+- **Los disparadores del historial y del registro de enlaces solo dejan borrar lo de una demo.**
+- **La sesión de una demo dura lo que la demo,** en lugar de 10 horas: el visitante no tiene contraseña para volver a entrar.
+- **El usuario fijo no abre una sesión compartida:** al entrar crea una copia.
+
+## Documentación
+
+- **ADR:** el de la demo añade sus datos privados. El 0013 ya anota la única excepción a que entrar no crea nada, el usuario fijo. El 0014 añade el inicio de la demo a las páginas públicas.
+- **README y portada:** se enlaza la demo y se explica cómo configurar el usuario fijo, sin dar su contraseña ni decir quién aparece en sus datos.
+- **`.env.example`:** el usuario fijo, su contraseña y la ruta del archivo, vacíos y opcionales.
+- **CHANGELOG:** se apunta la demo. Con ella se publica la versión 1.0.
+
+## Fuera de este cambio
+
+- Plan B, entregas y cerrar features en la demo: segunda parte.
+- Conservar una demo o convertirla en una organización real: no está previsto.
+
+## Antes de publicar la entrega
+
+Lo hace una persona:
+
+- [ ] Preparar el archivo de datos fuera del repositorio
+- [ ] Decidir si se avisa a las personas que aparecen en él
+- [ ] Comprobar que ni el archivo ni la contraseña están en el historial de Git
+
+## Fase 1: la demo pública
+
+- [ ] Escribir las pruebas de RF-44 y RNF-12, y verlas fallar
+- [ ] Borrar entera cada demo a las 24 horas
+- [ ] Dejar de guardar la dirección y el navegador en las sesiones
+- [ ] Crear la guía, que se marca sola
+- [ ] Limitar cuántas se abren
+- [ ] Añadir «Probar la demo» a la portada, y abrir su inicio también en producción
+- [ ] Pasar formato, análisis y pruebas
+
+## Fase 2: la entrega y la accesibilidad
+
+- [ ] Escribir las pruebas de RF-45, RNF-07 y RNF-11, y verlas fallar
+- [ ] Leer los datos de la entrega y crear el usuario fijo
+- [ ] Probar con un navegador el recorrido completo, con teclado, a 360 px y con un zoom del 200 %
+- [ ] Anotar en el ADR de la demo los datos de la entrega
+- [ ] Actualizar README, portada, `.env.example`, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [ ] Pasar formato, análisis, pruebas y validación de especificaciones

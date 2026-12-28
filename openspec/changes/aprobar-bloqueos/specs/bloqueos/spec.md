@@ -96,11 +96,6 @@ La app SHALL dejar que el líder o su suplente cambien el área, la persona o la
 - **WHEN** el líder cambia solo la fecha por otra posterior a hoy
 - **THEN** la persona elegida recibe un correo con la fecha nueva, y el historial guarda la anterior, quién la cambió y cuándo
 
-#### Scenario: RF-39: no se cambia si ya se ha respondido
-- **GIVEN** un bloqueo «Esperando» que el líder tiene abierto
-- **WHEN** la persona elegida responde y después el líder envía el cambio
-- **THEN** recibe un 409, ve la respuesta y nada cambia
-
 #### Scenario: RF-39: se comprueba lo mismo que al aprobar
 - **GIVEN** un bloqueo «Esperando»
 - **WHEN** se elige a una persona sin activar o de otra área, o una fecha que no es posterior a hoy, o lo intenta un miembro
