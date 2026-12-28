@@ -127,7 +127,7 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 
 | Qué se decidió | Fecha |
 | --- | --- |
-| Una respuesta de texto libre resuelve el bloqueo, sin que nadie la confirme | 28 de diciembre de 2026 |
+| Una respuesta de texto libre dentro de plazo resuelve el bloqueo, sin que nadie la confirme | 28 de diciembre de 2026 |
 | Falta de información y desacuerdo van en la misma objeción, con dos razones | 28 de diciembre de 2026 |
 | Una respuesta enviada no se cambia; se confirma antes | 28 de diciembre de 2026 |
 | Si la persona elegida deja el área, el bloqueo sigue y se avisa al líder | 28 de diciembre de 2026 |

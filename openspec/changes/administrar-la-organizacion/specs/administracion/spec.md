@@ -35,7 +35,7 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 #### Scenario: RF-36: quien administra HoldBy no regenera otros enlaces
 - **GIVEN** una persona que no administra su organización, o que ha dejado de hacerlo
 - **WHEN** quien administra HoldBy intenta regenerar su enlace directamente en el servidor
-- **THEN** recibe un 403 y el enlace que tuviera sigue valiendo
+- **THEN** recibe un 403, y el enlace que le hubiera dado un administrador de su organización sigue valiendo
 
 #### Scenario: CA-52: quien administra HoldBy no gestiona lo de dentro
 - **GIVEN** alguien que administra HoldBy
@@ -119,7 +119,7 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **THEN** recibe un 404 y nada cambia
 
 ### Requirement: RF-38: Administradores de la organización
-La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Siempre queda al menos un administrador con la cuenta activada.
+La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Desde que el primero activa su cuenta, siempre queda al menos un administrador con la cuenta activada.
 
 #### Scenario: CA-63: un administrador nombra a otro
 - **GIVEN** una organización con un administrador y otra persona
@@ -145,6 +145,11 @@ La app SHALL dejar que un administrador decida qué personas de su organización
 - **GIVEN** una organización con dos administradores con la cuenta activada
 - **WHEN** cada uno quita al otro al mismo tiempo
 - **THEN** solo se aplica uno de los dos cambios y queda un administrador
+
+#### Scenario: CA-155: al dejar de administrar, el enlace de HoldBy deja de valer
+- **GIVEN** un administrador con un enlace sin usar que le dio quien administra HoldBy
+- **WHEN** otro administrador lo quita como administrador, y después se abre el enlace o se envía con una contraseña
+- **THEN** no cambia ninguna contraseña y se ve el mismo mensaje que con un enlace que ya no vale
 
 ### Requirement: RF-46: Desactivar una cuenta
 La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre.

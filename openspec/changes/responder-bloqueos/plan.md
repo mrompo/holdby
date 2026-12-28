@@ -1,6 +1,6 @@
 # Responder
 
-**Requisitos:** RF-08, RF-10, RF-11, RF-25 y RF-40; CA-09, CA-19, CA-20, CA-91 a CA-100 y CA-145 a CA-147. RF-40 y los criterios desde el CA-91 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `aprobar-bloqueos` y no se archiva antes que `crear-bloqueos`, porque amplía su RF-08.
+**Requisitos:** RF-08, RF-10, RF-11, RF-25 y RF-40; CA-09, CA-19, CA-20, CA-91 a CA-100 y CA-145 a CA-147 y CA-156. RF-40 y los criterios desde el CA-91 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `aprobar-bloqueos` y no se archiva antes que `crear-bloqueos`, porque amplía su RF-08.
 
 De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 
@@ -8,6 +8,7 @@ De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 
 - **La petición tiene su propia página,** separada de la del bloqueo que ve el equipo, en lugar de una sola que esconda partes. Así no se enseña por error algo del proyecto.
 - **Quién puede responder se comprueba en el servidor al enviar,** no solo al abrir la página: mientras escribe, el líder puede haber elegido a otra persona.
+- **La respuesta lleva la versión del texto que se leyó,** y se comprueba en la misma transacción, como al corregir y al aprobar.
 - **La respuesta se guarda aparte y una sola vez por aprobación.** Lo asegura la base de datos, no solo el botón.
 - **Falta de información y desacuerdo son la misma acción con dos razones,** en lugar de una conversación aparte: las dos detienen la decisión hasta que se corrige.
 - **El correo no lleva el texto de la respuesta,** igual que el de aprobar no lleva el contexto.

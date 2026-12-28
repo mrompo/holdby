@@ -50,7 +50,7 @@ La app SHALL dar a cada visitante que abre la demo una organización de ejemplo 
 #### Scenario: RF-44: siempre se sabe que es una demo
 - **GIVEN** cualquier página de una demo, también su tablero
 - **WHEN** alguien la abre
-- **THEN** lee que es una demo, que los datos son inventados y cuándo se borra, y los buscadores no la indexan
+- **THEN** lee que es una demo, que los bloqueos y las decisiones son inventados y cuándo se borra, y los buscadores no la indexan
 
 #### Scenario: RF-44: una demo no ve otras organizaciones
 - **GIVEN** dos demos y una organización real

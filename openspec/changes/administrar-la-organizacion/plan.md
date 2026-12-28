@@ -1,6 +1,6 @@
 # Administrar la organización
 
-**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38, RF-46 y RNF-01; CA-33, CA-51 a CA-60, CA-63 a CA-67, CA-142, CA-143 y CA-154. RF-36, RF-37, RF-38, RF-46 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
+**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38, RF-46 y RNF-01; CA-33, CA-51 a CA-60, CA-63 a CA-67, CA-142, CA-143, CA-154 y CA-155. RF-36, RF-37, RF-38, RF-46 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
 
 ## Decisiones
 

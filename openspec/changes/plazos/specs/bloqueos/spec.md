@@ -65,7 +65,7 @@ La app SHALL enviar un solo recordatorio a la persona elegida, a las 9:00 de Mad
 - **THEN** sale otro recordatorio el día laborable anterior a la fecha nueva
 
 ### Requirement: RF-26: Marcar fuera de plazo
-La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días laborables que lleva, contados desde el siguiente a la fecha límite. La marca se cierra al resolverlo, cancelarlo o empezar un plazo nuevo, y el historial guarda cuántos días duró.
+La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días laborables que lleva, contados desde el siguiente a la fecha límite. La marca se cierra al resolverlo, cancelarlo, descartarlo o empezar un plazo nuevo, y el historial guarda cuántos días duró.
 
 #### Scenario: CA-119: se ven los días que lleva
 - **GIVEN** un bloqueo que venció un viernes
@@ -79,7 +79,7 @@ La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días labor
 
 #### Scenario: RF-26: la marca queda en el historial
 - **GIVEN** un bloqueo que lleva dos días «Fuera de plazo»
-- **WHEN** se resuelve, se cancela o el líder le da otra fecha
+- **WHEN** se resuelve, se cancela, se corrige y se descarta, o el líder le da otra fecha
 - **THEN** deja de estar marcado, y el historial dice que estuvo dos días fuera de plazo
 
 #### Scenario: CA-152: lo vencido que vuelve al equipo sigue siendo urgente en el tablero
@@ -182,6 +182,11 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **GIVEN** un proyecto con un bloqueo «Por revisar» y otros que esperan
 - **WHEN** su equipo abre el panel
 - **THEN** el que hay que revisar está entre los primeros, con la respuesta propuesta, y solo quien puede aceptarla o rechazarla ve cómo hacerlo
+
+#### Scenario: CA-157: no se acepta una respuesta que ya se sustituyó
+- **GIVEN** una respuesta tardía que quien creó el bloqueo tiene abierta, y que el líder rechaza
+- **WHEN** la persona envía otra y, sin haberla visto, quien creó el bloqueo acepta la primera
+- **THEN** recibe un 409, ve la respuesta nueva y el bloqueo sigue «Por revisar»
 
 ## MODIFIED Requirements
 

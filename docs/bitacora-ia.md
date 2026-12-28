@@ -140,6 +140,7 @@ Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince 
 | Regenerar los enlaces de un administrador solo hasta que active su cuenta | Rechazado: siempre | Si olvida la contraseña, nadie más podría ayudarle |
 | Usar nombres reales en los datos de la demo pública | Rechazado: se inventan, y los de la entrega quedan fuera del repositorio | Es público, y atribuiría decisiones inventadas a personas reales |
 | Permitir aprobar de nuevo el mismo texto tras una objeción (revisor) | Rechazado | La objeción detiene la decisión hasta que se corrige. Para cambiar solo de persona está «no me corresponde» |
+| Que el líder revise los nombres de áreas y proyectos antes de verse en el tablero (CodeRabbit) | Rechazado | Solo los cambia el administrador, que también decide si el tablero tiene enlace |
 | Dar un único resultado al tablero con el enlace apagado (revisor) | Rechazado | Ya lo tiene: un 404, para no confirmar a nadie que ha acertado |
 
 **Comprobado:** quien escribió las especificaciones las repasó y encontró cinco fallos. Un revisor nuevo encontró 18 más, y otro, con el encargo de desmentirlos, confirmó 12. El más grave: desde la demo, un visitante anónimo podía averiguar quién tiene cuenta.

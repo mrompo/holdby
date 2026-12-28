@@ -8,7 +8,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 
 - **Las transiciones se escriben por acción,** con sus estados de origen y su destino, en lugar de una lista de estados a los que puede pasar cada uno. Aprobar y cambiar la persona acaban en «Esperando»: mirando solo los estados, se podría aprobar algo que no está por aprobar.
 - **El correo se guarda en la cola en la misma transacción que el cambio** (ADR 0004). Si falla el guardado no sale, y si falla el envío no se pierde la aprobación.
-- **Cada correo lleva una clave única** con el bloqueo, el evento, el destinatario y la versión, para que un reintento no lo duplique. Enviarlo otra vez a mano crea un aviso nuevo.
+- **Cada correo lleva una clave única** con el bloqueo, el evento, el destinatario y la versión, para que un reintento no lo duplique. Enviarlo otra vez a mano crea un aviso nuevo. «Un solo correo» quiere decir que se registra una vez: si el proceso cae justo después de enviarlo, puede llegar repetido, como ya acepta el ADR 0004.
 - **Se intenta cinco veces en una hora, más o menos,** cada vez más espaciadas, en lugar de sin límite: después lo sabe el líder, que puede hacer algo.
 - **El correo no lleva el contexto,** porque puede reenviarse y acabar fuera de la organización.
 - **El enlace no da acceso por sí solo.** Por eso el líder lo puede copiar y mandar por otra vía.

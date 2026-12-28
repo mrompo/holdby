@@ -86,6 +86,11 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» elig
 - **WHEN** se intenta responder u oponerse
 - **THEN** se rechaza y nada cambia
 
+#### Scenario: CA-156: no se responde a un texto que ha cambiado
+- **GIVEN** una persona con la petición abierta en dos pestañas, que en una se opone; el bloqueo se corrige y se aprueba otra vez para ella
+- **WHEN** responde desde la otra pestaña, que aún tiene el texto anterior
+- **THEN** recibe un 409, ve el texto nuevo, conserva lo que había escrito y el bloqueo sigue «Esperando»
+
 ### Requirement: RF-25: No me corresponde
 La app SHALL dejar que la persona elegida diga que un bloqueo «Esperando» no le corresponde. Vuelve a «Por aprobar» para que el líder elija a otra. Explicar a quién le corresponde es opcional.
 

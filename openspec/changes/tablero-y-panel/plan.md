@@ -6,7 +6,7 @@ Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 
 ## Decisiones
 
-- **El tablero lee una copia de lo aprobado,** que se guarda al aprobar, en lugar del bloqueo. Así una corrección sin aprobar no puede publicarse por error, y no hay nombres que ocultar porque no están. Los nombres del área, del proyecto y de la feature no se copian: se ven los actuales, y solo los cambia quien puede publicar o administrar.
+- **El tablero lee una copia del texto aprobado,** que se guarda al aprobar: el resumen y qué pasa si no llega. El área, la fecha límite, el estado y los días se leen del bloqueo, porque pueden cambiar sin aprobar de nuevo. Así una corrección sin aprobar no puede publicarse por error, y no hay nombres que ocultar porque no están. Los nombres del área, del proyecto y de la feature no se copian: se ven los actuales, y solo los cambia quien puede publicar o administrar.
 - **El enlace empieza apagado** (ADR 0014): abrirlo es una decisión del administrador, no un olvido.
 - **La clave se crea al azar y se guarda cifrada,** en lugar de solo su huella, porque cualquier persona de la organización la puede copiar después.
 - **Un enlace apagado, cambiado o inventado responde lo mismo,** para no decir a nadie que ha acertado.

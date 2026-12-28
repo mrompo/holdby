@@ -37,3 +37,4 @@ Si la lista crece hasta que cueste explicar por qué está cada página, o si Ho
 ## Evolución
 
 - **28 de diciembre de 2026.** Decidida antes de programarla. La lista y su prueba llegan con la página de entrada, en el hito 2. Hasta entonces la app solo tiene páginas públicas.
+- **28 de diciembre de 2026.** Las especificaciones del MVP añaden tres páginas a la lista, cada una con su código: la activación de la cuenta, porque quien la abre aún no tiene contraseña; el tablero con su enlace, si el administrador lo enciende, para las áreas que no usan HoldBy; y el inicio de la demo, para probarla sin registro.
