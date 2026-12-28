@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp) están pendientes de que las apruebe una persona, y quedan cinco asuntos de producto por decidir. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
+Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp) están pendientes de que las apruebe una persona. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
 ## Cómo se revisa un bloque
 
@@ -28,13 +28,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-Por decidir, de la segunda revisión del MVP:
-
-- La primera entrada de quien tiene que responder, que hoy exige activar antes su cuenta (bloques 2 y 3).
-- El recordatorio y los avisos al líder cuando algo se queda parado sin decidir o un correo no sale (bloques 6 y 9).
-- Si se puede aprobar otra vez el mismo texto cuando solo faltaba información (bloque 7).
-- Si el líder añade miembros a su proyecto (bloque 4).
-- El orden de los nueve cambios, porque algunos usan el historial antes de que se enseñe (bloque 8).
+Nada por ahora.
 
 ## Primera parte: el MVP
 
@@ -201,3 +195,31 @@ Del 28 de diciembre de 2026. Pendiente de aprobar.
 | Orden del panel, textos al aprobar, en el tablero y en los avisos, y detalles de cuentas y demo | 1, 4, 6, 8 y 10 |
 
 Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloqueo «Por revisar» puede quedarse sin quien lo revise y se puede averiguar si un correo tiene cuenta.
+
+### Decisiones de producto, el 28 de diciembre de 2026
+
+| Qué se decidió | Bloques |
+| --- | --- |
+| Quien da un enlace recibe un mensaje listo para copiar, el primero vale 7 días, se ve quién está «Sin activar» y la petición dice a quién acudir | 1, 2 y 6 |
+| El líder y su suplente reciben un recordatorio a los dos días laborables, y ven «Por aprobar» al entrar | 6 y 9 |
+| Con «Falta información» se puede aprobar otra vez el mismo texto, con una nota que ve el equipo | 6 y 7 |
+| El líder y su suplente añaden miembros a su proyecto | 4 |
+| Los cambios se programan en otro orden, con el tablero y la demo partidos en dos | 8 y 10 |
+
+Después del MVP: contar los días en «Devuelto» y «Con objeción», y avisar al líder en su inicio de un correo que no ha salido.
+
+### Orden en que se programa
+
+| Cambio | Qué se puede enseñar al terminarlo |
+| --- | --- |
+| 1. `entrar-con-cuenta` | Entrar y salir |
+| 2. `administrar-la-organizacion` | Organizaciones, áreas y personas |
+| 3. `proyectos-y-roles` | Proyectos, equipos y roles |
+| 4. `crear-bloqueos` | Bloqueos con su historial |
+| 5. `aprobar-bloqueos` | Aprobar y avisar por correo |
+| 6. `tablero-publico` | Qué está parado y quién puede desbloquearlo |
+| 7. `responder-bloqueos` | El recorrido completo, hasta resolverlo |
+| 8. `panel` | Todo lo de un proyecto, ordenado |
+| 9. `plazos` | Qué pasa si no llega a tiempo |
+| 10. `demo-de-ejemplo` | El recorrido con datos inventados, fuera de producción |
+| 11. `demo-publica` | La demo abierta y la de la entrega |

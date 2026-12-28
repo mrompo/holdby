@@ -160,3 +160,14 @@ Otros dos revisores, uno técnico y de seguridad y otro de producto, leyeron las
 | Impedir que se sepa si un correo tiene cuenta | Rechazado en el MVP: límite en el ADR 0015 | El correo identifica a la persona en toda la instalación |
 
 **Comprobado:** los nueve cambios archivan en orden sobre una copia y las especificaciones finales tienen los 281 escenarios, sin perder ninguno. La revisión propia de las correcciones encontró siete fallos y un revisor intentó desmentirlos: cinco confirmados y uno dudoso, corregidos, y uno descartado.
+
+### Decisiones de producto tras la segunda revisión
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Adelantar un cambio con el panel y el historial (revisor) | Rechazado: el historial pasa a `crear-bloqueos` y el panel va después de responder | El tablero habría quedado en el octavo cambio y no en el sexto |
+| Construir los datos de la demo antes de los plazos (revisor) | Rechazado: van después | Los datos de ejemplo tendrían que escribirse dos veces, sin lo vencido y con ello |
+| Que la petición nombre a quien administra la organización | Rechazado: dice a quién acudir sin nombres | Quien responde puede no estar en ningún proyecto y hoy no ve quién administra |
+| Contar días en «Devuelto» y «Con objeción», y avisar en el inicio de un correo que no ha salido (revisor) | Fuera del MVP: límites conocidos | No se han decidido, y el MVP funciona sin ellos |
+
+**Comprobado:** los once cambios archivan en orden sobre una copia y las especificaciones finales tienen todos sus escenarios, sin perder ninguno. La revisión propia encontró ocho fallos y un revisor intentó desmentirlos: siete se sostuvieron, al menos en parte, y están corregidos.
