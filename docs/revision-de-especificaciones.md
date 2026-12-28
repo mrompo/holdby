@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 9 aprobados. El siguiente es el 10, Demo.
+Bloques 1 a 10 aprobados. El siguiente es el 11, Repaso del MVP.
 
 ## Cómo se revisa un bloque
 
@@ -43,7 +43,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-08, RF-10, RF-11, RF-25, RF-40 | Aprobada |
 | **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03, RNF-08 | Aprobada |
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42, RF-43 | Aprobada |
-| **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RNF-07, RNF-11, RNF-12 | Sin escribir |
+| **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11, RNF-12 | Aprobada |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
 
 Del bloque 14 hay un borrador aparcado con el paso al suplente.
@@ -148,3 +148,13 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | Tras vencer, el líder da otra fecha, con la misma persona o con otra | 28 de diciembre de 2026 |
 | La respuesta tardía entra en el MVP: se puede enviar, pero alguien del equipo tiene que aceptarla | 28 de diciembre de 2026 |
 | Un solo recordatorio, el día laborable antes | 28 de diciembre de 2026 |
+
+### 10. Demo, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| La demo empieza con datos de ejemplo y una guía corta | 28 de diciembre de 2026 |
+| Quien entra con el usuario fijo recibe una demo nueva | 28 de diciembre de 2026 |
+| Dos proyectos, y papeles distintos en cada uno; también se prueba la administración | 28 de diciembre de 2026 |
+| La demo pública es una empresa de software inventada | 28 de diciembre de 2026 |
+| La de la entrega tiene sus propios datos, que no están en el repositorio | 28 de diciembre de 2026 |
