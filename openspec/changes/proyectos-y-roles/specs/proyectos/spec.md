@@ -60,6 +60,29 @@ La app SHALL dar a cada persona, en cada proyecto, solo los permisos de su rol e
 - **WHEN** se comprueba cada permiso en ese proyecto
 - **THEN** no tiene ninguno
 
+### Requirement: RF-01: Crear proyectos
+La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles.
+
+#### Scenario: CA-61: un proyecto se crea con sus personas
+- **GIVEN** el administrador de una organización con cuatro personas
+- **WHEN** crea un proyecto con un líder, un suplente y dos miembros
+- **THEN** lo ve en la lista, y cada persona lo ve en «Mis proyectos» con su rol
+
+#### Scenario: CA-62: al cambiar de líder, el anterior sigue como miembro
+- **GIVEN** un proyecto con líder y un miembro
+- **WHEN** el administrador elige a ese miembro como líder
+- **THEN** pasa a liderarlo, quien lo lideraba queda como miembro y el proyecto tiene un solo líder
+
+#### Scenario: RF-01: un proyecto no admite personas de otra organización
+- **GIVEN** dos organizaciones
+- **WHEN** el administrador de una pone en su proyecto a una persona de la otra
+- **THEN** recibe un 404 y nada cambia
+
+#### Scenario: RF-01: solo el administrador crea y cambia proyectos
+- **GIVEN** el líder de un proyecto que no es administrador, y alguien que administra HoldBy
+- **WHEN** cada uno intenta crear un proyecto o cambiar sus roles directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
+
 ### Requirement: RNF-02: Cada organización solo ve lo suyo
 La app SHALL ocultar los proyectos de otra organización como si no existieran, y rechazar los de la propia en los que no se tiene un rol.
 

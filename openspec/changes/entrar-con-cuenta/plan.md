@@ -20,8 +20,8 @@
 ## Fuera de este cambio
 
 - Entrar con Google, Microsoft u otro proveedor: queda preparado, pero no se programa. Va al backlog.
-- Activar la cuenta y recuperar la contraseña por correo: hito 10. Hasta entonces, las personas salen de datos de ejemplo.
-- La parte de RNF-05 sobre los enlaces de activación: hito 10.
+- Crear organizaciones y personas, y activar la cuenta con un enlace: cambio `administrar-la-organizacion`. Hasta entonces, las personas salen de datos de ejemplo.
+- Recuperar la contraseña: hito 10.
 - Los datos de ejemplo en producción: se decide al desplegar, en el hito 3.
 - Proyectos y roles: cambio `proyectos-y-roles`.
 

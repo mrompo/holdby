@@ -32,3 +32,7 @@ Una misma persona lidera un proyecto y es miembro de otro. Además, el administr
 ## Cuándo revisarla
 
 Si hace falta un permiso que no dependa de un proyecto, o si una persona tiene que tener varios roles en el mismo.
+
+## Evolución
+
+- **28 de diciembre de 2026.** Por encima del administrador de cada organización hay ahora quien administra HoldBy, que crea las organizaciones ([ADR 0015](0015-dos-niveles-de-administracion.md)). Tampoco es un rol de la librería. Lo demás no cambia.

@@ -1,23 +1,24 @@
 # Proyectos y roles
 
-**Requisitos:** RF-02, RF-34 y RNF-02; CA-42 a CA-47. RF-34 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta`.
+**Requisitos:** RF-01 (proyectos), RF-02, RF-34 y RNF-02; CA-42 a CA-47, CA-61 y CA-62. Los dos últimos son nuevos: se crean en Notion al aprobarlos. Va después de `administrar-la-organizacion`.
 
 ## Decisiones
 
 - **Quién es el líder se guarda solo como rol de la librería,** en lugar de repetirlo en una columna del proyecto. Con dos sitios podrían decir cosas distintas. Resuelve el punto que el ADR 0010 dejó abierto.
 - **La base de datos impide dos líderes, dos suplentes o dos roles de la misma persona en un proyecto,** con índices únicos. Comprobarlo solo en el código falla si dos personas guardan a la vez. Hay que confirmarlo con las tablas reales de la librería antes de cerrar la fase 1.
-- **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que ya usan los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
+- **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que usan la pantalla y los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
+- **Los cambios de rol de un proyecto se guardan juntos,** en lugar de uno a uno: al cambiar de líder habría un momento sin ninguno o con dos.
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
 
 ## Documentación
 
 - **ADR:** el 0010 anota en su evolución dónde se guarda el líder y que la librería ya está instalada.
-- **README:** se añade que cada persona ve sus proyectos y su rol.
-- **CHANGELOG:** se apuntan «Mis proyectos» y los roles iniciales.
+- **README:** se añade cómo crear un proyecto y que cada persona ve los suyos y su rol.
+- **CHANGELOG:** se apuntan crear proyectos, «Mis proyectos» y los roles iniciales.
 
 ## Fuera de este cambio
 
-- Las pantallas para crear proyectos, añadir personas y definir roles propios: hito 10.
+- Que el líder añada miembros, definir roles propios y archivar proyectos: hito 10.
 - Las acciones de cada permiso. La primera, crear un bloqueo, llega en el hito 3. Cada una comprobará su permiso en el servidor, con su prueba.
 - Que siempre quede un administrador (CA-33): hito 10, cuando se pueda quitar.
 
@@ -31,7 +32,15 @@
 - [ ] Anotar la evolución del ADR 0010
 - [ ] Pasar formato, análisis y pruebas
 
-## Fase 2: cada persona ve sus proyectos
+## Fase 2: el administrador crea proyectos
+
+- [ ] Escribir las pruebas de RF-01 y verlas fallar
+- [ ] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
+- [ ] Guardar de una vez los cambios de nombre y de roles
+- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [ ] Pasar formato, análisis y pruebas
+
+## Fase 3: cada persona ve sus proyectos
 
 - [ ] Escribir las pruebas de RF-34 y RNF-02, y verlas fallar
 - [ ] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro

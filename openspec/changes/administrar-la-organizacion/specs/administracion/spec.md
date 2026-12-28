@@ -1,0 +1,94 @@
+## Purpose
+
+Decide quién crea las organizaciones, sus áreas y sus personas, y qué puede gestionar cada administrador.
+
+## ADDED Requirements
+
+### Requirement: RF-36: Organizaciones
+La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. Quien administra HoldBy no pertenece a ninguna organización ni ve sus áreas, sus personas ni sus proyectos.
+
+#### Scenario: CA-51: una organización se crea con su primer administrador
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** crea una organización con su nombre y con el nombre y el correo de quien la administrará
+- **THEN** la ve en la lista y recibe el enlace para que esa persona active su cuenta
+
+#### Scenario: RF-36: una organización no se crea sin administrador
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** crea una organización sin decir quién la administrará, o con un correo que ya tiene cuenta
+- **THEN** se rechaza, el error aparece junto a su campo y no se crea ni la organización ni la persona
+
+#### Scenario: RF-36: dos organizaciones no se llaman igual
+- **GIVEN** una organización «Tienda Norte»
+- **WHEN** se intenta crear otra que se llama «tienda norte», o cambiar el nombre de otra a ese
+- **THEN** se rechaza y nada cambia
+
+#### Scenario: RF-36: quien administra HoldBy llega a las organizaciones
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** entra sin haber pedido otra página
+- **THEN** ve la lista de organizaciones, con sus nombres y nada de lo que hay dentro
+
+#### Scenario: CA-52: quien administra HoldBy no gestiona lo de dentro
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** abre las áreas o las personas, o envía un cambio directamente al servidor
+- **THEN** recibe un 403 y nada cambia
+
+### Requirement: RF-37: Primera cuenta
+La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía.
+
+#### Scenario: CA-53: la primera cuenta se crea desde la consola
+- **GIVEN** una instalación sin ninguna cuenta
+- **WHEN** se ejecuta el comando y se escriben el nombre, el correo y la contraseña
+- **THEN** esa persona puede entrar y crear organizaciones, y la contraseña no se ha visto en la pantalla
+
+#### Scenario: RF-37: el comando rechaza un correo que ya tiene cuenta
+- **GIVEN** una persona con cuenta
+- **WHEN** se ejecuta el comando con su correo
+- **THEN** se rechaza con un error y su cuenta no cambia
+
+### Requirement: RF-01: Áreas y personas
+La app SHALL dejar que el administrador de una organización cree sus áreas y sus personas, corrija sus nombres y ponga a cada persona en ninguna, una o varias áreas.
+
+#### Scenario: CA-54: un área nueva aparece en la lista
+- **GIVEN** el administrador de una organización sin áreas
+- **WHEN** crea el área «Legal»
+- **THEN** la ve en la lista y puede poner personas en ella
+
+#### Scenario: RF-01: dos áreas de la misma organización no se llaman igual
+- **GIVEN** una organización con el área «Legal»
+- **WHEN** se intenta crear otra que se llama «legal», o cambiar el nombre de otra a ese
+- **THEN** se rechaza y nada cambia, aunque otra organización sí puede tener su área «Legal»
+
+#### Scenario: CA-55: una persona puede estar en varias áreas
+- **GIVEN** una organización con las áreas «Legal», «Diseño» y «Producto»
+- **WHEN** el administrador crea una persona en «Legal» y «Diseño»
+- **THEN** la persona aparece en las dos, y no en «Producto»
+
+#### Scenario: RF-01: una persona puede no estar en ninguna área
+- **GIVEN** una organización sin áreas
+- **WHEN** el administrador crea una persona
+- **THEN** se crea y aparece sin área
+
+#### Scenario: RF-01: las áreas de una persona se pueden cambiar
+- **GIVEN** una persona en «Legal» y «Diseño»
+- **WHEN** el administrador quita «Diseño» y añade «Producto»
+- **THEN** la persona está en «Legal» y «Producto»
+
+#### Scenario: CA-56: un correo solo puede tener una cuenta
+- **GIVEN** una persona con cuenta en esta organización o en otra
+- **WHEN** el administrador crea otra con el mismo correo, aunque cambien las mayúsculas
+- **THEN** se rechaza con el mismo mensaje en los dos casos, sin decir de qué organización es
+
+#### Scenario: RF-01: el correo se corrige mientras la cuenta no esté activada
+- **GIVEN** una persona sin activar con el correo mal escrito y otra ya activada
+- **WHEN** el administrador cambia el correo de cada una
+- **THEN** cambia el de la primera, su enlace anterior deja de valer, y el de la segunda se rechaza
+
+#### Scenario: CA-57: solo administra quien es administrador
+- **GIVEN** una persona que no es administradora
+- **WHEN** abre las áreas, las personas o las organizaciones, o envía un cambio directamente al servidor
+- **THEN** recibe un 403 y nada cambia
+
+#### Scenario: CA-58: un administrador solo gestiona su organización
+- **GIVEN** dos organizaciones con sus administradores
+- **WHEN** uno abre o cambia un área o una persona de la otra, o pone a una persona suya en un área de la otra
+- **THEN** recibe un 404 y nada cambia
