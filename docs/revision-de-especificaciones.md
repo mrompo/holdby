@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 y 2 aprobados. El siguiente es el 3, Entrar con cuenta.
+Bloques 1 a 3 aprobados. El siguiente es el 4, Proyectos y roles.
 
 ## Cómo se revisa un bloque
 
@@ -32,7 +32,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | --- | --- | --- | --- |
 | **1. Administración** | Quién crea organizaciones, áreas y personas, y qué ve cada administrador | RF-01, RF-36, RF-37, RF-38 | Aprobada |
 | **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Aprobada |
-| **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Escrita |
+| **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Aprobada |
 | **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Escrita |
 | **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Sin escribir |
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RNF-10 | Sin escribir |
@@ -81,3 +81,12 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | En el MVP nadie cambia su contraseña por su cuenta: pide un enlace | 28 de diciembre de 2026 |
 | Se rechazan las contraseñas más comunes, el nombre y el correo, sin consultar servicios externos | 28 de diciembre de 2026 |
 | Quien administra HoldBy recupera su cuenta desde el servidor | 28 de diciembre de 2026 |
+
+### 3. Entrar con cuenta, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| La portada enseña «Entrar» o «Abrir HoldBy», según el caso | 28 de diciembre de 2026 |
+| La sesión dura 10 horas sin actividad | 28 de diciembre de 2026 |
+| 30 fallos por minuto como máximo desde la misma dirección, además de los cinco por correo | 28 de diciembre de 2026 |
+| «Salir» solo cierra ese equipo | 28 de diciembre de 2026 |
