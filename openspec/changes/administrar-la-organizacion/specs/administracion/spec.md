@@ -167,12 +167,17 @@ La app SHALL dejar que un administrador desactive la cuenta de una persona de su
 #### Scenario: CA-143: volver a activarla da un enlace nuevo
 - **GIVEN** una cuenta desactivada
 - **WHEN** el administrador la vuelve a activar
-- **THEN** recibe un enlace para que esa persona elija otra contraseña, la anterior no vale, y empieza sin áreas; sin volver a activarla, regenerar su enlace se rechaza
+- **THEN** recibe un enlace para que esa persona elija otra contraseña, la anterior no vale, empieza sin áreas y está «Sin activar» hasta que use el enlace; sin volver a activarla, regenerar su enlace se rechaza
 
 #### Scenario: RF-46: no se desactiva al último administrador
 - **GIVEN** una organización con un solo administrador con la cuenta activada
 - **WHEN** intenta desactivar su propia cuenta
 - **THEN** se rechaza, se le dice que antes nombre a otro y nada cambia
+
+#### Scenario: RF-46: dejar de administrar y desactivar a la vez no deja sin administrador
+- **GIVEN** una organización con dos administradores con la cuenta activada
+- **WHEN** al mismo tiempo uno quita al otro como administrador y el otro desactiva la cuenta del primero
+- **THEN** solo se aplica uno de los dos cambios y queda un administrador con la cuenta activada
 
 #### Scenario: RF-46: solo la desactiva quien administra su organización
 - **GIVEN** una persona que no administra, el administrador de otra organización y alguien que administra HoldBy

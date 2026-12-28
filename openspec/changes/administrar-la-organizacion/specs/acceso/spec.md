@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: RF-04: Activar la cuenta
-La app SHALL dar a quien crea una persona un enlace de un solo uso, que caduca a las 48 horas, para que esa persona elija su contraseña. El enlace se puede regenerar si se pierde, si caduca o si la persona olvida su contraseña. Quien lo da nunca elige ni ve la contraseña.
+La app SHALL dar a quien crea una persona un enlace de un solo uso, que caduca a las 48 horas, para que esa persona elija su contraseña. El enlace se puede regenerar si se pierde, si caduca o si la persona olvida su contraseña. Quien lo da nunca elige ni ve la contraseña. Cada enlace que se da y cada uso de uno quedan en un registro que solo crece, y los administradores de esa organización lo ven.
 
 #### Scenario: CA-59: con el enlace se elige contraseña y se entra
 - **GIVEN** una persona recién creada y su enlace
@@ -52,6 +52,16 @@ La app SHALL dar a quien crea una persona un enlace de un solo uso, que caduca a
 - **GIVEN** una organización con dos administradores
 - **WHEN** uno regenera el enlace de una persona
 - **THEN** el otro ve en esa persona quién lo dio y cuándo, pero no el enlace
+
+#### Scenario: RF-04: dar y usar enlaces deja un rastro que no se pierde
+- **GIVEN** una organización con dos administradores
+- **WHEN** quien administra HoldBy regenera el enlace de uno, alguien lo usa y después se vuelve a regenerar el enlace de esa persona
+- **THEN** los administradores ven en orden cada enlace, con quién lo dio y cuándo, y cuándo se usó, sin ver ningún enlace; lo anterior no se sustituye
+
+#### Scenario: RF-04: el registro de enlaces no se cambia ni se borra
+- **GIVEN** un enlace ya apuntado en el registro
+- **WHEN** se intenta cambiar o borrar su apunte, también directamente en la base de datos con el usuario de la app
+- **THEN** se rechaza y sigue igual
 
 #### Scenario: RF-04: sin activar la cuenta no se entra
 - **GIVEN** una persona sin activar

@@ -9,6 +9,7 @@
 - **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que usan la pantalla y los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
 - **Los cambios de rol de un proyecto se guardan juntos,** en lugar de uno a uno: al cambiar de líder habría un momento sin ninguno o con dos.
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
+- **El permiso de añadir y quitar miembros todavía no autoriza nada.** El líder lo tiene desde ahora, pero en el MVP solo el administrador cambia quién está en un proyecto.
 
 ## Documentación
 

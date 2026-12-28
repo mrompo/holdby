@@ -28,7 +28,8 @@ Hay dos niveles, y cada uno termina donde empieza el otro:
 ## Consecuencias
 
 - La regla «cada consulta filtra por organización» tiene una sola excepción: la lista de organizaciones, que enseña el nombre de cada una y sus administradores.
-- **Quien administra HoldBy podría entrar en una organización** usando el enlace de uno de sus administradores. Se acepta para que ninguna se quede sin acceso. No pasa inadvertido: la contraseña anterior deja de valer, y los administradores ven quién dio el enlace y cuándo.
+- **Quien administra HoldBy podría entrar en una organización** usando el enlace de uno de sus administradores. Se acepta para que ninguna se quede sin acceso. No pasa inadvertido: la contraseña anterior deja de valer, y cada enlace dado y usado queda en un registro que solo crece y que ven los administradores de la organización. Quien además controla el servidor puede borrarlo: contra eso la app no protege.
+- **Se puede saber si un correo tiene cuenta.** Como no puede repetirse, cualquier administrador y quien administra HoldBy lo averiguan probándolo, también el de una persona de otra organización. Además, un correo no se libera: ni al desactivar la cuenta ni si nunca se activa. Se acepta como límite del MVP.
 - Quien administra HoldBy y además trabaja en una organización necesita dos cuentas, con dos correos.
 - Una organización puede tener varios administradores. Desde que el primero activa su cuenta, siempre queda al menos uno con la cuenta activada. Así no depende de una sola persona ni de quien administra HoldBy.
 

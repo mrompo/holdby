@@ -7,10 +7,12 @@
 - **Hay dos niveles de administración** (ADR 0015). La base de datos impide que una persona administre HoldBy y pertenezca a una organización a la vez, o que no haga ninguna de las dos cosas.
 - **La organización, su primer administrador y su enlace se crean en una sola transacción,** en lugar de en dos pasos: una organización sin nadie que la gestione no sirve.
 - **Del enlace solo se guarda su huella,** en lugar del enlace. Quien lea la base de datos no puede activar cuentas. Por eso se enseña una sola vez, con un botón para copiarlo.
+- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
-- **Quitar a un administrador bloquea antes los de su organización,** en lugar de solo contarlos: si dos se quitan a la vez, el segundo cambio ve el primero y se rechaza.
+- **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.
+- **Que una cuenta está activada se guarda como un dato propio,** en lugar de deducirlo de que tenga contraseña: hay métodos de entrada sin ella (ADR 0013), y una cuenta que se vuelve a activar está «Sin activar».
 - **Contraseñas de 12 caracteres como mínimo,** sin exigir símbolos ni mayúsculas: la longitud protege más y se recuerda mejor. Se rechazan las más comunes, con una lista incluida en la app, en lugar de consultar un servicio de contraseñas filtradas: sería otra dependencia y habría que decidir qué pasa si no responde. La misma regla vale para el comando.
 - **Formularios normales, sin Livewire,** como la entrada.
 - **La zona horaria de una organización es `Europe/Madrid`** para todas, y no se pregunta ni se guarda. El MVP no necesita más.
@@ -35,6 +37,7 @@
 - [ ] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
 - [ ] Crear la lista de organizaciones, su formulario y el cambio de nombre
 - [ ] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
+- [ ] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
 - [ ] Anotar en el ADR 0014 que la activación es pública
 - [ ] Explicar la primera cuenta en el README y apuntar el cambio en `CHANGELOG.md`
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
@@ -45,7 +48,7 @@
 - [ ] Escribir las pruebas de RF-01, RF-38 y RF-46, y verlas fallar
 - [ ] Crear las áreas y su relación con las personas, sin mezclar organizaciones
 - [ ] Crear la lista y los formularios de áreas
-- [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace y quién dio el último
+- [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace, quién dio el último y el registro de enlaces
 - [ ] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
 - [ ] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
 - [ ] Añadir áreas a los datos de ejemplo
