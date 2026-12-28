@@ -81,7 +81,7 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 #### Scenario: CA-84: el correo no cuenta el contexto
 - **GIVEN** un bloqueo aprobado
 - **WHEN** la persona elegida recibe el correo
-- **THEN** ve el proyecto, el resumen, la fecha límite y un enlace para responder que pide entrar con su cuenta, y nada más del bloqueo
+- **THEN** ve el proyecto, el resumen, la fecha límite y un enlace para responder que pide entrar con su cuenta, y nada más del bloqueo; lee además que, si no puede entrar, pida un enlace nuevo a quien administra su organización, sin nombrar a nadie
 
 ### Requirement: RF-39: Cambiar la persona o la fecha
 La app SHALL dejar que el líder o su suplente cambien el área, la persona o la fecha límite de un bloqueo «Esperando» mientras nadie haya respondido. El resto del bloqueo no se puede cambiar.

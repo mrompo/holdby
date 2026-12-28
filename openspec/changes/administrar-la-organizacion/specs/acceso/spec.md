@@ -1,12 +1,22 @@
 ## ADDED Requirements
 
 ### Requirement: RF-04: Activar la cuenta
-La app SHALL dar a quien crea una persona un enlace de un solo uso, que caduca a las 48 horas, para que esa persona elija su contraseña. El enlace se puede regenerar si se pierde, si caduca o si la persona olvida su contraseña. Quien lo da nunca elige ni ve la contraseña. Cada enlace que se da y cada uso de uno quedan en un registro que solo crece, y los administradores de esa organización lo ven.
+La app SHALL dar a quien crea una persona un enlace de un solo uso para que esa persona elija su contraseña. Caduca a los 7 días si la persona nunca ha activado su cuenta, y a las 48 horas si ya la activó alguna vez. El enlace se puede regenerar si se pierde, si caduca o si la persona olvida su contraseña. Quien lo da nunca elige ni ve la contraseña. Cada enlace que se da y cada uso de uno quedan en un registro que solo crece, y los administradores de esa organización lo ven.
 
 #### Scenario: CA-59: con el enlace se elige contraseña y se entra
 - **GIVEN** una persona recién creada y su enlace
 - **WHEN** lo abre, escribe una contraseña de 12 caracteres o más y la repite
 - **THEN** entra en HoldBy, y desde entonces puede entrar con su correo y esa contraseña
+
+#### Scenario: RF-04: el primer enlace vale siete días y el de recuperación, 48 horas
+- **GIVEN** una persona que nunca ha activado su cuenta y otra que ya la activó, cada una con un enlace recién dado
+- **WHEN** pasan 48 horas y después 7 días
+- **THEN** el de la segunda deja de valer a las 48 horas y el de la primera sigue valiendo hasta que pasan los 7 días
+
+#### Scenario: RF-04: el enlace se da con un mensaje listo para copiar
+- **GIVEN** quien gestiona a una persona
+- **WHEN** crea a la persona o regenera su enlace
+- **THEN** ve un mensaje ya redactado, con el enlace, para qué sirve y hasta cuándo vale, y puede copiarlo entero
 
 #### Scenario: RF-04: una contraseña corta o mal repetida se rechaza
 - **GIVEN** una persona con un enlace que vale
@@ -36,7 +46,7 @@ La app SHALL dar a quien crea una persona un enlace de un solo uso, que caduca a
 #### Scenario: RF-04: al regenerar el enlace, el anterior deja de valer
 - **GIVEN** una persona con un enlace sin usar, haya activado ya su cuenta o no
 - **WHEN** quien la gestiona lo regenera
-- **THEN** recibe uno nuevo que vale 48 horas y el anterior ya no sirve
+- **THEN** recibe uno nuevo, con el plazo que le corresponde, y el anterior ya no sirve
 
 #### Scenario: CA-64: quien olvida su contraseña elige otra
 - **GIVEN** una persona con la cuenta activada, que tiene la app abierta en otro equipo, y un enlace regenerado para ella
@@ -52,6 +62,11 @@ La app SHALL dar a quien crea una persona un enlace de un solo uso, que caduca a
 - **GIVEN** una organización con dos administradores
 - **WHEN** uno regenera el enlace de una persona
 - **THEN** el otro ve en esa persona quién lo dio y cuándo, pero no el enlace
+
+#### Scenario: RF-04: se ve quién está sin activar y desde cuándo
+- **GIVEN** una persona recién creada, otra que se volvió a activar después de desactivarla y no ha usado su enlace, y otra activada
+- **WHEN** el administrador abre la lista de personas
+- **THEN** las dos primeras salen como «Sin activar», cada una con la fecha desde la que lo está, y la tercera no
 
 #### Scenario: RF-04: dar y usar enlaces deja un rastro que no se pierde
 - **GIVEN** una organización con dos administradores

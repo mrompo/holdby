@@ -30,7 +30,7 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 #### Scenario: CA-65: quien administra HoldBy regenera el enlace de un administrador
 - **GIVEN** el administrador de una organización, haya activado ya su cuenta o no
 - **WHEN** quien administra HoldBy regenera su enlace
-- **THEN** recibe uno nuevo que vale 48 horas, el anterior deja de valer y los administradores de esa organización ven quién lo dio y cuándo
+- **THEN** recibe uno nuevo, con el plazo que le corresponde (RF-04), el anterior deja de valer y los administradores de esa organización ven quién lo dio y cuándo
 
 #### Scenario: RF-36: quien administra HoldBy no regenera otros enlaces
 - **GIVEN** una persona que no administra su organización, o que ha dejado de hacerlo

@@ -8,6 +8,8 @@
 - **La organización, su primer administrador y su enlace se crean en una sola transacción,** en lugar de en dos pasos: una organización sin nadie que la gestione no sirve.
 - **Del enlace solo se guarda su huella,** en lugar del enlace. Quien lea la base de datos no puede activar cuentas. Por eso se enseña una sola vez, con un botón para copiarlo.
 - **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella.
+- **El enlace de la primera activación vale 7 días,** en lugar de 48 horas: hay que hacérselo llegar a la persona por otra vía y puede tardar en verlo. El de recuperación sigue en 48 horas, porque abre una cuenta que ya tiene historial.
+- **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
@@ -37,6 +39,7 @@
 - [ ] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
 - [ ] Crear la lista de organizaciones, su formulario y el cambio de nombre
 - [ ] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
+- [ ] Enseñar el mensaje para copiar, y en la lista quién está «Sin activar» y desde cuándo
 - [ ] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
 - [ ] Anotar en el ADR 0014 que la activación es pública
 - [ ] Explicar la primera cuenta en el README y apuntar el cambio en `CHANGELOG.md`
