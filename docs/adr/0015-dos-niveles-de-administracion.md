@@ -13,7 +13,7 @@ Hay dos niveles, y cada uno termina donde empieza el otro:
 | Quién | Qué hace | Qué no ve |
 | --- | --- | --- |
 | **Quien administra HoldBy** | Crea organizaciones y a su primer administrador | Las áreas, las personas y los proyectos |
-| **El administrador de una organización** | Crea sus áreas, sus personas y sus proyectos | Las demás organizaciones |
+| **El administrador de una organización** | Crea sus áreas, sus personas y sus proyectos, y nombra a otros administradores | Las demás organizaciones |
 
 - **Quien administra HoldBy no pertenece a ninguna organización.** Los dos niveles no se juntan en la misma cuenta.
 - **La primera cuenta se crea desde la consola del servidor.** No hay ninguna página para hacerse administrador.
@@ -29,11 +29,11 @@ Hay dos niveles, y cada uno termina donde empieza el otro:
 
 - La regla «cada consulta filtra por organización» no tiene excepciones: la lista de organizaciones solo enseña sus nombres.
 - Quien administra HoldBy y además trabaja en una organización necesita dos cuentas, con dos correos.
-- Si una organización pierde a su único administrador, hoy hay que resolverlo en el servidor.
+- Una organización puede tener varios administradores, y siempre queda al menos uno con la cuenta activada. Así no depende de una sola persona ni de quien administra HoldBy.
 
 ## Cuándo revisarla
 
-Cuando se pueda nombrar a más administradores, en el hito 10, o si quien administra HoldBy tiene que dar soporte dentro de una organización.
+Si quien administra HoldBy tiene que dar soporte dentro de una organización.
 
 ## Evolución
 

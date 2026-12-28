@@ -6,20 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-**Bloque 1, Administración.** Marca cada punto cuando lo hayas leído y te parezca bien:
-
-- [ ] [Crear organizaciones con su primer administrador](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L7)
-- [ ] [Crear la primera cuenta desde el servidor](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L35)
-- [ ] [Crear áreas y personas, y ponerlas en varias áreas](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L48)
-- [ ] [Correos: uno por cuenta, y cuándo se corrigen](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L76)
-- [ ] [Quién puede administrar, y solo lo suyo](../openspec/changes/administrar-la-organizacion/specs/administracion/spec.md#L86)
-
-**Duda abierta:** ¿puede haber varios administradores por organización desde el MVP? Recomendación: sí, y siempre queda al menos uno.
-
-| Decidido en este bloque | Fecha |
-| --- | --- |
-| Dos niveles: quien administra HoldBy y el administrador de cada organización | 28 de diciembre de 2026 |
-| El administrador crea también los proyectos (se detalla en el bloque 4) | 28 de diciembre de 2026 |
+Bloque 1 aprobado. El siguiente es el 2, Activar la cuenta.
 
 ## Cómo se revisa un bloque
 
@@ -43,7 +30,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 | Bloque | Qué se decide | Requisitos | Estado |
 | --- | --- | --- | --- |
-| **1. Administración** | Quién crea organizaciones, áreas y personas, y qué ve cada administrador | RF-01, RF-36, RF-37 | En revisión |
+| **1. Administración** | Quién crea organizaciones, áreas y personas, y qué ve cada administrador | RF-01, RF-36, RF-37, RF-38 | Aprobada |
 | **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Escrita |
 | **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Escrita |
 | **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Escrita |
@@ -73,4 +60,10 @@ Fuera de la revisión: RF-21, el aviso a Teams, porque está en el backlog; y RN
 
 ## Bloques aprobados
 
-Ninguno todavía.
+### 1. Administración, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Dos niveles: quien administra HoldBy y el administrador de cada organización | 28 de diciembre de 2026 |
+| Varios administradores por organización desde el MVP, y siempre queda uno con la cuenta activada | 28 de diciembre de 2026 |
+| El administrador crea también los proyectos (se detalla en el bloque 4) | 28 de diciembre de 2026 |

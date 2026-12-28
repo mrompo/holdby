@@ -92,3 +92,31 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **GIVEN** dos organizaciones con sus administradores
 - **WHEN** uno abre o cambia un área o una persona de la otra, o pone a una persona suya en un área de la otra
 - **THEN** recibe un 404 y nada cambia
+
+### Requirement: RF-38: Administradores de la organización
+La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Siempre queda al menos un administrador con la cuenta activada.
+
+#### Scenario: CA-63: un administrador nombra a otro
+- **GIVEN** una organización con un administrador y otra persona
+- **WHEN** el administrador marca que esa persona administra la organización
+- **THEN** los dos pueden gestionar sus áreas y sus personas, y ninguno gana permisos en los proyectos
+
+#### Scenario: RF-38: quien deja de administrar pierde el permiso al momento
+- **GIVEN** dos administradores con la cuenta activada, los dos dentro de la app
+- **WHEN** uno quita al otro como administrador
+- **THEN** el otro recibe un 403 en su siguiente acción de administración y conserva su cuenta, sus áreas y sus proyectos
+
+#### Scenario: CA-33: siempre queda un administrador
+- **GIVEN** el único administrador de una organización
+- **WHEN** intenta dejar de serlo
+- **THEN** se rechaza, se le dice que antes nombre a otro y nada cambia
+
+#### Scenario: CA-33: un administrador sin activar no cuenta
+- **GIVEN** un administrador con la cuenta activada y otro sin activar
+- **WHEN** el primero intenta dejar de serlo
+- **THEN** se rechaza y nada cambia, porque nadie podría entrar a administrar
+
+#### Scenario: CA-33: dos administradores no se quitan a la vez
+- **GIVEN** una organización con dos administradores con la cuenta activada
+- **WHEN** cada uno quita al otro al mismo tiempo
+- **THEN** solo se aplica uno de los dos cambios y queda un administrador

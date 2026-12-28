@@ -20,7 +20,6 @@
 
 - Que el líder añada miembros, definir roles propios y archivar proyectos: hito 10.
 - Las acciones de cada permiso. La primera, crear un bloqueo, llega en el hito 3. Cada una comprobará su permiso en el servidor, con su prueba.
-- Que siempre quede un administrador (CA-33): hito 10, cuando se pueda quitar.
 
 ## Fase 1: cada rol tiene sus permisos
 
