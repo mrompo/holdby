@@ -15,7 +15,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con el tablero.
 - **El correo no lleva el contexto,** porque puede reenviarse y acabar fuera de la organización.
 - **El enlace no da acceso por sí solo.** Por eso el líder lo puede copiar y mandar por otra vía.
 - **El permiso depende del rol en ese momento,** no de quién era líder al crearlo: así un cambio de líder no deja nada sin dueño.
-- **Al aprobar, devolver y descartar se comprueba la versión que se ha leído,** como al corregir.
+- **Al aprobar, devolver y descartar se comprueba la versión que se ha leído,** como al corregir. Al aprobar entra también el nombre de la feature, porque se publicará.
 
 ## Documentación
 

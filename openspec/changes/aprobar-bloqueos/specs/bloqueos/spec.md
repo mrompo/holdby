@@ -53,6 +53,11 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** quien lo creó lo corrige y después el líder lo aprueba sin haber visto el cambio
 - **THEN** recibe un 409, ve qué ha cambiado, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
 
+#### Scenario: RF-06: no se aprueba si la feature ha cambiado de nombre
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
+- **WHEN** alguien cambia el nombre de su feature y después el líder lo aprueba sin haberlo visto
+- **THEN** recibe un 409, ve el nombre nuevo, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
+
 #### Scenario: T3: solo se aprueba lo que está por aprobar
 - **GIVEN** un bloqueo en cualquier otro estado
 - **WHEN** se intenta aprobar

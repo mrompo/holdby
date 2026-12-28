@@ -5,7 +5,7 @@ Enseña a toda la organización qué trabajo está parado, qué área puede desb
 ## ADDED Requirements
 
 ### Requirement: RF-17: Tablero de la organización
-La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de una organización a cualquiera de sus personas y a quien tenga su enlace. Enseña áreas, nunca personas, y solo textos que haya aprobado un líder.
+La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de una organización a cualquiera de sus personas y a quien tenga su enlace. Enseña áreas, nunca personas, y solo textos que haya aprobado un líder. La feature y el área son las de la última aprobación, y también filtran por ellas. El área cambia además cuando el líder la cambia en un bloqueo que espera.
 
 #### Scenario: CA-101: se entiende un bloqueo sin conocer el proyecto
 - **GIVEN** un bloqueo «Esperando»
@@ -25,12 +25,22 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 #### Scenario: CA-102: el líder ve cómo quedará en el tablero
 - **GIVEN** un bloqueo «Por aprobar»
 - **WHEN** el líder prepara la aprobación
-- **THEN** ve lo que se leerá en el tablero y un aviso de que no ponga nombres ni datos delicados
+- **THEN** ve lo que se leerá en el tablero, con su feature y su área, y un aviso de que no ponga nombres ni datos delicados
 
 #### Scenario: CA-103: lo que vuelve al equipo sigue en revisión
 - **GIVEN** un bloqueo del tablero que recibe una objeción o un «no me corresponde»
-- **WHEN** alguien abre el tablero, antes o después de que se corrija
+- **WHEN** alguien abre el tablero, antes o después de que se corrija, o cuando el líder ha devuelto la corrección
 - **THEN** lo ve «En revisión», sin fecha límite, con el último texto aprobado y sin el motivo; al aprobarlo de nuevo se ven el texto y la fecha nuevos
+
+#### Scenario: RF-17: elegir otra feature al corregir no la publica
+- **GIVEN** un bloqueo del tablero «En revisión»
+- **WHEN** quien lo creó, que no lidera el proyecto, lo corrige y elige otra feature
+- **THEN** el tablero sigue enseñando la anterior, también al filtrar, hasta que se apruebe
+
+#### Scenario: RF-17: si el líder cambia el área, el tablero enseña la nueva
+- **GIVEN** un bloqueo del tablero «Esperando» a una persona de «Legal»
+- **WHEN** el líder elige a una persona de «Diseño», con su área
+- **THEN** el tablero enseña «Diseño»
 
 #### Scenario: RF-17: lo que no se ha aprobado nunca no aparece
 - **GIVEN** un bloqueo «Por aprobar» o «Devuelto» que nunca se ha aprobado
@@ -97,6 +107,11 @@ La app SHALL dejar que el administrador de la organización encienda, cambie y a
 - **GIVEN** el tablero abierto con el enlace
 - **WHEN** se revisa la respuesta del servidor
 - **THEN** pide que no se indexe, que no se guarde en caché y que no se comunique la dirección a otras webs
+
+#### Scenario: RNF-03: la clave no queda en los registros del servidor
+- **GIVEN** el tablero con su enlace encendido
+- **WHEN** alguien lo abre, o falla al abrirlo
+- **THEN** los registros del servidor no contienen la clave
 
 ### Requirement: RNF-08: Usar HoldBy en el móvil
 La app SHALL poder usarse a 360 px de ancho para consultar el tablero y responder.
