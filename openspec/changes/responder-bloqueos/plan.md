@@ -1,6 +1,6 @@
 # Responder
 
-**Requisitos:** RF-08, RF-10, RF-11, RF-25 y RF-40; CA-09, CA-19, CA-20 y CA-91 a CA-100. RF-40 y los criterios desde el CA-91 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `aprobar-bloqueos` y no se archiva antes que `crear-bloqueos`, porque amplía su RF-08.
+**Requisitos:** RF-08, RF-10, RF-11, RF-25 y RF-40; CA-09, CA-19, CA-20, CA-91 a CA-100 y CA-145 a CA-147. RF-40 y los criterios desde el CA-91 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `aprobar-bloqueos` y no se archiva antes que `crear-bloqueos`, porque amplía su RF-08.
 
 De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 
@@ -41,7 +41,7 @@ De RF-25 falta decirlo en un bloqueo «Sin resolver»: va con los plazos.
 - [ ] Escribir las pruebas de RF-08, RF-25 y RF-40, y verlas fallar
 - [ ] Añadir «no me corresponde», y corregir tras una objeción
 - [ ] Rellenar el formulario de aprobar con lo que ya se había elegido
-- [ ] Avisar al líder y a su suplente cuando la persona deja el área
+- [ ] Avisar al líder y a su suplente cuando la persona deja el área o se desactiva su cuenta
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

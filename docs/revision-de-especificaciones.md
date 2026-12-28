@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 10 aprobados. El siguiente es el 11, Repaso del MVP.
+Bloques 1 a 11 aprobados: el MVP está revisado entero. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
 ## Cómo se revisa un bloque
 
@@ -28,7 +28,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-- **Bloque 11:** todos los estados tienen salida, ahora que están escritos los nueve.
+Nada por ahora.
 
 ## Primera parte: el MVP
 
@@ -44,7 +44,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03, RNF-08 | Aprobada |
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42, RF-43 | Aprobada |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11, RNF-12 | Aprobada |
-| **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
+| **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | RF-46 y los anteriores | Aprobada |
 
 Del bloque 14 hay un borrador aparcado con el paso al suplente.
 
@@ -158,3 +158,13 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | Dos proyectos, y papeles distintos en cada uno; también se prueba la administración | 28 de diciembre de 2026 |
 | La demo pública es una empresa de software inventada | 28 de diciembre de 2026 |
 | La de la entrega tiene sus propios datos, que no están en el repositorio | 28 de diciembre de 2026 |
+
+### 11. Repaso del MVP, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Una cuenta se puede desactivar desde el MVP | 28 de diciembre de 2026 |
+| Quien sale de un proyecto no corrige ni revisa lo que creó, ni recibe sus correos | 28 de diciembre de 2026 |
+| Se puede dar otra fecha a la misma persona aunque haya dejado el área | 28 de diciembre de 2026 |
+| Una respuesta tardía que nadie podría revisar no se envía | 28 de diciembre de 2026 |
+| Solo el líder o su suplente cambian el nombre de una feature del tablero | 28 de diciembre de 2026 |

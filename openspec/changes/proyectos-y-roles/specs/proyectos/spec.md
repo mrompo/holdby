@@ -113,6 +113,11 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **WHEN** cada uno intenta crear un proyecto o cambiar sus roles directamente en el servidor
 - **THEN** recibe un 403 y nada cambia
 
+#### Scenario: CA-144: quien lidera un proyecto no se desactiva sin elegir a otra persona
+- **GIVEN** una persona que lidera un proyecto y es miembro de otro
+- **WHEN** el administrador intenta desactivar su cuenta
+- **THEN** se rechaza y ve qué proyecto necesita otro líder; cuando lo tiene, puede desactivarla, deja de estar en los dos y no se la puede elegir para otro
+
 ### Requirement: RNF-02: Cada organización solo ve lo suyo
 La app SHALL ocultar los proyectos de otra organización como si no existieran, y rechazar los de la propia en los que no se tiene un rol.
 

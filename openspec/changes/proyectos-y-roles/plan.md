@@ -1,6 +1,6 @@
 # Proyectos y roles
 
-**Requisitos:** RF-01 (proyectos), RF-02, RF-34 y RNF-02; CA-42 a CA-47, CA-61, CA-62 y CA-70 a CA-72. Los que van desde el CA-61 son nuevos: se crean en Notion al aprobarlos. Va después de `administrar-la-organizacion`.
+**Requisitos:** RF-01 (proyectos), RF-02, RF-34 y RNF-02; CA-42 a CA-47, CA-61, CA-62, CA-70 a CA-72 y CA-144. Los que van desde el CA-61 son nuevos: se crean en Notion al aprobarlos. Va después de `administrar-la-organizacion`.
 
 ## Decisiones
 
@@ -36,6 +36,7 @@
 - [ ] Escribir las pruebas de RF-01 y verlas fallar
 - [ ] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
 - [ ] Guardar de una vez los cambios de nombre y de roles
+- [ ] Pedir otro líder antes de desactivar a quien lidera, y sacar de sus proyectos a quien se desactiva
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Pasar formato, análisis y pruebas
 

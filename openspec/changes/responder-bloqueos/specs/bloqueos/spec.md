@@ -105,7 +105,7 @@ La app SHALL dejar que la persona elegida diga que un bloqueo «Esperando» no l
 - **THEN** se rechaza y nada cambia
 
 ### Requirement: RF-40: La persona elegida deja el área
-La app SHALL mantener lo que una persona tiene pendiente cuando deja el área por la que se la eligió, y avisar al líder y a su suplente para que decidan si eligen a otra.
+La app SHALL mantener lo que una persona tiene pendiente cuando deja el área por la que se la eligió o se desactiva su cuenta, y avisar al líder y a su suplente para que decidan si eligen a otra.
 
 #### Scenario: CA-99: el bloqueo sigue y se avisa al líder
 - **GIVEN** un bloqueo «Esperando» a Marta, de «Legal»
@@ -116,6 +116,16 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 - **GIVEN** una persona con dos áreas y un bloqueo pendiente por una de ellas
 - **WHEN** el administrador la quita de la otra
 - **THEN** no sale ningún correo y el bloqueo no cambia
+
+#### Scenario: CA-147: se puede cambiar solo la fecha
+- **GIVEN** un bloqueo «Esperando» a Marta, que ya no está en «Legal»
+- **WHEN** el líder cambia la fecha y no la persona
+- **THEN** se guarda y sigue esperando a Marta; solo si elige a otra persona tiene que ser del área
+
+#### Scenario: CA-145: si se desactiva su cuenta, el líder tiene que elegir a otra
+- **GIVEN** un bloqueo «Esperando» a Marta
+- **WHEN** el administrador desactiva la cuenta de Marta
+- **THEN** sigue «Esperando» con la misma fecha, el líder y su suplente reciben un correo que les pide elegir a otra persona, el panel lo señala y a Marta no le llega ningún correo más
 
 ## MODIFIED Requirements
 
@@ -151,3 +161,8 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **GIVEN** un bloqueo «Con objeción»
 - **WHEN** quien lo creó, el líder o su suplente lo corrige y lo reenvía
 - **THEN** queda «Por aprobar», el líder y su suplente reciben un correo, y al aprobarlo encuentran puestos el resumen, el área y la persona, pero no la fecha
+
+#### Scenario: CA-146: quien ya no está en el proyecto no corrige lo que creó
+- **GIVEN** una persona que creó un bloqueo «Por aprobar» y después salió del proyecto
+- **WHEN** intenta corregirlo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia; lo pueden corregir el líder y su suplente

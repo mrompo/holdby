@@ -1,6 +1,6 @@
 # Administrar la organización
 
-**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38 y RNF-01; CA-33, CA-51 a CA-60 y CA-63 a CA-67. RF-36, RF-37, RF-38 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
+**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38, RF-46 y RNF-01; CA-33, CA-51 a CA-60, CA-63 a CA-67, CA-142 y CA-143. RF-36, RF-37, RF-38, RF-46 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
 
 ## Decisiones
 
@@ -24,7 +24,7 @@
 ## Fuera de este cambio
 
 - Crear proyectos: cambio `proyectos-y-roles`.
-- Archivar organizaciones, áreas o personas: hito 10.
+- Archivar organizaciones o áreas: hito 10. Las personas no se borran: se desactivan.
 - Enviar el enlace por correo: hito 3, con los primeros correos.
 - Que la propia persona cambie su contraseña, o la recupere por correo: hito 10. Hasta entonces, le da un enlace un administrador.
 
@@ -42,11 +42,12 @@
 
 ## Fase 2: el administrador organiza sus áreas y sus personas
 
-- [ ] Escribir las pruebas de RF-01 y RF-38, y verlas fallar
+- [ ] Escribir las pruebas de RF-01, RF-38 y RF-46, y verlas fallar
 - [ ] Crear las áreas y su relación con las personas, sin mezclar organizaciones
 - [ ] Crear la lista y los formularios de áreas
 - [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace y quién dio el último
 - [ ] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
+- [ ] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
 - [ ] Añadir áreas a los datos de ejemplo
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio

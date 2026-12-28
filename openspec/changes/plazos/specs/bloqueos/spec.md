@@ -92,13 +92,18 @@ La app SHALL dejar que el líder o su suplente den una fecha nueva a un bloqueo 
 
 #### Scenario: RF-42: se comprueba lo mismo que al aprobar
 - **GIVEN** un bloqueo «Sin resolver»
-- **WHEN** lo intenta un miembro, o se elige una fecha que no vale, una persona sin activar o una que no es del área
+- **WHEN** lo intenta un miembro, o se elige una fecha que no vale, una persona sin activar o desactivada, u otra persona que no es del área
 - **THEN** se rechaza, sigue «Sin resolver» y no sale ningún correo
 
 #### Scenario: RF-42: solo se da otra fecha a lo que está sin resolver
 - **GIVEN** un bloqueo en cualquier otro estado, salvo «Esperando», que tiene su propia forma de cambiarla
 - **WHEN** se intenta dar otra fecha
 - **THEN** se rechaza y nada cambia
+
+#### Scenario: RF-42: con la misma persona, aunque haya dejado el área
+- **GIVEN** un bloqueo «Sin resolver» de Marta, que ya no está en «Legal» y tiene su cuenta activada
+- **WHEN** el líder da otra fecha sin cambiar de persona
+- **THEN** queda «Esperando» a Marta
 
 ### Requirement: RF-27: Responder fuera de plazo
 La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». Su respuesta no se aplica sola: queda «Por revisar» hasta que la acepte o la rechace quien creó el bloqueo, el líder o su suplente.
@@ -129,8 +134,8 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **THEN** recibe un 403 y sigue «Por revisar»; pueden hacerlo quien creó el bloqueo, si es otra persona, o su suplente
 
 #### Scenario: RF-27: otro miembro no la revisa
-- **GIVEN** un miembro que no creó el bloqueo
-- **WHEN** intenta aceptar o rechazar la respuesta directamente en el servidor
+- **GIVEN** un miembro que no creó el bloqueo, y quien lo creó pero ya no está en el proyecto
+- **WHEN** cada uno intenta aceptar o rechazar la respuesta directamente en el servidor
 - **THEN** recibe un 403 y nada cambia
 
 #### Scenario: RF-27: dos personas la revisan a la vez
@@ -162,6 +167,11 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **GIVEN** un bloqueo «Por revisar»
 - **WHEN** el líder lo cancela con un motivo
 - **THEN** queda «Cancelado», y la persona que respondió y quien lo creó reciben un correo
+
+#### Scenario: CA-148: si nadie puede revisarla, no se envía
+- **GIVEN** un líder sin suplente que creó un bloqueo, se eligió a sí mismo y dejó pasar el plazo
+- **WHEN** intenta responder
+- **THEN** se le explica que nadie podría aceptar su respuesta y que antes dé otra fecha, y el bloqueo sigue «Sin resolver»
 
 ## MODIFIED Requirements
 
@@ -202,6 +212,11 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **GIVEN** un bloqueo «Sin resolver»
 - **WHEN** quien lo creó, el líder o su suplente cambia el texto
 - **THEN** queda «Por aprobar» y sigue «Fuera de plazo» hasta que se apruebe con una fecha nueva; la persona elegida recibe un correo que le dice que ya no tiene que responder
+
+#### Scenario: CA-146: quien ya no está en el proyecto no corrige lo que creó
+- **GIVEN** una persona que creó un bloqueo «Por aprobar» y después salió del proyecto
+- **WHEN** intenta corregirlo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia; lo pueden corregir el líder y su suplente
 
 ### Requirement: RF-25: No me corresponde
 La app SHALL dejar que la persona elegida diga que un bloqueo «Esperando» o «Sin resolver» no le corresponde. Vuelve a «Por aprobar» para que el líder elija a otra. Explicar a quién le corresponde es opcional.

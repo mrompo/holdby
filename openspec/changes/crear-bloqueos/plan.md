@@ -1,6 +1,6 @@
 # Crear bloqueos y features
 
-**Requisitos:** RF-03, RF-05, RF-08 y RNF-04, y el aviso de RNF-11; CA-11 y CA-73 a CA-79. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles`.
+**Requisitos:** RF-03, RF-05, RF-08 y RNF-04, y el aviso de RNF-11; CA-11, CA-73 a CA-79 y CA-146. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles`.
 
 De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con aprobar. De RF-08 falta corregir uno «Con objeción» o «Sin resolver»: va con responder y con los plazos.
 

@@ -1,12 +1,12 @@
 # Tablero, panel y «Por responder»
 
-**Requisitos:** RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03 y RNF-08; CA-10, CA-21, CA-24, CA-42 a CA-44, CA-70, CA-71 y CA-101 a CA-113. RF-41 y los criterios desde el CA-101 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `responder-bloqueos`. Amplía RF-34 y RNF-01, así que se archiva después de los cambios que los crean.
+**Requisitos:** RF-03, RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03 y RNF-08; CA-10, CA-21, CA-24, CA-42 a CA-44, CA-70, CA-71, CA-101 a CA-113 y CA-149. RF-41 y los criterios desde el CA-101 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `responder-bloqueos`. Amplía RF-03, RF-34 y RNF-01, así que se archiva después de los cambios que los crean.
 
 Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 
 ## Decisiones
 
-- **El tablero lee una copia de lo aprobado,** que se guarda al aprobar, en lugar del bloqueo. Así una corrección sin aprobar no puede publicarse por error, y no hay nombres que ocultar porque no están.
+- **El tablero lee una copia de lo aprobado,** que se guarda al aprobar, en lugar del bloqueo. Así una corrección sin aprobar no puede publicarse por error, y no hay nombres que ocultar porque no están. Los nombres del área, del proyecto y de la feature no se copian: se ven los actuales, y solo los cambia quien puede publicar o administrar.
 - **El enlace empieza apagado** (ADR 0014): abrirlo es una decisión del administrador, no un olvido.
 - **La clave se crea al azar y se guarda cifrada,** en lugar de solo su huella, porque cualquier persona de la organización la puede copiar después.
 - **Un enlace apagado, cambiado o inventado responde lo mismo,** para no decir a nadie que ha acertado.
@@ -39,6 +39,7 @@ Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 
 - [ ] Escribir las pruebas de RF-17, RF-20 y RNF-03, y verlas fallar
 - [ ] Guardar al aprobar lo que se publica, y enseñarlo antes al líder
+- [ ] Dejar que solo el líder o su suplente cambien el nombre de una feature del tablero
 - [ ] Crear el tablero con sus filtros, para quien tiene cuenta
 - [ ] Encender, cambiar y apagar el enlace en «Configuración»
 - [ ] Añadir el tablero a la lista de páginas públicas y al ADR 0014

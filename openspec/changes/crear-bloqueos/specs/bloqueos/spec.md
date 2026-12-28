@@ -94,3 +94,8 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **GIVEN** un bloqueo «Esperando», «Resuelto», «Descartado» o «Cancelado»
 - **WHEN** se intenta corregir
 - **THEN** se rechaza y nada cambia
+
+#### Scenario: CA-146: quien ya no está en el proyecto no corrige lo que creó
+- **GIVEN** una persona que creó un bloqueo «Por aprobar» y después salió del proyecto
+- **WHEN** intenta corregirlo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia; lo pueden corregir el líder y su suplente

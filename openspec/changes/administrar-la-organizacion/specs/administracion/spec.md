@@ -140,3 +140,31 @@ La app SHALL dejar que un administrador decida qué personas de su organización
 - **GIVEN** una organización con dos administradores con la cuenta activada
 - **WHEN** cada uno quita al otro al mismo tiempo
 - **THEN** solo se aplica uno de los dos cambios y queda un administrador
+
+### Requirement: RF-46: Desactivar una cuenta
+La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre.
+
+#### Scenario: CA-142: quien se desactiva deja de entrar al momento
+- **GIVEN** una persona dentro de la app en dos equipos y con un enlace sin usar
+- **WHEN** el administrador confirma que desactiva su cuenta
+- **THEN** en los dos equipos se le pide entrar, no puede hacerlo y ve el mismo mensaje que con un dato incorrecto, y su enlace deja de valer
+
+#### Scenario: RF-46: al desactivarla pierde sus áreas y la administración
+- **GIVEN** una persona con dos áreas que también administra la organización
+- **WHEN** otro administrador desactiva su cuenta
+- **THEN** ya no está en ninguna área ni administra, y sigue en la lista de personas como «Desactivada»
+
+#### Scenario: CA-143: volver a activarla da un enlace nuevo
+- **GIVEN** una cuenta desactivada
+- **WHEN** el administrador la vuelve a activar
+- **THEN** recibe un enlace para que esa persona elija otra contraseña, la anterior no vale, y empieza sin áreas; sin volver a activarla, regenerar su enlace se rechaza
+
+#### Scenario: RF-46: no se desactiva al último administrador
+- **GIVEN** una organización con un solo administrador con la cuenta activada
+- **WHEN** intenta desactivar su propia cuenta
+- **THEN** se rechaza, se le dice que antes nombre a otro y nada cambia
+
+#### Scenario: RF-46: solo la desactiva quien administra su organización
+- **GIVEN** una persona que no administra, el administrador de otra organización y alguien que administra HoldBy
+- **WHEN** cada uno intenta desactivarla directamente en el servidor
+- **THEN** la primera y quien administra HoldBy reciben un 403, el de otra organización un 404 y nada cambia
