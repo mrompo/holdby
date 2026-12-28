@@ -1,0 +1,48 @@
+# Crear bloqueos y features
+
+**Requisitos:** RF-03, RF-05, RF-08 y RNF-04, y el aviso de RNF-11; CA-11 y CA-73 a CA-79. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles`.
+
+De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con aprobar. De RF-08 falta corregir uno «Con objeción» o «Sin resolver»: va con responder y con los plazos.
+
+## Decisiones
+
+- **Las reglas van en `Domain`,** con los estados en un `enum` (ADR 0012): qué hace falta para crear un bloqueo, cuántas opciones y desde qué estados se corrige.
+- **Cada bloqueo lleva un número de versión** que se comprueba al guardar, en lugar de quedarse con el último cambio que llegue. Así nadie pisa ni aprueba un texto distinto del que leyó.
+- **Cada envío del formulario lleva un identificador único** que la base de datos no deja repetir, en lugar de solo desactivar el botón, que no sirve si falla la red.
+- **La sugerencia se guarda aparte del área y del plazo definitivos,** para que nada la confunda con lo que decidió el líder.
+- **El formulario usa Livewire,** que se instala aquí: tres pasos que conservan lo escrito y una feature que se crea sin salir son la primera pantalla que lo necesita (ADR 0002).
+- **La app no juzga si el contexto es suficiente,** solo que esté. Lo juzga el líder, que puede devolverlo.
+
+## Documentación
+
+- **ADR:** el 0002 anota que Livewire ya está instalado, y el 0012, cómo se escriben los estados.
+- **README:** deja de ser cierto que no se pueden crear bloqueos. La portada también lo dice, y se corrige.
+- **CHANGELOG:** se apunta que ya se pueden crear y corregir bloqueos y features.
+
+## Fuera de este cambio
+
+- Aprobar, devolver, descartar y cancelar: bloque siguiente.
+- Guardar un borrador, y una skill de IA que ayude a redactar el bloqueo: backlog.
+- Pantallas, traducciones y otros tipos: hito 7.
+- Cerrar features: hito 8.
+
+## Fase 1: se crean features y bloqueos
+
+- [ ] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar
+- [ ] Crear en `Domain` el bloqueo, sus estados y lo que exige para crearse
+- [ ] Crear las features, su formulario y su lista en la página del proyecto
+- [ ] Instalar Livewire y crear el formulario del bloqueo en tres pasos
+- [ ] Enseñar los bloqueos por aprobar en la página del proyecto, y el detalle de cada uno
+- [ ] Impedir que el mismo envío cree dos bloqueos
+- [ ] Anotar la evolución de los ADR 0002 y 0012
+- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
+
+## Fase 2: se corrigen
+
+- [ ] Escribir las pruebas de RF-08 y verlas fallar
+- [ ] Corregir según el estado y quién lo intenta, y guardar qué ha cambiado en la misma transacción
+- [ ] Rechazar una corrección hecha sobre una versión anterior, sin perder lo escrito
+- [ ] Enseñar los cambios en el detalle del bloqueo
+- [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [ ] Pasar formato, análisis, pruebas y validación de especificaciones

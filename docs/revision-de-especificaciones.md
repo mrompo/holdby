@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 4 aprobados. El siguiente es el 5, Crear bloqueos y features.
+Bloques 1 a 5 aprobados. El siguiente es el 6, Aprobar y elegir quién responde.
 
 ## Cómo se revisa un bloque
 
@@ -28,7 +28,9 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-- **Bloques 5 a 7:** qué pasa con los bloqueos abiertos de una persona cuando sale del proyecto o deja de liderarlo.
+- **Bloques 6 y 7:** qué pasa con los bloqueos abiertos de una persona cuando sale del proyecto o deja de liderarlo. Los que creó los pueden corregir el líder y su suplente.
+- **Bloque 6:** no se aprueba un texto distinto del que se leyó (CA-79).
+- **Bloque 7:** cómo se responde con texto libre.
 
 ## Primera parte: el MVP
 
@@ -38,7 +40,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Aprobada |
 | **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Aprobada |
 | **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Aprobada |
-| **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Sin escribir |
+| **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Aprobada |
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RNF-10 | Sin escribir |
 | **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-10, RF-11, RF-25 | Sin escribir |
 | **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RNF-03, RNF-08 | Sin escribir |
@@ -46,7 +48,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RNF-07, RNF-11, RNF-12 | Sin escribir |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | Los anteriores | Al final |
 
-De los bloques 5, 6, 7 y 9 hay un borrador aparcado con el recorrido de una decisión. Se reparte entre ellos.
+De los bloques 6, 7 y 9 hay un borrador aparcado con el recorrido de una decisión. Se reparte entre ellos.
 
 ## Segunda parte: las mejoras
 
@@ -103,3 +105,13 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | En el MVP solo el administrador pone y quita personas de un proyecto | 28 de diciembre de 2026 |
 | El administrador entra como los demás y tiene «Configuración» en el menú | 28 de diciembre de 2026 |
 | Todo el equipo ve quién está en su proyecto y con qué rol, sin correos | 28 de diciembre de 2026 |
+
+### 5. Crear bloqueos y features, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Quien crea puede sugerir el área y la fecha; el líder las confirma o las cambia | 28 de diciembre de 2026 |
+| Se responde eligiendo entre 2 y 5 opciones o con texto libre: lo decide quien crea el bloqueo | 28 de diciembre de 2026 |
+| El contexto es obligatorio, con tres preguntas guiadas | 28 de diciembre de 2026 |
+| Un bloqueo se puede corregir hasta que se aprueba | 28 de diciembre de 2026 |
+| La skill de IA que ayuda a redactar bloqueos va al backlog | 28 de diciembre de 2026 |

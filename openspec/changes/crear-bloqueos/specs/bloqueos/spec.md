@@ -1,0 +1,96 @@
+## Purpose
+
+Define qué se cuenta al crear un bloqueo, quién puede cambiarlo y por qué estados pasa. De momento, solo para decisiones.
+
+## ADDED Requirements
+
+### Requirement: RF-05: Crear un bloqueo
+La app SHALL dejar que quien tiene permiso en un proyecto cree un bloqueo con contexto suficiente: su feature, qué está parado, qué hay que decidir, qué necesita saber quien responde y qué pasa si no llega. Quien lo crea decide si se responde eligiendo entre dos y cinco opciones o con texto libre.
+
+#### Scenario: CA-74: un bloqueo con opciones queda por aprobar
+- **GIVEN** un miembro de un proyecto con una feature
+- **WHEN** envía un bloqueo completo con tres opciones, una de ellas recomendada
+- **THEN** queda «Por aprobar» y el equipo del proyecto lo ve, pero nadie de fuera, y no se envía ningún correo a otra área
+
+#### Scenario: CA-75: un bloqueo de respuesta libre no lleva opciones
+- **GIVEN** un miembro de un proyecto con una feature
+- **WHEN** envía un bloqueo completo de respuesta libre
+- **THEN** queda «Por aprobar» y consta que se responde con texto
+
+#### Scenario: CA-76: sin contexto completo no se envía
+- **GIVEN** un bloqueo en el que falta la feature, qué está parado o una de las tres preguntas, o tiene solo espacios
+- **WHEN** se intenta enviar
+- **THEN** no se crea, el error aparece junto a cada campo que falta y se conserva lo escrito
+
+#### Scenario: RF-05: las opciones son de dos a cinco y distintas
+- **GIVEN** un bloqueo que se responde eligiendo
+- **WHEN** se envía con una opción, con seis, con dos iguales o con dos recomendadas
+- **THEN** no se crea y el error dice qué hay que cambiar
+
+#### Scenario: CA-77: el área y la fecha se pueden sugerir
+- **GIVEN** un miembro que crea un bloqueo
+- **WHEN** sugiere el área «Legal» y una fecha posterior a hoy, o no sugiere nada
+- **THEN** se crea en los dos casos; lo sugerido consta como sugerencia y no elige a nadie ni empieza ningún plazo
+
+#### Scenario: RF-05: una fecha sugerida que ya ha pasado se rechaza
+- **GIVEN** un miembro que crea un bloqueo
+- **WHEN** sugiere la fecha de hoy o una anterior
+- **THEN** no se crea y el error aparece junto a la fecha
+
+#### Scenario: RF-05: antes de enviarlo se revisa
+- **GIVEN** un miembro que ha rellenado el bloqueo
+- **WHEN** llega al último paso y vuelve atrás para cambiar algo
+- **THEN** ve el resumen de todo antes de enviarlo y, al volver, conserva lo escrito
+
+#### Scenario: RF-05: enviarlo dos veces crea uno solo
+- **GIVEN** un bloqueo completo
+- **WHEN** se pulsa «Enviar» dos veces seguidas
+- **THEN** se crea un solo bloqueo
+
+#### Scenario: RF-05: solo se crea en un proyecto propio
+- **GIVEN** una persona con rol en un proyecto y sin rol en otro de su organización
+- **WHEN** intenta crear directamente en el servidor un bloqueo en una feature del otro
+- **THEN** recibe un 403 y nada cambia; si la feature es de otra organización, recibe un 404
+
+#### Scenario: RNF-04: lo que se escribe se enseña como texto
+- **GIVEN** un bloqueo con código HTML en sus textos
+- **WHEN** el equipo lo abre
+- **THEN** lo ve escrito tal cual y no se ejecuta nada
+
+#### Scenario: RNF-04: un texto demasiado largo se rechaza
+- **GIVEN** un miembro que crea un bloqueo
+- **WHEN** pasa de 120 caracteres en qué está parado, de 200 en una opción o de 2000 en una de las tres preguntas
+- **THEN** no se crea, el error dice el máximo y se conserva lo escrito
+
+#### Scenario: RNF-11: el formulario pide no escribir datos delicados
+- **GIVEN** un miembro que crea o corrige un bloqueo
+- **WHEN** ve el formulario
+- **THEN** lee que no debe escribir contraseñas, claves ni datos personales, porque parte se hará pública
+
+### Requirement: RF-08: Corregir un bloqueo
+La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrijan mientras está «Por aprobar» o «Devuelto». Al corregirlo queda «Por aprobar» y consta qué ha cambiado.
+
+#### Scenario: CA-78: se corrige mientras está por aprobar
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** quien lo creó, el líder o su suplente cambia un texto
+- **THEN** sigue «Por aprobar» con el texto nuevo, y el equipo ve quién lo cambió, cuándo y qué ponía antes
+
+#### Scenario: CA-11: al corregir uno devuelto vuelve a por aprobar
+- **GIVEN** un bloqueo «Devuelto»
+- **WHEN** quien lo creó lo corrige y lo reenvía
+- **THEN** queda «Por aprobar», y el líder ve el texto nuevo y qué ha cambiado
+
+#### Scenario: RF-08: otro miembro no puede corregirlo
+- **GIVEN** un bloqueo «Por aprobar» creado por otra persona
+- **WHEN** un miembro que no es líder ni suplente intenta cambiarlo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
+
+#### Scenario: CA-79: no se corrige sobre un texto que ya no es el último
+- **GIVEN** un bloqueo «Por aprobar» abierto por dos personas
+- **WHEN** una lo cambia o lo aprueba, y después la otra envía su corrección
+- **THEN** la segunda recibe un 409 que explica qué ha pasado, conserva lo que había escrito y el bloqueo no cambia
+
+#### Scenario: T6: no se corrige en los demás estados
+- **GIVEN** un bloqueo «Esperando», «Resuelto», «Descartado» o «Cancelado»
+- **WHEN** se intenta corregir
+- **THEN** se rechaza y nada cambia
