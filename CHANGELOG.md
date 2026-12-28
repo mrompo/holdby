@@ -4,6 +4,14 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.1.2] - 2026-12-28
+
+Dos librerías al día, por seguridad. Todavía no se pueden crear bloqueos.
+
+### Seguridad
+
+- `egulias/email-validator` pasa a la 4.0.7 y `league/commonmark` a la 2.12.0. Las versiones anteriores tienen avisos de seguridad.
+
 ## [0.1.1] - 2026-12-28
 
 Más espacio para el contenido. Todavía no se pueden crear bloqueos.
@@ -48,6 +56,7 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.1.1...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.1.2...main
+[0.1.2]: https://github.com/mrompo/holdby/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/mrompo/holdby/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mrompo/holdby/compare/v0.0.0...v0.1.0
