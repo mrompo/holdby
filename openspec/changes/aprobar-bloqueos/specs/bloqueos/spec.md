@@ -96,6 +96,11 @@ La app SHALL dejar que el líder o su suplente cambien el área, la persona o la
 - **WHEN** se elige a una persona sin activar o de otra área, o una fecha que no es posterior a hoy, o lo intenta un miembro
 - **THEN** se rechaza, nada cambia y no sale ningún correo
 
+#### Scenario: RF-39: cada cambio avisa, aunque se repita
+- **GIVEN** un bloqueo «Esperando» a Marta
+- **WHEN** el líder elige a Nora y después vuelve a elegir a Marta
+- **THEN** Marta recibe otra vez la petición, y cada correo de los dos cambios sale una vez
+
 ### Requirement: RF-07: Devolver o descartar
 La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo «Por aprobar», siempre con un motivo que recibe por correo quien lo creó. Descartarlo es definitivo.
 
@@ -124,6 +129,11 @@ La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo 
 - **WHEN** intenta devolver o descartar directamente en el servidor
 - **THEN** recibe un 403 y nada cambia
 
+#### Scenario: RF-07: no se devuelve ni se descarta un texto que ha cambiado
+- **GIVEN** un bloqueo «Por aprobar» que el líder tiene abierto
+- **WHEN** quien lo creó lo corrige y después el líder lo devuelve o lo descarta sin haber visto el cambio
+- **THEN** recibe un 409, ve qué ha cambiado, conserva el motivo que había escrito, el bloqueo sigue «Por aprobar» y no sale ningún correo
+
 ### Requirement: RF-32: Cancelar un bloqueo
 La app SHALL dejar que el líder o su suplente cancelen, con un motivo, cualquier bloqueo sin terminar. Cancelarlo es definitivo.
 
@@ -141,6 +151,11 @@ La app SHALL dejar que el líder o su suplente cancelen, con un motivo, cualquie
 - **GIVEN** un bloqueo sin terminar
 - **WHEN** se cancela con el motivo vacío o solo con espacios, o lo intenta un miembro
 - **THEN** se rechaza y nada cambia
+
+#### Scenario: RF-32: lo que está en cola no sale si ya no hay nada que hacer
+- **GIVEN** una petición que aún está en cola porque el correo falla
+- **WHEN** antes de enviarla el bloqueo se cancela, se elige a otra persona o se desactiva la cuenta de quien la iba a recibir
+- **THEN** la petición no sale y no cuenta como un correo que ha fallado
 
 ### Requirement: RF-09: El silencio del líder no aprueba
 La app SHALL avisar por correo al líder y a su suplente de cada bloqueo que queda «Por aprobar», y mantenerlo así, con los días que lleva, hasta que uno de los dos decida.

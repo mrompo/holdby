@@ -10,7 +10,7 @@ Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 - **El enlace empieza apagado** (ADR 0014): abrirlo es una decisión del administrador, no un olvido.
 - **La clave se crea al azar y se guarda cifrada,** en lugar de solo su huella, porque cualquier persona de la organización la puede copiar después.
 - **Un enlace apagado, cambiado o inventado responde lo mismo,** para no decir a nadie que ha acertado.
-- **El historial se guarda en la misma transacción que el cambio,** y la base de datos impide editarlo y borrarlo.
+- **El historial se guarda en la misma transacción que el cambio,** desde que se aprueba (`aprobar-bloqueos`), y un disparador de la base de datos impide editarlo y borrarlo. Quitar permisos no basta si la app es dueña de sus tablas.
 - **«Por responder» va en la página de inicio,** en lugar de en otra página: es lo único que tiene que hacer quien no está en ningún proyecto.
 - **El tablero no se actualiza solo.** Se ve lo nuevo al volver a cargarlo.
 
@@ -30,7 +30,7 @@ Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 ## Fase 1: el equipo y quien responde
 
 - [ ] Escribir las pruebas de RF-18, RF-34 y RF-41, y verlas fallar
-- [ ] Guardar el historial con cada cambio, e impedir que se edite o se borre
+- [ ] Comprobar que cada acción deja su evento, e impedir que se edite o se borre
 - [ ] Crear el panel, con sus filtros, y el detalle con las acciones de cada persona
 - [ ] Añadir «Por responder» a la página de inicio
 - [ ] Pasar formato, análisis y pruebas

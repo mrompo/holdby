@@ -7,7 +7,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 ## Decisiones
 
 - **Las reglas van en `Domain`,** con los estados en un `enum` (ADR 0012): qué hace falta para crear un bloqueo, cuántas opciones y desde qué estados se corrige.
-- **Cada bloqueo lleva un número de versión** que se comprueba al guardar, en lugar de quedarse con el último cambio que llegue. Así nadie pisa ni aprueba un texto distinto del que leyó.
+- **Cada bloqueo lleva dos contadores,** en lugar de quedarse con el último cambio que llegue. Uno sube con cualquier cambio y lo comprueba quien corrige, aprueba, devuelve o descarta. El otro sube solo al cambiar el texto y lo comprueba quien responde. Así nadie pisa, decide ni responde sobre algo distinto de lo que leyó.
 - **Cada envío del formulario lleva un identificador único** que la base de datos no deja repetir, en lugar de solo desactivar el botón, que no sirve si falla la red.
 - **La sugerencia se guarda aparte del área y del plazo definitivos,** para que nada la confunda con lo que decidió el líder.
 - **El formulario usa Livewire,** que se instala aquí: tres pasos que conservan lo escrito y una feature que se crea sin salir son la primera pantalla que lo necesita (ADR 0002).
