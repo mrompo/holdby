@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 11 aprobados: el MVP está revisado entero. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
+Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp) están pendientes de que las apruebe una persona, y quedan cinco asuntos de producto por decidir. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
 ## Cómo se revisa un bloque
 
@@ -28,7 +28,13 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-Nada por ahora.
+Por decidir, de la segunda revisión del MVP:
+
+- La primera entrada de quien tiene que responder, que hoy exige activar antes su cuenta (bloques 2 y 3).
+- El recordatorio y los avisos al líder cuando algo se queda parado sin decidir o un correo no sale (bloques 6 y 9).
+- Si se puede aprobar otra vez el mismo texto cuando solo faltaba información (bloque 7).
+- Si el líder añade miembros a su proyecto (bloque 4).
+- El orden de los nueve cambios, porque algunos usan el historial antes de que se enseñe (bloque 8).
 
 ## Primera parte: el MVP
 
@@ -178,3 +184,20 @@ Después lo leyeron dos revisores que no habían escrito las especificaciones. S
 | El administrador de una organización no ve la lista de las demás | 28 de diciembre de 2026 |
 | La hora de Madrid vale para todas las organizaciones | 28 de diciembre de 2026 |
 | El enlace de activación no se envía por correo en el MVP | 28 de diciembre de 2026 |
+
+## Segunda revisión del MVP
+
+Del 28 de diciembre de 2026. Pendiente de aprobar.
+
+| Qué se corrigió | Bloques |
+| --- | --- |
+| El tablero enseña la feature y el área de la última aprobación, y lo devuelto sigue «En revisión» | 6 y 8 |
+| Cada enlace de activación dado y usado queda en un registro que solo crece | 1 y 2 |
+| La demo modifica los requisitos que contradecía, y la entrada y la consola ignoran sus cuentas | 10 |
+| Responder tarde deja de estar prohibido, y lo vencido se marca antes de cualquier acción | 7 y 9 |
+| No se decide ni se responde sobre un texto que ha cambiado, y la persona elegida solo ve el aprobado | 6, 7 y 9 |
+| Cada correo se ata a su evento, y no sale si ya no hay nada que hacer | 6 y 9 |
+| El recordatorio se define en sus casos raros, y se avisa de cuándo no lo habrá | 9 |
+| Orden del panel, textos al aprobar, en el tablero y en los avisos, y detalles de cuentas y demo | 1, 4, 6, 8 y 10 |
+
+Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloqueo «Por revisar» puede quedarse sin quien lo revise y se puede averiguar si un correo tiene cuenta.

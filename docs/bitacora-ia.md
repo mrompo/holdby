@@ -144,3 +144,19 @@ Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince 
 | Dar un único resultado al tablero con el enlace apagado (revisor) | Rechazado | Ya lo tiene: un 404, para no confirmar a nadie que ha acertado |
 
 **Comprobado:** quien escribió las especificaciones las repasó y encontró cinco fallos. Un revisor nuevo encontró 18 más, y otro, con el encargo de desmentirlos, confirmó 12. El más grave: desde la demo, un visitante anónimo podía averiguar quién tiene cuenta.
+
+### Segunda revisión de las especificaciones
+
+Otros dos revisores, uno técnico y de seguridad y otro de producto, leyeron las especificaciones ya corregidas. Archivar los nueve cambios no perdía nada: los problemas estaban en lo que no se había modificado.
+
+| Qué se propuso o había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Copiar para el tablero solo el resumen y qué pasa si no llega | Corregido: también qué feature y qué área | Al corregir eligiendo otra feature se publicaba un nombre sin aprobar |
+| Recordar solo quién dio el último enlace | Corregido: un registro que solo crece | El siguiente enlace tapaba al anterior, así que entrar en una organización podía pasar inadvertido |
+| Impedir cambiar la feature de un bloqueo ya publicado | Rechazado: se publica la copia aprobada | Corregir un bloqueo tiene que poder cambiar cualquier dato |
+| Comprobar al enviar cada correo que la cuenta está activada (quien corrigió) | Rechazado: que no esté desactivada | Un líder sin activar se habría quedado sin avisos |
+| Un escenario propio para quién no puede ver el registro de enlaces (revisión propia) | Rechazado | El registro está en la ficha de la persona, que ya responde 403 o 404 |
+| Que «Por revisar» nunca se quede sin quien lo revise | Rechazado en el MVP: límite conocido | Pide una salida nueva para un caso muy raro, y el líder puede cancelar |
+| Impedir que se sepa si un correo tiene cuenta | Rechazado en el MVP: límite en el ADR 0015 | El correo identifica a la persona en toda la instalación |
+
+**Comprobado:** los nueve cambios archivan en orden sobre una copia y las especificaciones finales tienen los 281 escenarios, sin perder ninguno. La revisión propia de las correcciones encontró siete fallos y un revisor intentó desmentirlos: cinco confirmados y uno dudoso, corregidos, y uno descartado.
