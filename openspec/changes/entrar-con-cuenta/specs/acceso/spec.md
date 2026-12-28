@@ -119,7 +119,7 @@ La app SHALL admitir varios métodos de entrada y ofrecer solo los activados. To
 #### Scenario: CA-50: quien no tiene cuenta no entra con ningún método
 - **GIVEN** alguien a quien el método reconoce, pero que no tiene cuenta en HoldBy
 - **WHEN** intenta entrar
-- **THEN** no entra, no se crea ninguna cuenta y se le dice que la pida a quien administra HoldBy
+- **THEN** no entra, no se crea ninguna cuenta y se le dice que la pida a quien administra su organización
 
 #### Scenario: RF-35: la app no arranca con un método que no existe
 - **GIVEN** una configuración sin métodos de entrada, o con uno que no existe

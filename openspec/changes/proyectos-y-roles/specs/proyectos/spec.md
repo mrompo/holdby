@@ -18,9 +18,19 @@ La app SHALL enseñar a cada persona solo los proyectos en los que tiene un rol,
 - **THEN** ve ese proyecto, con su nombre y su rol
 
 #### Scenario: CA-44: sin proyectos se explica qué ocurre
-- **GIVEN** una persona sin ningún proyecto
+- **GIVEN** una persona sin ningún proyecto, que no es administradora
 - **WHEN** entra
-- **THEN** ve que todavía no está en ninguno y que se lo puede pedir a quien administra HoldBy
+- **THEN** ve que todavía no está en ninguno y que se lo puede pedir a quien administra su organización
+
+#### Scenario: CA-70: el administrador llega como los demás, con «Configuración» en el menú
+- **GIVEN** un administrador con un solo proyecto, otro sin ninguno y una persona que no administra
+- **WHEN** cada uno entra sin haber pedido otra página
+- **THEN** el primero ve su proyecto y el segundo un botón para ir a «Configuración»; los dos la tienen en el menú, y la persona que no administra no
+
+#### Scenario: CA-71: el equipo de un proyecto se ve desde dentro
+- **GIVEN** un proyecto con líder, suplente y dos miembros
+- **WHEN** un miembro abre su página
+- **THEN** ve el nombre y el rol de los cuatro, sin sus correos
 
 ### Requirement: RF-02: Roles iniciales del proyecto
 La app SHALL dar a cada persona, en cada proyecto, solo los permisos de su rol en ese proyecto. Cada proyecto tiene un líder, un suplente como máximo y los miembros que haga falta. Una persona tiene un solo rol en cada proyecto.
@@ -67,6 +77,26 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **GIVEN** el administrador de una organización con cuatro personas
 - **WHEN** crea un proyecto con un líder, un suplente y dos miembros
 - **THEN** lo ve en la lista, y cada persona lo ve en «Mis proyectos» con su rol
+
+#### Scenario: CA-72: se puede elegir a quien aún no ha activado su cuenta
+- **GIVEN** una persona sin activar
+- **WHEN** el administrador la elige como líder de un proyecto
+- **THEN** se guarda, y junto a su nombre se ve «Sin activar» hasta que active su cuenta
+
+#### Scenario: RF-01: dos proyectos de la misma organización no se llaman igual
+- **GIVEN** una organización con el proyecto «App de reservas»
+- **WHEN** se intenta crear otro que se llama «app de reservas», o cambiar el nombre de otro a ese
+- **THEN** se rechaza y nada cambia, aunque otra organización sí puede tener el suyo
+
+#### Scenario: RF-01: quien sale de un proyecto deja de verlo al momento
+- **GIVEN** un miembro que tiene abierta la página de su proyecto
+- **WHEN** el administrador lo quita del proyecto y él vuelve a abrirla
+- **THEN** recibe un 403 y el proyecto ya no está en «Mis proyectos»
+
+#### Scenario: RF-01: el líder no se quita sin elegir a otro
+- **GIVEN** un proyecto con líder
+- **WHEN** el administrador lo quita sin elegir a otra persona
+- **THEN** se rechaza, el error lo explica y el proyecto sigue igual
 
 #### Scenario: CA-62: al cambiar de líder, el anterior sigue como miembro
 - **GIVEN** un proyecto con líder y un miembro

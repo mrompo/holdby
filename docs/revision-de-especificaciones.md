@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 3 aprobados. El siguiente es el 4, Proyectos y roles.
+Bloques 1 a 4 aprobados. El siguiente es el 5, Crear bloqueos y features.
 
 ## Cómo se revisa un bloque
 
@@ -26,6 +26,10 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | En revisión | Es el bloque actual. Solo hay uno |
 | Aprobada | Una persona la ha dado por buena |
 
+## Pendiente para otros bloques
+
+- **Bloques 5 a 7:** qué pasa con los bloqueos abiertos de una persona cuando sale del proyecto o deja de liderarlo.
+
 ## Primera parte: el MVP
 
 | Bloque | Qué se decide | Requisitos | Estado |
@@ -33,7 +37,7 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | **1. Administración** | Quién crea organizaciones, áreas y personas, y qué ve cada administrador | RF-01, RF-36, RF-37, RF-38 | Aprobada |
 | **2. Activar la cuenta** | Cómo elige su contraseña una persona nueva, y qué pasa si la olvida | RF-04 | Aprobada |
 | **3. Entrar con cuenta** | Entrada, salida, límite de intentos y páginas públicas. Se aprobó el 27 de diciembre de 2026: se repasa porque los bloques 1 y 2 le afectan | RF-33, RF-35, RNF-01, RNF-05 | Aprobada |
-| **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Escrita |
+| **4. Proyectos y roles** | Quién crea proyectos, qué puede hacer cada rol y qué ve cada persona | RF-01, RF-02, RF-34, RNF-02 | Aprobada |
 | **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Sin escribir |
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RNF-10 | Sin escribir |
 | **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-10, RF-11, RF-25 | Sin escribir |
@@ -90,3 +94,12 @@ Incluye dos cambios en el bloque 1: quien administra HoldBy regenera el enlace d
 | La sesión dura 10 horas sin actividad | 28 de diciembre de 2026 |
 | 30 fallos por minuto como máximo desde la misma dirección, además de los cinco por correo | 28 de diciembre de 2026 |
 | «Salir» solo cierra ese equipo | 28 de diciembre de 2026 |
+
+### 4. Proyectos y roles, el 28 de diciembre de 2026
+
+| Qué se decidió | Fecha |
+| --- | --- |
+| Se puede elegir como líder a quien no ha activado su cuenta, y se avisa | 28 de diciembre de 2026 |
+| En el MVP solo el administrador pone y quita personas de un proyecto | 28 de diciembre de 2026 |
+| El administrador entra como los demás y tiene «Configuración» en el menú | 28 de diciembre de 2026 |
+| Todo el equipo ve quién está en su proyecto y con qué rol, sin correos | 28 de diciembre de 2026 |
