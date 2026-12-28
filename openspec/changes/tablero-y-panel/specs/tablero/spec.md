@@ -10,7 +10,7 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 #### Scenario: CA-101: se entiende un bloqueo sin conocer el proyecto
 - **GIVEN** un bloqueo «Esperando»
 - **WHEN** alguien abre el tablero con el enlace, sin cuenta
-- **THEN** ve el resumen, qué pasa si no llega, el área, el proyecto, la feature, el estado, la fecha límite y los días desde que se aprobó por primera vez, y nada más del bloqueo
+- **THEN** ve el resumen, qué pasa si no llega, el área, el proyecto, la feature, el estado, la fecha límite y los días naturales desde que se aprobó por primera vez, y nada más del bloqueo
 
 #### Scenario: CA-10: el tablero no envía nombres
 - **GIVEN** el tablero abierto sin cuenta

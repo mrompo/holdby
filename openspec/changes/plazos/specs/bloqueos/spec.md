@@ -327,7 +327,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» elig
 #### Scenario: CA-97: quien lo creó se entera
 - **GIVEN** un bloqueo «Esperando»
 - **WHEN** la persona responde o se opone
-- **THEN** quien lo creó recibe un solo correo que dice qué ha pasado, con un enlace para verlo y sin el texto de la respuesta; si ya no está en el proyecto, lo reciben el líder y su suplente
+- **THEN** quien lo creó recibe un solo correo cuyo asunto dice si ha quedado resuelto o con objeción, con un enlace que lleva al bloqueo y sin el texto de la respuesta; si ya no está en el proyecto, lo reciben el líder y su suplente
 
 #### Scenario: RF-11: responder a la vez que se cancela
 - **GIVEN** un bloqueo «Esperando» que la persona tiene abierto

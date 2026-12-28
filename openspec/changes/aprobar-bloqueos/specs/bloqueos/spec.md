@@ -18,10 +18,15 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** el líder abre el formulario de aprobar
 - **THEN** las ve ya puestas, marcadas como sugerencia, y puede cambiarlas; una fecha sugerida que ya ha pasado no se rellena
 
+#### Scenario: RF-06: el resumen empieza con lo que está parado
+- **GIVEN** un bloqueo que nunca se ha aprobado
+- **WHEN** el líder abre el formulario de aprobar
+- **THEN** el resumen ya tiene lo que se escribió en qué está parado, y puede cambiarlo
+
 #### Scenario: CA-81: no se elige a quien no ha activado su cuenta
 - **GIVEN** un área con una persona activada y otra sin activar
 - **WHEN** el líder elige a quién preguntar
-- **THEN** ve a las dos, pero la segunda sale como «Sin activar», no se puede elegir y se explica a quién pedir su enlace
+- **THEN** ve a las dos, pero la segunda sale como «Sin activar», no se puede elegir y se lee que, para elegirla, pida a quien administra la organización que le dé un enlace, sin nombrar a nadie
 
 #### Scenario: RF-06: la persona tiene que ser del área elegida
 - **GIVEN** un bloqueo «Por aprobar»
