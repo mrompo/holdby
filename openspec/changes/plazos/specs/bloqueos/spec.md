@@ -143,16 +143,16 @@ La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días labor
 - **THEN** los tres están «En revisión» y «Fuera de plazo», con el último texto aprobado y los días que llevan, antes que los que esperan
 
 ### Requirement: RF-42: Dar otra fecha
-La app SHALL dejar que el líder o su suplente den una fecha nueva a un bloqueo «Sin resolver», con la misma persona o con otra. Vuelve a «Esperando» sin aprobarlo de nuevo, porque su texto no cambia.
+La app SHALL dejar que el líder o su suplente den una fecha nueva a un bloqueo «Sin resolver», con la misma persona o con otra, de la misma área o de otra. Vuelve a «Esperando» sin aprobarlo de nuevo, porque su texto no cambia.
 
 #### Scenario: CA-121: con otra fecha vuelve a esperar
 - **GIVEN** un bloqueo «Sin resolver»
-- **WHEN** el líder elige una fecha nueva, y si quiere otra persona
+- **WHEN** el líder elige una fecha nueva, y si quiere otra persona, de la misma área o de otra
 - **THEN** queda «Esperando», empieza el plazo nuevo y la persona elegida recibe un correo; si ha cambiado, la anterior recibe otro que le dice que ya no tiene que hacer nada
 
 #### Scenario: RF-42: se comprueba lo mismo que al aprobar
 - **GIVEN** un bloqueo «Sin resolver»
-- **WHEN** lo intenta un miembro, o se elige una fecha que no vale, una persona sin activar o desactivada, u otra persona que no es del área
+- **WHEN** lo intenta un miembro, o se elige una fecha que no vale, una persona sin activar o desactivada, u otra persona que no pertenece al área elegida
 - **THEN** se rechaza, sigue «Sin resolver» y no sale ningún correo
 
 #### Scenario: RF-42: solo se da otra fecha a lo que está sin resolver

@@ -1,6 +1,6 @@
 # Plazos
 
-**Requisitos:** RF-08, RF-11, RF-14, RF-15, RF-18, RF-25, RF-26, RF-27, RF-42 y RF-43; CA-04, CA-05, CA-16, CA-17, CA-25 a CA-27, CA-114 a CA-126, CA-146, CA-148, CA-152, CA-153 y CA-157. RF-42, RF-43 y los criterios desde el CA-114 son nuevos: se crean en Notion al aprobar esta especificación. RF-27 se adelanta desde las mejoras. Va después de `panel`, y amplía RF-08, RF-11, RF-18 y RF-25.
+**Requisitos:** RF-08, RF-11, RF-14, RF-15, RF-17, RF-18, RF-25, RF-26, RF-27, RF-42 y RF-43; CA-04, CA-05, CA-16, CA-17, CA-25 a CA-27, CA-114 a CA-126, CA-146, CA-148, CA-152, CA-153 y CA-157. RF-42, RF-43 y los criterios desde el CA-114 son nuevos: se crean en Notion al aprobar esta especificación. RF-27 se adelanta desde las mejoras. Va después de `panel`, y amplía RF-08, RF-11, RF-17, RF-18 y RF-25.
 
 ## Decisiones
 
@@ -12,7 +12,7 @@
 - **El reloj se recibe de fuera en `Domain`,** en lugar de leerlo dentro, para probar cualquier día y cualquier hora sin esperar.
 - **Se guarda la fecha, no un número de días.** Los días laborables solo se calculan para comprobar el límite, para el recordatorio y para contar los que lleva fuera de plazo.
 - **Una sola zona horaria, la de Madrid,** en lugar de una por organización: el MVP no lo necesita, y añadirla después no cambia estas reglas.
-- **Dar otra fecha no pide aprobar de nuevo,** porque el texto es el que ya se aprobó. Si cambia el texto, sí.
+- **Dar otra fecha no pide aprobar de nuevo,** porque el texto es el que ya se aprobó. Si cambia el texto, sí. La persona puede ser de otra área, y el tablero enseña el área nueva.
 - **La respuesta tardía se guarda como propuesta,** aparte de la respuesta del bloqueo, para que nada la dé por buena antes de aceptarla. Aceptar o rechazar señala una respuesta concreta, no el bloqueo: entre dos respuestas el texto no cambia, así que ningún contador lo detectaría.
 
 ## Documentación
