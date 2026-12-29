@@ -175,3 +175,5 @@ Otros dos revisores, uno técnico y de seguridad y otro de producto, leyeron las
 Una última lectura de los cambios encontró tres huecos, corregidos: al dar otra fecha a otra área el tablero conservaba la anterior, no se decía si el vencimiento sobrevivía a una acción rechazada y el enlace de la petición llevaba a una página que aún no existe.
 
 Una revisión adversarial encontró huecos de acceso, de publicación y de acciones simultáneas. Los enlaces que dio un administrador que deja de serlo, la aprobación al crear, los nombres en los filtros del tablero y el correo de quien administra HoldBy quedan cerrados con su escenario; lo que cambiaba el producto lo decidió el owner.
+
+Se dejó fuera de este PR pedir un usuario de base de datos dueño de las tablas, distinto del de la app (CodeRabbit): cambia la instalación y el despliegue. Queda como límite conocido hasta que lo decida el owner.

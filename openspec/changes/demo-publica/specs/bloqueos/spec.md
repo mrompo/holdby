@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: RF-18: Historial de cada bloqueo
-La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió y cuándo, y enseñarlo solo a quien tiene un rol en el proyecto. Nadie puede cambiarlo. Solo se borra al borrar una demo entera, y la marca de demo de una organización no se puede cambiar.
+La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió y cuándo, y enseñarlo solo a quien tiene un rol en el proyecto. La app no lo cambia ni lo borra, salvo al borrar una demo entera, y tampoco cambia la marca de demo de una organización.
 
 #### Scenario: CA-24: cada cambio deja un evento
 - **GIVEN** un bloqueo
