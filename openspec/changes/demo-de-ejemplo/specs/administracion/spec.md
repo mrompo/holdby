@@ -44,7 +44,7 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **THEN** recibe un 403, no ve ningún nombre ni correo de otra y nada cambia
 
 ### Requirement: RF-01: Áreas y personas
-La app SHALL dejar que el administrador de una organización cree sus áreas y sus personas, corrija sus nombres y ponga a cada persona en ninguna, una o varias áreas. El correo es único entre las organizaciones reales y, aparte, dentro de cada demo.
+La app SHALL dejar que el administrador de una organización cree sus áreas y sus personas, corrija sus nombres y ponga a cada persona en ninguna, una o varias áreas. El correo es único entre todas las cuentas que no son de demo, incluidas las que administran HoldBy, y aparte dentro de cada demo.
 
 #### Scenario: CA-54: un área nueva aparece en la lista
 - **GIVEN** el administrador de una organización sin áreas
@@ -75,6 +75,16 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **GIVEN** una persona con cuenta en esta organización real o en otra real
 - **WHEN** el administrador crea otra con el mismo correo, aunque cambien las mayúsculas
 - **THEN** se rechaza con el mismo mensaje en los dos casos, sin decir de qué organización es
+
+#### Scenario: RF-01: tampoco se repite el correo de quien administra HoldBy
+- **GIVEN** el correo de alguien que administra HoldBy
+- **WHEN** el administrador de una organización crea una persona con él
+- **THEN** se rechaza con el mismo mensaje que con el de otra organización
+
+#### Scenario: RF-01: un correo no se corrige hacia uno que ya existe
+- **GIVEN** una persona sin activar y otra cuenta con otro correo
+- **WHEN** el administrador cambia el de la primera por el de la segunda, aunque cambien las mayúsculas
+- **THEN** se rechaza y no cambia ni el correo ni su enlace
 
 #### Scenario: RF-01: el correo se corrige mientras la cuenta no esté activada
 - **GIVEN** una persona que nunca ha activado su cuenta, con el correo mal escrito, y otra que la activó, aunque después se desactivara y se volviera a activar

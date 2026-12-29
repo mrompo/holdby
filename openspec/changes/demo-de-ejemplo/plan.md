@@ -28,7 +28,7 @@ Solo se usan los nombres de pila: ni marcas, ni lugares, ni imágenes, ni textos
 - **El reloj de cada demo es la hora de Madrid más los días de calendario avanzados,** en lugar de sumar periodos de 24 horas, que cerca de la medianoche y del cambio de hora se saltan o repiten un día. Los plazos ya reciben el reloj de fuera.
 - **Avanzar cuenta días naturales,** para que se vea que el fin de semana no gasta plazo. Como máximo, 90.
 - **Los correos de una demo se guardan en lugar de enviarse,** y se decide por la organización, no por la pantalla, para que ninguno se escape.
-- **Los correos y los nombres son únicos entre organizaciones reales y, aparte, dentro de cada demo.** Si se mezclaran, un visitante podría averiguar quién tiene cuenta u ocupar su correo.
+- **Los correos son únicos entre todas las cuentas que no son de demo,** también las que administran HoldBy, que no están en ninguna organización, y aparte dentro de cada demo. Los nombres, entre organizaciones reales y, aparte, dentro de cada demo. Si se mezclaran, un visitante podría averiguar quién tiene cuenta u ocupar su correo.
 - **La entrada, la consola y cualquier búsqueda por correo ignoran a las personas de demo.** Como el correo se puede repetir, se podría crear en una demo a alguien con el de una persona real y dejarla sin entrar.
 - **Las personas de ejemplo de una demo nacen activadas y sin contraseña,** para poder elegirlas. Las que crea el visitante se quedan sin activar, y las de ejemplo que desactiva vuelven activadas.
 
