@@ -28,6 +28,11 @@ La app SHALL enseñar a la persona elegida solo su petición, y dejar que respon
 - **WHEN** el líder elige a otra persona y después Marta envía su respuesta
 - **THEN** se rechaza, se le explica que ya no tiene que responder y nada cambia
 
+#### Scenario: RF-10: quien ya no tiene que responder no ve el contexto
+- **GIVEN** Marta, a quien el líder ha cambiado por otra persona, o cuyo bloqueo se ha cancelado, sin rol en el proyecto
+- **WHEN** abre el enlace de su petición
+- **THEN** se le explica que ya no tiene que responder y no ve el contexto ni puede responder
+
 ### Requirement: RF-11: Responder una decisión
 La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» eligiendo una opción o con texto libre, según se haya creado, o se oponga con un motivo. Al responder queda «Resuelto»; al oponerse, «Con objeción». La respuesta enviada no se puede cambiar.
 
