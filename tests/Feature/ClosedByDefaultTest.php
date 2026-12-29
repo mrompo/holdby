@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Facades\Route;
 
@@ -14,7 +15,8 @@ test('RNF-01: solo son públicas las páginas de la lista', function () {
         $uri = preg_replace('/\{[^}]+\}/', 'x', $route->uri());
         $response = $this->call($route->methods()[0], $uri);
 
-        return ! $response->isRedirect(route('login'));
+        // Que acabe en la entrada no basta: «salir» también redirige allí. La tiene que parar la puerta.
+        return ! $response->exception instanceof AuthenticationException;
     });
 
     expect($routes->map->getName())->toContain('new', 'logout', 'projects')
