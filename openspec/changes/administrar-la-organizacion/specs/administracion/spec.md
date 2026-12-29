@@ -119,7 +119,7 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **THEN** recibe un 404 y nada cambia
 
 ### Requirement: RF-38: Administradores de la organización
-La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Desde que el primero activa su cuenta, siempre queda al menos un administrador con la cuenta activada.
+La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Desde que el primero activa su cuenta, siempre queda al menos un administrador con la cuenta activada. Quien deja de administrar, o se desactiva, no deja válidos los enlaces que dio.
 
 #### Scenario: CA-63: un administrador nombra a otro
 - **GIVEN** una organización con un administrador y otra persona
@@ -150,6 +150,11 @@ La app SHALL dejar que un administrador decida qué personas de su organización
 - **GIVEN** un administrador con un enlace sin usar que le dio quien administra HoldBy
 - **WHEN** otro administrador lo quita como administrador, y después se abre el enlace o se envía con una contraseña
 - **THEN** no cambia ninguna contraseña y se ve el mismo mensaje que con un enlace que ya no vale
+
+#### Scenario: RF-38: al dejar de administrar o desactivarse, los enlaces que dio dejan de valer
+- **GIVEN** dos administradores, y uno de ellos ha regenerado el enlace del otro y se lo ha guardado
+- **WHEN** el otro le quita la administración o desactiva su cuenta, y después se abre ese enlace o se envía con una contraseña
+- **THEN** no cambia ninguna contraseña y se ve el mismo mensaje que con un enlace que ya no vale; lo mismo pasa con cualquier otro enlace sin usar que hubiera dado
 
 ### Requirement: RF-46: Desactivar una cuenta
 La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre.

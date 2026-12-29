@@ -11,6 +11,7 @@
 - **El enlace de la primera activación vale 7 días,** en lugar de 48 horas: hay que hacérselo llegar a la persona por otra vía y puede tardar en verlo. El de recuperación sigue en 48 horas, porque abre una cuenta que ya tiene historial.
 - **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
+- **Al quitar la administración a alguien o desactivarlo se anulan los enlaces sin usar que dio,** porque podría habérselos guardado y entrar como otra persona. Quien los necesite pide uno nuevo.
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
 - **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.
