@@ -6,5 +6,5 @@
     <x-hb.field name="password" type="password" label="Contraseña" :error="$errors->first('password')"
         autocomplete="current-password" :autofocus="$errors->has('password') && ! $errors->has('email')" />
     <x-hb.button type="submit" variant="primary" large block>Entrar</x-hb.button>
-    <p class="page-hint">Si has olvidado tu contraseña o no la tienes, pide un enlace a quien administra tu organización.</p>
+    <p class="hb-muted">Si has olvidado tu contraseña o no la tienes, pide un enlace a quien administra tu organización.</p>
 </form>

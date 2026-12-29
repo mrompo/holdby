@@ -28,7 +28,6 @@ body { margin: 0; }
 /* Entrada */
 .page-narrow { max-width: 440px; margin: 0 auto; }
 .page-form { display: flex; flex-direction: column; gap: var(--space-4); }
-.page-hint { color: var(--muted); }
 
 /* Un nombre muy largo no empuja «Salir» fuera de la barra */
 .page-top .hb-row__end { min-width: 0; overflow-wrap: anywhere; }
