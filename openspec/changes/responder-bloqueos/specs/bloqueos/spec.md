@@ -192,6 +192,16 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** lo envía con área, persona, resumen y fecha
 - **THEN** queda «Esperando» y sale el correo a la persona elegida; si deja esos datos sin rellenar, queda «Por aprobar»
 
+#### Scenario: T2: un miembro no aprueba al crear
+- **GIVEN** un miembro que no es líder ni suplente
+- **WHEN** envía directamente al servidor un bloqueo nuevo con área, persona, resumen y fecha
+- **THEN** recibe un 403, no se crea el bloqueo, no sale ningún correo y nada llega al tablero
+
+#### Scenario: T2: al crear se comprueba lo mismo que al aprobar
+- **GIVEN** el líder o su suplente, que crea un bloqueo
+- **WHEN** lo envía con una persona sin activar, de otra área o de otra organización, o con la fecha de hoy o una anterior
+- **THEN** se rechaza, el error aparece junto a su campo, no se crea y no sale ningún correo
+
 #### Scenario: CA-03: un miembro no puede aprobar
 - **GIVEN** un miembro que no es líder ni suplente, y una persona de otra organización
 - **WHEN** cada uno intenta aprobar directamente en el servidor

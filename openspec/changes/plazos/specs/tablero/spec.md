@@ -20,7 +20,7 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 
 #### Scenario: CA-102: el líder ve cómo quedará en el tablero
 - **GIVEN** un bloqueo «Por aprobar»
-- **WHEN** el líder prepara la aprobación
+- **WHEN** el líder prepara la aprobación, o crea un bloqueo con todos los datos para publicarlo
 - **THEN** ve lo que se leerá en el tablero, con su feature y su área, y un aviso de que no ponga nombres ni datos delicados
 
 #### Scenario: CA-103: lo que vuelve al equipo sigue en revisión
