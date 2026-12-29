@@ -25,6 +25,7 @@ Solo se usan los nombres de pila: ni marcas, ni lugares, ni imágenes, ni textos
 
 - **La demo es una organización normal marcada como demo,** en lugar de una app aparte: lo que se prueba es lo que se usa.
 - **Se puede abrir sin cuenta solo fuera de producción,** como el catálogo de componentes, hasta que tenga sus límites y su borrado.
+- **Administrar, liderar, suplir y ser miembro son de quien los tenga en ese momento,** en lugar de una persona fija: si el visitante cambia al líder, liderar es entrar como el nuevo. Los tres últimos son los de «Tienda en línea». Si varias personas activadas tienen el mismo papel, entra la primera por orden de creación. Responder desde Legal es siempre Percy.
 - **El papel de una persona desactivada se ve apagado y con el motivo,** en lugar de desaparecer o de reactivarla sola: así se entiende qué ha pasado y no se deshace lo que hizo el visitante.
 - **El reloj de cada demo es la hora de Madrid más los días de calendario avanzados,** en lugar de sumar periodos de 24 horas, que cerca de la medianoche y del cambio de hora se saltan o repiten un día. Los plazos ya reciben el reloj de fuera.
 - **Avanzar cuenta días naturales,** para que se vea que el fin de semana no gasta plazo. Como máximo, 90.

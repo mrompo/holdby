@@ -33,6 +33,11 @@ La app SHALL enseñar a la persona elegida solo su petición, y dejar que respon
 - **WHEN** abre el enlace de su petición
 - **THEN** se le explica que ya no tiene que responder y no ve el contexto ni puede responder
 
+#### Scenario: RF-10: si se descarta tras su objeción, deja de ver el contexto
+- **GIVEN** un bloqueo al que Marta, sin rol en el proyecto, se opuso, y que después se corrigió y se descartó
+- **WHEN** Marta abre el enlace de su petición
+- **THEN** se le explica que ya no tiene que responder, y no ve el contexto, el texto corregido ni el motivo del descarte
+
 ### Requirement: RF-11: Responder una decisión
 La app SHALL dejar que la persona elegida responda un bloqueo «Esperando» eligiendo una opción o con texto libre, según se haya creado, o se oponga con un motivo. Al responder queda «Resuelto»; al oponerse, «Con objeción». La respuesta enviada no se puede cambiar.
 

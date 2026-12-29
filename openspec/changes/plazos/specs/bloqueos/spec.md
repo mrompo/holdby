@@ -170,6 +170,16 @@ La app SHALL dejar que el líder o su suplente den una fecha nueva a un bloqueo 
 - **WHEN** el líder da otra fecha sin cambiar de persona
 - **THEN** queda «Esperando» a Marta
 
+#### Scenario: RF-42: dar otra fecha a la vez que se desactiva a la persona
+- **GIVEN** un bloqueo «Sin resolver» a Marta
+- **WHEN** el líder da otra fecha sin cambiar de persona a la vez que el administrador desactiva la cuenta de Marta
+- **THEN** si la desactivación va primero, se rechaza y sigue «Sin resolver»; si va primero la fecha, queda «Esperando»; en los dos casos el líder y su suplente reciben el aviso de que elijan a otra persona
+
+#### Scenario: RF-42: dos fechas a la vez no se pisan
+- **GIVEN** un bloqueo «Sin resolver» que el líder y su suplente tienen abierto
+- **WHEN** cada uno da una fecha distinta y lo guarda
+- **THEN** solo vale lo primero y sale una sola petición; la otra persona recibe un 409 y ve la fecha y a quién se está esperando
+
 ### Requirement: RF-27: Responder fuera de plazo
 La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». Su respuesta no se aplica sola: queda «Por revisar» hasta que la acepte o la rechace quien creó el bloqueo, el líder o su suplente.
 
@@ -244,7 +254,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **THEN** queda «Cancelado», y la persona que respondió y quien lo creó reciben un correo
 
 #### Scenario: CA-148: si nadie puede revisarla, no se envía
-- **GIVEN** un líder sin suplente que se eligió a sí mismo y dejó pasar el plazo, en un bloqueo que creó él o alguien que ya no está en el proyecto
+- **GIVEN** un líder sin suplente que es la persona elegida y dejó pasar el plazo, en un bloqueo que creó él o alguien que ya no está en el proyecto
 - **WHEN** intenta responder
 - **THEN** se le explica que nadie podría aceptar su respuesta y que antes dé otra fecha, y el bloqueo sigue «Sin resolver»
 
@@ -261,7 +271,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 ## MODIFIED Requirements
 
 ### Requirement: RF-40: La persona elegida deja el área
-La app SHALL mantener lo que una persona tiene pendiente cuando deja el área por la que se la eligió o se desactiva su cuenta, y avisar al líder y a su suplente para que decidan si eligen a otra. También un «Sin resolver», y un «Por revisar» que esa persona respondió. Se avisa y se señala aunque la cuenta ya lo estuviera, o se desactive a la vez, al pasar a esos estados.
+La app SHALL mantener lo que una persona tiene pendiente cuando deja el área por la que se la eligió o se desactiva su cuenta, y avisar al líder y a su suplente para que decidan si eligen a otra. También lo que está «Sin resolver». Lo que respondió y está «Por revisar» solo avisa si se desactiva su cuenta. Se avisa y se señala aunque la cuenta ya lo estuviera, o se desactive a la vez, al pasar a esos estados.
 
 #### Scenario: CA-99: el bloqueo sigue y se avisa al líder
 - **GIVEN** un bloqueo «Esperando» a Marta, de «Legal»
@@ -297,6 +307,16 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 - **GIVEN** un bloqueo que el líder aprueba para Marta, de «Legal»
 - **WHEN** el administrador la quita de «Legal» a la vez
 - **THEN** o se rechaza la aprobación, o queda «Esperando» y el líder y su suplente reciben el aviso
+
+#### Scenario: RF-40: deja el área con un bloqueo sin resolver
+- **GIVEN** un bloqueo «Sin resolver» a Marta, de «Legal»
+- **WHEN** el administrador quita a Marta de «Legal»
+- **THEN** sigue «Sin resolver» y «Fuera de plazo»; ella puede responder, y el líder y su suplente reciben un correo que lo explica
+
+#### Scenario: RF-40: deja el área con su respuesta por revisar
+- **GIVEN** un bloqueo «Por revisar» que respondió Marta, de «Legal»
+- **WHEN** el administrador quita a Marta de «Legal»
+- **THEN** sigue «Por revisar» y no sale ningún correo; la respuesta se puede aceptar o rechazar y, si se rechaza, Marta puede responder otra vez
 
 #### Scenario: CA-159: desactivar a quien tiene un bloqueo sin resolver
 - **GIVEN** un bloqueo «Sin resolver» a Marta
@@ -365,6 +385,11 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **GIVEN** un bloqueo «Sin resolver»
 - **WHEN** quien lo creó, el líder o su suplente cambia el texto
 - **THEN** queda «Por aprobar» y sigue «Fuera de plazo» hasta que se apruebe con una fecha nueva; la persona elegida recibe un correo que le dice que ya no tiene que responder
+
+#### Scenario: RF-08: al corregir uno vencido, quien tenía que responder no ve el texto nuevo
+- **GIVEN** un bloqueo «Sin resolver» a Marta, sin rol en el proyecto, que se ha corregido y sigue «Por aprobar»
+- **WHEN** Marta abre el enlace de su petición
+- **THEN** se le explica que ya no tiene que responder, y no ve el contexto ni el texto nuevo
 
 #### Scenario: CA-146: quien ya no está en el proyecto no corrige lo que creó
 - **GIVEN** una persona que creó un bloqueo «Por aprobar» y después salió del proyecto

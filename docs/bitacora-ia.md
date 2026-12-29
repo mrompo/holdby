@@ -177,3 +177,13 @@ Una última lectura de los cambios encontró tres huecos, corregidos: al dar otr
 Una revisión adversarial encontró huecos de acceso, de publicación y de acciones simultáneas. Los enlaces que dio un administrador que deja de serlo, la aprobación al crear, los nombres en los filtros del tablero y el correo de quien administra HoldBy quedan cerrados con su escenario; lo que cambiaba el producto lo decidió el owner.
 
 Se dejó fuera de este PR pedir un usuario de base de datos dueño de las tablas, distinto del de la app (CodeRabbit): cambia la instalación y el despliegue. Queda como límite conocido hasta que lo decida el owner.
+
+### Huecos cerrados antes de programar
+
+Los diez huecos que la última revisión dejó para más tarde se escriben ahora, antes de empezar con el código.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Resolver cada hueco al programar su cambio | Rechazado por el owner: se cierran antes | Dos afectan a lo que se guarda desde el primer día, y después sería más caro cambiarlo |
+| Avisar también si alguien deja el área con su respuesta «Por revisar» | Rechazado: solo si se desactiva su cuenta | La respuesta ya está dada y puede seguir entrando |
+| Diseñar aparte la pantalla de organizaciones | Rechazado: usa las piezas de la configuración | La ve muy poca gente y no pide nada distinto |

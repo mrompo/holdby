@@ -1,6 +1,6 @@
 # Proyectos y roles
 
-**Requisitos:** RF-01 (proyectos), RF-02, RF-34 y RNF-02; CA-42 a CA-47, CA-61, CA-62, CA-70 a CA-72 y CA-144. Los que van desde el CA-61 son nuevos: se crean en Notion al aprobarlos. Va después de `administrar-la-organizacion`.
+**Requisitos:** RF-01 (proyectos), RF-02, RF-34 y RNF-02; CA-32, CA-42 a CA-47, CA-61, CA-62, CA-70 a CA-72 y CA-144. Los que van desde el CA-61 son nuevos: se crean en Notion al aprobarlos. Va después de `administrar-la-organizacion`.
 
 ## Decisiones
 
@@ -9,7 +9,7 @@
 - **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que usan la pantalla y los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
 - **Los cambios de rol de un proyecto se guardan juntos,** en lugar de uno a uno: al cambiar de líder habría un momento sin ninguno o con dos.
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
-- **Elegir líder, suplente o miembro comprueba la cuenta con la fila tomada,** en la misma transacción, para que no se asigne a quien se está desactivando.
+- **Elegir líder, suplente o miembro comprueba la cuenta con la fila tomada,** en la misma transacción, para que no se asigne a quien se está desactivando. Desactivar toma esa misma fila antes de mirar los proyectos de la persona, y la mantiene hasta guardar. Las pruebas de estos casos usan dos conexiones a la base de datos.
 - **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
 - **Guardar el formulario del proyecto comprueba que el equipo no ha cambiado desde que se abrió,** porque ahora lo cambian dos personas y el administrador quitaría sin saberlo a quien se acaba de añadir.
 - **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.

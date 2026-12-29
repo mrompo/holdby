@@ -7,11 +7,12 @@
 - **Hay dos niveles de administración** (ADR 0015). La base de datos impide que una persona administre HoldBy y pertenezca a una organización a la vez, o que no haga ninguna de las dos cosas.
 - **La organización, su primer administrador y su enlace se crean en una sola transacción,** en lugar de en dos pasos: una organización sin nadie que la gestione no sirve.
 - **Del enlace solo se guarda su huella,** en lugar del enlace. Quien lea la base de datos no puede activar cuentas. Por eso se enseña una sola vez, con un botón para copiarlo.
-- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
+- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Cada apunte lleva su organización desde que se escribe, porque después no se puede añadir. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
 - **El enlace de la primera activación vale 7 días,** en lugar de 48 horas: hay que hacérselo llegar a la persona por otra vía y puede tardar en verlo. El de recuperación sigue en 48 horas, porque abre una cuenta que ya tiene historial.
 - **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
 - **Al quitar la administración a alguien o desactivarlo se anulan los enlaces sin usar que dio,** porque podría habérselos guardado y entrar como otra persona. Quien los necesite pide uno nuevo.
+- **Dar un enlace comprueba que quien lo da sigue administrando, con su fila tomada,** en la misma transacción que lo guarda, en lugar de solo al abrir la página: si se le quita la administración a la vez, no queda un enlace suyo sin anular.
 - **Quien administra HoldBy corrige el correo del primer administrador mientras no se haya activado,** porque nadie más podría y la salida sería crear una segunda cuenta. Después no: podría llevarse una cuenta que ya se usa.
 - **La organización guarda quién es su primer administrador** al crearla, en lugar de deducirlo de fechas o identificadores: es el único cuyo correo puede corregir quien administra HoldBy.
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
@@ -20,6 +21,7 @@
 - **Que una cuenta está activada se guarda como un dato propio,** en lugar de deducirlo de que tenga contraseña: hay métodos de entrada sin ella (ADR 0013), y una cuenta que se vuelve a activar está «Sin activar». También se guarda si se activó alguna vez: entonces su correo ya no se corrige, o su historial pasaría a otra dirección.
 - **Contraseñas de 12 caracteres como mínimo,** sin exigir símbolos ni mayúsculas: la longitud protege más y se recuerda mejor. Se rechazan las más comunes, con una lista incluida en la app, en lugar de consultar un servicio de contraseñas filtradas: sería otra dependencia y habría que decidir qué pasa si no responde. La misma regla vale para el comando.
 - **Formularios normales, sin Livewire,** como la entrada.
+- **La pantalla de organizaciones (P10) no tiene un diseño propio:** usa la misma lista y los mismos formularios que las áreas y las personas (P7), con los componentes de la librería. La ven muy pocas personas y no pide nada distinto.
 - **La zona horaria de una organización es `Europe/Madrid`** para todas, y no se pregunta ni se guarda. El MVP no necesita más.
 
 ## Documentación

@@ -22,6 +22,16 @@ La app SHALL dar a quien abre la demo una organización de ejemplo propia, con d
 - **WHEN** abre la lista de papeles, o pide ese papel directamente en el servidor
 - **THEN** lo ve en la lista, apagado y con el motivo, no puede elegirlo y la persona sigue desactivada
 
+#### Scenario: RF-44: el papel es de quien lo tiene en ese momento
+- **GIVEN** una demo en la que el visitante ha puesto a Harry a liderar «Tienda en línea»
+- **WHEN** elige liderar
+- **THEN** actúa como Harry, y lee su nombre junto al papel
+
+#### Scenario: RF-44: un papel que nadie puede ocupar se ve apagado
+- **GIVEN** una demo en la que el visitante ha dejado «Tienda en línea» sin suplente, o ha puesto en su lugar a una persona sin activar
+- **WHEN** abre la lista de papeles, o pide suplir directamente en el servidor
+- **THEN** lo ve apagado y con el motivo, y no puede elegirlo
+
 #### Scenario: CA-130: avanzar un día mueve solo su demo
 - **GIVEN** dos demos abiertas, una de ellas con un bloqueo que vence hoy
 - **WHEN** el visitante de esa demo pulsa «Avanzar un día»
