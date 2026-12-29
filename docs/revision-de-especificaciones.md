@@ -194,7 +194,7 @@ Del 28 de diciembre de 2026. Pendiente de aprobar.
 | El recordatorio se define en sus casos raros, y se avisa de cuándo no lo habrá | 9 |
 | Orden del panel, textos al aprobar, en el tablero y en los avisos, y detalles de cuentas y demo | 1, 4, 6, 8 y 10 |
 
-Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloqueo «Por revisar» puede quedarse sin quien lo revise se puede averiguar si un correo tiene cuenta y el usuario dueño de las tablas podría desactivar el disparador que protege el historial y el registro de enlaces.
+Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloqueo «Por revisar» puede quedarse sin quien lo revise, se puede averiguar si un correo tiene cuenta y el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador que protege el historial y el registro de enlaces.
 
 ### Decisiones de producto, el 28 de diciembre de 2026
 

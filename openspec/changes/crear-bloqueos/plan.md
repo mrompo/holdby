@@ -11,7 +11,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 - **Cada envío del formulario lleva un identificador único** que la base de datos no deja repetir, en lugar de solo desactivar el botón, que no sirve si falla la red.
 - **La sugerencia se guarda aparte del área y del plazo definitivos,** para que nada la confunda con lo que decidió el líder.
 - **El formulario usa Livewire,** que se instala aquí: tres pasos que conservan lo escrito y una feature que se crea sin salir son la primera pantalla que lo necesita (ADR 0002).
-- **El historial nace aquí,** en la misma transacción que cada cambio, porque ya hace falta para ver qué se ha corregido. Un disparador de la base de datos impide editarlo y borrarlo: quitar permisos no basta si la app es dueña de sus tablas. Límite conocido: el usuario dueño de las tablas podría desactivar el disparador.
+- **El historial nace aquí,** en la misma transacción que cada cambio, porque ya hace falta para ver qué se ha corregido. Un disparador de la base de datos impide editarlo y borrarlo: quitar permisos no basta si la app es dueña de sus tablas. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
 - **La app no juzga si el contexto es suficiente,** solo que esté. Lo juzga el líder, que puede devolverlo.
 
 ## Documentación

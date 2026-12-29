@@ -7,7 +7,7 @@
 - **Hay dos niveles de administración** (ADR 0015). La base de datos impide que una persona administre HoldBy y pertenezca a una organización a la vez, o que no haga ninguna de las dos cosas.
 - **La organización, su primer administrador y su enlace se crean en una sola transacción,** en lugar de en dos pasos: una organización sin nadie que la gestione no sirve.
 - **Del enlace solo se guarda su huella,** en lugar del enlace. Quien lea la base de datos no puede activar cuentas. Por eso se enseña una sola vez, con un botón para copiarlo.
-- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Límite conocido: el usuario dueño de las tablas podría desactivar el disparador.
+- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
 - **El enlace de la primera activación vale 7 días,** en lugar de 48 horas: hay que hacérselo llegar a la persona por otra vía y puede tardar en verlo. El de recuperación sigue en 48 horas, porque abre una cuenta que ya tiene historial.
 - **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
