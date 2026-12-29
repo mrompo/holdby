@@ -131,6 +131,11 @@ La app SHALL dejar que el líder o su suplente cambien el área, la persona o la
 - **WHEN** cada uno elige a una persona distinta y lo guarda
 - **THEN** solo vale lo primero y sale una sola petición nueva; la otra persona recibe un 409 y ve a quién se está esperando
 
+#### Scenario: RF-39: no se cambia a quien se está desactivando o quitando del área
+- **GIVEN** un bloqueo «Esperando» a Marta, y el líder, que elige a Nora, de «Legal»
+- **WHEN** el administrador desactiva la cuenta de Nora o la quita de «Legal» a la vez que el líder guarda
+- **THEN** si el cambio del administrador va primero, se rechaza, sigue «Esperando» a Marta y no sale ningún correo
+
 ### Requirement: RF-07: Devolver o descartar
 La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo «Por aprobar», siempre con un motivo que recibe por correo quien lo creó. Descartarlo es definitivo.
 

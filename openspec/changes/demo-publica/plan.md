@@ -14,7 +14,7 @@ Los públicos son los de `demo-de-ejemplo`.
 - **Las dos demos usan el mismo código** y solo cambian los datos, para no mantener dos recorridos.
 - **Las sesiones no guardan la dirección ni el navegador,** tampoco las de cuentas reales: la tabla de Laravel trae las dos columnas y nada las usa (RNF-11).
 - **Para volver a una demo, el navegador guarda una clave al azar** de al menos 128 bits, que solo vale para esa demo y caduca con ella.
-- **Los disparadores del historial y del registro de enlaces solo dejan borrar lo de una demo.** Otro impide cambiar la marca de demo, o bastaría marcar una organización real para borrar lo suyo.
+- **Los disparadores del historial y del registro de enlaces solo dejan borrar lo de una demo.** Deciden por la organización guardada en la propia fila, en lugar de llegar a ella por el bloqueo o por la persona, que la app podría cambiar antes de borrar. Otro impide cambiar la marca de demo, o bastaría marcar una organización real para borrar lo suyo.
 - **La sesión de una demo dura lo que la demo,** en lugar de 10 horas: el visitante no tiene contraseña para volver a entrar.
 - **El usuario fijo no abre una sesión compartida:** al entrar crea una copia.
 - **Si su correo es el de una cuenta real, gana la cuenta real,** tanto si ya existía como si se crea después: una configuración no puede dejar a nadie fuera de su cuenta. El mensaje de la entrada es el de siempre, para no decir que ese correo es también el del usuario fijo.

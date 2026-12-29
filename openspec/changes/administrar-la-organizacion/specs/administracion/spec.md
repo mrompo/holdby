@@ -181,6 +181,11 @@ La app SHALL dejar que un administrador decida qué personas de su organización
 - **WHEN** el otro le quita la administración o desactiva su cuenta, y después se abre ese enlace o se envía con una contraseña
 - **THEN** no cambia ninguna contraseña y se ve el mismo mensaje que con un enlace que ya no vale; lo mismo pasa con cualquier otro enlace sin usar que hubiera dado
 
+#### Scenario: RF-38: dar un enlace a la vez que se deja de administrar
+- **GIVEN** dos administradores, y uno de ellos va a regenerar el enlace de otra persona
+- **WHEN** lo regenera a la vez que el otro le quita la administración o desactiva su cuenta
+- **THEN** o se rechaza y el enlace que esa persona ya tenía sigue igual, o se genera y deja de valer con el cambio; en ningún caso queda uno válido dado por quien ya no administra
+
 ### Requirement: RF-46: Desactivar una cuenta
 La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre.
 

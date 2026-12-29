@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp), sus decisiones de producto y las de la revisión final no están aprobadas todavía: la aprobación pendiente es la del owner al fusionar. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
+Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp), sus decisiones de producto y las de la revisión final se aprobaron el 29 de diciembre de 2026, al fusionar su pull request. Los [huecos que quedaban](#huecos-cerrados-antes-de-programar) también están escritos. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
 ## Cómo se revisa un bloque
 
@@ -26,22 +26,23 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 | En revisión | Es el bloque actual. Solo hay uno |
 | Aprobada | Una persona la ha dado por buena |
 
-## Pendiente para otros bloques
+## Huecos cerrados antes de programar
 
-Lo que la última revisión encontró y puede esperar. Se resuelve al programar su cambio, especificándolo primero.
+Lo que la última revisión encontró y dejó para más tarde. Está escrito en cada cambio y se aprueba al fusionar el pull request que lo trae.
 
-| Cambio | Qué falta | Arreglo propuesto |
+| Cambio | Qué faltaba | Qué se ha escrito |
 | --- | --- | --- |
-| `administrar-la-organizacion` | Generar un enlace a la vez que se quita la administración a quien lo genera (RF-38) | Comprobar que sigue administrando, con la fila tomada, al generarlo, y su escenario |
-| `proyectos-y-roles` | Elegir líder o añadir un miembro mientras se desactiva a la persona | La desactivación toma la fila de la cuenta antes de mirar sus proyectos y la mantiene hasta guardar. Un escenario por cada caso; la prueba necesita dos conexiones |
-| `aprobar-bloqueos` | Cambiar de persona mientras se la desactiva (RF-39) | Un escenario; la prueba necesita dos conexiones |
-| `responder-bloqueos` | Qué ve al abrir el enlace la persona elegida tras objeción, corrección y descarte (RF-10) | Escenario: se le explica que ya no tiene que responder, sin el contexto |
-| `responder-bloqueos` | Quitar del área a quien tiene un bloqueo «Sin resolver», y si en «Por revisar» se avisa (RF-40) | Avisar con «Sin resolver»; decidir qué pasa en «Por revisar», y sus escenarios. Como los estados llegan con los plazos, se escriben allí |
-| `plazos` | Dar otra fecha mientras se desactiva a la persona, o dos veces a la vez (RF-42) | Un escenario por cada caso; las pruebas necesitan dos conexiones |
-| `plazos` | Qué ve al abrir el enlace la persona elegida si un vencido se corrige (RF-10) | Escenario: se le explica que ya no tiene que responder, sin el texto nuevo |
-| `plazos` | CA-148 dice «se eligió a sí mismo» | Decir «que es la persona elegida» |
-| `demo-de-ejemplo` | Qué son los papeles de suplir y administrar si el visitante cambia quién lo hace (CA-129) | Decir que el papel sigue a quien lo tiene en ese momento, con su escenario |
-| `demo-publica` | El disparador mira la marca de demo de la organización | Que decida por la organización guardada en la propia fila del historial y del registro |
+| `administrar-la-organizacion` | Dar un enlace a la vez que se deja de administrar (RF-38) | Nunca queda un enlace válido dado por quien ya no administra |
+| `administrar-la-organizacion` | El diseño de la pantalla de organizaciones (P10) | No tiene uno propio: usa las listas y los formularios de la configuración (P7) |
+| `proyectos-y-roles` | Elegir líder o añadir un miembro mientras se desactiva a la persona (RF-01) | Un escenario por cada caso: nunca lidera ni entra alguien desactivado |
+| `aprobar-bloqueos` | Cambiar de persona mientras se la desactiva (RF-39) | Se rechaza y se sigue esperando a la anterior |
+| `responder-bloqueos` | Qué ve la persona elegida si su objeción acaba en descarte (RF-10) | Que ya no tiene que responder, sin el contexto |
+| `plazos` | Dejar el área con algo «Sin resolver» o «Por revisar» (RF-40) | Con «Sin resolver» se avisa al líder. Con «Por revisar» no: la respuesta ya está dada |
+| `plazos` | Dar otra fecha mientras se desactiva a la persona, o dos veces a la vez (RF-42) | Un escenario por cada caso |
+| `plazos` | Qué ve la persona elegida si un vencido se corrige (RF-08) | Que ya no tiene que responder, sin el texto nuevo |
+| `plazos` | CA-148 decía «se eligió a sí mismo» | Dice «que es la persona elegida» |
+| `demo-de-ejemplo` | De quién son los papeles si el visitante cambia quién los tiene (RF-44) | De quien los tenga en ese momento. Si nadie puede ocuparlo, se ve apagado |
+| `demo-publica` | Cómo sabe el disparador que algo es de una demo (RF-18) | Por la organización guardada en cada fila desde que se escribe |
 
 ## Primera parte: el MVP
 
@@ -194,7 +195,7 @@ Después lo leyeron dos revisores que no habían escrito las especificaciones. S
 
 ## Segunda revisión del MVP
 
-Del 28 de diciembre de 2026. Pendiente de aprobar.
+Del 28 de diciembre de 2026. Aprobada el 29 de diciembre, al fusionar su pull request.
 
 | Qué se corrigió | Bloques |
 | --- | --- |

@@ -10,6 +10,9 @@
 - **El recordatorio al líder cuenta desde que el bloqueo quedó «Por aprobar»,** sea al crearlo, al reenviarlo o al volver de la persona elegida. Corregirlo mientras sigue así no reinicia la cuenta, o bastaría retocarlo para que nunca saliera. Cambiar de líder tampoco: lo recibe quien lidere cuando toque, y si ya había salido, el nuevo lo ve en su inicio.
 - **Se envía una vez por cada vez que queda por aprobar, no una por persona:** al encolar los dos correos se apunta que ese recordatorio ya salió, y quien lidere o supla después no recibe otro. Su clave usa el evento que lo dejó por aprobar, y antes de enviarlo se comprueba que sigue así y que la cuenta no está desactivada.
 - **Una cuenta desactivada se señala también en lo vencido y en lo que respondió tarde y está por revisar,** porque sigue pendiente de alguien que ya no puede entrar. La respuesta vale lo mismo y se puede aceptar o rechazar. Se comprueba con la fila tomada al vencer y al responder tarde, como al asignar, y el aviso del vencimiento lo dice en lugar de mandar otro.
+- **Al dejar el área se avisa de lo «Sin resolver», y no de lo «Por revisar»:** la respuesta ya está dada y su cuenta sigue activa, así que el líder no tiene que elegir a nadie.
+- **Tras corregir uno vencido, la persona elegida deja de ver la petición,** al revés que tras su objeción: ya recibió un correo que le dice que no tiene que responder.
+- **Dar otra fecha toma la fila del bloqueo y la de la persona,** como al aprobar. Las pruebas de los casos simultáneos usan dos conexiones a la base de datos.
 - **El reloj se recibe de fuera en `Domain`,** en lugar de leerlo dentro, para probar cualquier día y cualquier hora sin esperar.
 - **Se guarda la fecha, no un número de días.** Los días laborables solo se calculan para comprobar el límite, para el recordatorio y para contar los que lleva fuera de plazo.
 - **Una sola zona horaria, la de Madrid,** en lugar de una por organización: el MVP no lo necesita, y añadirla después no cambia estas reglas.
@@ -54,7 +57,7 @@
 - [ ] Responder tarde, y aceptar o rechazar esa respuesta
 - [ ] Enviar el recordatorio, y avisar al elegir una fecha que no lo tendrá
 - [ ] Enviar al líder y a su suplente el recordatorio de lo que sigue por aprobar
-- [ ] Avisar y señalar lo vencido y lo que está por revisar de una cuenta desactivada, con las pruebas de RF-40
+- [ ] Avisar y señalar lo vencido y lo que está por revisar de una cuenta desactivada, también cuando la persona deja el área, con las pruebas de RF-40
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

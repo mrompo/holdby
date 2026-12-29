@@ -123,7 +123,7 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **WHEN** intenta añadir directamente en el servidor a una persona sin activar o desactivada, a una que ya está en el proyecto o a una de otra organización
 - **THEN** se rechaza y nada cambia; la de otra organización, con un 404
 
-#### Scenario: RF-01: añadir es lo único que el líder cambia del equipo
+#### Scenario: CA-32: añadir es lo único que el líder cambia del equipo
 - **GIVEN** el líder o el suplente de un proyecto que no administra la organización
 - **WHEN** intenta directamente en el servidor quitar a alguien, dar otro rol, añadir a un proyecto que no lidera ni suple o crear una persona
 - **THEN** recibe un 403 y nada cambia
@@ -147,6 +147,16 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **GIVEN** una persona que lidera un proyecto y es miembro de otro
 - **WHEN** el administrador intenta desactivar su cuenta
 - **THEN** se rechaza y ve qué proyecto necesita otro líder; cuando lo tiene, puede desactivarla, deja de estar en los dos y no se la puede elegir para otro
+
+#### Scenario: RF-01: elegir a quien lidera a la vez que se desactiva su cuenta
+- **GIVEN** un proyecto con líder, y otra persona con la cuenta activada
+- **WHEN** un administrador la elige como líder a la vez que otro desactiva su cuenta
+- **THEN** si la desactivación va primero, se rechaza elegirla y el proyecto conserva su líder; si va primero la elección, se rechaza desactivarla porque lidera un proyecto
+
+#### Scenario: RF-01: añadir a un miembro a la vez que se desactiva su cuenta
+- **GIVEN** un proyecto, y una persona con la cuenta activada que no está en él
+- **WHEN** el líder la añade a la vez que el administrador desactiva su cuenta
+- **THEN** queda desactivada y fuera del proyecto, vaya primero lo que vaya
 
 ### Requirement: RNF-02: Cada organización solo ve lo suyo
 La app SHALL ocultar los proyectos de otra organización como si no existieran, y rechazar los de la propia en los que no se tiene un rol.
