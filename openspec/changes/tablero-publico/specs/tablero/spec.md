@@ -5,7 +5,7 @@ Enseña a toda la organización qué trabajo está parado, qué área puede desb
 ## ADDED Requirements
 
 ### Requirement: RF-17: Tablero de la organización
-La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de una organización a cualquiera de sus personas y a quien tenga su enlace. Enseña áreas, nunca personas, y solo textos que haya aprobado un líder. La feature y el área son las de la última aprobación, y también filtran por ellas. El área cambia además cuando el líder la cambia en un bloqueo que espera.
+La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de una organización a sus personas y a quien tenga su enlace. Enseña áreas, nunca personas, y solo textos aprobados por un líder. La feature y el área son las de la última aprobación; el área cambia además si el líder la cambia en un bloqueo que espera. Los filtros solo ofrecen lo que se ve en el tablero.
 
 #### Scenario: CA-101: se entiende un bloqueo sin conocer el proyecto
 - **GIVEN** un bloqueo «Esperando»
@@ -15,7 +15,7 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 #### Scenario: CA-10: el tablero no envía nombres
 - **GIVEN** el tablero abierto sin cuenta
 - **WHEN** se revisa todo lo que envía el servidor
-- **THEN** no contiene el nombre ni el correo de quien creó, aprobó o tiene que responder ningún bloqueo
+- **THEN** no contiene el nombre ni el correo de quien creó, aprobó o tiene que responder ningún bloqueo, ni features, proyectos o áreas sin ningún bloqueo visible, ni el contexto de ningún bloqueo
 
 #### Scenario: CA-21: el tablero sin menús del equipo
 - **GIVEN** un visitante sin cuenta
@@ -46,6 +46,11 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 - **GIVEN** un tablero con bloqueos de varias áreas y proyectos
 - **WHEN** se elige un área y un proyecto
 - **THEN** solo se ven los que cumplen las dos cosas, y la dirección guarda los filtros para compartirlos
+
+#### Scenario: RF-17: los filtros no enseñan nombres que nadie ha publicado
+- **GIVEN** una organización con una feature, un proyecto y un área sin ningún bloqueo visible en el tablero
+- **WHEN** alguien abre los filtros del tablero, o pide filtrar por uno de ellos
+- **THEN** no se ofrecen y sus nombres no llegan en la respuesta
 
 #### Scenario: RF-17: lo más urgente va primero
 - **GIVEN** un tablero con varios bloqueos en espera
