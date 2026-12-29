@@ -64,11 +64,11 @@ La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra
 #### Scenario: CA-164: el usuario fijo se configura con el correo de una cuenta real
 - **GIVEN** una cuenta real, en el estado que esté, y un usuario fijo configurado después con su mismo correo
 - **WHEN** alguien entra con ese correo, con la contraseña de la cuenta o con la del usuario fijo
-- **THEN** con la de la cuenta, si está activada, entra como siempre en lo suyo; si no, y con la del usuario fijo, ve el mismo mensaje que con cualquier dato incorrecto; en ningún caso se abre una demo y el error de configuración queda registrado, sin contraseñas
+- **THEN** con la de la cuenta, si está activada, entra como siempre en lo suyo, aunque sea la misma que la del usuario fijo; en cualquier otro caso ve el mismo mensaje que con un dato incorrecto; en ningún caso se abre una demo y el error de configuración queda registrado, sin contraseñas
 
 #### Scenario: CA-165: se crea una cuenta real con el correo del usuario fijo
 - **GIVEN** un usuario fijo configurado
-- **WHEN** se crea después una cuenta real con su mismo correo, y alguien intenta entrar con la contraseña del usuario fijo
+- **WHEN** se crea después una cuenta real con su mismo correo, y alguien intenta entrar con la contraseña del usuario fijo, que no es la de la cuenta
 - **THEN** la cuenta se crea como cualquier otra, sin ninguna pista; desde entonces esa contraseña da el mismo mensaje que un dato incorrecto, no se abre ninguna demo y el error queda registrado, sin contraseñas
 
 ### Requirement: RNF-12: Abuso de la demo
