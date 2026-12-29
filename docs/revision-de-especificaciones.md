@@ -208,6 +208,9 @@ Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloq
 | Al dar otra fecha se puede elegir a alguien de otra área, y el tablero enseña la nueva | 8 y 9 |
 | El vencimiento se conserva aunque la acción que lo aplica se rechace | 9 |
 | Hasta que se pueda responder, el enlace de la petición solo lo dice, y no se despliega con personas reales | 6 y 7 |
+| Al volver a encender el enlace del tablero, la dirección es nueva | 8 |
+| Desactivar a quien tiene un bloqueo «Sin resolver» avisa al líder y se señala | 9 |
+| Quien administra HoldBy corrige el correo del primer administrador mientras no esté activado | 2 |
 
 Después del MVP: contar los días que un bloqueo lleva «Devuelto» o «Con objeción», y avisar al líder en su inicio de un correo que no ha salido.
 
