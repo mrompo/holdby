@@ -28,7 +28,20 @@ Un bloque aprobado ya se puede programar. Si después hay que cambiarlo, vuelve 
 
 ## Pendiente para otros bloques
 
-Nada por ahora.
+Lo que la última revisión encontró y puede esperar. Se resuelve al programar su cambio, especificándolo primero.
+
+| Cambio | Qué falta | Arreglo propuesto |
+| --- | --- | --- |
+| `administrar-la-organizacion` | Generar un enlace a la vez que se quita la administración a quien lo genera (RF-38) | Comprobar que sigue administrando, con la fila tomada, al generarlo, y su escenario |
+| `proyectos-y-roles` | Elegir líder o añadir un miembro mientras se desactiva a la persona | Un escenario por cada caso; la prueba necesita dos conexiones |
+| `aprobar-bloqueos` | Cambiar de persona mientras se la desactiva (RF-39) | Un escenario; la prueba necesita dos conexiones |
+| `responder-bloqueos` | Qué ve al abrir el enlace la persona elegida tras objeción, corrección y descarte (RF-10) | Escenario: se le explica que ya no tiene que responder, sin el contexto |
+| `responder-bloqueos` | Quitar del área a quien tiene un bloqueo «Sin resolver», y si en «Por revisar» se avisa (RF-40) | Avisar con «Sin resolver»; decidir qué pasa en «Por revisar», y sus escenarios. Como los estados llegan con los plazos, se escriben allí |
+| `plazos` | Dar otra fecha mientras se desactiva a la persona, o dos veces a la vez (RF-42) | Un escenario por cada caso; las pruebas necesitan dos conexiones |
+| `plazos` | Qué ve al abrir el enlace la persona elegida si un vencido se corrige (RF-10) | Escenario: se le explica que ya no tiene que responder, sin el texto nuevo |
+| `plazos` | CA-148 dice «se eligió a sí mismo» | Decir «que es la persona elegida» |
+| `demo-de-ejemplo` | Qué son los papeles de suplir y administrar si el visitante cambia quién lo hace (CA-129) | Decir que el papel sigue a quien lo tiene en ese momento, con su escenario |
+| `demo-publica` | El disparador mira la marca de demo de la organización | Que decida por la organización guardada en la propia fila del historial y del registro |
 
 ## Primera parte: el MVP
 
