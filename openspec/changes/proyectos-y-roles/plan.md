@@ -23,7 +23,7 @@
 ## Fuera de este cambio
 
 - Que el líder quite miembros o reparta otros roles, definir roles propios y archivar proyectos: hito 10.
-- Las acciones de cada permiso. La primera, crear un bloqueo, llega en el hito 3. Cada una comprobará su permiso en el servidor, con su prueba.
+- Las acciones de los demás permisos. Aquí solo llega añadir miembros; la siguiente, crear un bloqueo, en el hito 3. Cada una comprueba su permiso en el servidor, con su prueba.
 
 ## Fase 1: cada rol tiene sus permisos
 
