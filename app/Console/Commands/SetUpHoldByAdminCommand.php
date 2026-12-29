@@ -65,7 +65,8 @@ final class SetUpHoldByAdminCommand extends Command
         }
 
         try {
-            $setUp->handle($email, $name, $password);
+            // Si la cuenta ya estaba, se ha confirmado arriba.
+            $setUp->handle($email, $name, $password, recover: $person !== null);
         } catch (WeakPassword $exception) {
             return $this->refuse($exception->problem->message());
         } catch (OrganizationAccount) {

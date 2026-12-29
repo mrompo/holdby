@@ -251,7 +251,7 @@ test('RF-04: si la contraseña cambia mientras se entra con la anterior, no se a
     DB::listen(function ($query) use (&$changed): void {
         if (! $changed && str_contains($query->sql, 'lower(email)')) {
             $changed = true;
-            app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada Ejemplo', 'una frase recuperada');
+            app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada Ejemplo', 'una frase recuperada', recover: true);
         }
     });
 
@@ -293,7 +293,7 @@ test('RF-04: la sesión de una cuenta sin contraseña se cierra cuando se le pon
     $browser('POST', '/entrar/fake', ['email' => 'ada@holdby.example']);
     $browser('GET', '/organizaciones')->assertOk();
 
-    app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada Ejemplo', 'una frase recuperada');
+    app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada Ejemplo', 'una frase recuperada', recover: true);
 
     $browser('GET', '/organizaciones')->assertRedirect('/entrar');
 });

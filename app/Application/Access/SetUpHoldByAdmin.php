@@ -21,16 +21,17 @@ final class SetUpHoldByAdmin
     public function __construct(private readonly ActivationLinks $links, private readonly Clock $clock) {}
 
     /**
-     * El nombre solo se usa al crear la cuenta.
+     * El nombre solo se usa al crear la cuenta. Con $recover, quien lo pide ha confirmado que la cuenta ya
+     * existía y quiere cambiarle la contraseña; sin él, solo se crea.
      *
      * @throws EmailJustTaken
      * @throws OrganizationAccount
      * @throws WeakPassword
      */
-    public function handle(string $email, string $name, #[SensitiveParameter] string $password): void
+    public function handle(string $email, string $name, #[SensitiveParameter] string $password, bool $recover): void
     {
         try {
-            DB::transaction(function () use ($email, $name, $password): void {
+            DB::transaction(function () use ($email, $name, $password, $recover): void {
                 $person = Person::query()
                     ->where(fn (Builder $query) => Person::whereEmail($query, $email))
                     ->lockForUpdate()
@@ -38,6 +39,11 @@ final class SetUpHoldByAdmin
 
                 if ($person !== null && ! $person->is_holdby_admin) {
                     throw new OrganizationAccount;
+                }
+
+                // Apareció mientras se escribían los datos: nadie ha confirmado que quiera cambiarla.
+                if ($person !== null && ! $recover) {
+                    throw new EmailJustTaken;
                 }
 
                 $problem = PasswordPolicy::problem($password, $person->name ?? $name, $person->email ?? $email);

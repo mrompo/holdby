@@ -204,7 +204,7 @@ test('RF-37: la cuenta de una persona de una organización no se convierte en la
     [, $person] = organizationWithAdmin(admin: ['email' => 'leo@norte.example'], activated: true);
     $before = $person->fresh()->getAttributes();
 
-    expect(fn () => app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga'))
+    expect(fn () => app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga', recover: true))
         ->toThrow(OrganizationAccount::class)
         ->and($person->fresh()->getAttributes())->toBe($before);
 });
@@ -225,6 +225,26 @@ test('RF-37: si otra ejecución crea la cuenta a la vez, se explica sin enseñar
         ->doesntExpectOutputToContain('insert into')
         ->expectsOutputToContain('Vuelve a ejecutar el comando')
         ->assertFailed();
+});
+
+// Quien creaba la cuenta no ha confirmado que quiera cambiar la de nadie.
+test('RF-37: si otra ejecución la crea mientras se escribe, no se cambia sin confirmar', function () {
+    $password = null;
+    DB::listen(function ($query) use (&$password): void {
+        // Justo después de que el comando mire si el correo ya tiene cuenta.
+        if ($password === null && str_contains($query->sql, 'lower(email)')) {
+            $password = holdByAdmin(['email' => 'leo@norte.example'])->password;
+        }
+    });
+
+    $this->artisan('holdby:admin', ['email' => 'leo@norte.example'])
+        ->expectsQuestion('Nombre', 'Leo Ejemplo')
+        ->expectsQuestion('Contraseña', 'una frase bien larga')
+        ->expectsQuestion('Repite la contraseña', 'una frase bien larga')
+        ->expectsOutputToContain('Vuelve a ejecutar el comando')
+        ->assertFailed();
+
+    expect(Person::query()->sole()->password)->toBe($password);
 });
 
 test('RF-37: en la consola, una contraseña con forma de huella se guarda como cualquier otra', function () {
@@ -308,7 +328,7 @@ test('RF-37: si la anulación no se puede apuntar, no se cambia nada', function 
     LinkEvent::creating(fn () => throw new RuntimeException('Falla al apuntar la anulación.'));
     $password = $admin->fresh()->password;
 
-    expect(fn () => app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga'))
+    expect(fn () => app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga', recover: true))
         ->toThrow(RuntimeException::class)
         ->and($admin->fresh()->password)->toBe($password);
     $this->get($link)->assertOk();
@@ -327,7 +347,7 @@ test('RF-37: un enlace que se usa mientras se recupera la cuenta no se apunta co
         }
     });
 
-    app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga');
+    app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga', recover: true);
 
     expect(LinkEvent::query()->where('type', LinkEventType::Revoked)->pluck('person_id')->all())->toBe([$second->id]);
 });
