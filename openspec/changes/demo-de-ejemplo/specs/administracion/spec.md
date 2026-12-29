@@ -93,11 +93,11 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 
 #### Scenario: RF-01: tampoco se repite el correo de quien administra HoldBy
 - **GIVEN** el correo de alguien que administra HoldBy
-- **WHEN** el administrador de una organización crea una persona con él
+- **WHEN** el administrador de una organización real crea una persona con él
 - **THEN** se rechaza con el mismo mensaje que con el de otra organización
 
 #### Scenario: RF-01: un correo no se corrige hacia uno que ya existe
-- **GIVEN** una persona sin activar y otra cuenta con otro correo
+- **GIVEN** una persona sin activar de una organización real y otra cuenta que no es de demo, con otro correo
 - **WHEN** el administrador cambia el de la primera por el de la segunda, aunque cambien las mayúsculas
 - **THEN** se rechaza y no cambia ni el correo ni su enlace
 
