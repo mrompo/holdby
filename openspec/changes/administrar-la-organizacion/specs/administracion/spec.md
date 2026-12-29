@@ -5,7 +5,7 @@ Decide quién crea las organizaciones, sus áreas y sus personas, y qué puede g
 ## ADDED Requirements
 
 ### Requirement: RF-36: Organizaciones
-La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos. Nunca ve sus áreas, sus demás personas ni sus proyectos.
+La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos y corregir el correo del primero mientras no haya activado su cuenta. Nunca ve sus áreas, sus demás personas ni sus proyectos.
 
 #### Scenario: CA-51: una organización se crea con su primer administrador
 - **GIVEN** alguien que administra HoldBy
@@ -31,6 +31,16 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **GIVEN** el administrador de una organización, haya activado ya su cuenta o no
 - **WHEN** quien administra HoldBy regenera su enlace
 - **THEN** recibe uno nuevo, con el plazo que le corresponde (RF-04), el anterior deja de valer y los administradores de esa organización ven quién lo dio y cuándo
+
+#### Scenario: CA-160: quien administra HoldBy corrige el correo del primer administrador
+- **GIVEN** una organización cuyo primer administrador no ha activado nunca su cuenta, con el correo mal escrito
+- **WHEN** quien administra HoldBy lo corrige
+- **THEN** dejan de valer sus enlaces anteriores, recibe uno nuevo para ese correo, con su plazo (RF-04), y el registro apunta quién lo corrigió y cuándo; si el correo nuevo ya tiene cuenta, se rechaza y nada cambia
+
+#### Scenario: CA-161: activada la cuenta, ya no se corrige
+- **GIVEN** un primer administrador que ha activado su cuenta, aunque se desactivara después
+- **WHEN** quien administra HoldBy intenta cambiar su correo directamente en el servidor
+- **THEN** se rechaza y no cambia ni el correo ni ningún enlace
 
 #### Scenario: RF-36: quien administra HoldBy no regenera otros enlaces
 - **GIVEN** una persona que no administra su organización, o que ha dejado de hacerlo

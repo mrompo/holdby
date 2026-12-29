@@ -12,7 +12,7 @@ Hay dos niveles, y cada uno termina donde empieza el otro:
 
 | Quién | Qué hace | Qué no ve |
 | --- | --- | --- |
-| **Quien administra HoldBy** | Crea organizaciones y a su primer administrador, y regenera el enlace de cualquier administrador | Las áreas, las demás personas y los proyectos |
+| **Quien administra HoldBy** | Crea organizaciones y a su primer administrador, corrige el correo de este mientras no haya activado su cuenta y regenera el enlace de cualquier administrador | Las áreas, las demás personas y los proyectos |
 | **El administrador de una organización** | Crea sus áreas, sus personas y sus proyectos, y nombra a otros administradores | Las demás organizaciones |
 
 - **Quien administra HoldBy no pertenece a ninguna organización.** Los dos niveles no se juntan en la misma cuenta.

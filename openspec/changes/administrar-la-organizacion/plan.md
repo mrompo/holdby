@@ -1,6 +1,6 @@
 # Administrar la organización
 
-**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38, RF-46 y RNF-01; CA-33, CA-51 a CA-60, CA-63 a CA-67, CA-142, CA-143, CA-154 y CA-155. RF-36, RF-37, RF-38, RF-46 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
+**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38, RF-46 y RNF-01; CA-33, CA-51 a CA-60, CA-63 a CA-67, CA-142, CA-143, CA-154, CA-155, CA-160 y CA-161. RF-36, RF-37, RF-38, RF-46 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
 
 ## Decisiones
 
@@ -12,6 +12,7 @@
 - **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
 - **Al quitar la administración a alguien o desactivarlo se anulan los enlaces sin usar que dio,** porque podría habérselos guardado y entrar como otra persona. Quien los necesite pide uno nuevo.
+- **Quien administra HoldBy corrige el correo del primer administrador mientras no se haya activado,** porque nadie más podría y la salida sería crear una segunda cuenta. Después no: podría llevarse una cuenta que ya se usa.
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
 - **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.
@@ -40,6 +41,7 @@
 - [ ] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
 - [ ] Crear la lista de organizaciones, su formulario y el cambio de nombre
 - [ ] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
+- [ ] Corregir el correo del primer administrador sin activar, con su apunte en el registro
 - [ ] Enseñar el mensaje para copiar junto a cada enlace
 - [ ] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
 - [ ] Anotar en el ADR 0014 que la activación es pública
