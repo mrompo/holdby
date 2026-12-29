@@ -25,6 +25,14 @@ body { margin: 0; }
     .page--account .hb-actionbar { bottom: 22px; }
 }
 
+/* Entrada */
+.page-narrow { max-width: 440px; margin: 0 auto; }
+.page-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.page-hint { color: var(--muted); }
+
+/* Un nombre muy largo no empuja «Salir» fuera de la barra */
+.page-top .hb-row__end { min-width: 0; overflow-wrap: anywhere; }
+
 /* Catálogo de componentes */
 .catalogue { display: flex; flex-direction: column; gap: var(--space-3); }
 .catalogue__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--space-4); }

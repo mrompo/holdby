@@ -20,19 +20,9 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'database'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Session Lifetime
-    |--------------------------------------------------------------------------
-    |
-    | Here you may specify the number of minutes that you wish the session
-    | to be allowed to remain idle before it expires. If you want them
-    | to expire immediately when the browser is closed then you may
-    | indicate that via the expire_on_close configuration option.
-    |
-    */
-
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // 10 horas sin usar HoldBy, para entrar una vez al día (RF-33). Las especificaciones fijan
+    // el plazo, así que no depende del entorno.
+    'lifetime' => 600,
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

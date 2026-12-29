@@ -16,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Quien ya ha entrado y abre la entrada va a la misma página que al entrar.
+        $middleware->redirectUsersTo(fn (): string => route('projects'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy existe la base: una página pública, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos, ni cuentas desde la app.
 
 ## El problema
 
@@ -43,6 +43,10 @@ docker compose exec web php artisan db:seed
 | Organización Sur | `nico@sur.example` | `holdby-de-ejemplo` |
 
 La contraseña es pública: estos datos son solo para desarrollar.
+
+## Entrar
+
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos. La sesión se cierra tras 10 horas sin usar HoldBy.
 
 ## Variables
 

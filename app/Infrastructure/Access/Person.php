@@ -45,7 +45,19 @@ final class Person extends User
      */
     public static function whereEmail(Builder $query, string $email): void
     {
+        // PostgreSQL rechaza con un error lo que no es texto. Ningún correo lo es así.
+        if (! mb_check_encoding($email, 'UTF-8') || str_contains($email, "\0")) {
+            $query->whereRaw('false');
+
+            return;
+        }
+
         $query->whereRaw('lower(email) = ?', [self::normalizedEmail($email)]);
+    }
+
+    public static function findByEmail(string $email): ?self
+    {
+        return self::query()->where(fn (Builder $query) => self::whereEmail($query, $email))->first();
     }
 
     protected static function newFactory(): PersonFactory

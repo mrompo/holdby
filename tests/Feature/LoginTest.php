@@ -1,0 +1,193 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
+
+require_once __DIR__.'/../SignsIn.php';
+
+/**
+ * Un navegador aparte: guarda su propia cookie de sesión. Sin esto, la sesión pasa de una petición a otra
+ * en la memoria de la prueba y no se comprobaría ni cuándo caduca ni qué equipo la cierra.
+ */
+function device(TestCase $test): Closure
+{
+    config(['session.driver' => 'database']);
+    $cookie = '';
+
+    return function (string $method, string $uri, array $data = []) use ($test, &$cookie) {
+        app('auth')->forgetGuards();
+        app('session')->forgetDrivers();
+        app()->forgetInstance('session.store');
+        app()->forgetInstance('redirect');
+        app('cookie')->flushQueuedCookies();
+
+        $name = config('session.cookie');
+        $test->withCookie($name, $cookie);
+        $response = $method === 'GET' ? $test->get($uri) : $test->post($uri, $data);
+        $cookie = $response->getCookie($name)?->getValue() ?? $cookie;
+
+        return $response;
+    };
+}
+
+/** @return array<string, string> */
+function credentials(): array
+{
+    return ['email' => 'leo@norte.example', 'password' => 'contraseña-de-prueba'];
+}
+
+test('CA-68: la portada lleva a la entrada o a tu página', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('href="'.route('login').'">Entrar</a>', false)
+        ->assertDontSee('Abrir HoldBy');
+
+    $this->actingAs(person())->get('/')->assertOk()
+        ->assertSee('href="'.route('projects').'">Abrir HoldBy</a>', false)
+        ->assertDontSee('>Entrar</a>', false);
+});
+
+test('CA-37: con los datos correctos se llega a «Mis proyectos»', function () {
+    $person = person();
+
+    signIn($this)->assertRedirect('/proyectos');
+
+    $this->assertAuthenticatedAs($person);
+    $this->get('/proyectos')->assertOk()
+        ->assertSee('<title>Mis proyectos · HoldBy</title>', false)
+        ->assertSee('Todavía no estás en ningún proyecto')
+        ->assertSee('Leo')
+        ->assertSee('Salir');
+});
+
+test('CA-38: un dato incorrecto no dice cuál falla', function (array $data) {
+    person();
+
+    signIn($this, $data)->assertRedirect('/entrar')
+        ->assertSessionHasErrors(['login' => 'No hemos podido entrar. Revisa el correo y la contraseña.'])
+        ->assertSessionDoesntHaveErrors(['email', 'password']);
+
+    $this->assertGuest();
+})->with([
+    'un correo sin cuenta' => [['email' => 'nadie@norte.example']],
+    'otra contraseña' => [['password' => 'otra contraseña']],
+    'un correo con un byte nulo' => [['email' => "leo\0@norte.example"]],
+    'un correo que no es texto válido' => [['email' => "leo\xC3@norte.example"]],
+]);
+
+test('RF-33: la persona sin contraseña no entra con ninguna', function () {
+    person(['password' => null]);
+
+    signIn($this)->assertSessionHasErrors('login');
+
+    $this->assertGuest();
+});
+
+test('RF-33: la entrada dice qué hacer si no se puede entrar', function () {
+    $this->get('/entrar')->assertOk()
+        ->assertSee('<title>Entrar · HoldBy</title>', false)
+        ->assertSee('Si has olvidado tu contraseña o no la tienes, pide un enlace a quien administra tu organización.');
+});
+
+test('RF-33: el correo vale con mayúsculas o espacios alrededor', function (string $email) {
+    $person = person(['email' => 'Leo@norte.example']);
+
+    signIn($this, ['email' => $email])->assertRedirect('/proyectos');
+
+    $this->assertAuthenticatedAs($person);
+})->with(['LEO@Norte.Example', ' leo@norte.example ']);
+
+test('RF-33: lo que falta se avisa junto a su campo', function (string $field, string $message, string $other) {
+    person();
+
+    signIn($this, [$field => ''])->assertRedirect('/entrar');
+
+    $this->get('/entrar')
+        ->assertSee('id="'.$field.'-error">'.$message, false)
+        ->assertSee('aria-describedby="'.$field.'-error"', false)
+        ->assertDontSee('id="'.$other.'-error"', false)
+        ->assertDontSee('No hemos podido entrar');
+    $this->assertGuest();
+})->with([
+    ['email', 'Escribe tu correo.', 'password'],
+    ['password', 'Escribe tu contraseña.', 'email'],
+]);
+
+test('RF-33: una lista en lugar de un texto no rompe la entrada', function () {
+    person();
+
+    signIn($this, ['email' => ['leo@norte.example']])->assertRedirect('/entrar')->assertSessionHasErrors('email');
+
+    $this->get('/entrar')->assertOk();
+});
+
+test('RF-33: tras un error se conserva el correo, pero no la contraseña', function () {
+    person();
+
+    signIn($this, ['password' => 'otra contraseña']);
+
+    $this->get('/entrar')->assertSee('value="leo@norte.example"', false)->assertDontSee('otra contraseña');
+});
+
+test('CA-39: al salir hay que volver a entrar', function () {
+    person();
+    $browser = device($this);
+    $browser('POST', '/entrar/password', credentials());
+    $browser('GET', '/proyectos')->assertOk();
+
+    $browser('POST', '/salir')->assertRedirect('/entrar');
+
+    $browser('GET', '/entrar')->assertSee('Has salido de tu cuenta.');
+    $browser('GET', '/proyectos')->assertRedirect('/entrar');
+});
+
+test('RF-33: salir solo cierra ese equipo', function () {
+    person();
+    $here = device($this);
+    $there = device($this);
+    $here('POST', '/entrar/password', credentials());
+    $there('POST', '/entrar/password', credentials());
+
+    $here('POST', '/salir');
+
+    $here('GET', '/proyectos')->assertRedirect('/entrar');
+    $there('GET', '/proyectos')->assertOk();
+});
+
+test('RF-33: la sesión se cierra tras 10 horas sin usarla', function () {
+    $this->freezeTime();
+    person();
+    $browser = device($this);
+    $browser('POST', '/entrar/password', credentials());
+
+    $this->travel(9)->hours();
+    $browser('GET', '/proyectos')->assertOk();
+    // Once horas desde que entró y dos desde la última página: sigue dentro.
+    $this->travel(2)->hours();
+    $browser('GET', '/proyectos')->assertOk();
+
+    // Diez horas y un segundo desde la última página, no desde que entró.
+    $this->travel(10 * 3600 + 1)->seconds();
+    $browser('GET', '/proyectos')->assertRedirect('/entrar');
+});
+
+test('RF-33: quien ya ha entrado no vuelve a la entrada', function () {
+    $this->actingAs(person());
+
+    $this->get('/entrar')->assertRedirect('/proyectos');
+    signIn($this)->assertRedirect('/proyectos');
+});
+
+test('CA-41: tras entrar se llega a la página que se pidió', function () {
+    Route::middleware(['web', 'auth'])->get('/otra-pagina', fn () => 'Otra página');
+    person();
+
+    $this->get('/otra-pagina?filtro=1')->assertRedirect('/entrar');
+
+    signIn($this)->assertRedirect('/otra-pagina?filtro=1');
+});
+
+test('RF-33: una página con cuenta no se guarda en el navegador', function () {
+    $response = $this->actingAs(person())->get('/proyectos');
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
+});
