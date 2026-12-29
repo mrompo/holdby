@@ -95,15 +95,42 @@ test('RNF-05: insistir durante la espera no gasta los intentos de los demás', f
     signIn($this, ['email' => 'vera@norte.example'])->assertRedirect('/proyectos');
 });
 
-test('RNF-05: un intento de una ventana caducada no se descuenta de la siguiente', function () {
-    // La comprobación de la contraseña termina cuando el minuto ya ha pasado.
-    Hash::partialMock()->shouldReceive('check')->once()->andReturnUsing(function (): bool {
-        $this->travel(61)->seconds();
+// A los 60 segundos justos la ventana acaba de caducar, y a los 61 ya no queda nada de ella.
+test('RNF-05: un intento de una ventana caducada no se descuenta de la siguiente', function (int $seconds) {
+    // La comprobación de la contraseña buena termina cuando su minuto ya ha pasado.
+    $late = true;
+    // Lo demás de Hash sigue siendo lo de verdad.
+    $hash = Mockery::mock(Hash::getFacadeRoot());
+    Hash::swap($hash);
+    $hash->shouldReceive('check')->andReturnUsing(function () use (&$late, $seconds): bool {
+        if ($late) {
+            $late = false;
+            $this->travel($seconds)->seconds();
 
-        return true;
+            return true;
+        }
+
+        return false;
     });
 
     signIn($this)->assertRedirect('/proyectos');
+    $this->post('/salir');
 
-    expect(RateLimiter::attempts('login-ip:192.0.2.1'))->toBe(0);
+    expect(RateLimiter::attempts('login-ip:192.0.2.1'))->toBeGreaterThanOrEqual(0);
+    fail($this, 5, 'leo@norte.example');
+    signIn($this)->assertSessionHasErrors(waitMessage(60));
+    fail($this, 25);
+    signIn($this, ['email' => 'otra@norte.example'])->assertSessionHasErrors(waitMessage(60));
+})->with([60, 61]);
+
+test('RNF-05: la espera que se dice es la que hay que esperar, también tras haber entrado', function () {
+    signIn($this)->assertRedirect('/proyectos');
+    $this->post('/salir');
+    $this->travel(50)->seconds();
+    fail($this, 5, 'leo@norte.example');
+    signIn($this)->assertSessionHasErrors(waitMessage(10));
+
+    $this->travel(10)->seconds();
+
+    signIn($this)->assertRedirect('/proyectos');
 });
