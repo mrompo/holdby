@@ -213,4 +213,12 @@ Los diez huecos que la última revisión dejó para más tarde se escriben ahora
 
 **Una revisión independiente, con otro agente, no vio fallos de comportamiento, pero sí protecciones que ninguna prueba vigilaba:** la ventana al devolver un intento, el byte nulo en el correo y el cambio de sesión al entrar. Las 205 pruebas seguían en verde al quitarlas. Ahora cada una tiene la suya, vista fallar. La página de sesión caducada, que salía en inglés, se ha escrito en español sin requisito nuevo.
 
-**CodeRabbit, ya en el pull request, encontró ocho cosas menores.** Cuatro eran ciertas y se corrigieron, las tres de comportamiento o de pruebas vistas fallar antes: el contador podía quedar en -1 si el minuto acababa al devolver un intento; la prueba de rutas no veía que «salir» se hiciera pública; otra fijaba el puerto, y un estilo repetía `hb-muted`. Las otras cuatro piden decidir algo y quedan para el owner.
+**CodeRabbit, ya en el pull request, encontró ocho cosas menores.** Cuatro eran ciertas y se corrigieron, las tres de comportamiento o de pruebas vistas fallar antes: el contador podía quedar en -1 si el minuto acababa al devolver un intento; la prueba de rutas no veía que «salir» se hiciera pública; otra fijaba el puerto, y un estilo repetía `hb-muted`. Las otras cuatro pedían decidir algo, y una pasada posterior añadió otra. El owner decidió las cinco:
+
+| Qué propuso CodeRabbit | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Borrar los intentos caducados de la base de datos | Aceptado: se limpian cada hora | Cualquiera sin cuenta podía hacerla crecer probando correos |
+| Un componente para la tarjeta | Aceptado, y la prueba de normas ya no deja escribirla a mano | Lo pedía la norma de front y nada lo vigilaba |
+| `strict_types` en `config` | Rechazado: se aclara la norma de back | Ningún archivo de `config` lo lleva; siguen el formato de Laravel |
+| Comprobar el testigo también en formularios del mismo origen | Rechazado | No abre la puerta a otras webs |
+| Que la prueba de rutas distinga quién lanza `AuthenticationException` | Rechazado | Hoy ningún controlador la lanza |
