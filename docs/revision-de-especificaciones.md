@@ -6,7 +6,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 ## Por dónde vamos
 
-Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp) están pendientes de que las apruebe una persona. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
+Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp), sus decisiones de producto y las de la revisión final no están aprobadas todavía: la aprobación pendiente es la del owner al fusionar. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
 ## Cómo se revisa un bloque
 
