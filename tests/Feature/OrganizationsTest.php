@@ -77,7 +77,7 @@ test('RF-36: la organización, su administrador y su enlace se crean a la vez o 
 
 test('RF-36: dos organizaciones no se llaman igual', function () {
     organizationWithAdmin('Tienda Norte');
-    organizationWithAdmin('Tienda Sur');
+    [$other] = organizationWithAdmin('Tienda Sur');
     $admin = holdByAdmin();
     $before = everything();
     $message = 'Ya hay una organización con ese nombre.';
@@ -85,7 +85,21 @@ test('RF-36: dos organizaciones no se llaman igual', function () {
     $this->actingAs($admin)->from('/organizaciones')->post('/organizaciones', newOrganization(['organization_name' => 'tienda norte']))
         ->assertRedirect('/organizaciones');
     $this->get('/organizaciones')->assertSee('id="organization_name-error">'.$message, false);
+    $this->from('/organizaciones')->post("/organizaciones/{$other->id}", ['new_name' => 'TIENDA NORTE', 'current_name' => 'Tienda Sur'])
+        ->assertRedirect('/organizaciones');
+
+    $this->get('/organizaciones')->assertSee("id=\"new_name-{$other->id}-error\">{$message}", false);
     expect(everything())->toBe($before);
+});
+
+test('RF-36: quien administra HoldBy corrige el nombre de una organización', function () {
+    [$organization] = organizationWithAdmin('Tienda Nrote');
+
+    $this->actingAs(holdByAdmin())->post("/organizaciones/{$organization->id}", ['new_name' => 'Tienda Norte', 'current_name' => 'Tienda Nrote'])
+        ->assertRedirect('/organizaciones');
+
+    expect($organization->fresh()->name)->toBe('Tienda Norte');
+    $this->get('/organizaciones')->assertSee('El nombre se ha cambiado.')->assertSee('Tienda Norte');
 });
 
 test('RF-36: quien administra HoldBy llega a las organizaciones', function () {
@@ -140,7 +154,9 @@ test('RF-36: en cada cambio se comprueba, con la fila bloqueada, que se sigue ad
         ->and(everything())->toBe($before);
 })->with([
     'crear' => ['/organizaciones', ['organization_name' => 'Tienda Sur', 'admin_name' => 'Nico', 'admin_email' => 'nico@sur.example']],
+    'cambiar el nombre' => ['/organizaciones/{organization}', ['new_name' => 'Otro', 'current_name' => 'Tienda Norte']],
     'regenerar el enlace' => ['/organizaciones/{organization}/administradores/{person}/enlace', []],
+    'corregir el correo' => ['/organizaciones/{organization}/administradores/{person}/correo', ['email' => 'otra@tienda.example', 'current_email' => 'vera@tienda.example']],
 ]);
 
 // Sin el bloqueo, quien activa la cuenta a la vez se cruza con el cambio.
@@ -157,7 +173,53 @@ test('RF-36: la persona se bloquea antes de tocar su enlace', function (string $
         ->and(array_slice($steps->getArrayCopy(), 0, 3))->toBe(['bloquear people', 'bloquear people', 'escribir activation_links']);
 })->with([
     'al regenerar' => ['enlace', []],
+    'al corregir el correo' => ['correo', ['email' => 'otra@tienda.example', 'current_email' => 'vera@tienda.example']],
 ]);
+
+test('RF-36: si el primer administrador dejó de serlo, no se corrige su correo', function () {
+    [$organization, $person] = organizationWithAdmin(admin: ['email' => 'vera@tienda.example']);
+    // Quitar a un administrador llega en la fase 2: aquí queda como quedará.
+    $person->update(['is_organization_admin' => false]);
+    $admin = holdByAdmin();
+    $before = everything();
+
+    $this->actingAs($admin)->post("/organizaciones/{$organization->id}/administradores/{$person->id}/correo", ['email' => 'otra@tienda.example', 'current_email' => 'vera@tienda.example'])
+        ->assertForbidden();
+
+    expect(everything())->toBe($before);
+});
+
+test('RF-36: dos cambios a la vez no se pisan, el del correo, y no se da otro enlace', function () {
+    [$organization, $person] = organizationWithAdmin(admin: ['email' => 'vrea@tienda.example']);
+    $admin = holdByAdmin();
+    $url = "/organizaciones/{$organization->id}/administradores/{$person->id}/correo";
+    $this->actingAs($admin)->get('/organizaciones')->assertSee('name="current_email" value="vrea@tienda.example"', false);
+    $this->post($url, ['email' => 'vera@tienda.example', 'current_email' => 'vrea@tienda.example'])->assertOk();
+    $before = everything();
+
+    // La segunda envía el formulario que abrió antes del primer cambio.
+    $this->post($url, ['email' => 'otra@tienda.example', 'current_email' => 'vrea@tienda.example'])
+        ->assertConflict()
+        ->assertSee('Otra persona lo ha cambiado')
+        ->assertSee('href="'.route('organizations').'"', false);
+
+    expect(everything())->toBe($before);
+});
+
+test('RF-36: dos cambios a la vez no se pisan', function () {
+    [$organization] = organizationWithAdmin('Tienda Nrote');
+    $url = "/organizaciones/{$organization->id}";
+    $this->actingAs(holdByAdmin())->get('/organizaciones')->assertSee('name="current_name" value="Tienda Nrote"', false);
+    $this->post($url, ['new_name' => 'Tienda Norte', 'current_name' => 'Tienda Nrote'])->assertRedirect('/organizaciones');
+    // Enviar dos veces lo mismo no es un conflicto.
+    $this->post($url, ['new_name' => 'Tienda Norte', 'current_name' => 'Tienda Nrote'])->assertRedirect('/organizaciones');
+    $before = everything();
+
+    $this->post($url, ['new_name' => 'Norte', 'current_name' => 'Tienda Nrote'])
+        ->assertConflict()->assertSee('Otra persona lo ha cambiado');
+
+    expect(everything())->toBe($before);
+});
 
 test('RF-36: la base de datos no admite un administrador de organización sin organización', function () {
     holdByAdmin(['is_organization_admin' => true]);
@@ -184,6 +246,76 @@ test('RF-04: el registro no apunta a una persona de otra organización', functio
     ]);
 })->throws(QueryException::class, 'link_events_person_foreign');
 
+test('CA-160: quien administra HoldBy corrige el correo del primer administrador', function () {
+    $this->freezeSecond();
+    [$organization, $person] = organizationWithAdmin(admin: ['email' => 'vrea@tienda.example']);
+    $admin = holdByAdmin();
+    $old = linkFor($person, $admin);
+    $url = "/organizaciones/{$organization->id}/administradores/{$person->id}/correo";
+    $this->actingAs($admin)->get('/organizaciones')->assertSee('action="'.url($url).'"', false);
+
+    $response = $this->post($url, ['email' => 'vera@tienda.example', 'current_email' => 'vrea@tienda.example'])->assertOk();
+    $new = shownLink($response);
+
+    expect($person->fresh()->email)->toBe('vera@tienda.example')
+        ->and(ActivationLink::query()->sole()->expires_at->equalTo(now()->addDays(7)))->toBeTrue()
+        ->and(LinkEvent::query()->orderBy('id')->get()->map(fn (LinkEvent $event) => [$event->type, $event->actor_id])->all())->toBe([
+            [LinkEventType::Given, $admin->id],
+            [LinkEventType::EmailCorrected, $admin->id],
+            [LinkEventType::Given, $admin->id],
+        ]);
+    $before = everything();
+    $this->from('/organizaciones')->post($url, ['email' => 'ADA@holdby.example', 'current_email' => 'vera@tienda.example'])
+        ->assertSessionHasErrors(['email' => 'Ya hay una cuenta con ese correo.'], null, "email-{$person->id}");
+    expect(everything())->toBe($before);
+    auth()->logout();
+    $this->get($old)->assertNotFound();
+    $this->get($new)->assertOk();
+});
+
+// El registro no se puede borrar: no se apunta una corrección que no corrige nada.
+test('CA-160: guardar el mismo correo no cambia el enlace ni apunta nada', function (string $email) {
+    [$organization, $person] = organizationWithAdmin(admin: ['email' => 'vera@tienda.example']);
+    $admin = holdByAdmin();
+    linkFor($person, $admin);
+    $before = everything();
+
+    $this->actingAs($admin)->post("/organizaciones/{$organization->id}/administradores/{$person->id}/correo", ['email' => $email, 'current_email' => 'vera@tienda.example'])
+        ->assertRedirect('/organizaciones');
+
+    $this->get('/organizaciones')->assertSee('Es el correo que ya tiene. Para darle otro enlace, usa «Regenerar enlace».');
+    expect(everything())->toBe($before);
+})->with(['vera@tienda.example', 'VERA@Tienda.Example']);
+
+test('CA-161: activada la cuenta, ya no se corrige', function (array $state) {
+    [$organization, $person] = organizationWithAdmin(activated: true);
+    // Desactivarla llega en la fase 2: aquí queda como queda al volver a activarla.
+    $person->update($state);
+    $admin = holdByAdmin();
+    linkFor($person, $admin);
+    $url = "/organizaciones/{$organization->id}/administradores/{$person->id}/correo";
+    $before = everything();
+
+    $this->actingAs($admin)->get('/organizaciones')->assertDontSee('action="'.url($url).'"', false);
+    $this->from('/organizaciones')->post($url, ['email' => 'otra@tienda.example'])
+        ->assertRedirect('/organizaciones')
+        ->assertSessionHasErrors(['email' => 'Esta cuenta ya se ha activado: su correo no se puede cambiar.'], null, "email-{$person->id}");
+
+    expect(everything())->toBe($before);
+})->with(['activada' => [[]], 'activada y ahora sin activar' => [['activated_at' => null]]]);
+
+test('RF-36: quien administra HoldBy no corrige el correo de otro administrador', function () {
+    [$organization] = organizationWithAdmin(activated: true);
+    $second = Person::factory()->organizationAdmin()->unactivated()->create(['organization_id' => $organization->id]);
+    $admin = holdByAdmin();
+    $before = everything();
+
+    $this->actingAs($admin)->post("/organizaciones/{$organization->id}/administradores/{$second->id}/correo", ['email' => 'otra@tienda.example'])
+        ->assertForbidden();
+
+    expect(everything())->toBe($before);
+});
+
 test('RF-36: quien administra HoldBy no regenera otros enlaces', function () {
     [$organization, $orgAdmin] = organizationWithAdmin(activated: true);
     // Alguien sin administrar y alguien que ha dejado de hacerlo son lo mismo en los datos.
@@ -209,11 +341,11 @@ test('RF-36: una persona de otra organización no existe en esta', function (str
         ->assertNotFound();
 
     expect(everything())->toBe($before);
-})->with(['enlace']);
+})->with(['enlace', 'correo']);
 
 test('RF-36: una dirección con un número imposible no existe', function (string $uri) {
     $this->actingAs(holdByAdmin())->post($uri)->assertNotFound();
-})->with(['/organizaciones/99999999999999999999/administradores/1/enlace', '/organizaciones/999999/administradores/1/enlace', '/organizaciones/abc/administradores/1/enlace']);
+})->with(['/organizaciones/99999999999999999999', '/organizaciones/999999', '/organizaciones/abc/administradores/1/enlace']);
 
 test('CA-154: quien administra una organización no ve las demás', function (string $method, string $uri) {
     [, $orgAdmin] = organizationWithAdmin('Tienda Norte', activated: true);
@@ -229,7 +361,10 @@ test('CA-154: quien administra una organización no ve las demás', function (st
 })->with([
     ['GET', '/organizaciones'],
     ['POST', '/organizaciones'],
+    ['POST', '/organizaciones/{organization}'],
+    ['POST', '/organizaciones/999999'],
     ['POST', '/organizaciones/{organization}/administradores/{person}/enlace'],
+    ['POST', '/organizaciones/{organization}/administradores/{person}/correo'],
 ]);
 
 test('RF-36: la base de datos no deja administrar HoldBy y pertenecer a una organización, ni ninguna de las dos', function (bool $holdBy, bool $member) {
@@ -273,6 +408,8 @@ test('RF-36: un nombre de más de 100 caracteres se rechaza', function () {
         ->assertSessionHasErrors(['organization_name' => 'Es demasiado largo.'], null, 'create');
     $this->post('/organizaciones', newOrganization(['admin_name' => $long]))
         ->assertSessionHasErrors(['admin_name' => 'Es demasiado largo.'], null, 'create');
+    $this->post("/organizaciones/{$organization->id}", ['new_name' => $long, 'current_name' => 'Tienda Norte'])
+        ->assertSessionHasErrors(['new_name' => 'Es demasiado largo.'], null, "rename-{$organization->id}");
     expect(everything())->toBe($before);
 
     $this->post('/organizaciones', newOrganization(['organization_name' => str_repeat('a', 100)]))->assertOk();
@@ -301,7 +438,36 @@ test('RF-37: lo que se pide mientras se recupera la cuenta no se aplica', functi
     expect(everything())->toBe($before);
 })->with([
     'crear' => ['/organizaciones', ['organization_name' => 'Tienda Sur', 'admin_name' => 'Nico', 'admin_email' => 'nico@sur.example']],
+    'cambiar el nombre' => ['/organizaciones/{organization}', ['new_name' => 'Otro', 'current_name' => 'Tienda Norte']],
     'regenerar el enlace' => ['/organizaciones/{organization}/administradores/{person}/enlace', []],
+    'corregir el correo' => ['/organizaciones/{organization}/administradores/{person}/correo', ['email' => 'otra@tienda.example', 'current_email' => 'vera@tienda.example']],
+]);
+
+test('RF-36: al cambiar el nombre se bloquea la organización', function () {
+    [$organization] = organizationWithAdmin('Tienda Norte');
+    $locked = lockedRows();
+
+    $this->actingAs(holdByAdmin())->post("/organizaciones/{$organization->id}", ['new_name' => 'Norte', 'current_name' => 'Tienda Norte'])
+        ->assertRedirect('/organizaciones');
+
+    expect($locked->getArrayCopy())->toContain(['organizations', [$organization->id], true]);
+});
+
+test('RF-36: un valor visto que no es un texto da un error de validación', function (string $uri, string $seen, array $data, string $bag, string $field) {
+    [$organization, $person] = organizationWithAdmin();
+    $admin = holdByAdmin();
+    $ids = ['{organization}' => $organization->id, '{person}' => $person->id];
+    $this->actingAs($admin);
+    $before = everything();
+
+    $this->post(strtr($uri, $ids), [...$data, $seen => ['x']])
+        ->assertRedirect('/organizaciones')
+        ->assertSessionHasErrors([$field => 'No se ha podido comprobar qué había antes. Vuelve a enviar el formulario.'], null, strtr($bag, $ids));
+
+    expect(everything())->toBe($before);
+})->with([
+    'el nombre' => ['/organizaciones/{organization}', 'current_name', ['new_name' => 'Otro'], 'rename-{organization}', 'new_name'],
+    'el correo' => ['/organizaciones/{organization}/administradores/{person}/correo', 'current_email', ['email' => 'otra@tienda.example'], 'email-{person}', 'email'],
 ]);
 
 test('RF-04: la base de datos no admite una cuenta activada sin primera activación', function () {

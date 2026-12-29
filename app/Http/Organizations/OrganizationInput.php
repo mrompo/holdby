@@ -48,6 +48,19 @@ final class OrganizationInput
         return $data;
     }
 
+    /** Lo que se veía al abrir el formulario, para no pisar un cambio de otra persona. */
+    public static function seen(Request $request, string $input, string $bag, string $field): string
+    {
+        $value = $request->input($input) ?? '';
+
+        // Solo a mano puede llegar otra cosa, como una lista.
+        if (! is_string($value)) {
+            throw self::reject($bag, $field, 'No se ha podido comprobar qué había antes. Vuelve a enviar el formulario.');
+        }
+
+        return $value;
+    }
+
     public static function reject(string $bag, string $field, string $message): ValidationException
     {
         return ValidationException::withMessages([$field => $message])->errorBag($bag)->redirectTo(route('organizations'));

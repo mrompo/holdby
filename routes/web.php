@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\ActivateAccountController;
 use App\Http\Controllers\CatalogueController;
+use App\Http\Controllers\CorrectAdminEmailController;
 use App\Http\Controllers\CreateOrganizationController;
 use App\Http\Controllers\ListOrganizationsController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\RegenerateAdminLinkController;
+use App\Http\Controllers\RenameOrganizationController;
 use App\Http\Controllers\ShowActivationController;
 use App\Http\Controllers\SignInController;
 use Illuminate\Support\Facades\Route;
@@ -28,10 +30,13 @@ Route::middleware('can:administer-holdby')->group(function (): void {
     Route::get('/organizaciones', ListOrganizationsController::class)->name('organizations');
     Route::post('/organizaciones', CreateOrganizationController::class)->name('organizations.store');
     // Hasta 18 cifras: más no caben en la base de datos.
+    Route::post('/organizaciones/{organization}', RenameOrganizationController::class)
+        ->where('organization', '[0-9]{1,18}')->name('organizations.rename');
     Route::prefix('/organizaciones/{organization}/administradores/{person}')
         ->where(['organization' => '[0-9]{1,18}', 'person' => '[0-9]{1,18}'])
         ->group(function (): void {
             Route::post('/enlace', RegenerateAdminLinkController::class)->name('organizations.admins.link');
+            Route::post('/correo', CorrectAdminEmailController::class)->name('organizations.admins.email');
         });
 });
 

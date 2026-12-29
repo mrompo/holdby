@@ -37,6 +37,11 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **WHEN** entra
 - **THEN** llega a la lista de organizaciones
 
+#### Scenario: RF-36: dos cambios a la vez no se pisan
+- **GIVEN** dos personas que administran HoldBy, con la misma lista de organizaciones abierta
+- **WHEN** una cambia el nombre de una organización, o corrige el correo de su primer administrador, y después la otra envía un valor distinto para lo mismo
+- **THEN** la segunda recibe un 409 que explica que ha cambiado mientras tanto, y no se guarda nada ni se da otro enlace
+
 #### Scenario: CA-65: quien administra HoldBy regenera el enlace de un administrador
 - **GIVEN** el administrador de una organización, haya activado ya su cuenta o no
 - **WHEN** quien administra HoldBy regenera su enlace
@@ -46,6 +51,16 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **GIVEN** una organización cuyo primer administrador no ha activado nunca su cuenta, con el correo mal escrito
 - **WHEN** quien administra HoldBy lo corrige
 - **THEN** dejan de valer sus enlaces anteriores, recibe uno nuevo para ese correo, con su plazo (RF-04), y el registro apunta quién lo corrigió y cuándo; si el correo nuevo ya tiene cuenta, se rechaza y nada cambia
+
+#### Scenario: CA-160: guardar el mismo correo no cambia el enlace ni apunta nada
+- **GIVEN** un primer administrador sin activar
+- **WHEN** quien administra HoldBy guarda el correo que ya tiene, aunque cambien las mayúsculas
+- **THEN** se rechaza, se le dice que para darle otro enlace lo regenere, y no cambia ni se apunta nada
+
+#### Scenario: RF-36: si el primer administrador dejó de serlo, no se corrige su correo
+- **GIVEN** un primer administrador sin activar que ya no administra su organización
+- **WHEN** quien administra HoldBy intenta cambiar su correo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
 
 #### Scenario: CA-161: activada la cuenta, ya no se corrige
 - **GIVEN** un primer administrador que ha activado su cuenta, aunque se desactivara después

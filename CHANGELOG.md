@@ -11,7 +11,7 @@ Ya se pueden crear organizaciones, cada una con su primer administrador. Todaví
 ### Añadido
 
 - Una cuenta que administra HoldBy, que se crea y se recupera desde la consola con `php artisan holdby:admin` (RF-37).
-- La lista de organizaciones: crear una con su primer administrador y regenerar el enlace de sus administradores (RF-36).
+- La lista de organizaciones: crear una con su primer administrador, cambiar su nombre, regenerar el enlace de sus administradores y corregir el correo del primero mientras no haya activado su cuenta (RF-36).
 - Activar la cuenta con un enlace de un solo uso, que se enseña una vez con un mensaje listo para copiar (RF-04).
 - Una cuenta que administra HoldBy en los datos de ejemplo, `ada@holdby.example`. En ellos, Leo y Nico administran su organización.
 
@@ -30,6 +30,7 @@ Ya se pueden crear organizaciones, cada una con su primer administrador. Todaví
 - Recuperar con `holdby:admin` una cuenta anula los enlaces sin usar que dio, y cada uno queda apuntado.
 - Los datos de ejemplo solo se cargan en local y en pruebas.
 - Quien administra HoldBy no puede abrir «Mis proyectos».
+- Dos cambios a la vez sobre el mismo nombre o el mismo correo no se pisan: el segundo recibe un aviso y no guarda nada.
 
 ## [0.2.1] - 2026-12-29
 
