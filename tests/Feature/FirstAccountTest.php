@@ -16,7 +16,11 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 require_once __DIR__.'/../SignsIn.php';
 
-beforeEach(fn () => withTerminal());
+beforeEach(function () {
+    // Un instante conocido: nada depende del día en que se ejecuta.
+    $this->travelTo('2026-01-15 10:00:00');
+    withTerminal();
+});
 
 test('CA-53: la primera cuenta se crea desde la consola', function () {
     $this->artisan('holdby:admin')

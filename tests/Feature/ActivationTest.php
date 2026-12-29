@@ -28,14 +28,26 @@ function newcomer(array $attributes = []): Person
     return organizationWithAdmin(admin: $attributes)[1];
 }
 
-/** Nada de la cuenta ha cambiado y su enlace sigue guardado. */
-function assertStillInactive(Person $person): void
+/**
+ * La cuenta, su enlace y su registro, tal como están guardados.
+ *
+ * @return array<int, array<int, object>>
+ */
+function accountState(Person $person): array
 {
-    $fresh = $person->fresh();
+    return [
+        DB::table('people')->where('id', $person->id)->get()->all(),
+        DB::table('activation_links')->where('person_id', $person->id)->get()->all(),
+        DB::table('link_events')->where('person_id', $person->id)->orderBy('id')->get()->all(),
+    ];
+}
 
-    expect($fresh->activated_at)->toBeNull()
-        ->and($fresh->password)->toBe($person->password)
-        ->and(ActivationLink::query()->where('person_id', $person->id)->exists())->toBeTrue();
+/** @param array<int, array<int, object>> $before La foto de antes de la petición que se ha rechazado. */
+function assertStillInactive(Person $person, array $before): void
+{
+    expect($person->fresh()->activated_at)->toBeNull()
+        ->and(ActivationLink::query()->where('person_id', $person->id)->exists())->toBeTrue()
+        ->and(accountState($person))->toEqual($before);
 }
 
 test('CA-59: con el enlace se elige contraseña y se entra', function () {
@@ -101,11 +113,12 @@ test('RF-04: una contraseña corta o mal repetida se rechaza', function (array $
     $person = newcomer();
     $link = linkFor($person);
 
+    $before = accountState($person);
     $this->post($link, $data)->assertRedirect($link);
     $this->get($link)->assertOk()->assertSee('id="'.$field.'-error">'.$message, false);
 
     $this->assertGuest();
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
 })->with([
     'de 11 caracteres' => [newPassword('once letras'), 'password', 'Usa 12 caracteres como mínimo, sin contar los espacios de los extremos.'],
     'repetida distinta' => [newPassword(NEW_PASSWORD, 'otra frase bien larga'), 'password_confirmation', 'Las dos contraseñas no coinciden.'],
@@ -117,10 +130,11 @@ test('RF-04: una contraseña fácil de adivinar se rechaza', function (string $p
     $person = newcomer(['name' => 'Vera Ejemplo', 'email' => 'vera@tienda.example']);
     $link = linkFor($person);
 
+    $before = accountState($person);
     $this->post($link, newPassword($password))->assertRedirect($link);
 
     $this->get($link)->assertOk()->assertSee('id="password-error">'.$message, false);
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
 })->with([
     'común' => ['PasswordPassword', 'Es una de las contraseñas más usadas y se adivina enseguida. Elige otra.'],
     'su nombre' => ['VERA ejemplo', 'No uses tu nombre como contraseña: se adivina enseguida.'],
@@ -132,9 +146,10 @@ test('RF-04: una contraseña de más de 72 bytes se rechaza', function (string $
     $link = linkFor($person);
     $message = 'La contraseña es demasiado larga: como mucho 72 caracteres, y menos si lleva acentos o emojis.';
 
+    $before = accountState($person);
     $this->post($link, newPassword($password))->assertRedirect($link);
     $this->get($link)->assertOk()->assertSee('id="password-error">'.$message, false);
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
 
     $this->post($link, newPassword($limit))->assertRedirect('/proyectos');
     expect(Hash::check($limit, $person->fresh()->password))->toBeTrue();
@@ -148,6 +163,7 @@ test('CA-66: con otra cuenta abierta hay que salir antes', function () {
     $link = linkFor($person);
     [, $other] = organizationWithAdmin('Tienda Sur', activated: true);
 
+    $before = accountState($person);
     $this->actingAs($other)->get($link)->assertOk()
         ->assertSee('Este enlace es para Vera Ejemplo (vera@tienda.example).')
         ->assertSee('Antes tienes que salir de tu cuenta.')
@@ -155,7 +171,7 @@ test('CA-66: con otra cuenta abierta hay que salir antes', function () {
     $this->post($link, newPassword())->assertForbidden()->assertSee('Antes tienes que salir de tu cuenta.');
 
     $this->assertAuthenticatedAs($other);
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
 });
 
 test('CA-60: un enlace que ya no vale no activa nada', function (Closure $makeDead) {
@@ -198,11 +214,12 @@ test('RF-04: abrir el enlace no lo gasta', function () {
     $person = newcomer();
     $link = linkFor($person);
 
+    $before = accountState($person);
     $this->get($link)->assertOk();
     $this->call('HEAD', $link)->assertOk();
     $this->get($link)->assertOk();
 
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
     $this->post($link, newPassword())->assertRedirect('/proyectos');
 });
 
@@ -342,11 +359,12 @@ test('RF-04: con la sesión caducada, la activación dice que se vuelva a abrir 
     $link = linkFor($person);
     $this->app->detectEnvironment(fn (): string => 'local');
 
+    $before = accountState($person);
     $this->post($link, newPassword())->assertStatus(419)
         ->assertSee('No se ha hecho lo que pedías. Vuelve a abrir tu enlace.')
         ->assertDontSee(basename($link));
 
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
 });
 
 // La sesión de un navegador deja de valer si la contraseña cambió en otro: al abrir ahí un enlace no se le
@@ -369,10 +387,11 @@ test('RF-04: sin repetir la contraseña no se activa', function () {
     $person = newcomer();
     $link = linkFor($person);
 
+    $before = accountState($person);
     $this->post($link, ['password' => NEW_PASSWORD])->assertRedirect($link);
 
     $this->get($link)->assertSee('id="password_confirmation-error">Repite la contraseña.', false);
-    assertStillInactive($person);
+    assertStillInactive($person, $before);
 });
 
 test('RF-04: un navegador con la sesión caducada también puede enviar la contraseña', function () {
@@ -433,9 +452,10 @@ test('RF-04: una contraseña rellenada con espacios se rechaza', function (strin
     $person = newcomer();
     $link = linkFor($person);
 
+    $before = accountState($person);
     $this->post($link, newPassword($password))->assertRedirect($link)->assertSessionHasErrors('password');
 
-    expect($person->fresh()->activated_at)->toBeNull();
+    assertStillInactive($person, $before);
 })->with(['password    ', str_repeat("\u{00A0}", 12), str_repeat("\u{200B}", 12)]);
 
 test('RF-04: la contraseña se guarda con sus espacios, tal como se escribe', function () {
