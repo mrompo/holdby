@@ -33,7 +33,7 @@ Lo que la última revisión encontró y puede esperar. Se resuelve al programar 
 | Cambio | Qué falta | Arreglo propuesto |
 | --- | --- | --- |
 | `administrar-la-organizacion` | Generar un enlace a la vez que se quita la administración a quien lo genera (RF-38) | Comprobar que sigue administrando, con la fila tomada, al generarlo, y su escenario |
-| `proyectos-y-roles` | Elegir líder o añadir un miembro mientras se desactiva a la persona | Un escenario por cada caso; la prueba necesita dos conexiones |
+| `proyectos-y-roles` | Elegir líder o añadir un miembro mientras se desactiva a la persona | La desactivación toma la fila de la cuenta antes de mirar sus proyectos y la mantiene hasta guardar. Un escenario por cada caso; la prueba necesita dos conexiones |
 | `aprobar-bloqueos` | Cambiar de persona mientras se la desactiva (RF-39) | Un escenario; la prueba necesita dos conexiones |
 | `responder-bloqueos` | Qué ve al abrir el enlace la persona elegida tras objeción, corrección y descarte (RF-10) | Escenario: se le explica que ya no tiene que responder, sin el contexto |
 | `responder-bloqueos` | Quitar del área a quien tiene un bloqueo «Sin resolver», y si en «Por revisar» se avisa (RF-40) | Avisar con «Sin resolver»; decidir qué pasa en «Por revisar», y sus escenarios. Como los estados llegan con los plazos, se escriben allí |
