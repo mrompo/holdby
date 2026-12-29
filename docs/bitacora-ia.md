@@ -222,3 +222,5 @@ Los diez huecos que la última revisión dejó para más tarde se escriben ahora
 | `strict_types` en `config` | Rechazado: se aclara la norma de back | Ningún archivo de `config` lo lleva; siguen el formato de Laravel |
 | Comprobar el testigo también en formularios del mismo origen | Rechazado | No abre la puerta a otras webs |
 | Que la prueba de rutas distinga quién lanza `AuthenticationException` | Rechazado | Hoy ningún controlador la lanza |
+
+**La revisión de esas correcciones encontró una frase falsa en la norma de back,** vista a la vez por un revisor independiente y por CodeRabbit: decía, entre lo que se comprueba solo, que `config` no declara tipos estrictos, y nada lo comprueba. Ahora dice que fuera de `app` no se exigen. Se rechazó añadir otra prueba para la regla de la tarjeta: ya se había visto fallar y solo repetiría su lista.
