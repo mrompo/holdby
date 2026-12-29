@@ -18,7 +18,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 - **La dirección del enlace existe ya en este cambio,** en lugar de llevar a una página que no existe: pide entrar con la cuenta (CA-84) y solo dice que todavía no se puede responder desde HoldBy. No enseña ningún dato del bloqueo. `responder-bloqueos` la sustituye. Condición: no se despliega con personas reales antes de `responder-bloqueos`.
 - **El enlace no da acceso por sí solo.** Por eso el líder lo puede copiar y mandar por otra vía.
 - **Toda asignación comprueba la cuenta, el área y la feature con la fila tomada,** en la misma transacción que la guarda, en lugar de fiarse de lo que había al abrir el formulario: a la vez se puede desactivar a la persona, quitarla del área o renombrar la feature.
-- **Cambiar la persona o la fecha compara el área, la persona y la fecha que se leyeron,** y no el contador del texto, para que un cambio de fecha no invalide lo que la persona está escribiendo.
+- **Cambiar la persona o la fecha compara una versión de la asignación,** que sube cada vez que cambian el área, la persona o la fecha. Comparar los valores daría por bueno un cambio de ida y vuelta, y usar el contador del texto invalidaría lo que la persona está escribiendo.
 - **El permiso depende del rol en ese momento,** no de quién era líder al crearlo: así un cambio de líder no deja nada sin dueño.
 - **Al aprobar, devolver y descartar se comprueba la versión que se ha leído,** como al corregir. Al aprobar entra también el nombre de la feature, porque se publicará.
 
