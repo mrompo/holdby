@@ -49,8 +49,8 @@ La app SHALL dejar que quien tiene permiso en un proyecto cree un bloqueo con co
 
 #### Scenario: RF-05: solo se crea en un proyecto propio
 - **GIVEN** una persona con rol en un proyecto y sin rol en otro de su organización
-- **WHEN** intenta crear directamente en el servidor un bloqueo en una feature del otro
-- **THEN** recibe un 403 y nada cambia; si la feature es de otra organización, recibe un 404
+- **WHEN** intenta crear directamente en el servidor un bloqueo en una feature del otro, o con un área sugerida de otra organización
+- **THEN** recibe un 403 y nada cambia; si la feature o el área sugerida son de otra organización, recibe un 404
 
 #### Scenario: RNF-04: lo que se escribe se enseña como texto
 - **GIVEN** un bloqueo con código HTML en sus textos
