@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: RF-36: Organizaciones
-La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos y corregir el correo del primero mientras no haya activado su cuenta. Nunca ve sus áreas, sus demás personas ni sus proyectos. Las demos no cuentan: no salen en su lista, no regenera sus enlaces, y ni sus nombres ni sus correos chocan con los de las organizaciones reales ni con los de otra demo.
+La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos y corregir el correo del primero mientras no haya activado su cuenta. Nunca ve lo demás. Las demos no cuentan: ni las ve ni sus nombres y correos chocan con nada.
 
 #### Scenario: CA-51: una organización se crea con su primer administrador
 - **GIVEN** alguien que administra HoldBy
