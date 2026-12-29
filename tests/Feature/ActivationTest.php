@@ -447,3 +447,13 @@ test('RF-04: la contraseña se guarda con sus espacios, tal como se escribe', fu
     expect(Hash::check($password, $person->fresh()->password))->toBeTrue()
         ->and(Hash::check(trim($password), $person->fresh()->password))->toBeFalse();
 });
+
+// Una cadena con la forma de una huella no puede guardarse como si ya fuera la suya: nadie entraría con ella.
+test('RF-04: una contraseña con forma de huella se guarda como cualquier otra', function (int $rounds) {
+    $person = newcomer();
+    $password = password_hash('otra cosa', PASSWORD_BCRYPT, ['cost' => $rounds]);
+
+    $this->post(linkFor($person), newPassword($password))->assertRedirect('/proyectos');
+
+    expect(Hash::check($password, $person->fresh()->password))->toBeTrue();
+})->with(['con el coste de la app' => 4, 'con otro coste' => 5]);

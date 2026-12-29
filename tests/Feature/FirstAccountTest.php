@@ -227,6 +227,18 @@ test('RF-37: si otra ejecución crea la cuenta a la vez, se explica sin enseñar
         ->assertFailed();
 });
 
+test('RF-37: en la consola, una contraseña con forma de huella se guarda como cualquier otra', function () {
+    $password = password_hash('otra cosa', PASSWORD_BCRYPT, ['cost' => 4]);
+
+    $this->artisan('holdby:admin', ['email' => 'leo@norte.example'])
+        ->expectsQuestion('Nombre', 'Leo Ejemplo')
+        ->expectsQuestion('Contraseña', $password)
+        ->expectsQuestion('Repite la contraseña', $password)
+        ->assertSuccessful();
+
+    expect(Hash::check($password, Person::query()->sole()->password))->toBeTrue();
+});
+
 test('RF-37: el comando rechaza una contraseña rellenada con espacios', function (string $password) {
     $this->artisan('holdby:admin', ['email' => 'leo@norte.example'])
         ->expectsQuestion('Nombre', 'Leo Ejemplo')

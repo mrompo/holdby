@@ -12,6 +12,7 @@ use App\Infrastructure\Time\Clock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use SensitiveParameter;
 
 /** Crea una cuenta que administra HoldBy, o le pone una contraseña nueva y anula sus enlaces (RF-37). */
@@ -48,7 +49,8 @@ final class SetUpHoldByAdmin
                 $now = $this->clock->now();
                 $person ??= new Person(['name' => $name, 'email' => $email, 'is_holdby_admin' => true]);
                 $person->fill([
-                    'password' => $password,
+                    // Se calcula aquí: el modelo daría por hecha una contraseña con forma de huella.
+                    'password' => Hash::make($password),
                     'activated_at' => $now,
                     'first_activated_at' => $person->first_activated_at ?? $now,
                 ])->save();

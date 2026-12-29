@@ -10,6 +10,7 @@ use App\Infrastructure\Access\ActivationLinks;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Time\Clock;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use SensitiveParameter;
 
 /** Usa un enlace: guarda la contraseña elegida y gasta el enlace. */
@@ -47,7 +48,8 @@ final class ActivateAccount
 
             $now = $this->clock->now();
             $person->update([
-                'password' => $password,
+                // Se calcula aquí: el modelo daría por hecha una contraseña con forma de huella.
+                'password' => Hash::make($password),
                 'activated_at' => $now,
                 'first_activated_at' => $person->first_activated_at ?? $now,
             ]);
