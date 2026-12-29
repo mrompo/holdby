@@ -1,0 +1,65 @@
+# Administrar la organización
+
+**Requisitos:** RF-01 (áreas y personas), RF-04, RF-36, RF-37, RF-38, RF-46 y RNF-01; CA-33, CA-51 a CA-60, CA-63 a CA-67, CA-142, CA-143, CA-154, CA-155, CA-160 y CA-161. RF-36, RF-37, RF-38, RF-46 y los criterios son nuevos, menos el CA-33, que se adelanta del hito 10: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta` y antes de `proyectos-y-roles`, que completa RF-01 con los proyectos.
+
+## Decisiones
+
+- **Hay dos niveles de administración** (ADR 0015). La base de datos impide que una persona administre HoldBy y pertenezca a una organización a la vez, o que no haga ninguna de las dos cosas.
+- **La organización, su primer administrador y su enlace se crean en una sola transacción,** en lugar de en dos pasos: una organización sin nadie que la gestione no sirve.
+- **Del enlace solo se guarda su huella,** en lugar del enlace. Quien lea la base de datos no puede activar cuentas. Por eso se enseña una sola vez, con un botón para copiarlo.
+- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
+- **El enlace de la primera activación vale 7 días,** en lugar de 48 horas: hay que hacérselo llegar a la persona por otra vía y puede tardar en verlo. El de recuperación sigue en 48 horas, porque abre una cuenta que ya tiene historial.
+- **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
+- **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
+- **Al quitar la administración a alguien o desactivarlo se anulan los enlaces sin usar que dio,** porque podría habérselos guardado y entrar como otra persona. Quien los necesite pide uno nuevo.
+- **Quien administra HoldBy corrige el correo del primer administrador mientras no se haya activado,** porque nadie más podría y la salida sería crear una segunda cuenta. Después no: podría llevarse una cuenta que ya se usa.
+- **La organización guarda quién es su primer administrador** al crearla, en lugar de deducirlo de fechas o identificadores: es el único cuyo correo puede corregir quien administra HoldBy.
+- **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
+- **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
+- **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.
+- **Que una cuenta está activada se guarda como un dato propio,** en lugar de deducirlo de que tenga contraseña: hay métodos de entrada sin ella (ADR 0013), y una cuenta que se vuelve a activar está «Sin activar». También se guarda si se activó alguna vez: entonces su correo ya no se corrige, o su historial pasaría a otra dirección.
+- **Contraseñas de 12 caracteres como mínimo,** sin exigir símbolos ni mayúsculas: la longitud protege más y se recuerda mejor. Se rechazan las más comunes, con una lista incluida en la app, en lugar de consultar un servicio de contraseñas filtradas: sería otra dependencia y habría que decidir qué pasa si no responde. La misma regla vale para el comando.
+- **Formularios normales, sin Livewire,** como la entrada.
+- **La zona horaria de una organización es `Europe/Madrid`** para todas, y no se pregunta ni se guarda. El MVP no necesita más.
+
+## Documentación
+
+- **ADR:** se crea el 0015. El 0010 ya anota que hay un segundo nivel. El 0014 anotará que la activación es pública.
+- **README:** se explica cómo crear y recuperar la primera cuenta, y el orden: organización, áreas y personas.
+- **CHANGELOG:** se apunta que ya se pueden crear organizaciones, áreas y personas.
+
+## Fuera de este cambio
+
+- Crear proyectos: cambio `proyectos-y-roles`.
+- Archivar organizaciones o áreas: hito 10. Las personas no se borran: se desactivan.
+- Enviar el enlace por correo: fuera del MVP. Quien crea a la persona se lo hace llegar.
+- Que la propia persona cambie su contraseña, o la recupere por correo: hito 10. Hasta entonces, le da un enlace un administrador.
+
+## Fase 1: se crea una organización y su administrador entra
+
+- [ ] Escribir las pruebas de RF-36, RF-37, RF-04 y RNF-01, y verlas fallar
+- [ ] Añadir a las personas quién administra HoldBy y quién su organización, con sus restricciones
+- [ ] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
+- [ ] Crear la lista de organizaciones, su formulario y el cambio de nombre
+- [ ] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
+- [ ] Corregir el correo del primer administrador sin activar, con su apunte en el registro
+- [ ] Enseñar el mensaje para copiar junto a cada enlace
+- [ ] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
+- [ ] Anotar en el ADR 0014 que la activación es pública
+- [ ] Explicar la primera cuenta en el README y apuntar el cambio en `CHANGELOG.md`
+- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [ ] Pasar formato, análisis y pruebas
+
+## Fase 2: el administrador organiza sus áreas y sus personas
+
+- [ ] Escribir las pruebas de RF-01, RF-38 y RF-46, y verlas fallar
+- [ ] Crear las áreas y su relación con las personas, sin mezclar organizaciones
+- [ ] Crear la lista y los formularios de áreas
+- [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace, quién dio el último y el registro de enlaces
+- [ ] Enseñar en la lista de personas quién está «Sin activar» y desde cuándo
+- [ ] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
+- [ ] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
+- [ ] Añadir áreas a los datos de ejemplo
+- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [ ] Pasar formato, análisis, pruebas y validación de especificaciones

@@ -18,6 +18,7 @@ Un ADR explica por qué se eligió algo que costaría deshacer. Acompaña a la d
 | [0012](0012-estados-con-enum-y-guarda.md) | Los estados son un enum del dominio, con una guarda al guardar | aceptada |
 | [0013](0013-metodos-de-entrada.md) | Métodos de entrada intercambiables | aceptada |
 | [0014](0014-todo-cerrado-por-defecto.md) | Todas las páginas piden cuenta, salvo una lista corta | aceptada |
+| [0015](0015-dos-niveles-de-administracion.md) | Quien administra HoldBy no administra las organizaciones por dentro | aceptada |
 
 ## Cuándo se escribe
 

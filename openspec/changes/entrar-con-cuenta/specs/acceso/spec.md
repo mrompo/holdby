@@ -5,7 +5,12 @@ Decide quién puede entrar en HoldBy y qué se ve sin cuenta.
 ## ADDED Requirements
 
 ### Requirement: RF-33: Entrar y salir con cuenta
-La app SHALL dejar entrar con correo y contraseña, y salir desde cualquier página con cuenta.
+La app SHALL dejar entrar con correo y contraseña desde la portada, y salir desde cualquier página con cuenta. La sesión se cierra tras 10 horas sin usar HoldBy.
+
+#### Scenario: CA-68: la portada lleva a la entrada o a tu página
+- **GIVEN** la portada
+- **WHEN** la abre alguien que no ha entrado y alguien que sí
+- **THEN** el primero ve «Entrar», que lleva a la página de entrada, y el segundo «Abrir HoldBy», que lleva a la misma página que al entrar
 
 #### Scenario: CA-37: con los datos correctos se llega a «Mis proyectos»
 - **GIVEN** una persona con cuenta que no está en ningún proyecto
@@ -17,6 +22,16 @@ La app SHALL dejar entrar con correo y contraseña, y salir desde cualquier pág
 - **WHEN** se intenta entrar
 - **THEN** no se entra y el mensaje es el mismo en los dos casos
 
+#### Scenario: RF-33: la entrada dice qué hacer si no se puede entrar
+- **GIVEN** la página de entrada
+- **WHEN** se abre
+- **THEN** dice que, quien haya olvidado su contraseña o no la tenga, pida un enlace a quien administra su organización
+
+#### Scenario: RF-33: el correo vale con mayúsculas o espacios alrededor
+- **GIVEN** una persona con cuenta
+- **WHEN** escribe su correo con otras mayúsculas o con un espacio al final, y bien su contraseña
+- **THEN** entra
+
 #### Scenario: RF-33: lo que falta se avisa junto a su campo
 - **GIVEN** la página de entrada
 - **WHEN** se envía sin correo o sin contraseña
@@ -27,13 +42,23 @@ La app SHALL dejar entrar con correo y contraseña, y salir desde cualquier pág
 - **WHEN** sale y vuelve a abrir una página con cuenta
 - **THEN** la app le pide entrar
 
+#### Scenario: RF-33: salir solo cierra ese equipo
+- **GIVEN** una persona que ha entrado en dos equipos
+- **WHEN** sale en uno
+- **THEN** en el otro sigue dentro
+
+#### Scenario: RF-33: la sesión se cierra tras 10 horas sin usarla
+- **GIVEN** una persona que ha entrado
+- **WHEN** vuelve a abrir una página a las 9 horas de la última, y otra vez pasadas más de 10
+- **THEN** la primera vez sigue dentro y la segunda la app le pide entrar
+
 #### Scenario: RF-33: quien ya ha entrado no vuelve a la entrada
 - **GIVEN** una persona que ha entrado
 - **WHEN** abre la página de entrada
 - **THEN** llega a la misma página que al entrar
 
 ### Requirement: RNF-05: Contraseñas e intentos
-La app SHALL guardar las contraseñas cifradas y frenar los intentos fallidos: cinco por minuto para el mismo correo desde la misma dirección.
+La app SHALL guardar las contraseñas cifradas y frenar los intentos fallidos: cinco por minuto para el mismo correo desde la misma dirección de internet, y 30 por minuto desde la misma dirección con cualquier correo.
 
 #### Scenario: CA-40: tras cinco fallos hay que esperar
 - **GIVEN** cinco intentos fallidos en un minuto con el mismo correo
@@ -49,6 +74,11 @@ La app SHALL guardar las contraseñas cifradas y frenar los intentos fallidos: c
 - **GIVEN** cinco intentos fallidos con un correo
 - **WHEN** otra persona entra con el suyo desde la misma dirección
 - **THEN** entra
+
+#### Scenario: CA-69: muchos correos desde la misma dirección también se frenan
+- **GIVEN** 30 intentos fallidos en un minuto desde la misma dirección, con correos distintos
+- **WHEN** se intenta con otro correo desde ella, aunque los datos sean correctos
+- **THEN** no se entra y se dice cuántos segundos faltan, y desde otra dirección sí se puede entrar
 
 #### Scenario: RNF-05: la contraseña no se guarda como texto
 - **GIVEN** una persona con contraseña
@@ -89,7 +119,7 @@ La app SHALL admitir varios métodos de entrada y ofrecer solo los activados. To
 #### Scenario: CA-50: quien no tiene cuenta no entra con ningún método
 - **GIVEN** alguien a quien el método reconoce, pero que no tiene cuenta en HoldBy
 - **WHEN** intenta entrar
-- **THEN** no entra, no se crea ninguna cuenta y se le dice que la pida a quien administra HoldBy
+- **THEN** no entra, no se crea ninguna cuenta y se le dice que la pida a quien administra su organización
 
 #### Scenario: RF-35: la app no arranca con un método que no existe
 - **GIVEN** una configuración sin métodos de entrada, o con uno que no existe

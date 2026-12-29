@@ -129,3 +129,51 @@ Dieciséis hallazgos y tres observaciones, todos menores. Se corrigieron quince 
 | Usar los recursos de diseño de Apple | Rechazado | Su licencia prohíbe usarlos en contenido web |
 
 **Comprobado:** comparar sirvió para mejorar el diseño propio. La cabecera de las pantallas de trabajo pasa de 134 a 80 px, la tarjeta de ejemplo de la portada baja de 126 a 112 px, y desde 760 px de ancho el nombre del área ya no se descoloca. La revisión encontró que una palabra muy larga se salía de la tarjeta, y se corrigió.
+
+### Especificaciones del MVP
+
+**Encargo:** revisar las especificaciones por bloques, con preguntas de una en una, hasta cubrir el MVP.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Dejar la respuesta fuera de plazo para después del MVP | Rechazado: entra, y alguien del equipo la acepta | Quien llega un día tarde con la respuesta clara tiene que poder darla |
+| Regenerar los enlaces de un administrador solo hasta que active su cuenta | Rechazado: siempre | Si olvida la contraseña, nadie más podría ayudarle |
+| Usar nombres reales en los datos de la demo pública | Rechazado: se inventan, y los de la entrega quedan fuera del repositorio | Es público, y atribuiría decisiones inventadas a personas reales |
+| Permitir aprobar de nuevo el mismo texto tras una objeción (revisor) | Rechazado entonces. Después se acepta solo para «Falta información», con una nota obligatoria | Con «No estoy de acuerdo» hay que corregir. La información que faltaba puede haberse dado fuera, y forzar un cambio vacío ensucia el historial |
+| Que el líder revise los nombres de áreas y proyectos antes de verse en el tablero (CodeRabbit) | Rechazado | Solo los cambia el administrador, que también decide si el tablero tiene enlace |
+| Dar un único resultado al tablero con el enlace apagado (revisor) | Rechazado | Ya lo tiene: un 404, para no confirmar a nadie que ha acertado |
+
+**Comprobado:** quien escribió las especificaciones las repasó y encontró cinco fallos. Un revisor nuevo encontró 18 más, y otro, con el encargo de desmentirlos, confirmó 12. El más grave: desde la demo, un visitante anónimo podía averiguar quién tiene cuenta.
+
+### Segunda revisión de las especificaciones
+
+Otros dos revisores, uno técnico y de seguridad y otro de producto, leyeron las especificaciones ya corregidas. Archivar los nueve cambios no perdía nada: los problemas estaban en lo que no se había modificado.
+
+| Qué se propuso o había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Copiar para el tablero solo el resumen y qué pasa si no llega | Corregido: también qué feature y qué área | Al corregir eligiendo otra feature se publicaba un nombre sin aprobar |
+| Recordar solo quién dio el último enlace | Corregido: un registro que solo crece | El siguiente enlace tapaba al anterior, así que entrar en una organización podía pasar inadvertido |
+| Impedir cambiar la feature de un bloqueo ya publicado | Rechazado: se publica la copia aprobada | Corregir un bloqueo tiene que poder cambiar cualquier dato |
+| Comprobar al enviar cada correo que la cuenta está activada (quien corrigió) | Rechazado: que no esté desactivada | Un líder sin activar se habría quedado sin avisos |
+| Un escenario propio para quién no puede ver el registro de enlaces (revisión propia) | Rechazado | El registro está en la ficha de la persona, que ya responde 403 o 404 |
+| Que «Por revisar» nunca se quede sin quien lo revise | Rechazado en el MVP: límite conocido | Pide una salida nueva para un caso muy raro, y el líder puede cancelar |
+| Impedir que se sepa si un correo tiene cuenta | Rechazado en el MVP: límite en el ADR 0015 | El correo identifica a la persona en toda la instalación |
+
+**Comprobado:** los nueve cambios archivan en orden sobre una copia y las especificaciones finales tienen los 281 escenarios, sin perder ninguno. La revisión propia de las correcciones encontró siete fallos y un revisor intentó desmentirlos: cinco confirmados y uno dudoso, corregidos, y uno descartado.
+
+### Decisiones de producto tras la segunda revisión
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Adelantar un cambio con el panel y el historial (revisor) | Rechazado: el historial pasa a `crear-bloqueos` y el panel va después de responder | El tablero habría quedado en el octavo cambio y no en el sexto |
+| Construir los datos de la demo antes de los plazos (revisor) | Rechazado: van después | Los datos de ejemplo tendrían que escribirse dos veces, sin lo vencido y con ello |
+| Que la petición nombre a quien administra la organización | Rechazado: dice a quién acudir sin nombres | Quien responde puede no estar en ningún proyecto y hoy no ve quién administra |
+| Contar los días que un bloqueo lleva «Devuelto» o «Con objeción», y avisar en el inicio de un correo que no ha salido (revisor) | Fuera del MVP: límites conocidos | No se han decidido, y el MVP funciona sin ellos |
+
+**Comprobado:** los once cambios archivan en orden sobre una copia y las especificaciones finales tienen todos sus escenarios, sin perder ninguno. La revisión propia encontró ocho fallos y un revisor intentó desmentirlos: siete se sostuvieron, al menos en parte, y están corregidos.
+
+Una última lectura de los cambios encontró tres huecos, corregidos: al dar otra fecha a otra área el tablero conservaba la anterior, no se decía si el vencimiento sobrevivía a una acción rechazada y el enlace de la petición llevaba a una página que aún no existe.
+
+Una revisión adversarial encontró huecos de acceso, de publicación y de acciones simultáneas. Los enlaces que dio un administrador que deja de serlo, la aprobación al crear, los nombres en los filtros del tablero y el correo de quien administra HoldBy quedan cerrados con su escenario; lo que cambiaba el producto lo decidió el owner.
+
+Se dejó fuera de este PR pedir un usuario de base de datos dueño de las tablas, distinto del de la app (CodeRabbit): cambia la instalación y el despliegue. Queda como límite conocido hasta que lo decida el owner.

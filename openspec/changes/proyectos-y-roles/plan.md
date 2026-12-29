@@ -1,25 +1,29 @@
 # Proyectos y roles
 
-**Requisitos:** RF-02, RF-34 y RNF-02; CA-42 a CA-47. RF-34 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Va después de `entrar-con-cuenta`.
+**Requisitos:** RF-01 (proyectos), RF-02, RF-34 y RNF-02; CA-42 a CA-47, CA-61, CA-62, CA-70 a CA-72 y CA-144. Los que van desde el CA-61 son nuevos: se crean en Notion al aprobarlos. Va después de `administrar-la-organizacion`.
 
 ## Decisiones
 
 - **Quién es el líder se guarda solo como rol de la librería,** en lugar de repetirlo en una columna del proyecto. Con dos sitios podrían decir cosas distintas. Resuelve el punto que el ADR 0010 dejó abierto.
 - **La base de datos impide dos líderes, dos suplentes o dos roles de la misma persona en un proyecto,** con índices únicos. Comprobarlo solo en el código falla si dos personas guardan a la vez. Hay que confirmarlo con las tablas reales de la librería antes de cerrar la fase 1.
-- **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que ya usan los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
+- **Que siempre haya un líder se comprueba al crear el proyecto,** en un caso de uso que usan la pantalla y los datos de ejemplo, y no con el índice, que solo puede impedir que haya más de uno.
+- **Los cambios de rol de un proyecto se guardan juntos,** en lugar de uno a uno: al cambiar de líder habría un momento sin ninguno o con dos.
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
+- **Elegir líder, suplente o miembro comprueba la cuenta con la fila tomada,** en la misma transacción, para que no se asigne a quien se está desactivando.
+- **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
+- **Guardar el formulario del proyecto comprueba que el equipo no ha cambiado desde que se abrió,** porque ahora lo cambian dos personas y el administrador quitaría sin saberlo a quien se acaba de añadir.
+- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
 
 ## Documentación
 
-- **ADR:** el 0010 anota en su evolución dónde se guarda el líder y que la librería ya está instalada.
-- **README:** se añade que cada persona ve sus proyectos y su rol.
-- **CHANGELOG:** se apuntan «Mis proyectos» y los roles iniciales.
+- **ADR:** el 0010 anota en su evolución dónde se guarda el líder, que la librería ya está instalada y que el líder añade miembros.
+- **README:** se añade cómo crear un proyecto, quién añade miembros y que cada persona ve los suyos y su rol.
+- **CHANGELOG:** se apuntan crear proyectos, «Mis proyectos» y los roles iniciales.
 
 ## Fuera de este cambio
 
-- Las pantallas para crear proyectos, añadir personas y definir roles propios: hito 10.
-- Las acciones de cada permiso. La primera, crear un bloqueo, llega en el hito 3. Cada una comprobará su permiso en el servidor, con su prueba.
-- Que siempre quede un administrador (CA-33): hito 10, cuando se pueda quitar.
+- Que el líder quite miembros o reparta otros roles, definir roles propios y archivar proyectos: hito 10.
+- Las acciones de los demás permisos. Aquí solo llega añadir miembros; la siguiente, crear un bloqueo, en el hito 3. Cada una comprueba su permiso en el servidor, con su prueba.
 
 ## Fase 1: cada rol tiene sus permisos
 
@@ -31,10 +35,21 @@
 - [ ] Anotar la evolución del ADR 0010
 - [ ] Pasar formato, análisis y pruebas
 
-## Fase 2: cada persona ve sus proyectos
+## Fase 2: el administrador crea proyectos
 
-- [ ] Escribir las pruebas de RF-34 y RNF-02, y verlas fallar
+- [ ] Escribir las pruebas de RF-01 y verlas fallar
+- [ ] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
+- [ ] Guardar de una vez los cambios de nombre y de roles
+- [ ] Pedir otro líder antes de desactivar a quien lidera, y sacar de sus proyectos a quien se desactiva
+- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [ ] Pasar formato, análisis y pruebas
+
+## Fase 3: cada persona ve sus proyectos
+
+- [ ] Escribir las pruebas de RF-34, RNF-02 y de añadir miembros (RF-01), y verlas fallar
 - [ ] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro
-- [ ] Completar «Mis proyectos» y crear la página del proyecto, con su nombre y el rol
+- [ ] Completar «Mis proyectos» y crear la página del proyecto, con su nombre, su equipo y el rol de cada persona
+- [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto, y no perderlos al guardar un formulario antiguo
+- [ ] Enseñar «Configuración» en el menú solo a quien administra
 - [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

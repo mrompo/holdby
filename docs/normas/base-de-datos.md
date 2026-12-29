@@ -10,7 +10,7 @@ PostgreSQL, también en las pruebas.
 
 ## Se comprueban solas
 
-- Las fechas con hora usan `timestampTz`. Guarda el instante exacto, así que los plazos no dependen de la configuración del servidor. No guarda en qué zona se escribió: la de cada organización va en su propia columna.
+- Las fechas con hora usan `timestampTz`. Guarda el instante exacto, así que los plazos no dependen de la configuración del servidor. No guarda en qué zona se escribió: de momento todas las organizaciones usan la de Madrid.
 - Cada migración se puede deshacer: tiene `down`, y no está vacío.
 
 Las tablas que trae Laravel (`0001_01_01_…`) quedan fuera.
