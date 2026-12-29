@@ -1,6 +1,6 @@
 # Demo con datos de ejemplo
 
-**Requisitos:** RF-01, RF-04, RF-36, RF-37, RF-44, RF-46, RNF-01 y RNF-03; CA-23, CA-127, CA-129 a CA-132 y CA-150. RF-44 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Va después de `plazos`, para que los datos de ejemplo nazcan con todos los estados. Amplía RF-01, RF-04, RF-36, RF-37, RF-46, RNF-01 y RNF-03.
+**Requisitos:** RF-01, RF-04, RF-36, RF-37, RF-44, RF-46, RNF-01 y RNF-03; CA-23, CA-127, CA-129 a CA-132, CA-150 y CA-163. RF-44 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Va después de `plazos`, para que los datos de ejemplo nazcan con todos los estados. Amplía RF-01, RF-04, RF-36, RF-37, RF-46, RNF-01 y RNF-03.
 
 Sirve para recorrer HoldBy entero con datos inventados. En producción todavía no se abre.
 
@@ -25,6 +25,7 @@ Solo se usan los nombres de pila: ni marcas, ni lugares, ni imágenes, ni textos
 
 - **La demo es una organización normal marcada como demo,** en lugar de una app aparte: lo que se prueba es lo que se usa.
 - **Se puede abrir sin cuenta solo fuera de producción,** como el catálogo de componentes, hasta que tenga sus límites y su borrado.
+- **El papel de una persona desactivada se ve apagado y con el motivo,** en lugar de desaparecer o de reactivarla sola: así se entiende qué ha pasado y no se deshace lo que hizo el visitante.
 - **El reloj de cada demo es la hora de Madrid más los días de calendario avanzados,** en lugar de sumar periodos de 24 horas, que cerca de la medianoche y del cambio de hora se saltan o repiten un día. Los plazos ya reciben el reloj de fuera.
 - **Avanzar cuenta días naturales,** para que se vea que el fin de semana no gasta plazo. Como máximo, 90.
 - **Los correos de una demo se guardan en lugar de enviarse,** y se decide por la organización, no por la pantalla, para que ninguno se escape.

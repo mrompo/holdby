@@ -17,6 +17,11 @@ La app SHALL dar a quien abre la demo una organización de ejemplo propia, con d
 - **WHEN** el visitante elige entre administrar, liderar, suplir, ser miembro, responder desde Legal o mirar sin cuenta
 - **THEN** ve y puede hacer lo mismo que esa persona con su cuenta, ni más ni menos, y siempre se lee qué papel tiene
 
+#### Scenario: CA-163: el papel de una persona desactivada no se puede elegir
+- **GIVEN** una demo en la que el visitante ha desactivado a la persona de Legal
+- **WHEN** abre la lista de papeles, o pide ese papel directamente en el servidor
+- **THEN** lo ve en la lista, apagado y con el motivo, no puede elegirlo y la persona sigue desactivada
+
 #### Scenario: CA-130: avanzar un día mueve solo su demo
 - **GIVEN** dos demos abiertas, una de ellas con un bloqueo que vence hoy
 - **WHEN** el visitante de esa demo pulsa «Avanzar un día»
