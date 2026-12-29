@@ -33,5 +33,6 @@ final class AppServiceProvider extends ServiceProvider
         $missing = config('holdby.missing_variables');
 
         RequiredVariables::ensureNoneMissing($missing);
+        $app->make(LoginMethods::class)->ensureValid();
     }
 }

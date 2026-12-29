@@ -63,6 +63,8 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 | `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
 | `MAIL_FROM_ADDRESS` | Remitente de los correos |
 
+`LOGIN_METHODS` es opcional: dice qué métodos de entrada están activados, separados por comas. Por defecto, `password` (correo y contraseña), que de momento es el único. La app no arranca si no activa ninguno o si activa uno que no existe.
+
 HoldBy no usa todavía ningún servicio externo.
 
 ## Componentes
