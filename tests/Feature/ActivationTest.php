@@ -15,7 +15,7 @@ require_once __DIR__.'/../SignsIn.php';
 
 const NEW_PASSWORD = 'una frase bien larga';
 
-const DEAD_LINK = 'Este enlace ya no vale. Pide otro a quien administra tu organización.';
+const DEAD_LINK = 'Este enlace ya no vale. Pide otro a quien administra tu organización o, si eres tú, a quien te lo envió.';
 
 /** @return array<string, string> */
 function newPassword(string $password = NEW_PASSWORD, ?string $repeated = null): array
