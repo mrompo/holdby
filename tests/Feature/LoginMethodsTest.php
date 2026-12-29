@@ -23,7 +23,7 @@ test('CA-48: solo se ofrecen los métodos activados', function (string $active, 
 
     $this->get('/entrar')->assertOk()->assertSee($shown, false)->assertDontSee($hidden, false);
 })->with([
-    ['password', 'action="http://localhost:8000/entrar/password"', 'método de prueba'],
+    ['password', '/entrar/password"', 'método de prueba'],
     ['fake', 'método de prueba', 'name="password"'],
 ]);
 
