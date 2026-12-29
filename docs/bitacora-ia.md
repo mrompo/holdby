@@ -187,3 +187,26 @@ Los diez huecos que la última revisión dejó para más tarde se escriben ahora
 | Resolver cada hueco al programar su cambio | Rechazado por el owner: se cierran antes | Dos afectan a lo que se guarda desde el primer día, y después sería más caro cambiarlo |
 | Avisar también si alguien deja el área con su respuesta «Por revisar» | Rechazado: solo si se desactiva su cuenta | La respuesta ya está dada y puede seguir entrando |
 | Diseñar aparte la pantalla de organizaciones | Rechazado: usa las piezas de la configuración | La ve muy poca gente y no pide nada distinto |
+
+## Entrar con cuenta
+
+**Encargo:** programar la segunda fase de `entrar-con-cuenta`: entrar y salir, todo cerrado por defecto, límites de intentos y métodos activados. Hecho con Claude Code.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Frenar mirando los intentos y apuntándolos después, como los paquetes de acceso | Rechazado: se apunta antes y se devuelve si la contraseña es buena | Muchas peticiones a la vez pasarían todas |
+| `sha1` para la clave del límite | Corregido: `sha256` | La prueba de arquitectura de funciones inseguras lo rechazó |
+| Igualar el tiempo con y sin cuenta con el mínimo de 200 ms de Laravel (revisión propia) | Sustituido: sin cuenta se calcula un hash igual | Con un coste de bcrypt mayor, el tiempo decía quién tiene cuenta |
+| Ninguna prueba de que insistir durante la espera no gasta los intentos de los demás (revisión propia) | Añadida | Se quitó la protección y todo seguía en verde |
+| «Añadir un proveedor es escribir su método» (ADR 0013) | Matizado en su evolución | Un proveedor externo necesita además sus rutas de ida y vuelta |
+| Quitar «sin pedir cuenta para verlo» del README (revisión propia) | Rechazado | Describe el producto, cuyo tablero público llega después |
+| Devolver un intento sin mirar de qué minuto es (CodeRabbit) | Corregido | Descontaba un fallo de la ventana siguiente |
+| Unicidad del correo y rutas sin proteger (CodeRabbit, sin verificar) | Rechazado | Hay un índice único sobre `lower(email)`, y una prueba recorre todas las rutas |
+| Pruebas del límite por dirección, de la caducidad de la sesión y de los datos de ejemplo (CodeRabbit) | Reforzadas | Pasaban con el código roto |
+
+**La segunda vuelta de la revisión encontró dos fallos en las correcciones de la primera,** y se corrigieron sin una tercera:
+
+- Una contraseña con un byte nulo daba un 500 si el correo no tenía cuenta, y no si la tenía. Al escribir la prueba se vio además que la contraseña buena seguida de un byte nulo y cualquier cosa entraba.
+- Una entrada buena que terminaba justo al caducar su minuto dejaba el contador en -1 y regalaba un intento. La prueba de la primera corrección saltaba 61 segundos y no 60, así que no lo veía. De paso salió que un contador que sobrevive a su ventana alargaba la espera anunciada.
+
+**Comprobado:** con 40 y 60 peticiones simultáneas pasan exactamente 5 fallos por correo y 30 por dirección.
