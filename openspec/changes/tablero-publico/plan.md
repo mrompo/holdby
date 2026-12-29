@@ -1,6 +1,6 @@
 # Tablero público
 
-**Requisitos:** RF-03, RF-17, RNF-01, RNF-03 y RNF-08; CA-10, CA-21, CA-101, CA-102, CA-104, CA-105, CA-107 a CA-109 y CA-149. Los criterios desde el CA-101 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `aprobar-bloqueos`. Amplía RF-03 y RNF-01, así que se archiva después de los cambios que los crean.
+**Requisitos:** RF-03, RF-17, RNF-01, RNF-03 y RNF-08; CA-10, CA-21, CA-101, CA-102, CA-104, CA-105, CA-107 a CA-109, CA-149 y CA-158. Los criterios desde el CA-101 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `aprobar-bloqueos`. Amplía RF-03 y RNF-01, así que se archiva después de los cambios que los crean.
 
 Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 
@@ -11,6 +11,7 @@ Completa CA-02: al aprobar, el bloqueo aparece en el tablero.
 - **De la feature y del área se guarda cuál es, no su nombre:** se ve el actual, como el del proyecto, y solo lo cambia quien puede publicar o administrar.
 - **El enlace empieza apagado** (ADR 0014): abrirlo es una decisión del administrador, no un olvido.
 - **La clave se crea al azar y se guarda cifrada,** en lugar de solo su huella, porque cualquier persona de la organización la puede copiar después.
+- **Cada vez que se enciende se crea otra clave,** y la anterior no vuelve a valer: quien apagó el enlace quizá lo hizo porque se había filtrado.
 - **Un enlace apagado, cambiado o inventado responde lo mismo,** para no decir a nadie que ha acertado.
 - **La clave va en la dirección, así que no se escribe en los registros** del servidor, como el enlace de activación.
 - **El tablero no se actualiza solo.** Se ve lo nuevo al volver a cargarlo.

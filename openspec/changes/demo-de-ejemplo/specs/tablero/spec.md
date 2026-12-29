@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: RNF-03: El enlace del tablero
-La app SHALL dejar que el administrador de la organización encienda, cambie y apague el enlace que abre el tablero sin cuenta. Empieza apagado, salvo en la demo, donde está encendido para ver el recorrido. Su clave tiene al menos 128 bits.
+La app SHALL dejar que el administrador de la organización encienda, cambie y apague el enlace que abre el tablero sin cuenta. Empieza apagado, salvo en la demo, donde está encendido para ver el recorrido. Su clave tiene al menos 128 bits. Cada vez que se enciende tiene una clave nueva, y las anteriores no vuelven a valer.
 
 #### Scenario: CA-107: el enlace empieza apagado
 - **GIVEN** una organización real nueva
@@ -17,6 +17,11 @@ La app SHALL dejar que el administrador de la organización encienda, cambie y a
 - **GIVEN** un enlace encendido
 - **WHEN** el administrador lo apaga
 - **THEN** responde un 404, igual que uno que no existe, y las personas de la organización siguen viendo el tablero con su cuenta
+
+#### Scenario: CA-158: al volver a encenderlo, la dirección es nueva
+- **GIVEN** un enlace encendido, que el administrador apaga
+- **WHEN** lo vuelve a encender y alguien abre la dirección antigua
+- **THEN** responde un 404, y solo la dirección nueva abre el tablero
 
 #### Scenario: RNF-03: cualquier persona de la organización lo comparte
 - **GIVEN** un enlace encendido y una persona que no administra
