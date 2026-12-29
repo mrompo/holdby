@@ -2,6 +2,8 @@
 
 use App\Infrastructure\Access\LoginAttempts;
 use Illuminate\Cache\Events\CacheHit;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -184,4 +186,23 @@ test('RNF-05: la espera que se dice es la que hay que esperar, también tras hab
     $this->travel(10)->seconds();
 
     signIn($this)->assertRedirect('/proyectos');
+});
+
+test('RNF-05: los intentos caducados se borran solos y los vigentes siguen contando', function () {
+    config(['cache.default' => 'database']);
+    $this->travelTo('2026-12-29 09:58:00');
+    fail($this, 5, 'nadie@norte.example');
+    $expired = DB::table('cache')->pluck('key');
+    expect($expired)->not->toBeEmpty();
+
+    // A la hora en punto toca limpiar.
+    $this->travelTo('2026-12-29 10:00:00');
+    fail($this, 5, 'leo@norte.example', '192.0.2.2');
+    Cache::forever('para-siempre', 1);
+
+    $this->artisan('schedule:run')->assertSuccessful();
+
+    expect(DB::table('cache')->whereIn('key', $expired)->count())->toBe(0)
+        ->and(Cache::get('para-siempre'))->toBe(1);
+    signIn($this, from: '192.0.2.2')->assertSessionHasErrors(waitMessage(60));
 });
