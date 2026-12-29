@@ -62,6 +62,12 @@ final class PasswordLoginMethod implements LoginMethod
 
     private function matches(string $email, string $password): bool
     {
+        // bcrypt no admite el byte nulo: al calcular falla, y al comprobar corta por él y daría por buena
+        // la contraseña seguida de cualquier cosa. Se rechaza antes, igual haya cuenta o no.
+        if (str_contains($password, "\0")) {
+            return false;
+        }
+
         $hash = Person::findByEmail($email)?->password;
 
         if ($hash === null) {

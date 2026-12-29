@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -203,3 +204,19 @@ test('RF-33: una página con cuenta no se guarda en el navegador', function () {
 
     expect($response->headers->get('Cache-Control'))->toContain('no-store');
 });
+
+// bcrypt no admite el byte nulo: al calcular falla y al comprobar corta por él.
+test('CA-38: una contraseña con un byte nulo recibe lo mismo con y sin cuenta', function (array $data) {
+    person();
+
+    signIn($this, $data)->assertRedirect('/entrar')
+        ->assertSessionHasErrors(['login' => 'No hemos podido entrar. Revisa el correo y la contraseña.']);
+
+    $this->assertGuest();
+    expect(RateLimiter::attempts('login-ip:192.0.2.1'))->toBe(1);
+})->with([
+    'con cuenta' => [['password' => "a\0b"]],
+    'sin cuenta' => [['email' => 'nadie@norte.example', 'password' => "a\0b"]],
+    'la buena seguida de cualquier cosa' => [['password' => "contraseña-de-prueba\0cola"]],
+    'sin cuenta, y el byte nulo en el correo' => [['email' => "nadie\0@norte.example"]],
+]);
