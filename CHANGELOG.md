@@ -4,6 +4,23 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-29
+
+Ya se puede entrar y salir con una cuenta. Todavía no se pueden crear bloqueos.
+
+### Añadido
+
+- Entrar con correo y contraseña desde la portada, y salir (RF-33). La sesión se cierra tras 10 horas sin usar HoldBy.
+- «Mis proyectos», todavía vacía.
+- Todas las páginas piden cuenta, salvo una lista corta de páginas públicas (RNF-01).
+- Datos de ejemplo inventados para probar la entrada, con `php artisan db:seed`.
+- La variable opcional `LOGIN_METHODS` elige los métodos de entrada activados; la entrada queda preparada para añadir otros (RF-35).
+- Si un formulario de «Entrar» o «Salir» se rechaza por caducado, se explica en español y con un enlace a la entrada.
+
+### Seguridad
+
+- Las contraseñas se guardan cifradas y los intentos fallidos se frenan: cinco por minuto para el mismo correo desde la misma dirección, y 30 por minuto desde una dirección con cualquier correo (RNF-05).
+
 ## [0.1.2] - 2026-12-28
 
 Dos librerías al día, por seguridad. Todavía no se pueden crear bloqueos.
@@ -56,7 +73,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.1.2...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.2.0...main
+[0.2.0]: https://github.com/mrompo/holdby/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/mrompo/holdby/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/mrompo/holdby/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mrompo/holdby/compare/v0.0.0...v0.1.0

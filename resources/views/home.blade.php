@@ -1,6 +1,14 @@
 <x-page title="Qué está parado y quién puede desbloquearlo" description="Un tablero que enseña a toda la organización qué trabajo está parado y qué área puede desbloquearlo.">
     <x-hb.header large title="HoldBy" subtitle="Qué está parado y qué área puede desbloquearlo" text="Un tablero que entiende cualquier persona de la organización, aunque no use las herramientas del equipo de desarrollo." />
 
+    <p>
+        @auth
+            <x-hb.button variant="primary" large :href="route('projects')">Abrir HoldBy</x-hb.button>
+        @else
+            <x-hb.button variant="primary" large :href="route('login')">Entrar</x-hb.button>
+        @endauth
+    </p>
+
     <section class="hb-card" aria-labelledby="status-title">
         <h2 class="hb-heading" id="status-title">En construcción</h2>
         <p>Todavía no se pueden crear bloqueos.</p>
@@ -22,5 +30,5 @@
         </article>
     </section>
 
-    <p><x-hb.button variant="primary" :href="config('holdby.repository_url')">Ver el código en GitHub</x-hb.button></p>
+    <p><x-hb.button :href="config('holdby.repository_url')">Ver el código en GitHub</x-hb.button></p>
 </x-page>

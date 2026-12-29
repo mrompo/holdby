@@ -10,6 +10,12 @@ return [
         fn (string $name): bool => blank(env($name)),
     )),
 
+    // Métodos de entrada activados, separados por comas (RF-35).
+    'login_methods' => array_values(array_filter(array_map(
+        trim(...),
+        explode(',', (string) env('LOGIN_METHODS', 'password')),
+    ))),
+
     // Commit publicado. Lo fija la imagen al construirse.
     'version' => env('APP_VERSION', 'desarrollo'),
 

@@ -39,13 +39,13 @@ Va en su propio pull request, porque no cambia lo que hace la app.
 
 ## Fase 2: se puede entrar y salir
 
-- [ ] Escribir las pruebas de RF-33, RF-35, RNF-01 y RNF-05, y verlas fallar
-- [ ] Crear organizaciones y personas, con sus datos de ejemplo inventados
-- [ ] Crear el contrato de los métodos de entrada, el de correo y contraseña y el paso común que abre la sesión
-- [ ] Comprobar al arrancar los métodos activados, y añadir `LOGIN_METHODS` a `.env.example`
-- [ ] Crear la página de entrada, el botón de la portada, la salida y los dos límites de intentos
-- [ ] Fijar la sesión en 10 horas
-- [ ] Exigir la cuenta en todas las rutas, con la lista de páginas públicas, que incluye el catálogo
-- [ ] Crear «Mis proyectos» vacía, con el nombre de la persona y la salida
-- [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Escribir las pruebas de RF-33, RF-35, RNF-01 y RNF-05, y verlas fallar
+- [x] Crear organizaciones y personas, con sus datos de ejemplo inventados
+- [x] Crear el contrato de los métodos de entrada, el de correo y contraseña y el paso común que abre la sesión
+- [x] Comprobar al arrancar los métodos activados, y añadir `LOGIN_METHODS` a `.env.example`
+- [x] Crear la página de entrada, el botón de la portada, la salida y los dos límites de intentos
+- [x] Fijar la sesión en 10 horas
+- [x] Exigir la cuenta en todas las rutas, con la lista de páginas públicas, que incluye el catálogo
+- [x] Crear «Mis proyectos» vacía, con el nombre de la persona y la salida
+- [x] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones

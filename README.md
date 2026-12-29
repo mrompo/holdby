@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy existe la base: una página pública, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos, ni cuentas desde la app.
 
 ## El problema
 
@@ -28,6 +28,28 @@ En <http://localhost:8000/health> verás si funcionan la base de datos y la cola
 
 Para pararlo, `docker compose down`. Si añades `--volumes`, también se borran los datos.
 
+## Datos de ejemplo
+
+Con la app en marcha, carga dos organizaciones inventadas. Se puede repetir sin duplicar nada:
+
+```sh
+docker compose exec web php artisan db:seed
+```
+
+| Organización | Correo | Contraseña |
+| --- | --- | --- |
+| Organización Norte | `leo@norte.example` | `holdby-de-ejemplo` |
+| Organización Norte | `vera@norte.example` | `holdby-de-ejemplo` |
+| Organización Sur | `nico@sur.example` | `holdby-de-ejemplo` |
+
+La contraseña es pública: estos datos son solo para desarrollar.
+
+## Entrar
+
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos. La sesión se cierra tras 10 horas sin usar HoldBy.
+
+Todas las páginas piden cuenta, salvo la portada, la entrada, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
+
 ## Variables
 
 Están explicadas en [`.env.example`](.env.example). La app no arranca si falta una de estas, y dice cuál:
@@ -40,6 +62,8 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 | `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión con PostgreSQL |
 | `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
 | `MAIL_FROM_ADDRESS` | Remitente de los correos |
+
+`LOGIN_METHODS` es opcional: dice qué métodos de entrada están activados, separados por comas. Por defecto, `password` (correo y contraseña), que de momento es el único. La app no arranca si no activa ninguno o si activa uno que no existe.
 
 HoldBy no usa todavía ningún servicio externo.
 
