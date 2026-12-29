@@ -261,7 +261,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 ## MODIFIED Requirements
 
 ### Requirement: RF-40: La persona elegida deja el área
-La app SHALL mantener lo que una persona tiene pendiente cuando deja el área por la que se la eligió o se desactiva su cuenta, y avisar al líder y a su suplente para que decidan si eligen a otra. Un «Sin resolver» cuenta como pendiente. Si la cuenta ya está desactivada, o se desactiva a la vez, cuando pasa a «Sin resolver» o a «Por revisar», también se avisa y se señala.
+La app SHALL mantener lo que una persona tiene pendiente cuando deja el área por la que se la eligió o se desactiva su cuenta, y avisar al líder y a su suplente para que decidan si eligen a otra. También un «Sin resolver», y un «Por revisar» que esa persona respondió. Se avisa y se señala aunque la cuenta ya lo estuviera, o se desactive a la vez, al pasar a esos estados.
 
 #### Scenario: CA-99: el bloqueo sigue y se avisa al líder
 - **GIVEN** un bloqueo «Esperando» a Marta, de «Legal»
@@ -302,6 +302,11 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 - **GIVEN** un bloqueo «Sin resolver» a Marta
 - **WHEN** el administrador desactiva la cuenta de Marta
 - **THEN** sigue «Sin resolver» y «Fuera de plazo», el líder y su suplente reciben un correo que les pide elegir a otra persona, el bloqueo y el panel lo señalan y a Marta no le llega ningún correo más
+
+#### Scenario: CA-162: desactivar a quien respondió tarde y está por revisar
+- **GIVEN** un bloqueo «Por revisar» que respondió Marta
+- **WHEN** el administrador desactiva la cuenta de Marta
+- **THEN** sigue «Por revisar» con su respuesta, que se puede aceptar o rechazar como antes; el líder y su suplente reciben un correo que les dice que la cuenta está desactivada, el bloqueo y el panel lo señalan y a Marta no le llega ningún correo más
 
 #### Scenario: RF-40: vence con la cuenta ya desactivada
 - **GIVEN** un bloqueo «Esperando» a Marta, que tiene la cuenta desactivada
