@@ -1,0 +1,109 @@
+<?php
+
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Tests\TestCase;
+
+require_once __DIR__.'/../SignsIn.php';
+
+beforeEach(function () {
+    $this->freezeTime();
+    person();
+});
+
+function fail(TestCase $test, int $times, ?string $email = null, string $from = '192.0.2.1'): void
+{
+    foreach (range(1, $times) as $attempt) {
+        signIn($test, ['email' => $email ?? "nadie{$attempt}@norte.example", 'password' => 'mal'], $from)
+            ->assertSessionHasErrors(['login' => 'No hemos podido entrar. Revisa el correo y la contraseña.']);
+    }
+}
+
+function waitMessage(int $seconds): array
+{
+    return ['login' => "Demasiados intentos. Vuelve a probar dentro de {$seconds} segundos."];
+}
+
+test('CA-40: tras cinco fallos hay que esperar', function () {
+    fail($this, 5, 'leo@norte.example');
+    $this->travel(20)->seconds();
+
+    signIn($this)->assertSessionHasErrors(waitMessage(40));
+
+    $this->assertGuest();
+});
+
+test('RNF-05: pasada la espera se puede entrar', function () {
+    fail($this, 5, 'leo@norte.example');
+    // Insistir durante la espera no la alarga.
+    $this->travel(30)->seconds();
+    signIn($this)->assertSessionHasErrors('login');
+
+    $this->travel(30)->seconds();
+    signIn($this)->assertRedirect('/proyectos');
+
+    $this->assertAuthenticated();
+});
+
+test('RNF-05: los fallos con un correo no frenan a otro', function () {
+    $other = person(['email' => 'vera@norte.example']);
+    fail($this, 5, 'leo@norte.example');
+
+    signIn($this, ['email' => 'vera@norte.example'])->assertRedirect('/proyectos');
+
+    $this->assertAuthenticatedAs($other);
+});
+
+test('RNF-05: cambiar las mayúsculas del correo no da más intentos', function () {
+    fail($this, 5, ' LEO@norte.example ');
+
+    signIn($this)->assertSessionHasErrors(waitMessage(60));
+});
+
+test('RNF-05: desde otra dirección se puede entrar aunque el correo tenga fallos', function () {
+    fail($this, 5, 'leo@norte.example');
+
+    signIn($this, from: '192.0.2.2')->assertRedirect('/proyectos');
+});
+
+test('CA-69: muchos correos desde la misma dirección también se frenan', function () {
+    fail($this, 30);
+
+    signIn($this)->assertSessionHasErrors(waitMessage(60));
+    $this->assertGuest();
+
+    signIn($this, from: '192.0.2.2')->assertRedirect('/proyectos');
+});
+
+test('RNF-05: entrar bien no cuenta como intento fallido', function () {
+    // Más que los 30 de la dirección: si alguno contara, los últimos se frenarían.
+    foreach (range(1, 31) as $attempt) {
+        signIn($this)->assertRedirect('/proyectos');
+        $this->post('/salir');
+    }
+
+    fail($this, 5, 'leo@norte.example');
+});
+
+test('RNF-05: insistir durante la espera no gasta los intentos de los demás', function () {
+    person(['email' => 'vera@norte.example']);
+    fail($this, 5, 'leo@norte.example');
+    foreach (range(1, 30) as $attempt) {
+        signIn($this)->assertSessionHasErrors('login');
+    }
+
+    signIn($this, ['email' => 'vera@norte.example'])->assertRedirect('/proyectos');
+});
+
+test('RNF-05: un intento de una ventana caducada no se descuenta de la siguiente', function () {
+    // La comprobación de la contraseña termina cuando el minuto ya ha pasado.
+    Hash::partialMock()->shouldReceive('check')->once()->andReturnUsing(function (): bool {
+        $this->travel(61)->seconds();
+
+        return true;
+    });
+
+    signIn($this)->assertRedirect('/proyectos');
+
+    expect(RateLimiter::attempts('login-ip:192.0.2.1'))->toBe(0);
+});

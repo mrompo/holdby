@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -72,6 +73,17 @@ test('CA-38: un dato incorrecto no dice cuál falla', function (array $data) {
     'otra contraseña' => [['password' => 'otra contraseña']],
     'un correo con un byte nulo' => [['email' => "leo\0@norte.example"]],
     'un correo que no es texto válido' => [['email' => "leo\xC3@norte.example"]],
+]);
+
+// Tardar lo mismo no puede depender de la máquina: sin cuenta se hace el mismo cálculo que con ella.
+test('CA-38: sin cuenta o sin contraseña se tarda como con ella', function (array $attributes) {
+    person($attributes);
+    Hash::partialMock()->shouldReceive('make')->once()->with('una contraseña')->andReturn('cifrada');
+
+    signIn($this, ['password' => 'una contraseña'])->assertSessionHasErrors('login');
+})->with([
+    'un correo sin cuenta' => [['email' => 'vera@norte.example']],
+    'una cuenta sin contraseña' => [['password' => null]],
 ]);
 
 test('RF-33: la persona sin contraseña no entra con ninguna', function () {

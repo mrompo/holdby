@@ -46,3 +46,4 @@ Al terminar el primer flujo que se pueda enseñar: entonces se elige proveedor.
 ## Evolución
 
 - **26 de diciembre de 2026.** La imagen única ya se usa en la integración continua. El despliegue se aplaza hasta que haya algo funcional, así que el proveedor sigue propuesto.
+- **29 de diciembre de 2026.** La entrada frena los intentos por dirección de internet. Detrás de un proxy, la app vería la suya en lugar de la de cada persona y los 30 fallos por minuto serían de todos a la vez: al desplegar hay que configurar los proxies de confianza. Lo mismo vale para que la cookie de sesión solo viaje por HTTPS.

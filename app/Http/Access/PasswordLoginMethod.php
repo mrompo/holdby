@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Access;
 
+use App\Infrastructure\Access\LoginAttempts;
 use App\Infrastructure\Access\Person;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -39,16 +39,52 @@ final class PasswordLoginMethod implements LoginMethod
             'password.string' => 'Escribe tu contraseña.',
         ])->validate();
 
-        // Tarda lo mismo si el correo no tiene cuenta que si la contraseña no es la suya.
-        $valid = Auth::validate([
-            'email' => fn (Builder $query) => Person::whereEmail($query, $data['email']),
-            'password' => $data['password'],
-        ]);
+        $attempt = LoginAttempts::reserve($this->limits($data['email'], (string) $request->ip()));
 
-        if (! $valid) {
+        if ($attempt->wait > 0) {
+            throw ValidationException::withMessages([
+                'login' => trans_choice(
+                    'Demasiados intentos. Vuelve a probar dentro de :count segundo.|Demasiados intentos. Vuelve a probar dentro de :count segundos.',
+                    $attempt->wait,
+                ),
+            ]);
+        }
+
+        if (! $this->matches($data['email'], $data['password'])) {
             throw ValidationException::withMessages(['login' => self::WRONG_CREDENTIALS]);
         }
 
+        // Entrar bien no es un fallo.
+        $attempt->release();
+
         return $data['email'];
+    }
+
+    private function matches(string $email, string $password): bool
+    {
+        $hash = Person::findByEmail($email)?->password;
+
+        if ($hash === null) {
+            // Sin cuenta o sin contraseña se hace el mismo cálculo: si no, el tiempo diría quién tiene cuenta.
+            Hash::make($password);
+
+            return false;
+        }
+
+        return Hash::check($password, $hash);
+    }
+
+    /**
+     * Los fallos que se admiten por minuto (RNF-05). No hay un límite por correo desde cualquier
+     * dirección: serviría para dejar fuera a otra persona fallando a propósito.
+     *
+     * @return array<string, int> Máximo por clave.
+     */
+    private function limits(string $email, string $ip): array
+    {
+        return [
+            'login:'.hash('sha256', Person::normalizedEmail($email).'|'.$ip) => 5,
+            'login-ip:'.$ip => 30,
+        ];
     }
 }
