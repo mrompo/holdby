@@ -8,7 +8,7 @@ Deja probar HoldBy entero en unos minutos, sin crear una cuenta, sin esperar dí
 La app SHALL dar a quien abre la demo una organización de ejemplo propia, con datos inventados. En ella se cambia de papel, se avanza el tiempo y se leen los correos. Los nombres y los correos de una demo no cuentan para las reglas de las organizaciones reales, ni al revés. La entrada, la consola del servidor y cualquier búsqueda por correo ignoran a las personas de una demo.
 
 #### Scenario: CA-127: hay algo que ver desde el principio
-- **GIVEN** una demo recién abierta
+- **GIVEN** una demo sin registro recién abierta
 - **WHEN** se abren el panel y el tablero
 - **THEN** hay dos proyectos con bloqueos «Por aprobar», «Esperando», «Con objeción», «Sin resolver» y «Resuelto»; las fechas se calculan desde ese día, así que nunca está todo vencido, y el enlace del tablero está encendido
 
