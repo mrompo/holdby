@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 require_once __DIR__.'/../SignsIn.php';
@@ -74,6 +75,7 @@ test('CA-38: un dato incorrecto no dice cuál falla', function (array $data) {
     'otra contraseña' => [['password' => 'otra contraseña']],
     'un correo con un byte nulo' => [['email' => "leo\0@norte.example"]],
     'un correo que no es texto válido' => [['email' => "leo\xC3@norte.example"]],
+    'el correo de la cuenta, un byte nulo y cualquier cosa' => [['email' => "leo@norte.example\0zzz"]],
 ]);
 
 // Tardar lo mismo no puede depender de la máquina: sin cuenta se hace el mismo cálculo que con ella.
@@ -197,6 +199,27 @@ test('CA-41: tras entrar se llega a la página que se pidió', function () {
     $this->get('/otra-pagina?filtro=1')->assertRedirect('/entrar');
 
     signIn($this)->assertRedirect('/otra-pagina?filtro=1');
+});
+
+// Sin esto, quien conozca la sesión de antes de entrar entraría con ella.
+test('RF-33: al entrar cambia el identificador de la sesión', function () {
+    person();
+    $browser = device($this);
+    $session = fn (TestResponse $response): ?string => $response->getCookie(config('session.cookie'))?->getValue();
+    $before = $session($browser('GET', '/entrar'));
+
+    $after = $session($browser('POST', '/entrar/password', credentials())->assertRedirect('/proyectos'));
+
+    expect($before)->not->toBeEmpty()
+        ->and($after)->not->toBeEmpty()->not->toBe($before);
+});
+
+test('RF-33: el destino que mande el navegador no cuenta', function () {
+    person();
+    $elsewhere = ['redirect' => 'https://otra.example', 'intended' => 'https://otra.example'];
+
+    $this->post('/entrar/password?'.http_build_query($elsewhere), [...credentials(), ...$elsewhere])
+        ->assertRedirect('/proyectos');
 });
 
 test('RF-33: una página con cuenta no se guarda en el navegador', function () {

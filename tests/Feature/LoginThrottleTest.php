@@ -1,5 +1,6 @@
 <?php
 
+use App\Infrastructure\Access\LoginAttempts;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
@@ -122,6 +123,38 @@ test('RNF-05: un intento de una ventana caducada no se descuenta de la siguiente
     fail($this, 25);
     signIn($this, ['email' => 'otra@norte.example'])->assertSessionHasErrors(waitMessage(60));
 })->with([60, 61]);
+
+test('RNF-05: una entrada buena lenta no descuenta un fallo de la ventana siguiente', function () {
+    // Mientras se comprueba la contraseña buena pasa su minuto y otra petición abre el siguiente con un fallo.
+    $late = true;
+    $hash = Mockery::mock(Hash::getFacadeRoot());
+    Hash::swap($hash);
+    $hash->shouldReceive('check')->andReturnUsing(function () use (&$late): bool {
+        if ($late) {
+            $late = false;
+            $this->travel(61)->seconds();
+            signIn($this, ['password' => 'mal']);
+
+            return true;
+        }
+
+        return false;
+    });
+
+    signIn($this);
+
+    expect(RateLimiter::attempts('login-ip:192.0.2.1'))->toBe(1);
+});
+
+test('RNF-05: devolver un intento no baja el contador de cero', function () {
+    $attempt = LoginAttempts::reserve(['prueba' => 5]);
+    // La caché ha perdido el contador y la ventana sigue abierta.
+    RateLimiter::resetAttempts('prueba');
+
+    $attempt->release();
+
+    expect(RateLimiter::attempts('prueba'))->toBe(0);
+});
 
 test('RNF-05: la espera que se dice es la que hay que esperar, también tras haber entrado', function () {
     signIn($this)->assertRedirect('/proyectos');
