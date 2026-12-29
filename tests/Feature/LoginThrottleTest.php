@@ -1,6 +1,8 @@
 <?php
 
 use App\Infrastructure\Access\LoginAttempts;
+use Illuminate\Cache\Events\CacheHit;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
@@ -152,6 +154,22 @@ test('RNF-05: devolver un intento no baja el contador de cero', function () {
     RateLimiter::resetAttempts('prueba');
 
     $attempt->release();
+
+    expect(RateLimiter::attempts('prueba'))->toBe(0);
+});
+
+test('RNF-05: si la ventana caduca mientras se devuelve un intento, no da uno de más', function () {
+    $attempt = LoginAttempts::reserve(['prueba' => 5]);
+    $this->travel(59)->seconds();
+    // El minuto se acaba justo después de mirar el contador y antes de restarle.
+    Event::listen(CacheHit::class, function (CacheHit $event): void {
+        if ($event->key === 'prueba') {
+            $this->travel(1)->seconds();
+        }
+    });
+
+    $attempt->release();
+    Event::forget(CacheHit::class);
 
     expect(RateLimiter::attempts('prueba'))->toBe(0);
 });

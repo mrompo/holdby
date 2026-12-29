@@ -61,7 +61,10 @@ final class LoginAttempts
             self::locked($key, function () use ($key, $end): void {
                 // Solo en su ventana: en otra, o sin ninguna, descontaría un fallo ajeno o bajaría de cero.
                 if ($end !== null && self::windowEnd($key) === $end && RateLimiter::attempts($key) > 0) {
-                    RateLimiter::decrement($key, self::SECONDS);
+                    // Si el minuto acaba justo aquí, Laravel crea otro contador y le resta: se borra.
+                    if (RateLimiter::decrement($key, self::SECONDS) < 0) {
+                        RateLimiter::clear($key);
+                    }
                 }
             });
         }
