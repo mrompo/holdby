@@ -23,7 +23,11 @@
     </section>
 
     <section class="catalogue" aria-labelledby="notices">
-        <h2 class="hb-heading" id="notices">Avisos y listas vacías</h2>
+        <h2 class="hb-heading" id="notices">Tarjetas, avisos y listas vacías</h2>
+        <x-hb.card aria-labelledby="card-example">
+            <h3 class="hb-heading" id="card-example">Una tarjeta</h3>
+            <p>Agrupa lo que va junto.</p>
+        </x-hb.card>
         <x-hb.notice>Has salido de tu cuenta.</x-hb.notice>
         <x-hb.notice type="error">No hemos podido entrar. Revisa el correo y la contraseña.</x-hb.notice>
         <x-hb.empty-state>Nadie espera nada con estos filtros.</x-hb.empty-state>

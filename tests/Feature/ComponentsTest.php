@@ -137,6 +137,11 @@ test('C10: un aviso se anuncia y no depende solo del color', function () {
         ->assertSee('Has salido.');
 });
 
+test('C10: una tarjeta agrupa lo que recibe y se puede unir a su título', function () {
+    $this->blade('<x-hb.card aria-labelledby="status-title">En construcción</x-hb.card>')
+        ->assertSee('<section class="hb-card" aria-labelledby="status-title">En construcción</section>', false);
+});
+
 test('C10: una lista vacía explica por qué', function () {
     $this->blade('<x-hb.empty-state>Todavía no hay nada.</x-hb.empty-state>')
         ->assertSee('<p class="hb-card">Todavía no hay nada.</p>', false);
