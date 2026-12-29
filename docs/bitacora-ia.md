@@ -210,3 +210,5 @@ Los diez huecos que la última revisión dejó para más tarde se escriben ahora
 - Una entrada buena que terminaba justo al caducar su minuto dejaba el contador en -1 y regalaba un intento. La prueba de la primera corrección saltaba 61 segundos y no 60, así que no lo veía. De paso salió que un contador que sobrevive a su ventana alargaba la espera anunciada.
 
 **Comprobado:** con 40 y 60 peticiones simultáneas pasan exactamente 5 fallos por correo y 30 por dirección.
+
+**Una revisión independiente, con otro agente, no vio fallos de comportamiento, pero sí protecciones que ninguna prueba vigilaba:** la ventana al devolver un intento, el byte nulo en el correo y el cambio de sesión al entrar. Las 205 pruebas seguían en verde al quitarlas. Ahora cada una tiene la suya, vista fallar. La página de sesión caducada, que salía en inglés, se ha escrito en español sin requisito nuevo.
