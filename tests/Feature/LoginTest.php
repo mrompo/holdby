@@ -222,6 +222,22 @@ test('RF-33: el destino que mande el navegador no cuenta', function () {
         ->assertRedirect('/proyectos');
 });
 
+test('RF-33: con la sesión caducada, entrar y salir lo explican en español', function (string $uri) {
+    $person = person();
+    $this->actingAs($person);
+    // En las pruebas Laravel no comprueba el testigo del formulario: aquí sí.
+    $this->app->detectEnvironment(fn (): string => 'local');
+
+    $this->post($uri, credentials())->assertStatus(419)
+        ->assertSee('<title>La página ha caducado · HoldBy</title>', false)
+        ->assertSee('No se ha hecho lo que pedías. Ve a la entrada y vuelve a intentarlo.')
+        ->assertSee('href="'.route('login').'">Ir a la entrada</a>', false)
+        ->assertDontSee('Page Expired');
+
+    // Lo rechazado no cambia nada.
+    $this->assertAuthenticatedAs($person);
+})->with(['/entrar/password', '/salir']);
+
 test('RF-33: una página con cuenta no se guarda en el navegador', function () {
     $response = $this->actingAs(person())->get('/proyectos');
 
