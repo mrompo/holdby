@@ -13,6 +13,7 @@
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
 - **Al quitar la administración a alguien o desactivarlo se anulan los enlaces sin usar que dio,** porque podría habérselos guardado y entrar como otra persona. Quien los necesite pide uno nuevo.
 - **Quien administra HoldBy corrige el correo del primer administrador mientras no se haya activado,** porque nadie más podría y la salida sería crear una segunda cuenta. Después no: podría llevarse una cuenta que ya se usa.
+- **La organización guarda quién es su primer administrador** al crearla, en lugar de deducirlo de fechas o identificadores: es el único cuyo correo puede corregir quien administra HoldBy.
 - **El enlace no se escribe en los registros** del servidor ni se envía a otras páginas: mientras vale, equivale a la cuenta.
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
 - **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.

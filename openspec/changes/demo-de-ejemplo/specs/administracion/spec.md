@@ -38,6 +38,11 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **WHEN** quien administra HoldBy intenta cambiar su correo directamente en el servidor
 - **THEN** se rechaza y no cambia ni el correo ni ningún enlace
 
+#### Scenario: RF-36: quien administra HoldBy no corrige el correo de otro administrador
+- **GIVEN** una organización con el primer administrador activado y un segundo administrador sin activar
+- **WHEN** quien administra HoldBy intenta cambiar el correo del segundo directamente en el servidor
+- **THEN** recibe un 403 y nada cambia
+
 #### Scenario: RF-36: quien administra HoldBy no regenera otros enlaces
 - **GIVEN** una persona que no administra su organización, o que ha dejado de hacerlo
 - **WHEN** quien administra HoldBy intenta regenerar su enlace directamente en el servidor
