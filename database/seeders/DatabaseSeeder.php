@@ -35,17 +35,14 @@ final class DatabaseSeeder extends Seeder
         $activated = ['password' => self::PASSWORD, 'activated_at' => now(), 'first_activated_at' => now()];
 
         foreach (self::HOLDBY_ADMIN as $name => $email) {
-            Person::firstOrCreate(['email' => $email], ['name' => $name, 'is_holdby_admin' => true, ...$activated]);
+            $this->personWith($email, ['name' => $name, 'is_holdby_admin' => true, ...$activated]);
         }
 
         foreach (self::PEOPLE as $organizationName => $people) {
             $organization = $this->organizationOf($people) ?? Organization::firstOrCreate(['name' => $organizationName]);
 
             foreach ($people as $name => $email) {
-                $person = Person::firstOrCreate(
-                    ['email' => $email],
-                    ['organization_id' => $organization->id, 'name' => $name, ...$activated],
-                );
+                $person = $this->personWith($email, ['organization_id' => $organization->id, 'name' => $name, ...$activated]);
 
                 if ($organization->first_admin_id === null) {
                     $person->update(['is_organization_admin' => true]);
@@ -53,6 +50,16 @@ final class DatabaseSeeder extends Seeder
                 }
             }
         }
+    }
+
+    /**
+     * La cuenta con ese correo, escrito como sea, sin cambiarle nada; si no hay, se crea.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function personWith(string $email, array $attributes): Person
+    {
+        return Person::findByEmail($email) ?? Person::query()->create(['email' => $email, ...$attributes]);
     }
 
     /**

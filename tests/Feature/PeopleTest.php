@@ -51,6 +51,18 @@ test('RF-33: los datos de ejemplo se pueden cargar dos veces sin repetirse', fun
         ->and(Hash::check('holdby-de-ejemplo', Person::where('email', 'leo@norte.example')->sole()->password))->toBeTrue();
 });
 
+// La consola admite el correo con mayúsculas, y la base de datos no distingue.
+test('RF-33: los datos de ejemplo reutilizan la cuenta aunque su correo esté en mayúsculas', function (string $email) {
+    $person = $email === 'ada@holdby.example'
+        ? Person::factory()->holdByAdmin()->create(['email' => mb_strtoupper($email)])
+        : Person::factory()->create(['email' => mb_strtoupper($email)]);
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Person::query()->whereRaw('lower(email) = ?', [$email])->sole()->id)->toBe($person->id)
+        ->and($person->fresh()->email)->toBe(mb_strtoupper($email));
+})->with(['ada@holdby.example', 'leo@norte.example']);
+
 // Llevan una contraseña pública, también la de una cuenta que administra HoldBy.
 test('RF-37: los datos de ejemplo solo se cargan en local y en pruebas', function (?string $environment) {
     config(['app.env' => $environment]);
