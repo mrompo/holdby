@@ -212,3 +212,5 @@ Los diez huecos que la última revisión dejó para más tarde se escriben ahora
 **Comprobado:** con 40 y 60 peticiones simultáneas pasan exactamente 5 fallos por correo y 30 por dirección.
 
 **Una revisión independiente, con otro agente, no vio fallos de comportamiento, pero sí protecciones que ninguna prueba vigilaba:** la ventana al devolver un intento, el byte nulo en el correo y el cambio de sesión al entrar. Las 205 pruebas seguían en verde al quitarlas. Ahora cada una tiene la suya, vista fallar. La página de sesión caducada, que salía en inglés, se ha escrito en español sin requisito nuevo.
+
+**CodeRabbit, ya en el pull request, encontró ocho cosas menores.** Cuatro eran ciertas y se corrigieron, cada una vista fallar antes: el contador podía quedar en -1 si el minuto acababa al devolver un intento; la prueba de rutas no veía que «salir» se hiciera pública; otra fijaba el puerto, y un estilo repetía `hb-muted`. Las otras cuatro piden decidir algo y quedan para el owner.
