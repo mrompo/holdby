@@ -244,7 +244,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **THEN** queda «Cancelado», y la persona que respondió y quien lo creó reciben un correo
 
 #### Scenario: CA-148: si nadie puede revisarla, no se envía
-- **GIVEN** un líder sin suplente que creó un bloqueo, se eligió a sí mismo y dejó pasar el plazo
+- **GIVEN** un líder sin suplente que se eligió a sí mismo y dejó pasar el plazo, en un bloqueo que creó él o alguien que ya no está en el proyecto
 - **WHEN** intenta responder
 - **THEN** se le explica que nadie podría aceptar su respuesta y que antes dé otra fecha, y el bloqueo sigue «Sin resolver»
 
