@@ -276,3 +276,9 @@ La segunda vuelta vio que la consola admitía una contraseña de solo espacios, 
 | Que el método devuelva la persona que comprobó y la sesión se abra con ella | El método anota la huella comprobada y `SignIn` la compara con la que lee | El contrato del ADR 0013 es devolver el correo, y que el paso común busque a la persona es lo que hace iguales a todos los métodos. Ese paso sigue decidiendo con datos recién leídos, también si la cuenta está activada |
 | Dar por bueno lo que no tiene contraseña | Se anota en la sesión la huella de ninguna | Laravel apunta la que encuentre en la primera petición: la sesión de una cuenta sin contraseña habría sobrevivido a su recuperación. Hoy solo pasa con el método de las pruebas |
 
+
+**CodeRabbit en el pull request.** Diez puntos menores. Se corrigieron nueve: una contraseña con forma de huella se guardaba sin calcular la suya y dejaba la cuenta sin entrada posible; dos `holdby:admin` a la vez cambiaban una contraseña sin confirmar; los datos de ejemplo fallaban con un correo en mayúsculas; el aviso de enlace caducado mandaba al primer administrador a sí mismo; el desplegable daba apariencia desde `pages.css`; dos frases de la documentación prometían de más, y dos grupos de pruebas miraban menos de lo que debían.
+
+| Qué se rechazó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Bloquear la fila de la persona en cada entrada, entre leerla y abrir la sesión | Se queda como está | Si la contraseña cambia en ese instante, la sesión lleva la huella anterior y se cierra en la siguiente petición: con bloqueo o sin él, quien entra ve lo mismo |

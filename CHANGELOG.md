@@ -24,13 +24,13 @@ Ya se pueden crear organizaciones, cada una con su primer administrador. Todaví
 ### Seguridad
 
 - De cada enlace solo se guarda su huella, y no queda en la sesión ni se envía a otras páginas.
-- Cada enlace dado, usado o anulado se apunta en un registro que la base de datos no deja cambiar ni borrar.
+- Cada enlace dado o usado, y cada uno que se anula al recuperar la cuenta de HoldBy, se apunta en un registro que la base de datos no deja cambiar ni borrar. Al regenerar un enlace se apunta el nuevo, no la anulación del anterior.
 - Las contraseñas nuevas tienen de 12 caracteres, sin contar los espacios ni lo invisible de sus extremos, a 72 bytes, y se rechazan las más usadas, el nombre y el correo.
 - `holdby:admin` no pide la contraseña si no hay un terminal que la oculte.
 - Recuperar con `holdby:admin` una cuenta anula los enlaces sin usar que dio, y cada uno queda apuntado.
 - Los datos de ejemplo solo se cargan en local y en pruebas.
 - Quien administra HoldBy no puede abrir «Mis proyectos».
-- Dos cambios a la vez sobre el mismo nombre o el mismo correo no se pisan: el segundo recibe un aviso y no guarda nada.
+- Dos cambios distintos a la vez sobre el mismo nombre o el mismo correo no se pisan: el segundo recibe un aviso y no guarda nada.
 
 ## [0.2.1] - 2026-12-29
 
