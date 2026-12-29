@@ -34,7 +34,7 @@ La app SHALL dejar probar la demo sin registro desde la portada, también en pro
 - **THEN** no entra en ella, y la marca buena tiene al menos 128 bits al azar
 
 ### Requirement: RF-45: Demo de la entrega
-La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra con el usuario fijo de la entrega. Esos datos y esa contraseña se configuran en el servidor y no están en el repositorio. Es la única entrada que crea algo nuevo.
+La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra con el usuario fijo de la entrega. Esos datos y esa contraseña se configuran en el servidor y no están en el repositorio. Es la única entrada que crea algo nuevo. Si su correo es el de una cuenta real, manda la cuenta real y ese usuario no abre ninguna demo.
 
 #### Scenario: CA-134: cada entrada recibe su propia copia
 - **GIVEN** el usuario fijo y los datos de la entrega configurados
@@ -60,6 +60,16 @@ La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra
 - **GIVEN** un servidor sin el usuario fijo configurado
 - **WHEN** alguien intenta entrar con él
 - **THEN** recibe el mismo mensaje que con cualquier correo sin cuenta
+
+#### Scenario: CA-164: el usuario fijo se configura con el correo de una cuenta real
+- **GIVEN** una cuenta real, en el estado que esté, y un usuario fijo configurado después con su mismo correo
+- **WHEN** alguien entra con ese correo, con la contraseña de la cuenta o con la del usuario fijo
+- **THEN** con la de la cuenta entra como siempre en lo suyo; con la del usuario fijo ve el mismo mensaje que con cualquier dato incorrecto; no se abre ninguna demo y el error de configuración queda registrado, sin contraseñas
+
+#### Scenario: CA-165: se crea una cuenta real con el correo del usuario fijo
+- **GIVEN** un usuario fijo configurado
+- **WHEN** se crea después una cuenta real con su mismo correo, y alguien intenta entrar con la contraseña del usuario fijo
+- **THEN** la cuenta se crea como cualquier otra, sin ninguna pista; desde entonces esa contraseña da el mismo mensaje que un dato incorrecto, no se abre ninguna demo y el error queda registrado, sin contraseñas
 
 ### Requirement: RNF-12: Abuso de la demo
 La app SHALL limitar a 10 por hora las demos sin registro que se abren desde una misma dirección, y a 200 las que hay abiertas a la vez.

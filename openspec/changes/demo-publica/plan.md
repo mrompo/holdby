@@ -1,6 +1,6 @@
 # Demo pública
 
-**Requisitos:** RF-04, RF-18, RF-33, RF-35, RF-44, RF-45, RNF-01, RNF-03, RNF-07, RNF-11 y RNF-12; CA-18, CA-128, CA-133 a CA-141 y CA-151. RF-45 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `demo-de-ejemplo`, y amplía RF-04, RF-18, RF-33, RF-35, RNF-01 y RNF-03.
+**Requisitos:** RF-04, RF-18, RF-33, RF-35, RF-44, RF-45, RNF-01, RNF-03, RNF-07, RNF-11 y RNF-12; CA-18, CA-128, CA-133 a CA-141, CA-151, CA-164 y CA-165. RF-45 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `demo-de-ejemplo`, y amplía RF-04, RF-18, RF-33, RF-35, RNF-01 y RNF-03.
 
 ## Los datos
 
@@ -17,6 +17,7 @@ Los públicos son los de `demo-de-ejemplo`.
 - **Los disparadores del historial y del registro de enlaces solo dejan borrar lo de una demo.** Otro impide cambiar la marca de demo, o bastaría marcar una organización real para borrar lo suyo.
 - **La sesión de una demo dura lo que la demo,** en lugar de 10 horas: el visitante no tiene contraseña para volver a entrar.
 - **El usuario fijo no abre una sesión compartida:** al entrar crea una copia.
+- **Si su correo es el de una cuenta real, gana la cuenta real,** tanto si ya existía como si se crea después: una configuración no puede dejar a nadie fuera de su cuenta. El mensaje de la entrada es el de siempre, para no decir que ese correo es también el del usuario fijo.
 
 ## Documentación
 
