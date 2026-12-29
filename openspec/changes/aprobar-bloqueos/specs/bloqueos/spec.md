@@ -73,6 +73,16 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** alguien cambia el nombre de su feature y después el líder lo aprueba sin haberlo visto
 - **THEN** recibe un 409, ve el nombre nuevo, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
 
+#### Scenario: RF-06: no se aprueba a quien se está desactivando o quitando del área
+- **GIVEN** un bloqueo que el líder tiene abierto para preguntar a Marta, de «Legal»
+- **WHEN** el administrador desactiva su cuenta o la quita de «Legal» a la vez que el líder aprueba
+- **THEN** si el cambio del administrador va primero, se rechaza, sigue «Por aprobar» y no sale la petición
+
+#### Scenario: RF-06: el nombre aprobado es el que vio el líder
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
+- **WHEN** un miembro cambia el nombre de su feature a la vez que el líder aprueba
+- **THEN** si el cambio de nombre va primero, el líder recibe un 409 y ve el nombre nuevo
+
 #### Scenario: T3: solo se aprueba lo que está por aprobar
 - **GIVEN** un bloqueo en cualquier otro estado
 - **WHEN** se intenta aprobar
@@ -94,7 +104,7 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **THEN** ve el proyecto, el resumen, la fecha límite y un enlace para responder que pide entrar con su cuenta, y nada más del bloqueo; lee además que, si no puede entrar, pida un enlace nuevo a quien administra su organización, sin nombrar a nadie
 
 ### Requirement: RF-39: Cambiar la persona o la fecha
-La app SHALL dejar que el líder o su suplente cambien el área, la persona o la fecha límite de un bloqueo «Esperando» mientras nadie haya respondido. El resto del bloqueo no se puede cambiar.
+La app SHALL dejar que el líder o su suplente cambien el área, la persona o la fecha límite de un bloqueo «Esperando» mientras nadie haya respondido. El resto del bloqueo no se puede cambiar, y si esos datos han cambiado desde que se abrió, se rechaza.
 
 #### Scenario: CA-85: al cambiar de persona se avisa a las dos
 - **GIVEN** un bloqueo «Esperando» a una persona
@@ -115,6 +125,11 @@ La app SHALL dejar que el líder o su suplente cambien el área, la persona o la
 - **GIVEN** un bloqueo «Esperando» a Marta
 - **WHEN** el líder elige a Nora y después vuelve a elegir a Marta
 - **THEN** Marta recibe otra vez la petición, y cada correo de los dos cambios sale una vez
+
+#### Scenario: RF-39: dos cambios a la vez no se pisan
+- **GIVEN** un bloqueo «Esperando» que el líder y su suplente tienen abierto
+- **WHEN** cada uno elige a una persona distinta y lo guarda
+- **THEN** solo vale lo primero y sale una sola petición nueva; la otra persona recibe un 409 y ve a quién se está esperando
 
 ### Requirement: RF-07: Devolver o descartar
 La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo «Por aprobar», siempre con un motivo que recibe por correo quien lo creó. Descartarlo es definitivo.

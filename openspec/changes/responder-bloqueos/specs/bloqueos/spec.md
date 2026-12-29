@@ -147,6 +147,16 @@ La app SHALL mantener lo que una persona tiene pendiente cuando deja el área po
 - **WHEN** el líder cambia la fecha sin elegir a otra persona
 - **THEN** se rechaza, se le explica que antes elija a otra, nada cambia y no sale ningún correo
 
+#### Scenario: RF-40: desactivarla a la vez que se aprueba no deja el aviso sin salir
+- **GIVEN** un bloqueo que el líder aprueba para Marta
+- **WHEN** el administrador desactiva su cuenta a la vez
+- **THEN** o se rechaza la aprobación, o queda «Esperando» y el líder y su suplente reciben el aviso
+
+#### Scenario: RF-40: quitarla del área a la vez que se aprueba no deja el aviso sin salir
+- **GIVEN** un bloqueo que el líder aprueba para Marta, de «Legal»
+- **WHEN** el administrador la quita de «Legal» a la vez
+- **THEN** o se rechaza la aprobación, o queda «Esperando» y el líder y su suplente reciben el aviso
+
 ## MODIFIED Requirements
 
 ### Requirement: RF-06: Aprobar un bloqueo
@@ -221,6 +231,16 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
 - **WHEN** alguien cambia el nombre de su feature y después el líder lo aprueba sin haberlo visto
 - **THEN** recibe un 409, ve el nombre nuevo, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
+
+#### Scenario: RF-06: no se aprueba a quien se está desactivando o quitando del área
+- **GIVEN** un bloqueo que el líder tiene abierto para preguntar a Marta, de «Legal»
+- **WHEN** el administrador desactiva su cuenta o la quita de «Legal» a la vez que el líder aprueba
+- **THEN** si el cambio del administrador va primero, se rechaza, sigue «Por aprobar» y no sale la petición
+
+#### Scenario: RF-06: el nombre aprobado es el que vio el líder
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
+- **WHEN** un miembro cambia el nombre de su feature a la vez que el líder aprueba
+- **THEN** si el cambio de nombre va primero, el líder recibe un 409 y ve el nombre nuevo
 
 #### Scenario: T3: solo se aprueba lo que está por aprobar
 - **GIVEN** un bloqueo en cualquier otro estado, salvo «Con objeción» por «Falta información»

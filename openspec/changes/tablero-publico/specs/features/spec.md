@@ -32,3 +32,8 @@ La app SHALL dejar que quien puede crear bloqueos en un proyecto cree y corrija 
 - **GIVEN** una feature con un bloqueo en el tablero
 - **WHEN** un miembro intenta cambiar su nombre, y después lo hace el líder
 - **THEN** al miembro se le rechaza y se le explica por qué, y con el líder el tablero enseña el nombre nuevo
+
+#### Scenario: RF-03: cambiar el nombre a la vez que se aprueba no publica nada que el líder no viera
+- **GIVEN** una feature sin bloqueos en el tablero y un bloqueo suyo por aprobar
+- **WHEN** un miembro cambia su nombre a la vez que el líder lo aprueba
+- **THEN** o el líder recibe un 409 y ve el nombre nuevo, o al miembro se le rechaza el cambio porque ya está en el tablero
