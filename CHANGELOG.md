@@ -15,7 +15,7 @@ Ya se puede entrar y salir con una cuenta. Todavía no se pueden crear bloqueos.
 - Todas las páginas piden cuenta, salvo una lista corta de páginas públicas (RNF-01).
 - Datos de ejemplo inventados para probar la entrada, con `php artisan db:seed`.
 - La variable opcional `LOGIN_METHODS` elige los métodos de entrada activados; la entrada queda preparada para añadir otros (RF-35).
-- Si la página ha caducado al pulsar «Entrar» o «Salir», se explica en español y con un enlace a la entrada.
+- Si un formulario de «Entrar» o «Salir» se rechaza por caducado, se explica en español y con un enlace a la entrada.
 
 ### Seguridad
 
