@@ -11,6 +11,8 @@ body { margin: 0; }
 .page-top { position: sticky; top: var(--space-4); z-index: 2; max-width: 880px; margin: var(--space-4) auto 0; padding: 0 var(--space-4); }
 .page .hb-actionbar { position: sticky; bottom: 22px; z-index: 1; }
 .page-notice { display: flex; align-items: center; gap: var(--space-3); }
+/* Un correo largo se parte en lugar de ensanchar la página */
+.page-notice p { min-width: 0; overflow-wrap: anywhere; }
 
 /* Con cuenta: barra inferior en el móvil y menú lateral en el ordenador */
 .page-side { display: none; }
@@ -31,6 +33,20 @@ body { margin: 0; }
 
 /* Un nombre muy largo no empuja «Salir» fuera de la barra */
 .page-top .hb-row__end { min-width: 0; overflow-wrap: anywhere; }
+
+/* Organizaciones: nombres y correos largos no ensanchan la página */
+.page-organization { display: flex; flex-direction: column; gap: var(--space-3); overflow-wrap: anywhere; }
+.page-people { display: flex; flex-direction: column; gap: var(--space-4); }
+.page-people li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.page-people details, .page-organization > details { align-self: stretch; }
+.page-organization summary { display: flex; align-items: center; min-height: var(--control); cursor: pointer; font-weight: 600; color: var(--primary); }
+.page-organization details > form { padding-top: var(--space-2); }
+#create-title { margin-bottom: var(--space-4); }
+
+/* Texto para copiar */
+.page-copy textarea { overflow-wrap: anywhere; field-sizing: content; }
+.page-copy .hb-row { margin-top: var(--space-2); }
+.page-copy [hidden] { display: none; }
 
 /* Catálogo de componentes */
 .catalogue { display: flex; flex-direction: column; gap: var(--space-3); }

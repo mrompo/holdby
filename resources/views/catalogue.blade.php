@@ -22,6 +22,11 @@
         <x-hb.field name="password" type="password" label="Contraseña" error="Escribe tu contraseña." />
     </section>
 
+    <section class="catalogue" aria-labelledby="copy">
+        <h2 class="hb-heading" id="copy">Texto para copiar</h2>
+        <x-hb.copy-text id="copy-example" label="Mensaje" action="Copiar mensaje" value="Un texto ya redactado, para enviarlo por donde quieras." />
+    </section>
+
     <section class="catalogue" aria-labelledby="notices">
         <h2 class="hb-heading" id="notices">Tarjetas, avisos y listas vacías</h2>
         <x-hb.card aria-labelledby="card-example">

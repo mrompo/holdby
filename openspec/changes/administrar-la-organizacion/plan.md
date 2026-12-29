@@ -7,7 +7,7 @@
 - **Hay dos niveles de administración** (ADR 0015). La base de datos impide que una persona administre HoldBy y pertenezca a una organización a la vez, o que no haga ninguna de las dos cosas.
 - **La organización, su primer administrador y su enlace se crean en una sola transacción,** en lugar de en dos pasos: una organización sin nadie que la gestione no sirve.
 - **Del enlace solo se guarda su huella,** en lugar del enlace. Quien lea la base de datos no puede activar cuentas. Por eso se enseña una sola vez, con un botón para copiarlo.
-- **Los enlaces dados y usados se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Cada apunte lleva su organización desde que se escribe, porque después no se puede añadir. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
+- **Los enlaces dados y usados, y los anulados al recuperar la cuenta de HoldBy, se apuntan aparte,** en un registro que un disparador impide cambiar y borrar, en lugar de guardar solo quién dio el último, que el siguiente enlace tapa. No guarda el enlace ni su huella. Cada apunte lleva su organización desde que se escribe, porque después no se puede añadir. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
 - **El enlace de la primera activación vale 7 días,** en lugar de 48 horas: hay que hacérselo llegar a la persona por otra vía y puede tardar en verlo. El de recuperación sigue en 48 horas, porque abre una cuenta que ya tiene historial.
 - **El mensaje para copiar lo redacta la app** y se enseña junto al enlace, la única vez que se ve.
 - **Cada persona tiene un solo enlace a la vez.** Regenerarlo sustituye la huella guardada, en lugar de acumular enlaces que habría que anular. Usarlo cierra sus demás sesiones.
@@ -19,7 +19,7 @@
 - **El correo y los nombres únicos se impiden con índices** que no distinguen mayúsculas, en lugar de solo en el código, que falla si dos personas guardan a la vez.
 - **Quitar a un administrador o desactivar su cuenta bloquea antes los de su organización,** en lugar de solo contarlos: si los dos cambios llegan a la vez, el segundo ve el primero y se rechaza.
 - **Que una cuenta está activada se guarda como un dato propio,** en lugar de deducirlo de que tenga contraseña: hay métodos de entrada sin ella (ADR 0013), y una cuenta que se vuelve a activar está «Sin activar». También se guarda si se activó alguna vez: entonces su correo ya no se corrige, o su historial pasaría a otra dirección.
-- **Contraseñas de 12 caracteres como mínimo,** sin exigir símbolos ni mayúsculas: la longitud protege más y se recuerda mejor. Se rechazan las más comunes, con una lista incluida en la app, en lugar de consultar un servicio de contraseñas filtradas: sería otra dependencia y habría que decidir qué pasa si no responde. La misma regla vale para el comando.
+- **Contraseñas de 12 caracteres como mínimo y 72 bytes como máximo,** sin exigir símbolos ni mayúsculas: la longitud protege más y se recuerda mejor. El máximo es porque bcrypt no mira lo que pasa de 72 bytes: se rechaza en lugar de ignorarlo en silencio. Se rechazan las más comunes, con una lista incluida en la app, en lugar de consultar un servicio de contraseñas filtradas: sería otra dependencia y habría que decidir qué pasa si no responde. La misma regla vale para el comando.
 - **Formularios normales, sin Livewire,** como la entrada.
 - **La pantalla de organizaciones (P10) no tiene un diseño propio:** usa la misma lista y los mismos formularios que las áreas y las personas (P7), con los componentes de la librería. La ven muy pocas personas y no pide nada distinto.
 - **La zona horaria de una organización es `Europe/Madrid`** para todas, y no se pregunta ni se guarda. El MVP no necesita más.
@@ -39,28 +39,32 @@
 
 ## Fase 1: se crea una organización y su administrador entra
 
-- [ ] Escribir las pruebas de RF-36, RF-37, RF-04 y RNF-01, y verlas fallar
-- [ ] Añadir a las personas quién administra HoldBy y quién su organización, con sus restricciones
-- [ ] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
-- [ ] Crear la lista de organizaciones, su formulario y el cambio de nombre
-- [ ] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
-- [ ] Corregir el correo del primer administrador sin activar, con su apunte en el registro
-- [ ] Enseñar el mensaje para copiar junto a cada enlace
-- [ ] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
-- [ ] Anotar en el ADR 0014 que la activación es pública
-- [ ] Explicar la primera cuenta en el README y apuntar el cambio en `CHANGELOG.md`
-- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
-- [ ] Pasar formato, análisis y pruebas
+- [x] Escribir las pruebas de RF-36, RF-37, RF-04 y RNF-01, y verlas fallar
+- [x] Añadir a las personas quién administra HoldBy y quién su organización, con sus restricciones
+- [x] Crear el comando de la primera cuenta, que también le pone una contraseña nueva
+- [x] Crear la lista de organizaciones, su formulario y el cambio de nombre
+- [x] Crear el enlace de activación, su página y la forma de regenerar el de un administrador
+- [x] Corregir el correo del primer administrador sin activar, con su apunte en el registro
+- [x] Enseñar el mensaje para copiar junto a cada enlace
+- [x] Apuntar cada enlace dado y usado, e impedir que el registro se cambie o se borre
+- [x] Anotar en el ADR 0014 que la activación es pública
+- [x] Explicar la primera cuenta en el README y apuntar el cambio en `CHANGELOG.md`
+- [x] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [x] Pasar formato, análisis y pruebas
+- [x] Añadir a los datos de ejemplo una cuenta que administra HoldBy, y marcar quién administra cada organización
 
 ## Fase 2: el administrador organiza sus áreas y sus personas
 
 - [ ] Escribir las pruebas de RF-01, RF-38 y RF-46, y verlas fallar
+- [ ] Completar lo que la fase 1 dejó sin pantalla: las pruebas de «RF-04: se sabe quién dio el último enlace» y «RF-04: se ve quién está sin activar y desde cuándo», lo que ven los administradores en «RF-04: dar y usar enlaces deja un rastro que no se pierde» y en CA-65, y la prueba de CA-52
 - [ ] Crear las áreas y su relación con las personas, sin mezclar organizaciones
 - [ ] Crear la lista y los formularios de áreas
 - [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace, quién dio el último y el registro de enlaces
 - [ ] Enseñar en la lista de personas quién está «Sin activar» y desde cuándo
 - [ ] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
 - [ ] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
+- [ ] En cada acción que escriba un administrador de organización, comprobar con su fila bloqueada que su permiso y su contraseña siguen siendo los de la petición, como `HoldByAdmins::lock`
+- [ ] Decidir con el owner si recuperar la cuenta de un administrador de organización anula los enlaces que dio, como la de HoldBy
 - [ ] Añadir áreas a los datos de ejemplo
 - [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio

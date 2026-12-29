@@ -5,31 +5,71 @@ namespace Database\Seeders;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /**
  * Datos de ejemplo inventados, para desarrollar. Se pueden cargar varias veces.
- * Nada los carga solos. La contraseña es pública: si se cargan en producción está por decidir (hito 3).
+ * Nada los carga solos. La contraseña es pública, así que solo se cargan en local y en pruebas.
  */
 final class DatabaseSeeder extends Seeder
 {
     public const string PASSWORD = 'holdby-de-ejemplo';
 
+    /** La primera persona de cada organización la administra. */
     private const array PEOPLE = [
         'Organización Norte' => ['Leo' => 'leo@norte.example', 'Vera' => 'vera@norte.example'],
         'Organización Sur' => ['Nico' => 'nico@sur.example'],
     ];
 
+    /** Quien administra HoldBy: no pertenece a ninguna organización. */
+    private const array HOLDBY_ADMIN = ['Ada' => 'ada@holdby.example'];
+
     public function run(): void
     {
+        // Aquí y no en el comando: «--force» se salta la confirmación de Laravel, pero no esto.
+        // Una lista de dónde sí: un entorno mal escrito o sin poner no los admite.
+        if (! in_array(config('app.env'), ['local', 'testing'], true)) {
+            throw new RuntimeException('Los datos de ejemplo llevan una contraseña pública y solo se cargan en local y en pruebas. La primera cuenta se crea con «php artisan holdby:admin».');
+        }
+
+        $activated = ['password' => self::PASSWORD, 'activated_at' => now(), 'first_activated_at' => now()];
+
+        foreach (self::HOLDBY_ADMIN as $name => $email) {
+            Person::firstOrCreate(['email' => $email], ['name' => $name, 'is_holdby_admin' => true, ...$activated]);
+        }
+
         foreach (self::PEOPLE as $organizationName => $people) {
-            $organization = Organization::firstOrCreate(['name' => $organizationName]);
+            $organization = $this->organizationOf($people) ?? Organization::firstOrCreate(['name' => $organizationName]);
 
             foreach ($people as $name => $email) {
-                Person::firstOrCreate(
+                $person = Person::firstOrCreate(
                     ['email' => $email],
-                    ['organization_id' => $organization->id, 'name' => $name, 'password' => self::PASSWORD],
+                    ['organization_id' => $organization->id, 'name' => $name, ...$activated],
                 );
+
+                if ($organization->first_admin_id === null) {
+                    $person->update(['is_organization_admin' => true]);
+                    $organization->update(['first_admin_id' => $person->id]);
+                }
             }
         }
+    }
+
+    /**
+     * La organización en la que ya está alguien de la lista: se le puede haber cambiado el nombre.
+     *
+     * @param  array<string, string>  $people
+     */
+    private function organizationOf(array $people): ?Organization
+    {
+        foreach ($people as $email) {
+            $id = Person::findByEmail($email)?->organization_id;
+
+            if ($id !== null) {
+                return Organization::query()->findOrFail($id);
+            }
+        }
+
+        return null;
     }
 }

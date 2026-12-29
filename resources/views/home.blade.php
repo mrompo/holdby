@@ -3,7 +3,7 @@
 
     <p>
         @auth
-            <x-hb.button variant="primary" large :href="route('projects')">Abrir HoldBy</x-hb.button>
+            <x-hb.button variant="primary" large :href="auth()->user()->can('administer-holdby') ? route('organizations') : route('projects')">Abrir HoldBy</x-hb.button>
         @else
             <x-hb.button variant="primary" large :href="route('login')">Entrar</x-hb.button>
         @endauth

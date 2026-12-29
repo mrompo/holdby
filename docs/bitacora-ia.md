@@ -224,3 +224,55 @@ Los diez huecos que la última revisión dejó para más tarde se escriben ahora
 | Que la prueba de rutas distinga quién lanza `AuthenticationException` | Rechazado | Hoy ningún controlador la lanza |
 
 **La revisión de esas correcciones encontró una frase falsa en la norma de back,** vista a la vez por un revisor independiente y por CodeRabbit: decía, entre lo que se comprueba solo, que `config` no declara tipos estrictos, y nada lo comprueba. Ahora dice que fuera de `app` no se exigen. Se rechazó añadir otra prueba para la regla de la tarjeta: ya se había visto fallar y solo repetiría su lista.
+
+## Administrar la organización, fase 1
+
+**Encargo:** programar la primera fase de `administrar-la-organizacion`: la primera cuenta, las organizaciones y la activación con enlace. Hecho con Claude Code.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Aceptar contraseñas sin máximo, como decía la especificación | Decisión del owner del 29 de diciembre: se rechazan las de más de 72 bytes, con su aviso, y se añade a la especificación | bcrypt no mira lo que sobra, y la frase parecería más fuerte de lo que es |
+| Pasar el enlace recién dado a otra página por la sesión | Rechazado: se enseña en la misma respuesta | La sesión está en la base de datos, y del enlace solo se guarda su huella |
+| Dejar que Laravel apunte en la sesión la dirección de cada página | Corregido para la activación | Esa dirección lleva el enlace entero |
+| Cerrar las demás sesiones borrando sus filas | Sustituido por la comprobación de Laravel de que la contraseña no ha cambiado | Una petición en marcha puede volver a escribir la fila |
+| Usar la ruta con `route()` para escribir el enlace | Sustituido por `APP_URL` | La dirección de la petición puede no ser la pública |
+| El criterio de una prueba con dos cifras como máximo | La norma admite tres | Ya hay criterios como el CA-154 |
+
+**La skill `revisar` encontró seis fallos, confirmados por un segundo agente,** y se corrigieron con su prueba vista fallar:
+
+- Un navegador con la sesión caducada que abría un enlace lo dejaba entero en la base de datos: la comprobación de la sesión lo mandaba a la entrada y apuntaba la dirección. Se había protegido una de las dos formas de apuntarla.
+- Volver a cargar los datos de ejemplo tras renombrar una organización fallaba y dejaba una vacía.
+- La consola recortaba los espacios de la contraseña y la web no, así que la misma no valía en los dos sitios. La respuesta simulada de las pruebas no lo veía.
+- Sin enviar la contraseña repetida, la cuenta se activaba igual.
+- Guardar el mismo correo apuntaba una corrección en un registro que no se puede borrar.
+- Una aserción comparaba un dato consigo mismo.
+
+La segunda vuelta vio que la consola admitía una contraseña de solo espacios, con la que la web no deja entrar, y que ninguna prueba enviaba la activación con la sesión caducada.
+
+**Revisión con CodeRabbit y con un segundo agente.** Ningún fallo crítico ni alto. Se corrigió, entre otras cosas, que la consola enseñaba la contraseña sin terminal, que dos cambios a la vez se pisaban y que se podían quitar los bloqueos y varias protecciones sin que ninguna prueba fallara. Cada prueba nueva se vio fallar quitando lo que protege.
+
+| Qué se rechazó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Borrar las cuentas de HoldBy al deshacer la migración | La vuelta atrás se niega | El borrado no avisaba, y el registro de enlaces también se perdía |
+| Confiar en que la consola oculte la contraseña con `setHiddenFallback(false)` | Se comprueba que haya terminal | Sin él, quien recoge lo escrito lo enseña |
+| Dar un 409 al regenerar dos veces el mismo enlace | Se queda como está | La especificación dice que regenerar sustituye |
+
+**Decidido por el owner el 29 de diciembre,** sobre lo que la revisión dejó abierto:
+
+- Los 12 caracteres de una contraseña se cuentan sin los espacios ni lo invisible de sus extremos; se guarda tal como se escribe.
+- Los datos de ejemplo no se cargan en producción, tampoco con `--force`. Tras la segunda revisión, solo se cargan en local y en pruebas.
+- Recuperar la cuenta de HoldBy por consola anula los enlaces sin usar que dio.
+- Quien administra HoldBy no puede abrir `/proyectos`.
+- Se aceptan las decisiones tomadas por el agente al programar la fase 1, y pasan a la especificación.
+
+**Decidido por el agente y aprobado por el agente coordinador,** no por el owner: el registro de enlaces gana el tipo «anulado», solo para los que se anulan al recuperar la cuenta de HoldBy. Apuntarlos como dados o usados habría sido falso. Regenerar un enlace y corregir el correo se apuntan como antes.
+
+**Segunda revisión con un agente.** Encontró que la anulación de enlaces no bastaba: una petición ya autenticada, esperando el bloqueo, daba un enlace después de recuperar la cuenta. Se reprodujo con peticiones simultáneas y se corrigió comparando, con la fila bloqueada, la contraseña con la que se autenticó.
+
+**Tercera revisión con un agente.** Encontró otra forma de saltarse la recuperación: la entrada leía la cuenta dos veces, una para comprobar la contraseña y otra para abrir la sesión, y si la recuperación llegaba en medio, quien entraba con la anterior se quedaba dentro. Se reprodujo con peticiones reales en bucle: 11 sesiones vivas recuperando por consola y 9 con enlaces; después, ninguna. La entrada automática al activar tenía el mismo hueco.
+
+| Qué se rechazó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Que el método devuelva la persona que comprobó y la sesión se abra con ella | El método anota la huella comprobada y `SignIn` la compara con la que lee | El contrato del ADR 0013 es devolver el correo, y que el paso común busque a la persona es lo que hace iguales a todos los métodos. Ese paso sigue decidiendo con datos recién leídos, también si la cuenta está activada |
+| Dar por bueno lo que no tiene contraseña | Se anota en la sesión la huella de ninguna | Laravel apunta la que encuentre en la primera petición: la sesión de una cuenta sin contraseña habría sobrevivido a su recuperación. Hoy solo pasa con el método de las pruebas |
+

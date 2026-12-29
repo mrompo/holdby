@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\Access;
+
+use App\Domain\Access\PasswordPolicy;
+use App\Infrastructure\Access\ActivationLinks;
+use App\Infrastructure\Access\Person;
+use App\Infrastructure\Database\UniqueIndex;
+use App\Infrastructure\Time\Clock;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use SensitiveParameter;
+
+/** Crea una cuenta que administra HoldBy, o le pone una contraseña nueva y anula sus enlaces (RF-37). */
+final class SetUpHoldByAdmin
+{
+    public function __construct(private readonly ActivationLinks $links, private readonly Clock $clock) {}
+
+    /**
+     * El nombre solo se usa al crear la cuenta.
+     *
+     * @throws EmailJustTaken
+     * @throws OrganizationAccount
+     * @throws WeakPassword
+     */
+    public function handle(string $email, string $name, #[SensitiveParameter] string $password): void
+    {
+        try {
+            DB::transaction(function () use ($email, $name, $password): void {
+                $person = Person::query()
+                    ->where(fn (Builder $query) => Person::whereEmail($query, $email))
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($person !== null && ! $person->is_holdby_admin) {
+                    throw new OrganizationAccount;
+                }
+
+                $problem = PasswordPolicy::problem($password, $person->name ?? $name, $person->email ?? $email);
+
+                if ($problem !== null) {
+                    throw new WeakPassword($problem);
+                }
+
+                $now = $this->clock->now();
+                $person ??= new Person(['name' => $name, 'email' => $email, 'is_holdby_admin' => true]);
+                $person->fill([
+                    'password' => $password,
+                    'activated_at' => $now,
+                    'first_activated_at' => $person->first_activated_at ?? $now,
+                ])->save();
+                // Quien tuviera la cuenta pudo guardarse enlaces que dio: dejan de valer.
+                $this->links->revokeGivenBy($person);
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            // Una cuenta que aún no existe no se puede bloquear: lo impide el índice.
+            throw UniqueIndex::broke($exception, 'people_email_unique') ? new EmailJustTaken : $exception;
+        }
+    }
+}

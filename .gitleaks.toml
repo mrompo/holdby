@@ -31,3 +31,12 @@ keywords = ["://"]
 description = "Base de datos local de Docker, que no se publica"
 regexTarget = "match"
 regexes = ['''://holdby:holdby@db$''']
+
+# La lista de contraseñas más usadas no lleva claves. Al revisar un commit, gitleaks lee las líneas sin el
+# nombre del archivo, así que la excepción es una regla y la línea exacta de esa lista
+# (app/Domain/Access/CommonPasswords.php). Los corchetes evitan que esta misma línea se señale.
+[[allowlists]]
+description = "Una línea de la lista de contraseñas comunes"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''(?m)^\s*'password2026', 'password2027', 'passwordpasswor[d]', 'princesa[1]234', 'princess[1]234', 'q1w2e3r4t5y6',\s*$''']

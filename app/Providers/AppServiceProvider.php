@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Console\SystemTerminal;
+use App\Console\Terminal;
 use App\Http\Access\LoginMethod;
 use App\Http\Access\LoginMethods;
 use App\Http\Access\PasswordLoginMethod;
+use App\Infrastructure\Access\Person;
 use App\Infrastructure\Configuration\RequiredVariables;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
@@ -18,6 +22,7 @@ final class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(Terminal::class, SystemTerminal::class);
         // Un método de entrada nuevo se añade a esta lista.
         $this->app->tag([PasswordLoginMethod::class], LoginMethod::class);
         $this->app->when(LoginMethods::class)->needs('$methods')->giveTagged(LoginMethod::class);
@@ -25,6 +30,10 @@ final class AppServiceProvider extends ServiceProvider
 
     public function boot(Application $app): void
     {
+        Gate::define('administer-holdby', fn (Person $person): bool => $person->is_holdby_admin);
+        // Quien administra HoldBy no tiene proyectos ni ve los de nadie (RF-36).
+        Gate::define('have-projects', fn (Person $person): bool => ! $person->is_holdby_admin);
+
         if ($app->runningConsoleCommand(self::COMMANDS_WITHOUT_CONFIGURATION)) {
             return;
         }

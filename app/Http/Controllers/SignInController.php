@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Access\SignIn;
+use App\Http\Access\LandingPage;
+use App\Http\Access\LoginMethod;
 use App\Http\Access\LoginMethods;
+use App\Http\Access\PasswordLoginMethod;
+use App\Infrastructure\Access\Person;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -19,15 +23,26 @@ final class SignInController
         abort_if($active === null, 404);
 
         try {
-            if (! $signIn->handle($active->identify($request))) {
+            $email = $active->identify($request);
+            $checked = $request->attributes->get(LoginMethod::CHECKED_PASSWORD);
+
+            if (! $signIn->handle($email, is_string($checked) ? $checked : null)) {
+                // Si comprobó una contraseña, la cuenta existe: ha cambiado mientras se entraba.
                 throw ValidationException::withMessages([
-                    'login' => 'No tienes cuenta en HoldBy. Pídesela a quien administra tu organización.',
+                    'login' => is_string($checked)
+                        ? PasswordLoginMethod::WRONG_CREDENTIALS
+                        : 'No tienes cuenta en HoldBy. Pídesela a quien administra tu organización.',
                 ]);
             }
         } catch (ValidationException $exception) {
             throw $exception->redirectTo(route('login'));
         }
 
-        return redirect()->intended(route('projects'));
+        /** @var Person $person */
+        $person = $request->user();
+
+        $requested = $request->session()->pull('url.intended');
+
+        return redirect()->to(LandingPage::after($person, is_string($requested) ? $requested : null));
     }
 }

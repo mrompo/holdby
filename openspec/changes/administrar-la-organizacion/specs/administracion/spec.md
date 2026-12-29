@@ -5,7 +5,7 @@ Decide quién crea las organizaciones, sus áreas y sus personas, y qué puede g
 ## ADDED Requirements
 
 ### Requirement: RF-36: Organizaciones
-La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos y corregir el correo del primero mientras no haya activado su cuenta. Nunca ve sus áreas, sus demás personas ni sus proyectos.
+La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con su primer administrador, y corrija su nombre. No pertenece a ninguna: de cada una solo ve su nombre y sus administradores, y puede regenerar el enlace de estos y corregir el correo del primero mientras no haya activado su cuenta. Nunca ve sus áreas, sus demás personas ni sus proyectos, y «Mis proyectos» no es una página suya. Los nombres de las organizaciones y de las personas tienen 100 caracteres como máximo.
 
 #### Scenario: CA-51: una organización se crea con su primer administrador
 - **GIVEN** alguien que administra HoldBy
@@ -26,6 +26,16 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **GIVEN** alguien que administra HoldBy
 - **WHEN** entra sin haber pedido otra página
 - **THEN** ve la lista de organizaciones, con el nombre de cada una y el nombre y el correo de sus administradores, y nada más de lo que hay dentro
+
+#### Scenario: RF-36: un nombre de más de 100 caracteres se rechaza
+- **GIVEN** alguien que administra HoldBy
+- **WHEN** crea una organización, o cambia su nombre, con un nombre de organización o de persona de más de 100 caracteres
+- **THEN** se rechaza junto a su campo y nada cambia
+
+#### Scenario: RF-36: quien administra HoldBy pidió «Mis proyectos» antes de entrar y llega a las organizaciones
+- **GIVEN** alguien que administra HoldBy, sin entrar, que abre «Mis proyectos»
+- **WHEN** entra
+- **THEN** llega a la lista de organizaciones
 
 #### Scenario: CA-65: quien administra HoldBy regenera el enlace de un administrador
 - **GIVEN** el administrador de una organización, haya activado ya su cuenta o no
@@ -54,7 +64,7 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 
 #### Scenario: CA-52: quien administra HoldBy no gestiona lo de dentro
 - **GIVEN** alguien que administra HoldBy
-- **WHEN** abre las áreas o las personas, o envía un cambio directamente al servidor
+- **WHEN** abre las áreas, las personas o «Mis proyectos», o envía un cambio directamente al servidor
 - **THEN** recibe un 403 y nada cambia
 
 #### Scenario: CA-154: quien administra una organización no ve las demás
@@ -63,7 +73,7 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **THEN** recibe un 403, no ve ningún nombre ni correo de otra y nada cambia
 
 ### Requirement: RF-37: Primera cuenta
-La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía, y ponerle una contraseña nueva si se olvida. La contraseña cumple las mismas reglas que al activar una cuenta.
+La app SHALL permitir crear desde la consola del servidor una cuenta que administra HoldBy, porque al instalarla nadie puede entrar todavía, y ponerle una contraseña nueva si se olvida. La contraseña cumple las mismas reglas que al activar una cuenta, y el comando solo la pide si puede ocultarla. Recuperar una cuenta anula los enlaces sin usar que dio. Los datos de ejemplo, que llevan una contraseña pública, solo se cargan en local y en pruebas.
 
 #### Scenario: CA-53: la primera cuenta se crea desde la consola
 - **GIVEN** una instalación sin ninguna cuenta
@@ -75,15 +85,55 @@ La app SHALL permitir crear desde la consola del servidor una cuenta que adminis
 - **WHEN** se ejecuta el comando con su correo, se confirma y se escribe una contraseña nueva
 - **THEN** entra con la nueva, la anterior deja de valer y en el otro equipo tiene que volver a entrar
 
+#### Scenario: RF-37: recuperar la cuenta anula los enlaces sin usar que dio
+- **GIVEN** una cuenta que administra HoldBy y que ha dado enlaces aún sin usar
+- **WHEN** se le pone una contraseña nueva desde la consola
+- **THEN** esos enlaces dejan de valer, los que dio otra cuenta siguen valiendo y ninguna contraseña de sus destinatarios cambia
+
+#### Scenario: RF-37: cada enlace anulado al recuperar la cuenta queda apuntado
+- **GIVEN** una cuenta que administra HoldBy con enlaces sin usar para personas de varias organizaciones
+- **WHEN** se le pone una contraseña nueva desde la consola
+- **THEN** el registro apunta un anulado por cada enlace, con su organización, la persona, la cuenta recuperada y cuándo
+
+#### Scenario: RF-37: si la anulación no se puede apuntar, no se cambia nada
+- **GIVEN** una cuenta que administra HoldBy con un enlace sin usar
+- **WHEN** se recupera y el apunte falla
+- **THEN** la contraseña no cambia y el enlace sigue valiendo
+
+#### Scenario: CA-53: sin un terminal que oculte la contraseña, el comando no la pide
+- **GIVEN** la consola sin terminal, como con `docker exec -i`
+- **WHEN** se ejecuta el comando
+- **THEN** se niega, explica cómo ejecutarlo y no crea ni cambia ninguna cuenta
+
 #### Scenario: RF-37: sin confirmar, el comando no cambia nada
 - **GIVEN** alguien que administra HoldBy
 - **WHEN** se ejecuta el comando con su correo y no se confirma
-- **THEN** su contraseña y sus sesiones siguen igual
+- **THEN** su contraseña, sus sesiones y los enlaces que dio siguen igual
 
 #### Scenario: RF-37: el comando rechaza el correo de una organización
 - **GIVEN** una persona de una organización
 - **WHEN** se ejecuta el comando con su correo
 - **THEN** se rechaza con un error y su cuenta no cambia
+
+#### Scenario: RF-37: el comando rechaza una contraseña de más de 72 bytes
+- **GIVEN** el comando de la primera cuenta
+- **WHEN** se escribe una contraseña que ocupa más de 72 bytes, aunque tenga menos de 72 caracteres porque lleva acentos
+- **THEN** la consola lo avisa y no se crea ni se cambia ninguna cuenta; con 72 bytes justos se acepta
+
+#### Scenario: RF-37: el comando rechaza una contraseña rellenada con espacios
+- **GIVEN** el comando de la primera cuenta
+- **WHEN** se escribe una contraseña que solo llega a 12 caracteres con los espacios de sus extremos
+- **THEN** la consola lo avisa y no se crea ni se cambia ninguna cuenta
+
+#### Scenario: RF-37: los datos de ejemplo solo se cargan en local y en pruebas
+- **GIVEN** una instalación cuyo entorno no es local ni de pruebas
+- **WHEN** se intenta cargar los datos de ejemplo, también forzándolo
+- **THEN** se niega con un mensaje que explica por qué y no se crea nada
+
+#### Scenario: RF-37: lo que se pide mientras se recupera la cuenta no se aplica
+- **GIVEN** una petición ya autenticada de la cuenta que administra HoldBy, para dar un enlace o cambiar algo
+- **WHEN** se le pone una contraseña nueva antes de que la petición llegue a aplicarse
+- **THEN** recibe un 403 y no se da ningún enlace ni cambia nada
 
 ### Requirement: RF-01: Áreas y personas
 La app SHALL dejar que el administrador de una organización cree sus áreas y sus personas, corrija sus nombres y ponga a cada persona en ninguna, una o varias áreas.

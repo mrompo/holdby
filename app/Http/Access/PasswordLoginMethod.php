@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 final class PasswordLoginMethod implements LoginMethod
 {
-    private const string WRONG_CREDENTIALS = 'No hemos podido entrar. Revisa el correo y la contraseña.';
+    public const string WRONG_CREDENTIALS = 'No hemos podido entrar. Revisa el correo y la contraseña.';
 
     public function name(): string
     {
@@ -50,34 +50,40 @@ final class PasswordLoginMethod implements LoginMethod
             ]);
         }
 
-        if (! $this->matches($data['email'], $data['password'])) {
+        $checked = $this->matching($data['email'], $data['password']);
+
+        if ($checked === null) {
             throw ValidationException::withMessages(['login' => self::WRONG_CREDENTIALS]);
         }
 
         // Entrar bien no es un fallo.
         $attempt->release();
+        $request->attributes->set(self::CHECKED_PASSWORD, $checked);
 
         return $data['email'];
     }
 
-    private function matches(string $email, string $password): bool
+    /** La huella de la cuenta con la que coincide la contraseña, o nada. */
+    private function matching(string $email, string $password): ?string
     {
         // bcrypt no admite el byte nulo: al calcular falla, y al comprobar corta por él y daría por buena
         // la contraseña seguida de cualquier cosa. Se rechaza antes, igual haya cuenta o no.
         if (str_contains($password, "\0")) {
-            return false;
+            return null;
         }
 
-        $hash = Person::findByEmail($email)?->password;
+        $person = Person::findByEmail($email);
+        // Sin activar la cuenta no se entra, y se responde como sin cuenta (RF-04).
+        $hash = $person?->activated_at === null ? null : $person->password;
 
         if ($hash === null) {
             // Sin cuenta o sin contraseña se hace el mismo cálculo: si no, el tiempo diría quién tiene cuenta.
             Hash::make($password);
 
-            return false;
+            return null;
         }
 
-        return Hash::check($password, $hash);
+        return Hash::check($password, $hash) ? $hash : null;
     }
 
     /**
