@@ -22,7 +22,8 @@ Casos de uso, permisos, correos e infraestructura.
 - Las pantallas y las rutas no usan `DB`, `Mail` ni `Notification`.
 - Solo `Infrastructure` lee el reloj del sistema. El resto lo recibe.
 - `env()` solo se usa en `config`. En producción la configuración se guarda en caché y devolvería vacío.
-- Tipos estrictos, clases `final` o `abstract` y ningún `dd` o `dump` olvidado.
+- En `app`, tipos estrictos y clases `final` o `abstract`. Fuera de `app` no se exigen.
+- Ningún `dd` o `dump` olvidado.
 
 ## Hay que mirarlas
 

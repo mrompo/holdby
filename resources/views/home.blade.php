@@ -9,10 +9,10 @@
         @endauth
     </p>
 
-    <section class="hb-card" aria-labelledby="status-title">
+    <x-hb.card aria-labelledby="status-title">
         <h2 class="hb-heading" id="status-title">En construcción</h2>
         <p>Todavía no se pueden crear bloqueos.</p>
-    </section>
+    </x-hb.card>
 
     <section aria-labelledby="example-title">
         <h2 class="hb-group__title" id="example-title">Así se verá un bloqueo</h2>

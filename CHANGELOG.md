@@ -4,6 +4,14 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.2.1] - 2026-12-29
+
+Limpieza de los intentos de entrada. Todavía no se pueden crear bloqueos.
+
+### Seguridad
+
+- Los intentos de entrada caducados se borran cada hora. Antes se quedaban en la base de datos, y cualquiera podía hacerla crecer probando correos (RNF-05).
+
 ## [0.2.0] - 2026-12-29
 
 Ya se puede entrar y salir con una cuenta. Todavía no se pueden crear bloqueos.
@@ -73,7 +81,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.2.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.2.1...main
+[0.2.1]: https://github.com/mrompo/holdby/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mrompo/holdby/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/mrompo/holdby/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/mrompo/holdby/compare/v0.1.0...v0.1.1

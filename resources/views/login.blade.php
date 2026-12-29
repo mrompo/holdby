@@ -10,7 +10,7 @@
         @enderror
 
         @foreach ($methods as $method)
-            <section class="hb-card">@include($method->view())</section>
+            <x-hb.card>@include($method->view())</x-hb.card>
         @endforeach
     </div>
 </x-page>
