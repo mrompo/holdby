@@ -28,6 +28,22 @@ En <http://localhost:8000/health> verás si funcionan la base de datos y la cola
 
 Para pararlo, `docker compose down`. Si añades `--volumes`, también se borran los datos.
 
+## Datos de ejemplo
+
+Con la app en marcha, carga dos organizaciones inventadas. Se puede repetir sin duplicar nada:
+
+```sh
+docker compose exec web php artisan db:seed
+```
+
+| Organización | Correo | Contraseña |
+| --- | --- | --- |
+| Organización Norte | `leo@norte.example` | `holdby-de-ejemplo` |
+| Organización Norte | `vera@norte.example` | `holdby-de-ejemplo` |
+| Organización Sur | `nico@sur.example` | `holdby-de-ejemplo` |
+
+La contraseña es pública: estos datos son solo para desarrollar.
+
 ## Variables
 
 Están explicadas en [`.env.example`](.env.example). La app no arranca si falta una de estas, y dice cuál:
