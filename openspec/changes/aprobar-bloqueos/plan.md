@@ -24,7 +24,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 
 ## Documentación
 
-- **ADR:** el 0004 pasa a aceptado si salen los primeros correos, con el proveedor elegido, y el 0012 anota que las transiciones se escriben por acción.
+- **ADR:** el 0004 pasa a aceptado si salen los primeros correos, con el proveedor elegido, y el 0012 ya anota que las transiciones se escriben por acción.
 - **README y portada:** se apunta que ya se aprueba, con «Por aprobar» en el inicio, y qué variables pide el correo.
 - **CHANGELOG:** se apuntan aprobar, devolver, descartar, cancelar y los avisos.
 
@@ -44,7 +44,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 - [ ] Rechazar dos aprobaciones a la vez, y aprobar, devolver o descartar un texto que ha cambiado
 - [ ] Guardar el evento de cada acción en la misma transacción
 - [ ] Enseñar en la página del proyecto también los bloqueos que ya no están por aprobar, cada uno con su detalle
-- [ ] Anotar la evolución del ADR 0012
+- [ ] Comprobar que el ADR 0012 sigue siendo cierto
 - [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
 
 ## Fase 2: salen los correos
