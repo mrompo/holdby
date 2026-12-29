@@ -21,7 +21,7 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 #### Scenario: CA-10: el tablero no envía nombres
 - **GIVEN** el tablero abierto sin cuenta
 - **WHEN** se revisa todo lo que envía el servidor
-- **THEN** no contiene el nombre ni el correo de quien creó, aprobó, respondió o tiene que responder ningún bloqueo, ni features, proyectos o áreas sin ningún bloqueo visible, ni el contexto de ningún bloqueo
+- **THEN** no contiene el nombre ni el correo de quien creó, aprobó, respondió o tiene que responder ningún bloqueo, ni features, proyectos o áreas sin ningún bloqueo visible, ni lo escrito en qué hay que decidir, en qué necesita saber quien responde, en las opciones o en la respuesta
 
 #### Scenario: CA-21: el tablero sin menús del equipo
 - **GIVEN** un visitante sin cuenta
