@@ -101,12 +101,17 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **THEN** recibe un 403 y nada cambia; lo pueden corregir el líder y su suplente
 
 ### Requirement: RF-18: Historial de cada bloqueo
-La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió y cuándo, y enseñarlo a quien puede ver el bloqueo. Nadie puede cambiarlo.
+La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió y cuándo, y enseñarlo solo a quien tiene un rol en el proyecto. Nadie puede cambiarlo.
 
 #### Scenario: CA-24: cada cambio deja un evento
 - **GIVEN** un bloqueo
 - **WHEN** se crea, se corrige o cambia por cualquier acción
 - **THEN** su historial dice quién, qué y cuándo, con el motivo si lo hay; si el evento no se puede guardar, el bloqueo tampoco cambia
+
+#### Scenario: RF-18: el historial solo lo ve el equipo del proyecto
+- **GIVEN** una persona de la organización sin rol en el proyecto y otra de otra organización
+- **WHEN** cada una pide el historial de un bloqueo directamente en el servidor
+- **THEN** la primera recibe un 403, la segunda un 404 y ninguna ve nada de él
 
 #### Scenario: RF-18: el historial no se cambia ni se borra
 - **GIVEN** un evento del historial
