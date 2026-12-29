@@ -198,6 +198,11 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 - **WHEN** intenta aceptar o rechazar su respuesta
 - **THEN** recibe un 403 y sigue «Por revisar»; pueden hacerlo quien creó el bloqueo, si es otra persona, o su suplente
 
+#### Scenario: RF-27: quien lo creó tampoco acepta la suya
+- **GIVEN** un miembro que creó un bloqueo, fue elegido para responder y lo hizo fuera de plazo
+- **WHEN** intenta aceptar o rechazar su respuesta
+- **THEN** recibe un 403 y sigue «Por revisar»; pueden hacerlo el líder o su suplente
+
 #### Scenario: RF-27: otro miembro no la revisa
 - **GIVEN** un miembro que no creó el bloqueo, y quien lo creó pero ya no está en el proyecto
 - **WHEN** cada uno intenta aceptar o rechazar la respuesta directamente en el servidor
