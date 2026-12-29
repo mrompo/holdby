@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Routing\Route as RegisteredRoute;
+use Illuminate\Support\Facades\Route;
+
+test('RNF-01: solo son públicas las páginas de la lista', function () {
+    // La entrada son dos rutas: la página y el envío del formulario.
+    $public = ['home', 'login', 'login.submit', 'health', 'catalogue'];
+    // Una página nueva, sin decir nada sobre quién la puede abrir.
+    Route::middleware('web')->get('/pagina-nueva', fn () => 'Datos')->name('new');
+
+    $routes = collect(Route::getRoutes()->getRoutes());
+    $open = $routes->filter(function (RegisteredRoute $route): bool {
+        $uri = preg_replace('/\{[^}]+\}/', 'x', $route->uri());
+        $response = $this->call($route->methods()[0], $uri);
+
+        return ! $response->isRedirect(route('login'));
+    });
+
+    expect($routes->map->getName())->toContain('new', 'logout', 'projects')
+        ->and($open->map->getName()->values()->all())->toEqualCanonicalizing($public);
+});
+
+test('RNF-01: las páginas de la lista se abren sin cuenta', function (string $uri) {
+    $this->get($uri)->assertStatus($uri === '/health' ? 503 : 200);
+})->with(['/', '/entrar', '/health', '/componentes']);

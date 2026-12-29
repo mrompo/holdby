@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Middleware\RequireAccount;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Todo cerrado por defecto: las páginas públicas son las de su lista (ADR 0014).
+        $middleware->web(append: [RequireAccount::class]);
         // Quien ya ha entrado y abre la entrada va a la misma página que al entrar.
         $middleware->redirectUsersTo(fn (): string => route('projects'));
     })

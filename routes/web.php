@@ -14,8 +14,6 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/entrar/{method}', SignInController::class)->name('login.submit');
 });
 
-// Sin guardar en el navegador: tras salir, «atrás» no vuelve a enseñar la página.
-Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function (): void {
-    Route::view('/proyectos', 'projects')->name('projects');
-    Route::post('/salir', LogoutController::class)->name('logout');
-});
+// Piden cuenta, como toda ruta que no esté en la lista de RequireAccount.
+Route::view('/proyectos', 'projects')->name('projects');
+Route::post('/salir', LogoutController::class)->name('logout');

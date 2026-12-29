@@ -178,7 +178,7 @@ test('RF-33: quien ya ha entrado no vuelve a la entrada', function () {
 });
 
 test('CA-41: tras entrar se llega a la página que se pidió', function () {
-    Route::middleware(['web', 'auth'])->get('/otra-pagina', fn () => 'Otra página');
+    Route::middleware('web')->get('/otra-pagina', fn () => 'Otra página');
     person();
 
     $this->get('/otra-pagina?filtro=1')->assertRedirect('/entrar');

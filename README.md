@@ -48,6 +48,8 @@ La contraseña es pública: estos datos son solo para desarrollar.
 
 Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos. La sesión se cierra tras 10 horas sin usar HoldBy.
 
+Todas las páginas piden cuenta, salvo la portada, la entrada, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
+
 ## Variables
 
 Están explicadas en [`.env.example`](.env.example). La app no arranca si falta una de estas, y dice cuál:

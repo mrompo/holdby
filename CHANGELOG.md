@@ -12,6 +12,7 @@ Ya se puede entrar y salir con una cuenta. Todavía no se pueden crear bloqueos.
 
 - Entrar con correo y contraseña desde la portada, y salir (RF-33). La sesión se cierra tras 10 horas sin usar HoldBy.
 - «Mis proyectos», todavía vacía.
+- Todas las páginas piden cuenta, salvo una lista corta de páginas públicas (RNF-01).
 - Datos de ejemplo inventados para probar la entrada, con `php artisan db:seed`.
 
 ## [0.1.2] - 2026-12-28
