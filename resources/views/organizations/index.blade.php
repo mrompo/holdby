@@ -24,8 +24,8 @@
                         </form>
 
                         @if ($person->id === $organization->first_admin_id && $person->first_activated_at === null)
-                            <details @if ($errors->getBag('email-'.$person->id)->isNotEmpty()) open @endif>
-                                <summary>Corregir su correo<span class="hb-sr">, el de {{ $person->name }}</span></summary>
+                            <x-hb.disclosure :open="$errors->getBag('email-'.$person->id)->isNotEmpty()">
+                                <x-slot:label>Corregir su correo<span class="hb-sr">, el de {{ $person->name }}</span></x-slot>
                                 <form class="page-form" method="post" action="{{ route('organizations.admins.email', [$organization->id, $person->id]) }}" novalidate>
                                     @csrf
                                     <input type="hidden" name="current_email" value="{{ $person->email }}">
@@ -36,7 +36,7 @@
                                         :autofocus="$errors->getBag('email-'.$person->id)->isNotEmpty()" />
                                     <x-hb.button type="submit">Guardar correo</x-hb.button>
                                 </form>
-                            </details>
+                            </x-hb.disclosure>
                         @elseif ($errors->getBag('email-'.$person->id)->isNotEmpty())
                             {{-- La activó mientras se corregía: ya no hay formulario donde decirlo. --}}
                             <x-hb.notice type="error">{{ $errors->getBag('email-'.$person->id)->first('email') }}</x-hb.notice>
@@ -45,8 +45,8 @@
                 @endforeach
             </ul>
 
-            <details @if ($errors->getBag('rename-'.$organization->id)->isNotEmpty()) open @endif>
-                <summary>Cambiar el nombre<span class="hb-sr"> de {{ $organization->name }}</span></summary>
+            <x-hb.disclosure :open="$errors->getBag('rename-'.$organization->id)->isNotEmpty()">
+                <x-slot:label>Cambiar el nombre<span class="hb-sr"> de {{ $organization->name }}</span></x-slot>
                 <form class="page-form" method="post" action="{{ route('organizations.rename', $organization->id) }}" novalidate>
                     @csrf
                     <input type="hidden" name="current_name" value="{{ $organization->name }}">
@@ -56,7 +56,7 @@
                         :autofocus="$errors->getBag('rename-'.$organization->id)->isNotEmpty()" />
                     <x-hb.button type="submit">Guardar nombre</x-hb.button>
                 </form>
-            </details>
+            </x-hb.disclosure>
         </x-hb.card>
     @empty
         <x-hb.empty-state>Todavía no hay organizaciones. Crea la primera con el formulario de abajo.</x-hb.empty-state>

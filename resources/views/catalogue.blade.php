@@ -25,6 +25,10 @@
     <section class="catalogue" aria-labelledby="copy">
         <h2 class="hb-heading" id="copy">Texto para copiar</h2>
         <x-hb.copy-text id="copy-example" label="Mensaje" action="Copiar mensaje" value="Un texto ya redactado, para enviarlo por donde quieras." />
+        <x-hb.disclosure>
+            <x-slot:label>Desplegable</x-slot>
+            <p>Lo que se enseña al abrirlo.</p>
+        </x-hb.disclosure>
     </section>
 
     <section class="catalogue" aria-labelledby="notices">
