@@ -124,7 +124,7 @@ La app SHALL dejar que el líder o su suplente cambien el área, la persona o la
 #### Scenario: RF-39: cada cambio avisa, aunque se repita
 - **GIVEN** un bloqueo «Esperando» a Marta
 - **WHEN** el líder elige a Nora y después vuelve a elegir a Marta
-- **THEN** Marta recibe otra vez la petición, y cada correo de los dos cambios sale una vez
+- **THEN** Marta recibe otra vez la petición, y cada cambio apunta su aviso una sola vez; una petición que siga en cola para quien ya no es la persona elegida no sale
 
 #### Scenario: RF-39: dos cambios a la vez no se pisan
 - **GIVEN** un bloqueo «Esperando» que el líder y su suplente tienen abierto
