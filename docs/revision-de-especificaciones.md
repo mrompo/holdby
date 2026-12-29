@@ -209,7 +209,7 @@ Se aceptan como límites del MVP: un festivo puede ser la fecha límite, un bloq
 | El vencimiento se conserva aunque la acción que lo aplica se rechace | 9 |
 | Hasta que se pueda responder, el enlace de la petición solo lo dice, y no se despliega con personas reales | 6 y 7 |
 
-Después del MVP: contar los días en «Devuelto» y «Con objeción», y avisar al líder en su inicio de un correo que no ha salido.
+Después del MVP: contar los días que un bloqueo lleva «Devuelto» o «Con objeción», y avisar al líder en su inicio de un correo que no ha salido.
 
 ### Orden en que se programa
 

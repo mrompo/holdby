@@ -30,7 +30,7 @@
 ## Límites conocidos
 
 - **Un festivo puede ser la fecha límite o el día del recordatorio.** Los calendarios de festivos son el primer ajuste para después del MVP.
-- **En «Devuelto» y «Con objeción» no se cuentan días ni se recuerda nada.** Para después del MVP.
+- **En «Devuelto» y «Con objeción» no se cuentan los días que llevan en ese estado ni se recuerda nada.** Para después del MVP.
 - **Un correo que no sale solo se ve abriendo el bloqueo,** sin aviso en el inicio del líder. Para después del MVP.
 - **Un bloqueo «Por revisar» puede quedarse sin quien lo revise:** si el líder sin suplente fue quien respondió, y quien lo creó sale del proyecto después. El líder solo puede cancelarlo hasta que el administrador ponga suplente.
 
