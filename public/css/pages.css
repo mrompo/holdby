@@ -25,6 +25,10 @@ body { margin: 0; }
     .page-tabs { display: none; }
     .page--account { max-width: none; margin: 0; padding: var(--space-4) var(--space-4) 40px 276px; }
     .page--account .hb-actionbar { bottom: 22px; }
+    /* La barra de arriba no queda debajo del menú lateral */
+    body:has(.page-side) .page-top { max-width: none; margin: var(--space-4) 0 0; padding: 0 var(--space-4) 0 276px; }
+    /* La marca ya está en el menú lateral */
+    body:has(.page-side) .page-top .hb-brand { visibility: hidden; }
 }
 
 /* Entrada */
@@ -42,6 +46,21 @@ body { margin: 0; }
 .page-organization summary { width: fit-content; }
 .page-organization details > form { padding-top: var(--space-2); }
 #create-title { margin-bottom: var(--space-4); }
+
+/* Áreas y personas: nombres y correos largos no ensanchan la página */
+.page-records { display: flex; flex-direction: column; gap: var(--space-3); }
+.page-record { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); overflow-wrap: anywhere; }
+.page-record > details { align-self: stretch; }
+.page-record summary { width: fit-content; }
+/* El nombre de una persona enlaza a su ficha con el color del texto, y sigue subrayado */
+.page-record .hb-heading a { color: inherit; }
+.page-record details > form, .page-record details > div { padding-top: var(--space-2); }
+.page-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.page-badges:empty { display: none; }
+.page-badges .hb-badge { white-space: normal; }
+.page-checks { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.page-checks legend { padding: 0 0 var(--space-2); font-weight: 600; }
+.page-history { display: flex; flex-direction: column; gap: var(--space-2); }
 
 /* Texto para copiar */
 .page-copy textarea { overflow-wrap: anywhere; field-sizing: content; }

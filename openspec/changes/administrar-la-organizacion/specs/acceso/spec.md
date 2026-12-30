@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: RF-04: Activar la cuenta
-La app SHALL dar a quien crea una persona un enlace de un solo uso para que elija su contraseña, que quien lo da nunca ve. Caduca a los 7 días si nunca activó su cuenta, y a las 48 horas si ya la activó. Se puede regenerar, también si la olvida. Cada enlace dado, usado o anulado al recuperar la cuenta de HoldBy queda en un registro que solo crece, visible para los administradores de su organización.
+La app SHALL dar a quien crea una persona un enlace de un solo uso para que elija su contraseña, que quien lo da nunca ve. Caduca a los 7 días si nunca activó su cuenta, y a las 48 horas si ya la activó. Se puede regenerar. Recuperar una cuenta con él, no activarla por primera vez, anula los enlaces sin usar que dio. Cada enlace dado, usado o anulado por seguridad queda en un registro que solo crece y ven los administradores de su organización.
 
 #### Scenario: CA-59: con el enlace se elige contraseña y se entra
 - **GIVEN** una persona recién creada y su enlace
@@ -117,6 +117,36 @@ La app SHALL dar a quien crea una persona un enlace de un solo uso para que elij
 - **GIVEN** una instalación con cuentas anteriores a la activación por enlace
 - **WHEN** se actualiza la app
 - **THEN** las que tenían contraseña siguen entrando y constan como activadas, y las demás no
+
+#### Scenario: RF-04: al recuperar la cuenta con un enlace se anulan los que dio
+- **GIVEN** un administrador con la cuenta activada que ha dado enlaces aún sin usar, y otros enlaces que dieron otras cuentas
+- **WHEN** elige una contraseña nueva con su enlace
+- **THEN** entra, los enlaces que dio dejan de valer, los demás siguen valiendo y ninguna contraseña de sus destinatarios cambia
+
+#### Scenario: RF-04: la primera activación no anula ningún enlace
+- **GIVEN** una persona que nunca ha activado su cuenta y un enlace sin usar que consta como dado por ella
+- **WHEN** activa su cuenta
+- **THEN** ese enlace sigue valiendo y no se apunta ninguna anulación
+
+#### Scenario: RF-04: cada enlace anulado al recuperar la cuenta con un enlace queda apuntado
+- **GIVEN** un administrador con la cuenta activada y enlaces sin usar que dio a dos personas
+- **WHEN** recupera su cuenta con un enlace
+- **THEN** el registro apunta un anulado por cada uno, con la persona, la cuenta recuperada y cuándo
+
+#### Scenario: RF-04: si la anulación no se puede apuntar, la cuenta no se recupera
+- **GIVEN** un administrador con un enlace de recuperación y otro sin usar que él dio
+- **WHEN** elige la contraseña nueva y el apunte de la anulación falla
+- **THEN** su contraseña no cambia, los dos enlaces siguen valiendo y no se abre sesión
+
+#### Scenario: RF-04: lo que se pide mientras se recupera la cuenta con un enlace no se aplica
+- **GIVEN** una petición ya autenticada de un administrador, para dar un enlace o cambiar algo
+- **WHEN** su contraseña se cambia con un enlace antes de que la petición llegue a aplicarse
+- **THEN** recibe un 403 y no se da ningún enlace ni cambia nada
+
+#### Scenario: RF-04: tras recuperar la cuenta se ve a quién hay que dar un enlace nuevo
+- **GIVEN** un administrador que ha recuperado su cuenta y había dado enlaces aún sin usar a otras personas
+- **WHEN** abre la lista de personas
+- **THEN** cada una de ellas sale con «Enlace anulado», y al darle uno nuevo deja de salir así
 
 #### Scenario: RF-04: sin activar la cuenta no se entra
 - **GIVEN** una persona sin activar

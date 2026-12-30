@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -20,6 +22,12 @@ final class DatabaseSeeder extends Seeder
     private const array PEOPLE = [
         'Organización Norte' => ['Leo' => 'leo@norte.example', 'Vera' => 'vera@norte.example'],
         'Organización Sur' => ['Nico' => 'nico@sur.example'],
+    ];
+
+    /** Las áreas de cada organización y el correo de quién está en ellas. */
+    private const array AREAS = [
+        'Organización Norte' => ['Diseño' => ['vera@norte.example'], 'Legal' => ['leo@norte.example', 'vera@norte.example']],
+        'Organización Sur' => ['Producto' => ['nico@sur.example']],
     ];
 
     /** Quien administra HoldBy: no pertenece a ninguna organización. */
@@ -50,6 +58,32 @@ final class DatabaseSeeder extends Seeder
                     $organization->update(['first_admin_id' => $person->id]);
                 }
             }
+
+            // De una vez: a medias, la siguiente carga las daría por puestas.
+            DB::transaction(fn () => $this->areasOf($organization, self::AREAS[$organizationName]));
+        }
+    }
+
+    /**
+     * Solo en una organización sin ninguna: a las que tenga se les puede haber cambiado el nombre.
+     *
+     * @param  array<string, list<string>>  $areas
+     */
+    private function areasOf(Organization $organization, array $areas): void
+    {
+        if (Area::query()->where('organization_id', $organization->id)->exists()) {
+            return;
+        }
+
+        foreach ($areas as $name => $emails) {
+            $area = Area::query()->create(['organization_id' => $organization->id, 'name' => $name]);
+            $people = Person::query()
+                ->where('organization_id', $organization->id)
+                // Quien está desactivada no está en ninguna.
+                ->whereNull('deactivated_at')
+                ->whereIn(DB::raw('lower(email)'), $emails)
+                ->pluck('id');
+            $area->people()->attach($people->all(), ['organization_id' => $organization->id]);
         }
     }
 

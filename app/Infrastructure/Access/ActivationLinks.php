@@ -7,6 +7,7 @@ namespace App\Infrastructure\Access;
 use App\Domain\Access\ActivationLinkLifetime;
 use App\Domain\Access\LinkEventType;
 use App\Infrastructure\Time\Clock;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use SensitiveParameter;
 
@@ -38,21 +39,53 @@ final class ActivationLinks
         return new IssuedLink($token, $person, $expiresAt, $recovery);
     }
 
-    /** Anula los enlaces sin usar que dio alguien, sean de quien sean, y apunta cada uno. */
+    /** Anula los enlaces sin usar que dio alguien, sean de quien sean, al recuperar su cuenta (RF-04, RF-37). */
     public function revokeGivenBy(Person $giver): void
     {
-        $given = ActivationLink::query()->where('given_by_id', $giver->id);
-        $people = (clone $given)->orderBy('person_id')->pluck('person_id')->all();
+        $this->revoke(fn (Builder $links) => $links->where('given_by_id', $giver->id));
+    }
+
+    /**
+     * Al dejar de administrar se anulan los que dio y el que le dio quien administra HoldBy, que solo se los
+     * da a quien administra (RF-38, CA-155).
+     */
+    public function revokeForFormerAdmin(Person $person): void
+    {
+        $holdBy = Person::query()->where('is_holdby_admin', true)->select('id');
+
+        $this->revoke(fn (Builder $links) => $links
+            ->where('given_by_id', $person->id)
+            ->orWhere(fn (Builder $own) => $own->where('person_id', $person->id)->whereIn('given_by_id', $holdBy)));
+    }
+
+    /** Al desactivar una cuenta se anulan el suyo y los que dio (RF-46). */
+    public function revokeForDeactivated(Person $person): void
+    {
+        $this->revoke(fn (Builder $links) => $links->where('given_by_id', $person->id)->orWhere('person_id', $person->id));
+    }
+
+    /**
+     * Anula esos enlaces y apunta cada uno a nombre de quien lo dio.
+     *
+     * @param  Closure(Builder<ActivationLink>): mixed  $which
+     */
+    private function revoke(Closure $which): void
+    {
+        $matching = fn (): Builder => ActivationLink::query()->where(fn (Builder $links) => $which($links));
 
         // Primero las personas y después sus enlaces, como al usarlos.
-        $locked = Person::query()->whereIn('id', $people)->orderBy('id')->lockForUpdate()->get();
+        $people = Person::query()->whereIn('id', $matching()->pluck('person_id')->all())
+            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
 
         // Se vuelve a mirar ya bloqueadas: mientras se esperaba, alguien pudo usar el suyo.
-        foreach ($locked->whereIn('id', (clone $given)->pluck('person_id')->all()) as $person) {
-            $this->record($person, $giver, LinkEventType::Revoked);
+        $links = $matching()->whereIn('person_id', $people->modelKeys())->orderBy('person_id')->get();
+        $givers = Person::query()->findMany($links->pluck('given_by_id')->unique()->all())->keyBy('id');
+
+        foreach ($links as $link) {
+            $this->record($people[$link->person_id], $givers[$link->given_by_id], LinkEventType::Revoked);
         }
 
-        $given->delete();
+        $matching()->delete();
     }
 
     /** El enlace que todavía vale con ese testigo. */

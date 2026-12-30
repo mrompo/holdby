@@ -4,6 +4,7 @@
 
 use App\Console\Terminal;
 use App\Infrastructure\Access\ActivationLinks;
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use Illuminate\Support\Facades\DB;
@@ -119,7 +120,7 @@ function lockedRows(): ArrayObject
 {
     $locked = new ArrayObject;
     DB::listen(function ($query) use ($locked): void {
-        if (str_ends_with($query->sql, 'for update') && preg_match('/from "(\w+)"/', $query->sql, $table) === 1) {
+        if (preg_match('/ for (no key )?update$/', $query->sql) === 1 && preg_match('/from "(\w+)"/', $query->sql, $table) === 1) {
             $locked[] = [$table[1], $query->bindings, DB::transactionLevel() > 1];
         }
     });
@@ -143,7 +144,7 @@ function lockOrder(): ArrayObject
 {
     $steps = new ArrayObject;
     DB::listen(function ($query) use ($steps): void {
-        if (str_ends_with($query->sql, 'for update') && preg_match('/from "(\w+)"/', $query->sql, $table) === 1) {
+        if (preg_match('/ for (no key )?update$/', $query->sql) === 1 && preg_match('/from "(\w+)"/', $query->sql, $table) === 1) {
             $steps[] = "bloquear {$table[1]}";
         } elseif (preg_match('/^(?:insert into|delete from|update) "activation_links"/', $query->sql) === 1) {
             $steps[] = 'escribir activation_links';
@@ -151,4 +152,54 @@ function lockOrder(): ArrayObject
     });
 
     return $steps;
+}
+
+/** El administrador de una organización, con la cuenta activada. */
+function orgAdmin(string $name = 'Tienda Norte', array $admin = []): array
+{
+    return organizationWithAdmin($name, $admin, activated: true);
+}
+
+/** Otra persona de la organización, activada salvo que se diga con su estado. */
+function member(Organization $organization, array $attributes = [], bool $activated = true, bool $admin = false): Person
+{
+    $factory = Person::factory();
+    $factory = $activated ? $factory : $factory->unactivated();
+    $factory = $admin ? $factory->organizationAdmin() : $factory;
+
+    return $factory->create(['organization_id' => $organization->id, 'name' => 'Nico Ejemplo', ...$attributes]);
+}
+
+function area(Organization $organization, string $name, Person ...$people): Area
+{
+    $area = Area::query()->create(['organization_id' => $organization->id, 'name' => $name]);
+    $area->people()->attach(array_map(fn (Person $person): int => $person->id, $people), ['organization_id' => $organization->id]);
+
+    return $area;
+}
+
+/** @return list<string> Los nombres de sus áreas, en orden. */
+function areaNames(Person $person): array
+{
+    return $person->areas()->orderBy('name')->pluck('name')->all();
+}
+
+/** Todo lo que se puede cambiar al administrar una organización. */
+function everythingAdministered(): array
+{
+    return array_map(
+        fn (array $table): array => DB::table($table[0])->orderByRaw($table[1])->get()->map(fn (object $row) => (array) $row)->all(),
+        [
+            ['organizations', 'id'], ['people', 'id'], ['areas', 'id'], ['area_person', 'area_id, person_id'],
+            ['activation_links', 'id'], ['link_events', 'id'],
+        ],
+    );
+}
+
+/** Entra con otra cuenta como desde su propio navegador, sin lo que guardó la sesión de la anterior. */
+function asPerson(TestCase $test, Person $person): TestCase
+{
+    $test->flushSession();
+
+    return $test->actingAs($person);
 }

@@ -20,6 +20,7 @@
         <x-hb.field name="missing" label="¿Qué falta?" value="Textos del pago en francés" />
         <x-hb.field name="email" type="email" label="Correo" hint="El que usas en tu organización." />
         <x-hb.field name="password" type="password" label="Contraseña" error="Escribe tu contraseña." />
+        <x-hb.check-group legend="Áreas" name="example" :options="[1 => 'Legal', 2 => 'Diseño']" :checked="[1]" />
     </section>
 
     <section class="catalogue" aria-labelledby="copy">

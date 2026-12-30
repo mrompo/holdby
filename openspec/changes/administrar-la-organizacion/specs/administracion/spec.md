@@ -151,7 +151,7 @@ La app SHALL permitir crear desde la consola del servidor una cuenta que adminis
 - **THEN** recibe un 403 y no se da ningún enlace ni cambia nada
 
 ### Requirement: RF-01: Áreas y personas
-La app SHALL dejar que el administrador de una organización cree sus áreas y sus personas, corrija sus nombres y ponga a cada persona en ninguna, una o varias áreas.
+La app SHALL dejar que el administrador de una organización cree sus áreas y sus personas, corrija sus nombres y ponga a cada persona en ninguna, una o varias áreas. El nombre de un área tiene 100 caracteres como máximo, como los demás nombres. El correo de una persona solo se corrige mientras nunca haya activado su cuenta, y entonces recibe un enlace nuevo.
 
 #### Scenario: CA-54: un área nueva aparece en la lista
 - **GIVEN** el administrador de una organización sin áreas
@@ -162,6 +162,11 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **GIVEN** una organización con el área «Legal»
 - **WHEN** se intenta crear otra que se llama «legal», o cambiar el nombre de otra a ese
 - **THEN** se rechaza y nada cambia, aunque otra organización sí puede tener su área «Legal»
+
+#### Scenario: RF-01: un nombre de área de más de 100 caracteres se rechaza
+- **GIVEN** el administrador de una organización con un área
+- **WHEN** crea otra, o cambia el nombre de la que tiene, con más de 100 caracteres
+- **THEN** se rechaza junto a su campo y nada cambia; con 100 justos se acepta
 
 #### Scenario: CA-55: una persona puede estar en varias áreas
 - **GIVEN** una organización con las áreas «Legal», «Diseño» y «Producto»
@@ -198,6 +203,16 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **WHEN** el administrador cambia el correo de cada una
 - **THEN** cambia el de la primera, su enlace anterior deja de valer, y el de la segunda se rechaza
 
+#### Scenario: RF-01: al corregir el correo se da un enlace nuevo y queda apuntado
+- **GIVEN** una persona que nunca ha activado su cuenta, con el correo mal escrito y un enlace sin usar
+- **WHEN** el administrador corrige su correo
+- **THEN** el enlace anterior deja de valer, el administrador recibe y ve uno nuevo para ese correo, con su plazo (RF-04), y el registro apunta quién lo corrigió y cuándo
+
+#### Scenario: RF-01: guardar el mismo correo no cambia el enlace ni apunta nada
+- **GIVEN** una persona sin activar con un enlace sin usar
+- **WHEN** el administrador guarda el correo que ya tiene, aunque cambien las mayúsculas, con el mismo nombre o con otro
+- **THEN** su correo y su enlace siguen igual y no se apunta nada; si el nombre es otro, se guarda
+
 #### Scenario: CA-57: solo administra quien es administrador
 - **GIVEN** una persona que no es administradora
 - **WHEN** abre las áreas, las personas o las organizaciones, o envía un cambio directamente al servidor
@@ -209,7 +224,7 @@ La app SHALL dejar que el administrador de una organización cree sus áreas y s
 - **THEN** recibe un 404 y nada cambia
 
 ### Requirement: RF-38: Administradores de la organización
-La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Desde que el primero activa su cuenta, siempre queda al menos un administrador con la cuenta activada. Quien deja de administrar, o se desactiva, no deja válidos los enlaces que dio.
+La app SHALL dejar que un administrador decida qué personas de su organización también la administran, y que lo cambie después. Desde que el primero activa su cuenta, siempre queda al menos un administrador con la cuenta activada. Quien deja de administrar, o se desactiva, no deja válidos los enlaces que dio, y cada uno anulado queda en el registro.
 
 #### Scenario: CA-63: un administrador nombra a otro
 - **GIVEN** una organización con un administrador y otra persona
@@ -251,8 +266,18 @@ La app SHALL dejar que un administrador decida qué personas de su organización
 - **WHEN** lo regenera a la vez que el otro le quita la administración o desactiva su cuenta
 - **THEN** o se rechaza y el enlace que esa persona ya tenía sigue igual, o se genera y deja de valer con el cambio; en ningún caso queda uno válido dado por quien ya no administra
 
+#### Scenario: RF-38: cada enlace anulado al dejar de administrar queda apuntado
+- **GIVEN** un administrador con un enlace sin usar que le dio quien administra HoldBy, y otros sin usar que dio a dos personas
+- **WHEN** otro administrador le quita la administración
+- **THEN** el registro apunta un anulado por cada uno, con la persona, quién lo había dado y cuándo, y esas personas salen con «Enlace anulado»
+
+#### Scenario: RF-38: si la anulación no se puede apuntar, no se le quita la administración
+- **GIVEN** un administrador que ha dado un enlace aún sin usar
+- **WHEN** otro le quita la administración y el apunte de la anulación falla
+- **THEN** sigue administrando y el enlace sigue valiendo
+
 ### Requirement: RF-46: Desactivar una cuenta
-La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre.
+La app SHALL dejar que un administrador desactive la cuenta de una persona de su organización y la vuelva a activar. Una cuenta desactivada no puede entrar, pero lo que hizo se conserva con su nombre. Al desactivarla se anulan su enlace y los que dio, y queda en el registro.
 
 #### Scenario: CA-142: quien se desactiva deja de entrar al momento
 - **GIVEN** una persona dentro de la app en dos equipos y con un enlace sin usar
@@ -269,6 +294,11 @@ La app SHALL dejar que un administrador desactive la cuenta de una persona de su
 - **WHEN** el administrador la vuelve a activar
 - **THEN** recibe un enlace para que esa persona elija otra contraseña, la anterior no vale, empieza sin áreas y está «Sin activar» hasta que use el enlace; sin volver a activarla, regenerar su enlace se rechaza
 
+#### Scenario: RF-46: con la cuenta desactivada solo se puede volver a activar
+- **GIVEN** una cuenta desactivada
+- **WHEN** el administrador intenta cambiar su nombre, su correo, sus áreas o si administra, o darle un enlace, directamente en el servidor
+- **THEN** se rechaza, se le dice que antes vuelva a activarla y nada cambia
+
 #### Scenario: RF-46: no se desactiva al último administrador
 - **GIVEN** una organización con un solo administrador con la cuenta activada
 - **WHEN** intenta desactivar su propia cuenta
@@ -283,3 +313,13 @@ La app SHALL dejar que un administrador desactive la cuenta de una persona de su
 - **GIVEN** una persona que no administra, el administrador de otra organización y alguien que administra HoldBy
 - **WHEN** cada uno intenta desactivarla directamente en el servidor
 - **THEN** la primera y quien administra HoldBy reciben un 403, el de otra organización un 404 y nada cambia
+
+#### Scenario: RF-46: cada enlace anulado al desactivar la cuenta queda apuntado
+- **GIVEN** una persona con un enlace sin usar para ella y otros sin usar que dio a dos personas
+- **WHEN** un administrador desactiva su cuenta
+- **THEN** el registro apunta un anulado por cada uno, con la persona, quién lo había dado y cuándo; las dos personas salen con «Enlace anulado»; ella sale como «Desactivada» y sin esa etiqueta, porque no se le puede dar otro hasta volver a activarla
+
+#### Scenario: RF-46: si la anulación no se puede apuntar, la cuenta no se desactiva
+- **GIVEN** una persona con un enlace sin usar
+- **WHEN** un administrador desactiva su cuenta y el apunte de la anulación falla
+- **THEN** la cuenta sigue como estaba y el enlace sigue valiendo
