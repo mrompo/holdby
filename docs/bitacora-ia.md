@@ -373,3 +373,5 @@ Solo especificaciones, a partir de una entrega preparada antes de dos decisiones
 **La skill `revisar`** no vio fallos en la portada. Un segundo agente confirmó, con matices, cuatro puntos, ya corregidos: `npm ci` en cada arranque podía dejar la app sin arrancar sin red; la norma contra repetir HTML no cubría las piezas nuevas; las pruebas de navegador esperaban un tiempo fijo, contra la norma de pruebas; y la columna del tablero llevaba un atributo que solo servía a la portada. Queda sin probar el anuncio del resultado con un lector de pantalla real.
 
 Una revisión aparte encontró que la prueba de CA-171 pasaba con la región del resultado escondida por CSS, y que la de CA-174 no veía un contraste bajo en ella: axe se salta los textos cuyo fondo no sabe calcular. Las dos fallan ahora al romper el código a propósito.
+
+Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba con el ejemplo recortado por un lado y que CA-174 solo medía a mano el contraste del resultado. Ahora cuentan las tarjetas, miran que nada se salga y miden todos los textos.

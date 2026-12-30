@@ -66,6 +66,12 @@ test('CA-169: la portada se entiende sin JavaScript', function () {
         ->assertSee('De la pausa al play')
         ->assertSee('Se entiende sin trabajar en desarrollo');
 
+    // El tablero entero, con sus tarjetas: sus textos también salen en otras partes de la página.
+    $page->assertScript(<<<'JS'
+        [...document.querySelectorAll('.landing-columns article')]
+            .filter((tile) => tile.checkVisibility({ visibilityProperty: true })).length
+        JS, 4);
+
     // Ningún botón ni campo a la vista, y ningún enlace que solo sirva para probar el ejemplo.
     $page->assertScript(<<<'JS'
         [...document.querySelectorAll('button, input, a[href="#ejemplo"], [aria-label="Probar el ejemplo"]')]
@@ -139,7 +145,13 @@ test('CA-172: una objeción no quita la pausa', function () {
 });
 
 test('CA-173: el ejemplo se completa en el móvil y con el teclado', function (string $option) {
-    $fits = 'document.documentElement.scrollWidth === 360 && window.innerWidth === 360';
+    // Ni la página se ensancha ni nada del ejemplo se sale por un lado, que el escenario recorta sin avisar.
+    $fits = <<<'JS'
+        document.documentElement.scrollWidth === 360 && window.innerWidth === 360
+            && [...document.querySelectorAll('#ejemplo .landing-window, #ejemplo .landing-window *')]
+                .filter((element) => element.checkVisibility())
+                .every((element) => element.getBoundingClientRect().left >= 0 && element.getBoundingClientRect().right <= 360)
+        JS;
 
     // Lo que tiene el foco queda en la pantalla, y debajo de la barra.
     $focusSeen = '(() => { const r = document.activeElement.getBoundingClientRect(); return r.top >= 80 && r.bottom <= innerHeight; })()';
@@ -194,13 +206,35 @@ const CONTRAST = <<<'JS'
     };
     JS;
 
-/** El contraste del resultado con su tarjeta: axe no lo comprueba. */
-const RESULT_CONTRAST = '(() => {'.CONTRAST.<<<'JS'
-        const status = document.querySelector('[data-demo-status]');
-        let card = status;
-        while (getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)') card = card.parentElement;
+/** Los textos a la vista que no llegan a su contraste: axe se salta los que no sabe sobre qué fondo están. */
+const LOW_CONTRAST = '(() => {'.CONTRAST.<<<'JS'
+        const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        // Pinta los colores uno encima de otro, sobre blanco, y dice cuál queda.
+        const painted = (colours) => {
+            for (const colour of ['white', ...colours]) {
+                canvas.fillStyle = colour;
+                canvas.fillRect(0, 0, 1, 1);
+            }
 
-        return contrast(getComputedStyle(status).color, getComputedStyle(card).backgroundColor) >= 4.5;
+            return `rgb(${canvas.getImageData(0, 0, 1, 1).data.slice(0, 3).join()})`;
+        };
+
+        return [...document.body.querySelectorAll('*')]
+            .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
+            .filter((element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(':disabled'))
+            .filter((element) => {
+                const backgrounds = [];
+                for (let each = element; each; each = each.parentElement) {
+                    backgrounds.unshift(getComputedStyle(each).backgroundColor);
+                }
+                const style = getComputedStyle(element);
+                const size = parseFloat(style.fontSize);
+                const large = size >= 24 || (size >= 18.66 && style.fontWeight >= 700);
+
+                return contrast(painted([...backgrounds, style.color]), painted(backgrounds)) < (large ? 3 : 4.5);
+            })
+            .map((element) => element.textContent.trim())
+            .join(' | ');
     })()
     JS;
 
@@ -208,17 +242,17 @@ test('CA-174: la portada sigue el modo del equipo', function (string $scheme, st
     $page = openLanding(['colorScheme' => $scheme]);
 
     $page->assertScript('getComputedStyle(document.body).backgroundColor', $page_colour);
-    // Con axe, que mira también el contraste, pero se salta los textos cuyo fondo no sabe calcular.
     $page->assertNoAccessibilityIssues();
+    $page->assertScript(LOW_CONTRAST, '');
 
     $page->click('Las dos tarjetas habituales');
     $page->click('[data-demo-send]')->assertSee('En marcha.')->script(SETTLED);
     $page->assertNoAccessibilityIssues();
-    $page->assertScript(RESULT_CONTRAST);
+    $page->assertScript(LOW_CONTRAST, '');
     $page->click('[data-demo-again]')->click('Ninguna me convence');
     $page->click('[data-demo-send]')->assertSee('Sigue en pausa.')->script(SETTLED);
     $page->assertNoAccessibilityIssues();
-    $page->assertScript(RESULT_CONTRAST);
+    $page->assertScript(LOW_CONTRAST, '');
 })->with([
     'en claro' => ['light', 'rgb(255, 255, 255)'],
     'en oscuro' => ['dark', 'rgb(15, 26, 38)'],
