@@ -1,5 +1,6 @@
 <?php
 
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use Database\Seeders\DatabaseSeeder;
@@ -36,6 +37,34 @@ test('RF-33: los datos de ejemplo se pueden volver a cargar tras cambiar el nomb
     $this->seed(DatabaseSeeder::class);
 
     expect(Organization::count())->toBe($organizations);
+});
+
+test('RF-01: los datos de ejemplo traen áreas, y cargarlos otra vez no las repite', function () {
+    $this->seed(DatabaseSeeder::class);
+    $areas = Area::query()->orderBy('name')->pluck('name')->all();
+    Area::query()->where('name', 'Legal')->update(['name' => 'Jurídico']);
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect($areas)->toBe(['Diseño', 'Legal', 'Producto'])
+        ->and(Area::query()->count())->toBe(3)
+        ->and(Person::findByEmail('vera@norte.example')->areas()->count())->toBe(2);
+});
+
+test('RF-01: si la carga de ejemplos se corta en las áreas, al repetirla quedan completas', function () {
+    $fail = true;
+    DB::connection()->beforeExecuting(function (string $query) use (&$fail): void {
+        if ($fail && str_starts_with($query, 'insert into "area_person"')) {
+            $fail = false;
+            throw new RuntimeException('Cortada a propósito');
+        }
+    });
+    expect(fn () => $this->seed(DatabaseSeeder::class))->toThrow(RuntimeException::class, 'Cortada a propósito');
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Area::query()->count())->toBe(3)
+        ->and(Person::findByEmail('vera@norte.example')->areas()->count())->toBe(2);
 });
 
 test('RF-33: los datos de ejemplo se pueden cargar dos veces sin repetirse', function () {

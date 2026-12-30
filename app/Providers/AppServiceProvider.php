@@ -31,6 +31,8 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(Application $app): void
     {
         Gate::define('administer-holdby', fn (Person $person): bool => $person->is_holdby_admin);
+        // Ninguno de los dos niveles es del otro (ADR 0015).
+        Gate::define('administer-organization', fn (Person $person): bool => $person->is_organization_admin);
         // Quien administra HoldBy no tiene proyectos ni ve los de nadie (RF-36).
         Gate::define('have-projects', fn (Person $person): bool => ! $person->is_holdby_admin);
 

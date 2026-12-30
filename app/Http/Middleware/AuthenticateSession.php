@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Infrastructure\Access\Person;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession as LaravelAuthenticateSession;
 
 /**
- * Cierra las sesiones que se abrieron con una contraseña que ya no es. En la activación sigue sin cuenta
+ * Cierra las sesiones de una cuenta sin activar y las que se abrieron con una contraseña que ya no es. En la activación sigue sin cuenta
  * en lugar de mandar a la entrada: eso apuntaría en la sesión la dirección, que lleva el enlace.
  */
 final class AuthenticateSession extends LaravelAuthenticateSession
@@ -22,6 +23,14 @@ final class AuthenticateSession extends LaravelAuthenticateSession
     public function handle($request, Closure $next)
     {
         try {
+            $user = $request->user();
+
+            // Desactivarla cierra sus sesiones al momento (RF-46). No basta con la contraseña: se queda sin
+            // ella, y Laravel no compara la sesión de una cuenta que no la tiene.
+            if ($user instanceof Person && $user->activated_at === null) {
+                $this->logout($request);
+            }
+
             return parent::handle($request, $next);
         } catch (AuthenticationException $exception) {
             if (! $request->routeIs('activation', 'activation.submit')) {

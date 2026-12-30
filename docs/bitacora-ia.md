@@ -282,3 +282,37 @@ La segunda vuelta vio que la consola admitía una contraseña de solo espacios, 
 | Qué se rechazó | Qué se hizo | Por qué |
 | --- | --- | --- |
 | Bloquear la fila de la persona en cada entrada, entre leerla y abrir la sesión | Se queda como está | Si la contraseña cambia en ese instante, la sesión lleva la huella anterior y se cierra en la siguiente petición: con bloqueo o sin él, quien entra ve lo mismo |
+
+## Administrar la organización, fase 2
+
+**Encargo:** programar la segunda fase de `administrar-la-organizacion`: áreas, personas, administradores, desactivación y el registro de enlaces. Hecho con Claude Code, con un agente coordinador que llevó las dudas al owner.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Poner un tope de 100 caracteres al nombre de un área, dar un enlace nuevo al corregir un correo y no dejar cambiar una cuenta desactivada | Preguntado antes de decidirlo; el owner aceptó los tres | La especificación no los decía |
+| Bloquear la fila de la organización con `for update` | Sustituido por `for no key update` | Apuntar un enlace toma la clave de la organización: una activación de la fase 1 y un administrador se habrían esperado el uno al otro |
+| Fiar el cierre de la sesión desactivada a que Laravel compare la contraseña | Se mira además si la cuenta sigue activada | Laravel no compara nada en una cuenta sin contraseña |
+| Escribir a mano el grupo de casillas en las vistas | Rechazado: se creó el componente `x-hb.check-group` | La prueba de normas lo detectó |
+| Archivar el cambio tal como estaba | Antes se pusieron al día los bloques `MODIFIED` de tres cambios pendientes | La validación estricta fallaba: al archivarse habrían borrado escenarios y frases de ahora |
+| Copiar en esos bloques el texto actual y sumarle lo suyo | Tres pasaban de 500 caracteres: sus frases de demo se movieron al RF-44 de su mismo cambio, con permiso del coordinador | No cabían las dos cosas, y CI ejecuta la validación estricta |
+| Redirigir con un aviso a quien reactiva una cuenta que otra persona acaba de reactivar (revisión propia) | Corregido: responde 409 | Es lo que pide la norma de back para dos personas a la vez |
+
+**La skill `revisar`** no encontró fallos de funcionamiento ni de seguridad. Un segundo agente confirmó dos de sus tres hallazgos (una frase ambigua del README y el 409) y descartó el tercero: «la organización nunca se queda sin administrador» no era falso, aunque se precisó desde cuándo.
+
+**Comprobado:** 31 variantes del código roto a propósito hacen fallar alguna prueba; cuatro combinaciones de acciones simultáneas con peticiones reales, doce veces cada una, sin errores ni bloqueos mutuos; una base de la 0.3.0 con datos se actualiza sin cambiarlos; y los once cambios archivan en orden sobre una copia.
+
+**CodeRabbit en local** dio un hallazgo y siete dudas que no pudo verificar. Se corrigieron tres, con su prueba vista fallar: las casillas de áreas no se anunciaban como erróneas; una carga de ejemplos cortada a medias dejaba áreas sin gente que la siguiente daba por puestas; y tras un error, un formulario tomaba como «lo que se veía» lo que hubiera ya en la base de datos, y podía pisar un cambio ajeno sin avisar.
+
+| Qué se rechazó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Que las áreas vistas y las actuales se comparen en distinto orden o tipo | Se queda como está | Se ordenan las tres listas y PostgreSQL devuelve enteros |
+| Que una cuenta desactivada cuente como administradora | Se queda como está | Pierde el permiso y la activación, y una restricción de la base de datos lo impide |
+| Asignar áreas a una cuenta recién desactivada | Se queda como está | Se mira con la organización bloqueada y se rechaza |
+| Bloqueos fuera de una transacción | Se queda como está | Todos los que bloquean abren antes la suya |
+| Que la prueba de actualización cree datos con columnas nuevas | Se queda como está | Los crea con las de la 0.3.0 y la prueba pasa |
+
+La pantalla de organizaciones, de la fase 1, tiene el mismo caso del formulario tras un error. No entra en este cambio.
+
+**Tras la revisión, el owner decidió** que los enlaces anulados al quitar la administración o desactivar también se apuntan y se enseñan. Se había decidido no apuntarlos porque la especificación solo hablaba de la recuperación: era una duda que había que preguntar, no decidir. Se añadió además la prueba del orden y el modo de los bloqueos, que ninguna vigilaba, y en `demo-de-ejemplo` se repuso «ni entre demos», perdido al mover una frase a RF-44.
+
+**CodeRabbit en el pull request** señaló cinco puntos menores, uno trivial y la descripción. Se corrigieron todos los de código. El más serio: al apuntar las anulaciones, quitar la administración a la vez que HoldBy daba un enlace acababa en un 500 por bloqueo mutuo, 23 veces de 60 con peticiones reales; después, ninguna. Las pruebas de bloqueos miraban el orden de una acción, no su cruce con las de la otra fase. La precisión del escenario del 403 se preguntó antes, por tocar la especificación.

@@ -8,7 +8,9 @@ use Carbon\CarbonImmutable;
 use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User;
+use Illuminate\Support\Carbon;
 
 /**
  * Quien usa HoldBy con su cuenta.
@@ -22,6 +24,9 @@ use Illuminate\Foundation\Auth\User;
  * @property bool $is_organization_admin
  * @property CarbonImmutable|null $activated_at
  * @property CarbonImmutable|null $first_activated_at
+ * @property CarbonImmutable|null $deactivated_at
+ * @property CarbonImmutable|null $reactivated_at
+ * @property Carbon $created_at
  */
 final class Person extends User
 {
@@ -32,7 +37,7 @@ final class Person extends User
 
     protected $fillable = [
         'organization_id', 'name', 'email', 'password', 'is_holdby_admin', 'is_organization_admin',
-        'activated_at', 'first_activated_at',
+        'activated_at', 'first_activated_at', 'deactivated_at', 'reactivated_at',
     ];
 
     // Como en la base de datos, para que un objeto recién creado no los tenga vacíos.
@@ -42,6 +47,12 @@ final class Person extends User
 
     // No hay «Recordarme», así que no hay testigo que guardar.
     protected $rememberTokenName = '';
+
+    /** @return BelongsToMany<Area, $this> */
+    public function areas(): BelongsToMany
+    {
+        return $this->belongsToMany(Area::class)->orderBy('areas.name')->orderBy('areas.id');
+    }
 
     /**
      * El correo en la forma en la que se compara: sin espacios alrededor y en minúsculas.
@@ -85,6 +96,8 @@ final class Person extends User
             'is_organization_admin' => 'boolean',
             'activated_at' => 'immutable_datetime',
             'first_activated_at' => 'immutable_datetime',
+            'deactivated_at' => 'immutable_datetime',
+            'reactivated_at' => 'immutable_datetime',
         ];
     }
 }

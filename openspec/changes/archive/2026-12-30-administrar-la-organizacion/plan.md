@@ -23,6 +23,12 @@
 - **Formularios normales, sin Livewire,** como la entrada.
 - **La pantalla de organizaciones (P10) no tiene un diseño propio:** usa la misma lista y los mismos formularios que las áreas y las personas (P7), con los componentes de la librería. La ven muy pocas personas y no pide nada distinto.
 - **La zona horaria de una organización es `Europe/Madrid`** para todas, y no se pregunta ni se guarda. El MVP no necesita más.
+- **Recuperar la cuenta de un administrador de organización anula los enlaces sin usar que dio,** como la de HoldBy (decidido por el owner el 30 de diciembre). La contraseña y la anulación van en la misma transacción, y cada enlace anulado queda en el registro. La primera activación no anula nada.
+- **El nombre de un área admite 100 caracteres,** como los demás nombres (owner).
+- **Corregir el correo de una persona sin activar le da un enlace nuevo,** que se enseña, y queda en el registro. Guardar el mismo correo no hace nada (owner).
+- **Con la cuenta desactivada solo se puede volver a activar** (owner).
+- **Todo enlace sin usar que se anula queda en el registro y su persona sale con «Enlace anulado»:** al recuperar una cuenta, al quitar la administración y al desactivar (owner, 30 de diciembre). La desactivada sale solo como «Desactivada»: no se le puede dar otro hasta volver a activarla. Si no se puede apuntar, no se cambia nada.
+- **Las acciones sobre una organización bloquean en el mismo orden:** la fila de la organización, sus personas por identificador y sus enlaces.
 
 ## Documentación
 
@@ -55,17 +61,19 @@
 
 ## Fase 2: el administrador organiza sus áreas y sus personas
 
-- [ ] Escribir las pruebas de RF-01, RF-38 y RF-46, y verlas fallar
-- [ ] Completar lo que la fase 1 dejó sin pantalla: las pruebas de «RF-04: se sabe quién dio el último enlace» y «RF-04: se ve quién está sin activar y desde cuándo», lo que ven los administradores en «RF-04: dar y usar enlaces deja un rastro que no se pierde» y en CA-65, y la prueba de CA-52
-- [ ] Crear las áreas y su relación con las personas, sin mezclar organizaciones
-- [ ] Crear la lista y los formularios de áreas
-- [ ] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace, quién dio el último y el registro de enlaces
-- [ ] Enseñar en la lista de personas quién está «Sin activar» y desde cuándo
-- [ ] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
-- [ ] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
-- [ ] En cada acción que escriba un administrador de organización, comprobar con su fila bloqueada que su permiso y su contraseña siguen siendo los de la petición, como `HoldByAdmins::lock`
-- [ ] Decidir con el owner si recuperar la cuenta de un administrador de organización anula los enlaces que dio, como la de HoldBy
-- [ ] Añadir áreas a los datos de ejemplo
-- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
-- [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Escribir las pruebas de RF-01, RF-38 y RF-46, y verlas fallar
+- [x] Completar lo que la fase 1 dejó sin pantalla: las pruebas de «RF-04: se sabe quién dio el último enlace» y «RF-04: se ve quién está sin activar y desde cuándo», lo que ven los administradores en «RF-04: dar y usar enlaces deja un rastro que no se pierde» y en CA-65, y la prueba de CA-52
+- [x] Crear las áreas y su relación con las personas, sin mezclar organizaciones
+- [x] Crear la lista y los formularios de áreas
+- [x] Crear la lista y los formularios de personas, con sus áreas, el botón para regenerar el enlace, quién dio el último y el registro de enlaces
+- [x] Enseñar en la lista de personas quién está «Sin activar» y desde cuándo
+- [x] Nombrar y quitar administradores, sin que la organización se quede sin ninguno
+- [x] Desactivar una cuenta, con sus sesiones y su enlace, y volver a activarla
+- [x] En cada acción que escriba un administrador de organización, comprobar con su fila bloqueada que su permiso y su contraseña siguen siendo los de la petición, como `HoldByAdmins::lock`
+- [x] Decidir con el owner si recuperar la cuenta de un administrador de organización anula los enlaces que dio, como la de HoldBy
+- [x] Añadir áreas a los datos de ejemplo
+- [x] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [x] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones
+
+Quien administra HoldBy se bloquea con `for no key update`: apuntar a su nombre una anulación pide su clave, y con `for update` acababa en un bloqueo mutuo.

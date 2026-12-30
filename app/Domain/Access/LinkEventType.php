@@ -10,6 +10,6 @@ enum LinkEventType: string
     case Given = 'given';
     case Used = 'used';
     case EmailCorrected = 'email_corrected';
-    /** Anulado al recuperar por consola la cuenta que lo dio. */
+    /** Anulado sin usar: al recuperar una cuenta, al quitar la administración o al desactivarla. */
     case Revoked = 'revoked';
 }

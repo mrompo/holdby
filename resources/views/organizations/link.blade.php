@@ -10,5 +10,5 @@
         </div>
     </x-hb.card>
 
-    <p><x-hb.button variant="primary" large block :href="route('organizations')">Volver a organizaciones</x-hb.button></p>
+    <p><x-hb.button variant="primary" large block :href="$back ?? route('organizations')">{{ $backLabel ?? 'Volver a organizaciones' }}</x-hb.button></p>
 </x-account-page>

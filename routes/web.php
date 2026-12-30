@@ -3,14 +3,26 @@
 use App\Http\Controllers\ActivateAccountController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CorrectAdminEmailController;
+use App\Http\Controllers\CreateAreaController;
 use App\Http\Controllers\CreateOrganizationController;
+use App\Http\Controllers\CreatePersonController;
+use App\Http\Controllers\DeactivatePersonController;
+use App\Http\Controllers\ListAreasController;
 use App\Http\Controllers\ListOrganizationsController;
+use App\Http\Controllers\ListPeopleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\ReactivatePersonController;
 use App\Http\Controllers\RegenerateAdminLinkController;
+use App\Http\Controllers\RegeneratePersonLinkController;
+use App\Http\Controllers\RenameAreaController;
 use App\Http\Controllers\RenameOrganizationController;
+use App\Http\Controllers\SetAdministratorController;
+use App\Http\Controllers\SetPersonAreasController;
 use App\Http\Controllers\ShowActivationController;
+use App\Http\Controllers\ShowPersonController;
 use App\Http\Controllers\SignInController;
+use App\Http\Controllers\UpdatePersonController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -38,6 +50,24 @@ Route::middleware('can:administer-holdby')->group(function (): void {
             Route::post('/enlace', RegenerateAdminLinkController::class)->name('organizations.admins.link');
             Route::post('/correo', CorrectAdminEmailController::class)->name('organizations.admins.email');
         });
+});
+
+// Solo quien administra la organización, y solo la suya.
+Route::middleware('can:administer-organization')->group(function (): void {
+    Route::get('/areas', ListAreasController::class)->name('areas');
+    Route::post('/areas', CreateAreaController::class)->name('areas.store');
+    Route::post('/areas/{area}', RenameAreaController::class)->where('area', '[0-9]{1,18}')->name('areas.rename');
+    Route::get('/personas', ListPeopleController::class)->name('people');
+    Route::post('/personas', CreatePersonController::class)->name('people.store');
+    Route::prefix('/personas/{person}')->where(['person' => '[0-9]{1,18}'])->group(function (): void {
+        Route::get('/', ShowPersonController::class)->name('people.show');
+        Route::post('/datos', UpdatePersonController::class)->name('people.update');
+        Route::post('/areas', SetPersonAreasController::class)->name('people.areas');
+        Route::post('/administracion', SetAdministratorController::class)->name('people.administration');
+        Route::post('/enlace', RegeneratePersonLinkController::class)->name('people.link');
+        Route::post('/desactivar', DeactivatePersonController::class)->name('people.deactivate');
+        Route::post('/activar', ReactivatePersonController::class)->name('people.reactivate');
+    });
 });
 
 // Piden cuenta, como toda ruta que no esté en la lista de RequireAccount.

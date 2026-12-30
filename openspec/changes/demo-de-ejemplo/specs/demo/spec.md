@@ -5,7 +5,7 @@ Deja probar HoldBy entero en unos minutos, sin crear una cuenta, sin esperar dí
 ## ADDED Requirements
 
 ### Requirement: RF-44: Demo de ejemplo
-La app SHALL dar a quien abre la demo una organización de ejemplo propia, con datos inventados. En ella se cambia de papel, se avanza el tiempo y se leen los correos. Los nombres y los correos de una demo no cuentan para las reglas de las organizaciones reales, ni al revés. La entrada, la consola del servidor y cualquier búsqueda por correo ignoran a las personas de una demo.
+La app SHALL dar a quien abre la demo una organización de ejemplo propia, con datos inventados. En ella se cambia de papel, se avanza el tiempo y se leen los correos. Los nombres y los correos de una demo no cuentan para las reglas de las organizaciones reales, ni al revés, ni chocan entre demos. La entrada, la consola del servidor y cualquier búsqueda por correo ignoran a las personas de una demo. Quien administra HoldBy no las ve ni las toca. En una demo no se eligen contraseñas.
 
 #### Scenario: CA-127: hay algo que ver desde el principio
 - **GIVEN** una demo sin registro recién abierta

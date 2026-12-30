@@ -4,6 +4,32 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-30
+
+El administrador de una organización ya puede crear sus áreas y sus personas. Todavía no se pueden crear proyectos ni bloqueos.
+
+### Añadido
+
+- Las áreas de una organización: crearlas, cambiar su nombre y poner a cada persona en ninguna, una o varias (RF-01).
+- Las personas: crearlas con su enlace de activación, cambiar su nombre y, mientras no hayan activado la cuenta, su correo (RF-01, RF-04).
+- Regenerar el enlace de cualquier persona, ver quién dio el último, quién está «Sin activar» y desde cuándo, y el registro de enlaces de la organización (RF-04).
+- Nombrar y quitar administradores, sin que la organización se quede sin ninguno con la cuenta activada (RF-38).
+- Desactivar una cuenta y volver a activarla (RF-46).
+- Áreas en los datos de ejemplo.
+
+### Cambiado
+
+- El mensaje que se copia con el enlace dice para qué es: administrar la organización o entrar en ella.
+- La migración de las áreas no se deshace si hay áreas o cuentas desactivadas o reactivadas.
+
+### Seguridad
+
+- Recuperar una cuenta con un enlace anula los enlaces sin usar que dio, y cada uno queda en el registro (RF-04).
+- Quien deja de administrar o se desactiva pierde los enlaces sin usar que dio. Al dejar de administrar dejan de valer también los que HoldBy le había dado.
+- Desactivar una cuenta cierra sus sesiones y anula su enlace.
+- Cada enlace que se anula al quitar la administración o al desactivar queda en el registro, y su persona sale con «Enlace anulado», salvo la desactivada.
+- Lo de otra organización responde como si no existiera, y la base de datos impide poner en un área a una persona de otra.
+
 ## [0.3.0] - 2026-12-29
 
 Ya se pueden crear organizaciones, cada una con su primer administrador. Todavía no se pueden crear áreas, más personas ni bloqueos.
@@ -109,7 +135,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.3.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.4.0...main
+[0.4.0]: https://github.com/mrompo/holdby/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mrompo/holdby/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/mrompo/holdby/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mrompo/holdby/compare/v0.1.2...v0.2.0

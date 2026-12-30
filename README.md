@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta, y quien administra HoldBy puede crear organizaciones, cada una con su primer administrador, que activa su cuenta con un enlace. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear áreas, más personas ni bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas y sus personas, que activan su cuenta con un enlace. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear proyectos ni bloqueos.
 
 ## El problema
 
@@ -30,7 +30,7 @@ Para pararlo, `docker compose down`. Si añades `--volumes`, también se borran 
 
 ## Datos de ejemplo
 
-Con la app en marcha, carga dos organizaciones inventadas y una cuenta que administra HoldBy. Se puede repetir sin duplicar nada:
+Con la app en marcha, carga dos organizaciones inventadas, con sus áreas, y una cuenta que administra HoldBy. Se puede repetir sin duplicar nada:
 
 ```sh
 docker compose exec web php artisan db:seed
@@ -42,6 +42,8 @@ docker compose exec web php artisan db:seed
 | Organización Norte, la administra | `leo@norte.example` | `holdby-de-ejemplo` |
 | Organización Norte | `vera@norte.example` | `holdby-de-ejemplo` |
 | Organización Sur, la administra | `nico@sur.example` | `holdby-de-ejemplo` |
+
+La Organización Norte tiene las áreas Diseño (Vera) y Legal (Leo y Vera), y la Organización Sur, Producto (Nico).
 
 La contraseña es pública: estos datos son solo para desarrollar. Solo se cargan con `APP_ENV` en `local` o `testing`; en cualquier otro entorno se niegan, también con `--force`.
 
@@ -59,18 +61,26 @@ La contraseña tiene 12 caracteres como mínimo, sin contar los espacios de sus 
 
 ## Organizaciones
 
-El orden es: primero la organización y, después, sus áreas y sus personas, que todavía no se pueden crear.
+El orden es: primero la organización y, después, sus áreas y sus personas.
 
 1. Entra con la cuenta que administra HoldBy. Llegarás a la lista de organizaciones.
 2. Crea la organización con el nombre y el correo de quien la administrará.
 3. Copia el mensaje con su enlace y házselo llegar: HoldBy no envía correos. Solo se enseña esa vez.
 4. Esa persona abre el enlace, elige su contraseña y entra.
 
+Después, quien la administra organiza lo suyo desde «Áreas» y «Personas»:
+
+1. Crea las áreas. Sus nombres se pueden cambiar.
+2. Crea cada persona con su nombre y su correo, copia el mensaje con su enlace y házselo llegar.
+3. En la ficha de cada persona, márcale sus áreas, dale o quítale la administración, regenera su enlace o desactiva y vuelve a activar su cuenta. Desde que el primer administrador activa su cuenta, la organización nunca se queda sin uno activado.
+
+La lista de personas dice quién está «Sin activar» y desde cuándo, y quién dio su último enlace; la ficha de cada una tiene su registro completo. **Para recuperar una contraseña olvidada,** un administrador regenera el enlace de la persona. Al usarlo se cierran sus demás sesiones y se anulan los enlaces sin usar que dio, así que habrá que volver a dárselos a quien siga sin activar. Lo mismo ocurre al quitarle la administración o desactivar su cuenta. Cada enlace anulado queda en el registro, y la lista marca a quién hay que dar otro con «Enlace anulado».
+
 El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta: no actives en el servidor un registro de accesos que guarde las direcciones `/activar/…`.
 
 ## Entrar
 
-Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos; con la cuenta que administra HoldBy, a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos (quien administra una organización tiene además «Áreas» y «Personas»); con la cuenta que administra HoldBy, a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
 
 Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de una cuenta, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
 
@@ -93,7 +103,7 @@ HoldBy no usa todavía ningún servicio externo.
 
 ## Componentes
 
-Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo dos: la cabecera grande, que está en la portada, y la página con menú lateral e inferior, que se verá en la primera pantalla que la use. En producción el catálogo no existe.
+Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo dos: la cabecera grande, que está en la portada, y la página con menú lateral e inferior, que ve quien administra una organización. En producción el catálogo no existe.
 
 ## Pruebas
 

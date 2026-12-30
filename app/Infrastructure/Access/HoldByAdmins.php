@@ -17,7 +17,7 @@ final class HoldByAdmins
      */
     public function lock(Person $actor): Person
     {
-        $admin = Person::query()->whereKey($actor->id)->lockForUpdate()->first();
+        $admin = Person::query()->whereKey($actor->id)->lock('for no key update')->first();
 
         if ($admin === null || ! $admin->is_holdby_admin || $admin->password !== $actor->password) {
             throw new AuthorizationException('No tienes permiso para hacer esto.');
