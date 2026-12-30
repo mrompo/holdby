@@ -40,3 +40,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
     commit-message: { prefix: chore, include: scope }
+    ignore:
+      # Con Playwright 1.66.1, el complemento de Pest (5.3.0) no llega a usar su servidor y las pruebas de
+      # navegador no arrancan. Al subir el complemento, se quita y se prueba.
+      - dependency-name: playwright
+        versions: ["1.66.x"]
