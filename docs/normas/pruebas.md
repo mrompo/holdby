@@ -20,3 +20,4 @@ paths:
 6. **Las reglas se prueban en `Unit`,** sin base de datos. Permisos, transacciones y correos, en `Feature`.
 7. **La hora se fija.** Sin esperas y sin depender del día en que se ejecuta.
 8. **Datos inventados,** creados con *factories*.
+9. **Lo que solo ocurre en el navegador, en `Browser`:** un guion propio, el teclado, un ancho de pantalla o el modo del equipo. Leer la hoja de estilos no demuestra cómo se ve.

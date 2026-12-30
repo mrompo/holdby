@@ -29,6 +29,9 @@ function ownMigrations(): array
     );
 }
 
+/** Un estilo o un color escrito en la vista. «url(#…)» apunta a un degradado del propio dibujo, con variables. */
+const OWN_STYLE = '/[\s:]style\s*=|@style\b|<style\b|\b(fill|stroke|color|bgcolor|stop-color)\s*=\s*["\'](?!none|currentColor|var\(|url\(#[^)"\']*\)\s*["\'])/i';
+
 test('C2: solo la infraestructura lee el reloj', function () {
     $files = array_filter(
         projectFiles('app/*.php') + projectFiles('routes/*.php'),
@@ -75,10 +78,16 @@ test('C2: las vistas no contienen código PHP', function () {
 });
 
 test('C10: las vistas no llevan estilos propios', function () {
-    $colour = '\b(fill|stroke|color|bgcolor|stop-color)\s*=\s*["\'](?!none|currentColor|var\()';
-
-    expect(linesMatching("/[\\s:]style\\s*=|@style\\b|<style\\b|{$colour}/i", projectFiles('resources/views/*.blade.php')))->toBe([]);
+    expect(linesMatching(OWN_STYLE, projectFiles('resources/views/*.blade.php')))->toBe([]);
 });
+
+test('C10: una referencia a un degradado vale solo si es todo el color', function (string $view, int $found) {
+    expect(preg_match(OWN_STYLE, $view))->toBe($found);
+})->with([
+    'referencia' => ['<rect fill="url(#face)"/>', 0],
+    'referencia con un identificador de la vista' => ['<rect fill="url(#{{ $id }}-rim)"/>', 0],
+    'con un color de respaldo' => ['<rect fill="url(#face) #ff0000"/>', 1],
+]);
 
 test('C10: las pantallas usan los componentes en lugar de repetir su HTML', function () {
     $screens = array_filter(
@@ -86,7 +95,7 @@ test('C10: las pantallas usan los componentes en lugar de repetir su HTML', func
         fn (string $path): bool => ! str_starts_with($path, 'resources/views/components/hb/'),
         ARRAY_FILTER_USE_KEY,
     );
-    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge|logo';
+    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge|logo|tile|board|options|status|key|wordmark';
 
     expect($screens)->not->toBeEmpty()
         ->and(linesMatching("/\bhb-({$pieces})(?![a-z])/", $screens))->toBe([]);

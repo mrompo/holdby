@@ -9,5 +9,5 @@
     </div>
 </div>
 @once
-    <script src="{{ asset('js/copy.js') }}?v={{ config('holdby.version') }}" defer></script>
+    <script src="{{ \App\Http\AssetUrl::for('js/copy.js') }}" defer></script>
 @endonce

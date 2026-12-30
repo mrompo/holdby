@@ -92,7 +92,7 @@ test('CA-168: la marca no pide nada a otros servidores', function (bool $signedI
         expect((string) file_get_contents(public_path('css/'.$font)))->toStartWith('wOF2');
     }
 
-    foreach (['tokens', 'holdby', 'pages'] as $sheet) {
+    foreach (['tokens', 'holdby', 'pages', 'portada'] as $sheet) {
         preg_match_all('/@import|url\(\s*["\']?(?:https?:)?\/\//i', styleSheet($sheet), $external);
 
         expect($external[0])->toBe([], $sheet);

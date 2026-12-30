@@ -4,6 +4,20 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-30
+
+La portada explica qué es HoldBy y deja probarlo.
+
+### Añadido
+
+- La portada nueva (RF-48): un ejemplo inventado que se responde sin cuenta y mueve su tarjeta en el tablero, cómo funciona y qué falta todavía. No envía ni guarda nada, y no enseña ningún bloqueo real.
+- El modo oscuro en la portada, cuando el equipo lo pide.
+- Para desarrollar: pruebas en un navegador de verdad, dentro de Docker. Hay que reconstruir la imagen con `docker compose up --build`.
+
+### Corregido
+
+- En desarrollo, el navegador ya no se queda con estilos viejos al cambiar de rama: la dirección de cada archivo cambia cuando cambia su contenido.
+
 ## [0.5.0] - 2026-12-30
 
 HoldBy ya se reconoce en sus páginas.
@@ -154,7 +168,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.5.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.6.0...main
+[0.6.0]: https://github.com/mrompo/holdby/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mrompo/holdby/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mrompo/holdby/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mrompo/holdby/compare/v0.2.1...v0.3.0

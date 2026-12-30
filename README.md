@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas y sus personas, que activan su cuenta con un enlace. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear proyectos ni bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas y sus personas, que activan su cuenta con un enlace. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear proyectos ni bloqueos.
 
 ## El problema
 
@@ -14,7 +14,7 @@ HoldBy lo cuenta en lenguaje claro a cualquier persona de la organización, aunq
 
 ## Instalación
 
-Necesitas [Git](https://git-scm.com/downloads) y [Docker](https://docs.docker.com/get-started/get-docker/) con Compose y Buildx, que Docker Desktop ya incluye. PHP y PostgreSQL van dentro de Docker.
+Necesitas [Git](https://git-scm.com/downloads) y [Docker](https://docs.docker.com/get-started/get-docker/) con Compose y Buildx, que Docker Desktop ya incluye. PHP, PostgreSQL y, para las pruebas, Node y Chromium van dentro de Docker.
 
 ```sh
 git clone https://github.com/mrompo/holdby.git
@@ -103,7 +103,7 @@ HoldBy no usa todavía ningún servicio externo.
 
 ## Componentes
 
-Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo dos: la cabecera grande, que está en la portada, y la página con menú lateral e inferior, que ve quien administra una organización. En producción el catálogo no existe.
+Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo la página con menú lateral e inferior, que ve quien administra una organización. En producción el catálogo no existe.
 
 ## Pruebas
 
@@ -114,6 +114,8 @@ docker compose exec web composer test:coverage
 docker compose exec web composer analyse
 docker compose exec web composer format:check
 ```
+
+Las de `tests/Browser` abren la portada en un Chromium sin pantalla: el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos. Si ya habías arrancado la app antes de que existieran, reconstruye la imagen con `docker compose up --build`: sin eso, ni siquiera arranca.
 
 Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída. Si algo falla, no se puede fusionar: [este pull request](https://github.com/mrompo/holdby/pull/9) lleva un fallo a propósito y quedó bloqueado.
 
@@ -130,7 +132,7 @@ Qué ha entrado en cada versión está en el [registro de cambios](CHANGELOG.md)
 
 ## Stack y arquitectura
 
-Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
+Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas de navegador usan Playwright. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
 
 ## Trabajo con IA
 

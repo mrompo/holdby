@@ -1,9 +1,11 @@
 <x-page title="Catálogo de componentes">
-    <x-hb.header title="Catálogo de componentes" subtitle="Solo para desarrollar" text="Lo que ya se puede usar en las pantallas. Esta cabecera también es un componente; la grande está en la portada." />
+    <x-hb.header title="Catálogo de componentes" subtitle="Solo para desarrollar" text="Lo que ya se puede usar en las pantallas. Esta cabecera también es un componente." />
 
     <section class="catalogue" aria-labelledby="brand">
         <h2 class="hb-heading" id="brand">Logotipo</h2>
         <x-hb.logo href="#brand" />
+        <x-hb.wordmark pause id="catalogue-wordmark" />
+        <x-hb.key id="catalogue-key" />
     </section>
 
     <section class="catalogue" aria-labelledby="buttons">
@@ -36,6 +38,21 @@
             <x-slot:label>Desplegable</x-slot>
             <p>Lo que se enseña al abrirlo.</p>
         </x-hb.disclosure>
+    </section>
+
+    <section class="catalogue" aria-labelledby="board">
+        <h2 class="hb-heading" id="board">Tablero y respuestas</h2>
+        <x-hb.board-column title="Esperando" count="1">
+            <x-hb.tile title="Textos de la app en francés" area="Traducción">
+                <x-slot:before><x-hb.badge variant="today">Vence hoy</x-hb.badge></x-slot>
+                <x-slot:wait>Espera desde hace 7 días</x-slot>
+            </x-hb.tile>
+        </x-hb.board-column>
+        <x-hb.options aria-label="Ejemplo de respuestas">
+            <x-hb.options.option name="catalogue-option" value="1" recommended>La primera</x-hb.options.option>
+            <x-hb.options.option name="catalogue-option" value="2">La segunda</x-hb.options.option>
+        </x-hb.options>
+        <p><x-hb.status icon="inbox" /></p>
     </section>
 
     <section class="catalogue" aria-labelledby="notices">
