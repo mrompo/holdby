@@ -21,7 +21,7 @@ test('C10: en desarrollo, la dirección de un estilo cambia cuando cambia el fic
     mkdir($public.'/css', recursive: true);
     mkdir($public.'/js');
 
-    foreach (['css/tokens.css', 'css/holdby.css', 'css/pages.css', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'] as $file) {
+    foreach (['css/tokens.css', 'css/holdby.css', 'css/pages.css', 'css/portada.css', 'js/portada.js', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'] as $file) {
         file_put_contents("{$public}/{$file}", 'antes');
     }
 

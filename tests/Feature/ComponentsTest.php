@@ -90,10 +90,9 @@ test('C10: la cabecera lleva el título de la página y omite lo que falta', fun
         ->assertDontSee('hb-header__text', false);
 });
 
-test('C10: la cabecera es baja salvo que se pida grande', function () {
+test('C10: la cabecera es siempre la baja, y la portada no la lleva', function () {
     $this->blade('<x-hb.header title="Mis proyectos" />')->assertDontSee('hb-header--large', false);
-    $this->blade('<x-hb.header title="HoldBy" large />')->assertSee('class="hb-header hb-header--large"', false);
-    $this->get('/')->assertSee('class="hb-header hb-header--large"', false);
+    $this->get('/')->assertDontSee('class="hb-header', false);
 });
 
 test('C10: un correo largo no ensancha la cabecera', function () {
@@ -171,6 +170,29 @@ test('C10: una página con cuenta lleva el menú lateral y el del móvil', funct
         BLADE)
         ->assertSee('page--account', false)
         ->assertSeeInOrder(['page-side', 'LATERAL', 'Hola', 'page-tabs', 'MÓVIL'], false);
+});
+
+test('C10: la recomendada solo lleva una etiqueta, sin marcarse', function () {
+    $this->blade('<x-hb.options.option name="x" value="1" recommended>Sí</x-hb.options.option>')
+        ->assertSee('Recomendada')
+        ->assertSee('type="radio"', false)
+        ->assertDontSee('checked', false);
+    $this->blade('<x-hb.options.option name="x" value="2">No</x-hb.options.option>')->assertDontSee('Recomendada');
+});
+
+test('C10: dos copias de la tecla o del nombre con pausa no comparten identificadores', function () {
+    $html = (string) $this->blade('<x-hb.key id="a" /><x-hb.key id="b" /><x-hb.wordmark pause id="c" /><x-hb.wordmark />');
+    preg_match_all('/ id="([^"]+)"/', $html, $ids);
+
+    expect($ids[1])->toHaveCount(6)->toBe(array_unique($ids[1]));
+});
+
+test('C10: una tarjeta del tablero admite la espera como texto o como ranura', function () {
+    $this->blade('<x-hb.tile title="Aviso" area="Legal" wait="Resuelto ayer" />')
+        ->assertSee('<p class="hb-tile__wait">Resuelto ayer</p>', false);
+
+    $this->blade('<x-hb.tile title="Aviso" area="Legal"><x-slot:wait data-marca>Vence hoy</x-slot:wait></x-hb.tile>')
+        ->assertSee('<p class="hb-tile__wait" data-marca="data-marca">Vence hoy</p>', false);
 });
 
 test('C10: un campo con error siempre se anuncia como no válido', function () {

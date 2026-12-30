@@ -18,7 +18,7 @@ scripts/check-environment.sh
 
 Docker Desktop ya incluye Compose y Buildx. Con Colima u otra alternativa se instalan aparte.
 
-**No instales PHP, Composer, Node ni PostgreSQL para este proyecto.** Van dentro de Docker con la versión fijada, así que todos los equipos y la integración continua usan la misma.
+**No instales PHP, Composer, Node ni PostgreSQL para este proyecto.** Van dentro de Docker con la versión fijada, así que todos los equipos y la integración continua usan la misma. Node y Chromium solo están en la imagen de desarrollo, para las pruebas de navegador.
 
 ## Qué hay que configurar
 

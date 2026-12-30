@@ -21,7 +21,7 @@ Pantallas con Blade, Livewire y el CSS del sistema de diseño.
 
 ## Hay que mirarlas
 
-1. **Primero, las piezas del sistema de diseño** (`hb-…`). Si aún no tienen componente en `resources/views/components/hb`, se crea con el cambio que trae la primera pantalla que lo use, no antes. `tokens.css` y `holdby.css` vienen de allí y no se editan aquí. `pages.css` solo coloca. Sin Tailwind y sin Node ([ADR 0002](../adr/0002-livewire-y-css-propio.md)).
+1. **Primero, las piezas del sistema de diseño** (`hb-…`). Si aún no tienen componente en `resources/views/components/hb`, se crea con el cambio que trae la primera pantalla que lo use, no antes. `tokens.css` y `holdby.css` vienen de allí y no se editan aquí. `pages.css` solo coloca, y `portada.css` es lo propio de la portada, que solo carga ella. Sin Tailwind y sin Node ([ADR 0002](../adr/0002-livewire-y-css-propio.md)).
 2. **Cada pantalla resuelve cuatro estados:** con datos, vacía, cargando y con error. La vacía dice qué hacer a continuación.
 3. **Lo público no contiene nombres ni correos,** tampoco en atributos, comentarios ni en el estado de Livewire, que viaja al navegador.
 4. **Las propiedades públicas de Livewire son entradas del usuario.** Se validan, y los identificadores llevan `#[Locked]`: se pueden cambiar desde el navegador.

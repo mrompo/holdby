@@ -35,3 +35,8 @@ updates:
     groups:
       publicacion:
         patterns: ["*"]
+  # El navegador de las pruebas: la imagen de desarrollo lo toma de aquí (ADR 0005).
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    commit-message: { prefix: chore, include: scope }

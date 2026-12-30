@@ -30,3 +30,4 @@ Antes de que termine el soporte activo de PHP 8.5, a finales de 2027, o si una d
 ## Evolución
 
 - **26 de diciembre de 2026.** Para arrancar la app hacen falta Git y Docker. Para colaborar hay que activar además los hooks. Está todo en [Entorno de desarrollo](../entorno.md).
+- **30 de diciembre de 2026.** Llegan las pruebas de navegador, con el complemento de Pest y Playwright, decidido por el owner. Se escriben y se ejecutan como las demás. La imagen de desarrollo suma la extensión `sockets`, Node y Chromium; la de producción, no. La versión de Playwright se fija en `package.json`, y de ahí la toma la imagen: es la 1.63.0 porque con la 1.66.1 el complemento (5.3.0) no llegaba a usar su servidor.

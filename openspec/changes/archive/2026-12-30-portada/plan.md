@@ -45,14 +45,15 @@ Como en el resto de la app, enseña solo la tecla (cambio `identidad-de-marca`).
 
 ## Fase única: la portada se entiende y se prueba
 
-- [ ] Instalar las pruebas de navegador dentro de Docker, también en la integración continua
-- [ ] Escribir las pruebas de RF-48 y verlas fallar, incluidas las de navegador para CA-169 y CA-171 a CA-174
-- [ ] Permitir que una página cargue su propia hoja de estilos y siga el modo del equipo
-- [ ] Escribir la portada con los componentes `x-hb`, con «Entrar» o «Abrir HoldBy» en sus tres sitios
-- [ ] Añadir `portada.css` y `portada.js`
-- [ ] Adaptar la prueba que exige la cabecera grande en la portada
-- [ ] Comprobar que las pruebas de CA-68 siguen pasando sin cambiarlas
-- [ ] Corregir el foco del cierre, la marca de la opción en oscuro y el enlace que sobra sin JavaScript
-- [ ] Revisar a 360 px, con teclado, con lector de pantalla y en los dos modos, y comprobar que se anuncia el resultado
-- [ ] Actualizar README, catálogo, ADR 0002, `CHANGELOG.md` y bitácora, y archivar este cambio
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Instalar las pruebas de navegador dentro de Docker, también en la integración continua
+- [x] Escribir las pruebas de RF-48 y verlas fallar, incluidas las de navegador para CA-169 y CA-171 a CA-174
+- [x] Permitir que una página cargue su propia hoja de estilos y siga el modo del equipo
+- [x] Escribir la portada con los componentes `x-hb`, con «Entrar» o «Abrir HoldBy» en sus tres sitios
+- [x] Añadir `portada.css` y `portada.js`
+- [x] Adaptar la prueba que exige la cabecera grande en la portada
+- [x] Comprobar que las pruebas de CA-68 siguen pasando sin cambiarlas
+- [x] Corregir el foco del cierre, la marca de la opción en oscuro y el enlace que sobra sin JavaScript
+- [x] Revisar a 360 px, con teclado y en los dos modos
+- [ ] Probar con un lector de pantalla real que se anuncia el resultado: no se pudo en el equipo donde se programó. La región que lo anuncia está siempre en la página, y una prueba lo comprueba
+- [x] Actualizar README, catálogo, ADR 0002, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones

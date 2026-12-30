@@ -1,0 +1,105 @@
+/* Solo la portada. Los colores, la letra y las piezas salen de tokens.css y holdby.css. */
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+body { overflow-x: clip; }
+.hb { background: var(--page); }
+.hb :where(div, section, li, label, span) { min-width: 0; }
+.hb :where(h4) { margin: 0; }
+/* Los formularios y los avisos que se enseñan y se esconden */
+.hb [hidden] { display: none; }
+#contenido:focus { outline: none; }
+.landing-wrap { max-width: 1200px; margin: 0 auto; padding-inline: var(--space-4); }
+.page-top { max-width: 1200px; }
+.hb-topbar { padding-left: var(--space-3); }
+.landing-title { font-size: clamp(30px, 4.6vw, 52px); font-weight: 700; line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
+
+/* Apertura: la tecla y el titular */
+.landing-hero { display: grid; justify-items: center; gap: var(--space-6); padding-block: clamp(28px, 4vw, 48px) clamp(32px, 4vw, 52px); text-align: center; }
+.landing-hero h1 { font-size: clamp(29px, 7.6vw, 92px); font-weight: 700; line-height: .98; letter-spacing: -.035em; color: var(--primary); }
+.landing-hero h1 span { display: block; }
+.landing-hero > p { max-width: 44ch; font-size: clamp(18px, 1.8vw, 21px); text-wrap: balance; }
+.landing-hero .hb-row { justify-content: center; gap: var(--space-3); }
+.landing-press { display: block; border-radius: 28%; -webkit-tap-highlight-color: transparent; }
+.landing-press .hb-key { width: clamp(108px, 13vw, 168px); height: auto; filter: drop-shadow(0 14px 18px var(--key-shadow)); }
+.hb-key__cap { transition: transform .12s; }
+.landing-press[href]:hover .hb-key__cap { transform: translateY(2px); }
+.landing-press[href]:active .hb-key__cap { transform: translateY(6px); }
+
+/* Escenario: el tablero y la petición sobre una pausa gigante */
+.landing-stage { position: relative; overflow: hidden; isolation: isolate; background: var(--brand); padding-block: clamp(24px, 5vw, 72px); }
+.landing-bars { position: absolute; z-index: -1; top: 0; bottom: 0; right: max(4vw, calc(50% - 560px)); display: grid; grid-template-columns: 1fr 1fr; gap: 24%; width: clamp(220px, 27vw, 340px); }
+.landing-bars i { background: var(--accent); }
+.landing-play { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+.landing-window { background: var(--surface); border-radius: var(--radius-header); padding: clamp(16px, 2vw, 28px); box-shadow: var(--shadow-compact); }
+.landing-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-5); min-height: 336px; }
+.landing-columns .hb-board__column { gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-card); background: var(--track); }
+.landing-columns .hb-board__title { margin: 0 var(--space-2) 2px; }
+.landing-tile { position: relative; z-index: 2; box-shadow: 0 0 0 3px var(--primary); }
+.landing-request { display: flex; flex-direction: column; gap: var(--space-4); }
+.landing-who { display: flex; align-items: center; gap: var(--space-2); font-size: 15px; font-weight: 600; color: var(--primary); }
+.landing-request .hb-options label { padding: 13px var(--space-4); }
+/* La marca de la opción elegida: un punto del color del texto del botón. La blanca de holdby.css no se ve sobre el
+   azul claro del modo oscuro */
+.landing-request .hb-options input:checked { background-color: var(--primary); background-image: radial-gradient(circle, var(--on-primary) 0 5px, var(--primary) 6px); background-size: 100% 100%; }
+.landing-after { display: flex; align-items: center; gap: var(--space-4); }
+/* Sin respuesta no ocupa sitio, pero sigue en la página para que se anuncie lo que se escriba */
+.landing-after:has(p:empty) { position: absolute; }
+.landing-after .hb-key { flex: none; width: 88px; height: auto; }
+[data-state="ok"] .landing-after .hb-key__cap { animation: landing-push .4s; }
+@keyframes landing-push { 0%, 100% { transform: none; } 40% { transform: translateY(6px); } }
+.landing-note { margin-top: var(--space-5); font-size: 15px; color: var(--on-brand); }
+
+/* Cómo funciona */
+.landing-block { padding-block: clamp(56px, 8vw, 112px); }
+.landing-block > .landing-title { max-width: 18ch; }
+.landing-steps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-4); margin-top: clamp(28px, 4vw, 48px); }
+.landing-step { display: flex; grid-column: span 5; flex-direction: column; justify-content: space-between; gap: var(--space-8); padding: clamp(22px, 2.8vw, 36px); border-radius: var(--radius-header); overflow: hidden; }
+.landing-step:nth-child(4n + 1), .landing-step:nth-child(4n) { grid-column: span 7; }
+.landing-step h3 { font-size: clamp(23px, 2.4vw, 30px); font-weight: 700; line-height: 1.12; letter-spacing: -.025em; }
+.landing-step h3 + p { max-width: 42ch; margin-top: var(--space-2); font-size: 17px; }
+.landing-step--today { background: var(--today-soft); color: var(--today-ink); }
+.landing-step--brand { background: var(--brand); color: var(--on-brand); }
+.landing-step--done { background: var(--done-soft); color: var(--done-ink); }
+.landing-step--primary { background: var(--primary-soft); color: var(--primary); }
+.landing-shot { padding: var(--space-4) var(--space-5); border-radius: var(--radius-tile); background: var(--card); color: var(--ink); }
+.landing-shot.hb-facts { gap: 10px; }
+.landing-shot--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.landing-mail { display: flex; align-items: center; gap: 14px; }
+.landing-states { display: grid; gap: var(--space-2); }
+.hb .landing-states { padding: var(--space-4) var(--space-5); }
+.landing-states li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 42px; }
+.landing-states li + li { border-top: 1px solid var(--border); padding-top: var(--space-2); }
+.landing-states .hb-badge { flex: none; }
+
+/* De la jerga a las palabras de todos */
+.landing-words { background: var(--surface); }
+.landing-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); margin-top: clamp(28px, 4vw, 48px); }
+.landing-pair > div { border-top: 3px solid var(--border-strong); padding-top: var(--space-5); }
+.landing-pair > div + div { border-color: var(--primary); }
+.landing-quote { margin-top: var(--space-3); font-size: clamp(21px, 2.5vw, 30px); line-height: 1.28; letter-spacing: -.015em; }
+
+/* Cierre */
+.landing-end { background: var(--brand); color: var(--on-brand); padding-block: clamp(64px, 9vw, 128px); }
+.landing-end .landing-wrap { display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
+.landing-wordmark { width: min(100%, 560px); height: auto; }
+.landing-end h2 { max-width: 26ch; font-size: clamp(22px, 2.6vw, 32px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.landing-end .hb-button { background: var(--on-brand); color: var(--brand); }
+/* El foco de holdby.css es del color de la marca, que aquí es el fondo */
+.hb .landing-end a:focus-visible { outline-color: var(--on-brand); }
+.landing-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); padding-block: var(--space-6); }
+
+@media (max-width: 899px) {
+    .landing-play { grid-template-columns: minmax(0, 1fr); }
+    .landing-stage { padding-bottom: 0; }
+    .landing-note { margin: var(--space-6) calc(-1 * var(--space-4)) 0; padding: var(--space-4); background: var(--brand); }
+    .landing-step, .landing-step:nth-child(n) { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+    .landing-columns { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .landing-pair { grid-template-columns: minmax(0, 1fr); }
+    .landing-hero .hb-row, .landing-hero .hb-button { width: 100%; }
+    .landing-bars { right: 50%; width: 56%; transform: translateX(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hb-key__cap { transition: none; animation: none !important; }
+}

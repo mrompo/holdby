@@ -355,3 +355,21 @@ Solo especificaciones, a partir de una entrega preparada antes de dos decisiones
 | --- | --- | --- |
 | Si las dos letras se despliegan, porque no las veía entre los cambios | Nada | Están en `public/fonts`: una prueba las comprueba y se vieron dentro de la imagen de producción. Son binarios |
 | Si el destino del logotipo es una dirección y no el nombre de una ruta | Nada | Es una dirección: la prueba del logotipo la compara con la de cada ruta |
+
+## Portada
+
+**Encargo:** programar el cambio `portada` (RF-48) y que en desarrollo no se queden los estilos viejos. Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Fijar la última versión de Playwright, la 1.66.1 (IA) | La 1.63.0 | Las pruebas de navegador no llegaban a arrancar: el complemento de Pest no usaba su servidor |
+| Pasar `:theme="null"` para que la portada siguiera el modo del equipo (IA) | `theme=""` | Blade cambia un `null` por el valor por defecto y la página se quedaba en claro. Lo vio la prueba de CA-174 |
+| Copiar de la referencia el desplazamiento hasta la tarjeta | Primero se deja a la vista lo que tiene el foco | A 360×740, con la objeción, el resultado y el botón quedaban debajo de la pantalla. No lo veía ninguna prueba; ahora CA-173 lo mide |
+| Un punto blanco o una marca con un color escrito a mano para la opción elegida en oscuro (IA) | Un punto con `--on-primary` sobre `--primary` | La marca de `holdby.css` es blanca y no se ve sobre el azul claro. Así no hay colores a mano en ningún modo |
+| Quitar los degradados de la tecla porque la norma de colores rechazaba `fill="url(#…)"` (IA) | La norma admite esa referencia | No es un color: los del degradado son variables |
+| Dar por probado que la tarjeta no enseña «Vence hoy» con `assertDontSeeIn` (IA) | Se compara el texto visible de la tarjeta | Esa comprobación también cuenta lo oculto y fallaba con la página bien |
+| Dar la suite por buena con `exec` en el contenedor en marcha (IA) | Se ejecutó además como lo hace la integración continua, y `phpunit.xml` sube la memoria a 512 MB | Con cobertura se agotaban los 128 MB: sin las pruebas de navegador ya iba por 123 |
+
+**La skill `revisar`** no vio fallos en la portada. Un segundo agente confirmó, con matices, cuatro puntos, ya corregidos: `npm ci` en cada arranque podía dejar la app sin arrancar sin red; la norma contra repetir HTML no cubría las piezas nuevas; las pruebas de navegador esperaban un tiempo fijo, contra la norma de pruebas; y la columna del tablero llevaba un atributo que solo servía a la portada. Queda sin probar el anuncio del resultado con un lector de pantalla real.
+
+Una revisión aparte encontró que la prueba de CA-171 pasaba con la región del resultado escondida por CSS, y que la de CA-174 no veía un contraste bajo en ella: axe se salta los textos cuyo fondo no sabe calcular. Las dos fallan ahora al romper el código a propósito.

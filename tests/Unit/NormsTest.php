@@ -75,7 +75,8 @@ test('C2: las vistas no contienen código PHP', function () {
 });
 
 test('C10: las vistas no llevan estilos propios', function () {
-    $colour = '\b(fill|stroke|color|bgcolor|stop-color)\s*=\s*["\'](?!none|currentColor|var\()';
+    // «url(#…)» apunta a un degradado del propio dibujo, cuyos colores también son variables.
+    $colour = '\b(fill|stroke|color|bgcolor|stop-color)\s*=\s*["\'](?!none|currentColor|var\(|url\(#)';
 
     expect(linesMatching("/[\\s:]style\\s*=|@style\\b|<style\\b|{$colour}/i", projectFiles('resources/views/*.blade.php')))->toBe([]);
 });
@@ -86,7 +87,7 @@ test('C10: las pantallas usan los componentes en lugar de repetir su HTML', func
         fn (string $path): bool => ! str_starts_with($path, 'resources/views/components/hb/'),
         ARRAY_FILTER_USE_KEY,
     );
-    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge|logo';
+    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge|logo|tile|board|options|status|key|wordmark';
 
     expect($screens)->not->toBeEmpty()
         ->and(linesMatching("/\bhb-({$pieces})(?![a-z])/", $screens))->toBe([]);
