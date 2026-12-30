@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+### Corregido
+
+- En desarrollo, el navegador ya no se queda con estilos viejos al cambiar de rama: la dirección de cada archivo cambia cuando cambia su contenido.
+
 ## [0.5.0] - 2026-12-30
 
 HoldBy ya se reconoce en sus páginas.

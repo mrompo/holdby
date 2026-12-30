@@ -9,12 +9,12 @@
     @if (filled($description))
         <meta name="description" content="{{ $description }}">
     @endif
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v={{ config('holdby.version') }}" sizes="32x32">
-    <link rel="icon" href="{{ asset('favicon.svg') }}?v={{ config('holdby.version') }}" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v={{ config('holdby.version') }}">
-    <link rel="stylesheet" href="{{ asset('css/tokens.css') }}?v={{ config('holdby.version') }}">
-    <link rel="stylesheet" href="{{ asset('css/holdby.css') }}?v={{ config('holdby.version') }}">
-    <link rel="stylesheet" href="{{ asset('css/pages.css') }}?v={{ config('holdby.version') }}">
+    <link rel="icon" href="{{ \App\Http\AssetUrl::for('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" href="{{ \App\Http\AssetUrl::for('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ \App\Http\AssetUrl::for('apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ \App\Http\AssetUrl::for('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ \App\Http\AssetUrl::for('css/holdby.css') }}">
+    <link rel="stylesheet" href="{{ \App\Http\AssetUrl::for('css/pages.css') }}">
 </head>
 <body class="hb">
 <x-hb.button variant="primary" href="#contenido" class="page-skip">Ir al contenido</x-hb.button>
