@@ -314,3 +314,5 @@ La segunda vuelta vio que la consola admitía una contraseña de solo espacios, 
 La pantalla de organizaciones, de la fase 1, tiene el mismo caso del formulario tras un error. No entra en este cambio.
 
 **Tras la revisión, el owner decidió** que los enlaces anulados al quitar la administración o desactivar también se apuntan y se enseñan. Se había decidido no apuntarlos porque la especificación solo hablaba de la recuperación: era una duda que había que preguntar, no decidir. Se añadió además la prueba del orden y el modo de los bloqueos, que ninguna vigilaba, y en `demo-de-ejemplo` se repuso «ni entre demos», perdido al mover una frase a RF-44.
+
+**CodeRabbit en el pull request** señaló cinco puntos menores, uno trivial y la descripción. Se corrigieron todos los de código. El más serio: al apuntar las anulaciones, quitar la administración a la vez que HoldBy daba un enlace acababa en un 500 por bloqueo mutuo, 23 veces de 60 con peticiones reales; después, ninguna. Las pruebas de bloqueos miraban el orden de una acción, no su cruce con las de la otra fase. La precisión del escenario del 403 se preguntó antes, por tocar la especificación.

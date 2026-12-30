@@ -170,5 +170,5 @@ La app SHALL pedir la cuenta en todas las páginas, salvo las que estén en una 
 
 #### Scenario: RNF-01: sin permiso se explica en español
 - **GIVEN** una persona que ha entrado
-- **WHEN** abre una página que su cuenta no puede ver
+- **WHEN** abre una página que su cuenta no puede ver, y que no es de otra organización
 - **THEN** recibe un 403 con una página en español y la forma de volver a la portada
