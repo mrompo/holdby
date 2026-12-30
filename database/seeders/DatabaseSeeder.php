@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -59,7 +60,10 @@ final class DatabaseSeeder extends Seeder
      */
     private function personWith(string $email, array $attributes): Person
     {
-        return Person::findByEmail($email) ?? Person::query()->create(['email' => $email, ...$attributes]);
+        // «firstOrCreate» y no buscar y crear: si otra carga se adelanta, devuelve la suya.
+        return Person::query()
+            ->where(fn (Builder $query) => Person::whereEmail($query, $email))
+            ->firstOrCreate([], ['email' => $email, ...$attributes]);
     }
 
     /**

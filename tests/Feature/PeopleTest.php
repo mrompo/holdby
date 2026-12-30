@@ -53,6 +53,7 @@ test('RF-33: los datos de ejemplo se pueden cargar dos veces sin repetirse', fun
 
 // La consola admite el correo con mayúsculas, y la base de datos no distingue.
 test('RF-33: los datos de ejemplo reutilizan la cuenta aunque su correo esté en mayúsculas', function (string $email) {
+    $this->travelTo('2026-01-15 10:00:00');
     $person = $email === 'ada@holdby.example'
         ? Person::factory()->holdByAdmin()->create(['email' => mb_strtoupper($email)])
         : Person::factory()->create(['email' => mb_strtoupper($email)]);
@@ -62,6 +63,21 @@ test('RF-33: los datos de ejemplo reutilizan la cuenta aunque su correo esté en
     expect(Person::query()->whereRaw('lower(email) = ?', [$email])->sole()->id)->toBe($person->id)
         ->and($person->fresh()->email)->toBe(mb_strtoupper($email));
 })->with(['ada@holdby.example', 'leo@norte.example']);
+
+test('RF-33: si otra carga crea la cuenta a la vez, los datos de ejemplo la reutilizan', function () {
+    $this->travelTo('2026-01-15 10:00:00');
+    $other = null;
+    DB::listen(function ($query) use (&$other): void {
+        // La otra carga guarda justo después de que esta mire si la cuenta existe.
+        if ($other === null && str_contains($query->sql, 'lower(email)')) {
+            $other = Person::factory()->holdByAdmin()->create(['email' => 'ada@holdby.example']);
+        }
+    });
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Person::query()->whereRaw('lower(email) = ?', ['ada@holdby.example'])->sole()->id)->toBe($other->id);
+});
 
 // Llevan una contraseña pública, también la de una cuenta que administra HoldBy.
 test('RF-37: los datos de ejemplo solo se cargan en local y en pruebas', function (?string $environment) {
