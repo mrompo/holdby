@@ -1,6 +1,6 @@
 # Crear bloqueos y features
 
-**Requisitos:** RF-03, RF-05, RF-08, RF-18 (historial) y RNF-04, y el aviso de RNF-11; CA-11, CA-24, CA-73 a CA-79 y CA-146. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles`.
+**Requisitos:** RF-03, RF-05, RF-08, RF-18 (historial) y RNF-04, y el aviso de RNF-11; CA-11, CA-24, CA-73 a CA-79 y CA-146. Los que van desde el CA-73 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `proyectos-y-roles` y de `portada`.
 
 De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con aprobar. De RF-08 falta corregir uno «Con objeción» o «Sin resolver»: va con responder y con los plazos.
 
@@ -17,7 +17,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 ## Documentación
 
 - **ADR:** el 0002 anota que Livewire ya está instalado, y el 0012, cómo se escriben los estados.
-- **README:** deja de ser cierto que no se pueden crear bloqueos. La portada también lo dice, y se corrige.
+- **README:** deja de ser cierto que no se pueden crear bloqueos. La portada también lo dice, y se corrige: este cambio modifica el escenario «RF-48: la portada dice qué falta» del cambio `portada`. También amplía «RF-48: la portada no enseña bloqueos reales», que allí parte solo de áreas y personas, con proyectos, features y bloqueos.
 - **CHANGELOG:** se apunta que ya se pueden crear y corregir bloqueos y features.
 
 ## Fuera de este cambio
@@ -29,6 +29,8 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 
 ## Fase 1: se crean features y bloqueos
 
+- [ ] Modificar en la especificación «RF-48: la portada dice qué falta», y corregir la portada y su prueba
+- [ ] Ampliar en la especificación y en su prueba «RF-48: la portada no enseña bloqueos reales» con proyectos, features y bloqueos
 - [ ] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar
 - [ ] Crear en `Domain` el bloqueo, los nueve estados del MVP y lo que exige para crearse
 - [ ] Crear las features, su formulario y su lista en la página del proyecto

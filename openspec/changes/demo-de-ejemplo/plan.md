@@ -1,6 +1,6 @@
 # Demo con datos de ejemplo
 
-**Requisitos:** RF-01, RF-04, RF-36, RF-37, RF-44, RF-46, RNF-01 y RNF-03; CA-23, CA-127, CA-129 a CA-132, CA-150 y CA-163. RF-44 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Va después de `plazos`, para que los datos de ejemplo nazcan con todos los estados. Amplía RF-01, RF-04, RF-36, RF-37, RF-46, RNF-01 y RNF-03.
+**Requisitos:** RF-01, RF-04, RF-36, RF-37, RF-44, RF-46 y RNF-01; CA-23, CA-127, CA-129 a CA-132, CA-150 y CA-163. RF-44 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Va después de `plazos`, para que los datos de ejemplo nazcan con todos los estados. Amplía RF-01, RF-04, RF-36, RF-37, RF-46 y RNF-01.
 
 Sirve para recorrer HoldBy entero con datos inventados. En producción todavía no se abre.
 

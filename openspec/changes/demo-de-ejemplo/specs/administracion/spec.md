@@ -73,6 +73,11 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **WHEN** quien administra HoldBy intenta regenerar su enlace directamente en el servidor
 - **THEN** recibe un 403, y el enlace que le hubiera dado un administrador de su organización sigue valiendo
 
+#### Scenario: RF-36: quien administra HoldBy no toca una demo
+- **GIVEN** alguien que administra HoldBy y una demo abierta
+- **WHEN** intenta cambiar su nombre, regenerar el enlace de su administrador o corregir su correo, directamente en el servidor
+- **THEN** recibe un 404 y nada cambia
+
 #### Scenario: CA-52: quien administra HoldBy no gestiona lo de dentro
 - **GIVEN** alguien que administra HoldBy
 - **WHEN** abre las áreas, las personas o «Mis proyectos», o envía un cambio directamente al servidor

@@ -2,7 +2,7 @@
 
 **Requisitos:** RF-06, RF-07, RF-09, RF-32, RF-34, RF-39 y RNF-10; CA-01, CA-02, CA-03, CA-15, CA-22 y CA-80 a CA-90. RF-32, RF-39 y los criterios desde el CA-80 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `crear-bloqueos`.
 
-De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
+De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-organizacion`.
 
 ## Decisiones
 
@@ -31,7 +31,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-publico`.
 ## Fuera de este cambio
 
 - Responder, y la petición que sustituye al aviso provisional: cambio `responder-bloqueos`.
-- El tablero de la organización: cambio `tablero-publico`.
+- El tablero de la organización: cambio `tablero-de-la-organizacion`.
 - Contar días laborables, el máximo de días y vencer: va con los plazos.
 - Recordar al líder lo que sigue por aprobar: cambio `plazos`, que trae los días laborables y los recordatorios.
 

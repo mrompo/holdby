@@ -316,3 +316,18 @@ La pantalla de organizaciones, de la fase 1, tiene el mismo caso del formulario 
 **Tras la revisión, el owner decidió** que los enlaces anulados al quitar la administración o desactivar también se apuntan y se enseñan. Se había decidido no apuntarlos porque la especificación solo hablaba de la recuperación: era una duda que había que preguntar, no decidir. Se añadió además la prueba del orden y el modo de los bloqueos, que ninguna vigilaba, y en `demo-de-ejemplo` se repuso «ni entre demos», perdido al mover una frase a RF-44.
 
 **CodeRabbit en el pull request** señaló cinco puntos menores, uno trivial y la descripción. Se corrigieron todos los de código. El más serio: al apuntar las anulaciones, quitar la administración a la vez que HoldBy daba un enlace acababa en un 500 por bloqueo mutuo, 23 veces de 60 con peticiones reales; después, ninguna. Las pruebas de bloqueos miraban el orden de una acción, no su cruce con las de la otra fase. La precisión del escenario del 403 se preguntó antes, por tocar la especificación.
+
+## Marca, portada y tablero solo con cuenta, 30 de diciembre de 2026
+
+Solo especificaciones, a partir de una entrega preparada antes de dos decisiones del owner.
+
+| Qué se rechazó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Abrir el tablero sin cuenta con un enlace (estaba aprobado) | Se descartan RNF-03 y sus criterios | Decidido por el owner: lo pendiente se ve después de entrar |
+| Enseñar en la portada lo que está parado de verdad | La portada solo lleva el ejemplo inventado | Decidido por el owner |
+| Exigir CA-177, con varias columnas, en el cambio que solo trae «Esperando» (entrega) | Se queda en el cambio que trae las respuestas | No se podía probar |
+| «Que todas las páginas se vean igual en cualquier equipo» (entrega) | Solo las pantallas de trabajo | La portada sigue el modo del equipo (CA-174) |
+| Nombrar marcas de tarjetas en el ejemplo de la portada (entrega y CA-171) | El criterio habla de «una de sus dos opciones propuestas», y los textos se inventan al programar | El repositorio es público y los ejemplos no llevan empresas reales. Lo encontró la revisión propia |
+| Anunciar que los errores pasan a un rojo más oscuro (IA) | Se quita: cambia la variable, no el color | El valor es el mismo. Lo encontró otro agente al revisar |
+| Probar que la portada no enseña bloqueos cuando aún no existen (IA) | El escenario parte de áreas y personas, y `crear-bloqueos` lo amplía | No se podía probar al programar la portada |
+| Remitir los textos de la portada a una referencia que no está en el repositorio | Van en `textos.md`, dentro del cambio | Quien programe o revise no los tendría |
