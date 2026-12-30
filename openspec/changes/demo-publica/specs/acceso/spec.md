@@ -208,9 +208,9 @@ La app SHALL dar a quien crea una persona un enlace de un solo uso para que elij
 - **THEN** los administradores ven en orden cada enlace, con quién lo dio y cuándo, y cuándo se usó, sin ver ningún enlace; lo anterior no se sustituye
 
 #### Scenario: RF-04: el registro de enlaces no se cambia ni se borra
-- **GIVEN** un enlace ya apuntado en el registro
+- **GIVEN** un enlace apuntado en el registro de una organización real
 - **WHEN** se intenta cambiar o borrar su apunte, también directamente en la base de datos con el usuario de la app
-- **THEN** se rechaza y sigue igual
+- **THEN** se rechaza y sigue igual; el de una demo tampoco se cambia, y se borra con la demo entera (CA-141)
 
 #### Scenario: RF-04: al migrar, quien ya tenía contraseña queda activado
 - **GIVEN** una instalación con cuentas anteriores a la activación por enlace

@@ -261,4 +261,5 @@ Los aprobó el owner. Afectan a los bloques 8, 9 y 10.
 | Al entrar se ve lo pendiente y los proyectos, con el tablero en el menú, como ya estaba escrito | 8 |
 | El cambio `tablero-publico` pasa a llamarse `tablero-de-la-organizacion`, con la fase 2 de `administrar-la-organizacion` ya en `main` | 8 |
 | La demo pierde el papel «mirar sin cuenta» | 10 |
+| Se prueba que quien administra HoldBy no toca una demo, y el registro de enlaces de una demo solo se borra con ella | 10 |
 | Un filtro de otra organización puesto en la dirección no enseña nada | 8 |
