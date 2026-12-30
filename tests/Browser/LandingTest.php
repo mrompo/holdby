@@ -91,7 +91,21 @@ test('CA-171: al responder, el trabajo pasa de la pausa al play', function (stri
             && document.querySelector('[data-demo-status]').checkVisibility({ visibilityProperty: true })
             && document.querySelector('[data-demo-status]').textContent === ''
         JS);
-    $page->script('window.requests = performance.getEntriesByType("resource").length');
+    // Se cuentan al salir: la lista de recursos solo apunta las que ya han terminado.
+    $page->script(<<<'JS'
+        () => {
+            window.requests = performance.getEntriesByType('resource').length;
+            window.sent = 0;
+            for (const [owner, name] of [[window, 'fetch'], [XMLHttpRequest.prototype, 'send'], [navigator, 'sendBeacon']]) {
+                const original = owner[name];
+                owner[name] = function (...options) {
+                    window.sent++;
+
+                    return original.apply(this, options);
+                };
+            }
+        }
+        JS);
 
     $page->click('[data-demo-send]');
 
@@ -101,7 +115,7 @@ test('CA-171: al responder, el trabajo pasa de la pausa al play', function (stri
     $page->assertScript('document.querySelector("[data-demo-tile]").innerText.split("\n").filter(Boolean).join(" · ")',
         'Qué tarjetas se admiten · Producto · Resuelto hoy');
     // Sigue en la misma página y no ha pedido nada.
-    $page->assertScript('window.requests === performance.getEntriesByType("resource").length && location.search === ""');
+    $page->assertScript('window.sent === 0 && window.requests === performance.getEntriesByType("resource").length && location.search === ""');
 })->with(['Las dos tarjetas habituales', 'También una tercera']);
 
 test('CA-172: una objeción no quita la pausa', function () {

@@ -181,10 +181,10 @@ test('C10: la recomendada solo lleva una etiqueta, sin marcarse', function () {
 });
 
 test('C10: dos copias de la tecla o del nombre con pausa no comparten identificadores', function () {
-    $html = (string) $this->blade('<x-hb.key id="a" /><x-hb.key id="b" /><x-hb.wordmark pause id="c" /><x-hb.wordmark />');
+    $html = (string) $this->blade('<x-hb.key id="a" /><x-hb.key id="b" /><x-hb.wordmark pause id="c" /><x-hb.wordmark pause id="d" /><x-hb.wordmark />');
     preg_match_all('/ id="([^"]+)"/', $html, $ids);
 
-    expect($ids[1])->toHaveCount(6)->toBe(array_unique($ids[1]));
+    expect($ids[1])->toHaveCount(8)->toBe(array_unique($ids[1]));
 });
 
 test('C10: una tarjeta del tablero admite la espera como texto o como ranura', function () {
