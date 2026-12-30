@@ -1,43 +1,19 @@
 <?php
 
+use App\Application\Access\ActivateAccount;
+use App\Application\Access\SetUpHoldByAdmin;
+use App\Application\Access\SignIn;
+use App\Domain\Access\LinkEventType;
+use App\Http\Access\LoginMethod;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
-use Tests\TestCase;
+use Tests\FakeLoginMethod;
 
 require_once __DIR__.'/../SignsIn.php';
-
-/**
- * Un navegador aparte: guarda su propia cookie de sesión. Sin esto, la sesión pasa de una petición a otra
- * en la memoria de la prueba y no se comprobaría ni cuándo caduca ni qué equipo la cierra.
- */
-function device(TestCase $test): Closure
-{
-    config(['session.driver' => 'database']);
-    $cookie = '';
-
-    return function (string $method, string $uri, array $data = []) use ($test, &$cookie) {
-        app('auth')->forgetGuards();
-        app('session')->forgetDrivers();
-        app()->forgetInstance('session.store');
-        app()->forgetInstance('redirect');
-        app('cookie')->flushQueuedCookies();
-
-        $name = config('session.cookie');
-        $test->withCookie($name, $cookie);
-        $response = $method === 'GET' ? $test->get($uri) : $test->post($uri, $data);
-        $cookie = $response->getCookie($name)?->getValue() ?? $cookie;
-
-        return $response;
-    };
-}
-
-/** @return array<string, string> */
-function credentials(): array
-{
-    return ['email' => 'leo@norte.example', 'password' => 'contraseña-de-prueba'];
-}
 
 test('CA-68: la portada lleva a la entrada o a tu página', function () {
     $this->get('/')->assertOk()
@@ -259,3 +235,65 @@ test('CA-38: una contraseña con un byte nulo recibe lo mismo con y sin cuenta',
     'la buena seguida de cualquier cosa' => [['password' => "contraseña-de-prueba\0cola"]],
     'sin cuenta, y el byte nulo en el correo' => [['email' => "nadie\0@norte.example"]],
 ]);
+
+// El método de contraseña también lo mira; este es el paso que comparten todos.
+test('RF-04: ningún método abre la sesión de una cuenta sin activar', function () {
+    person(['activated_at' => null]);
+
+    expect(app(SignIn::class)->handle('leo@norte.example', null))->toBeFalse()
+        ->and(auth()->check())->toBeFalse();
+});
+
+// Se cambia justo después de que el método lea la cuenta: comprueba la anterior y la sesión ya no vale.
+test('RF-04: si la contraseña cambia mientras se entra con la anterior, no se abre sesión', function () {
+    holdByAdmin(['password' => 'contraseña-de-prueba']);
+    $changed = false;
+    DB::listen(function ($query) use (&$changed): void {
+        if (! $changed && str_contains($query->sql, 'lower(email)')) {
+            $changed = true;
+            app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada Ejemplo', 'una frase recuperada', recover: true);
+        }
+    });
+
+    signIn($this, ['email' => 'ada@holdby.example'])->assertRedirect('/entrar')
+        ->assertSessionHasErrors(['login' => 'No hemos podido entrar. Revisa el correo y la contraseña.']);
+
+    expect($changed)->toBeTrue();
+    $this->assertGuest();
+});
+
+test('RF-04: si la cuenta se recupera antes de la entrada automática al activar, no se abre sesión', function () {
+    [, $person] = organizationWithAdmin();
+    $link = linkFor($person);
+    $changed = false;
+    DB::listen(function ($query) use (&$changed, $person): void {
+        // El apunte de «usado» es lo último de la activación: después viene la entrada.
+        if (! $changed && str_starts_with($query->sql, 'insert into "link_events"')
+            && in_array(LinkEventType::Used->value, $query->bindings, true)) {
+            $changed = true;
+            app(ActivateAccount::class)->handle(basename(linkFor($person->refresh())), 'una frase recuperada');
+        }
+    });
+
+    $this->post($link, ['password' => 'una frase del primero', 'password_confirmation' => 'una frase del primero'])
+        ->assertRedirect('/entrar')
+        ->assertSessionHasErrors(['login' => 'No hemos podido entrar. Revisa el correo y la contraseña.']);
+
+    expect($changed)->toBeTrue();
+    $this->assertGuest();
+});
+
+// Sin contraseña no hay huella que comparar; al ponerle una, la sesión de antes no puede quedarse.
+test('RF-04: la sesión de una cuenta sin contraseña se cierra cuando se le pone una', function () {
+    $this->app->tag([FakeLoginMethod::class], LoginMethod::class);
+    View::addNamespace('tests', base_path('tests/views'));
+    config(['holdby.login_methods' => ['fake']]);
+    holdByAdmin(['password' => null]);
+    $browser = device($this);
+    $browser('POST', '/entrar/fake', ['email' => 'ada@holdby.example']);
+    $browser('GET', '/organizaciones')->assertOk();
+
+    app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada Ejemplo', 'una frase recuperada', recover: true);
+
+    $browser('GET', '/organizaciones')->assertRedirect('/entrar');
+});

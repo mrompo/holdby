@@ -19,6 +19,9 @@ return [
     // Commit publicado. Lo fija la imagen al construirse.
     'version' => env('APP_VERSION', 'desarrollo'),
 
+    // La de todas las organizaciones: el MVP no necesita más, así que no se pregunta ni se guarda.
+    'timezone' => 'Europe/Madrid',
+
     'repository_url' => 'https://github.com/mrompo/holdby',
 
 ];

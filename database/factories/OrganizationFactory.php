@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Infrastructure\Access\Organization;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<Organization> */
 final class OrganizationFactory extends Factory
@@ -13,6 +14,7 @@ final class OrganizationFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        return ['name' => 'Organización de prueba'];
+        // No pueden repetirse.
+        return ['name' => fn (): string => 'Organización de prueba '.Str::random(8)];
     }
 }

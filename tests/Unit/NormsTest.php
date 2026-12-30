@@ -155,7 +155,7 @@ test('C5: cada migración se puede deshacer', function () {
 
 test('C5: el nombre de cada prueba empieza por su criterio', function () {
     $files = projectFiles('tests/*Test.php');
-    $criterion = '[\'"](CA-\d{2}|RNF-\d{2}|RF-\d{2}|T\d{1,2}|C\d{1,2}): ';
+    $criterion = '[\'"](CA-\d{2,3}|RNF-\d{2}|RF-\d{2}|T\d{1,2}|C\d{1,2}): ';
 
     expect($files)->not->toBeEmpty()
         ->and(linesMatching("/^\\h*(test|it|arch)\\(\\s*+(?!\\)|{$criterion})/m", $files))->toBe([]);

@@ -1,6 +1,7 @@
 ---
 paths:
   - "app/Application/**"
+  - "app/Console/**"
   - "app/Infrastructure/**"
   - "app/Http/**"
   - "app/Livewire/**"

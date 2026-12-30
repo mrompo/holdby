@@ -4,6 +4,34 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-29
+
+Ya se pueden crear organizaciones, cada una con su primer administrador. Todavía no se pueden crear áreas, más personas ni bloqueos.
+
+### Añadido
+
+- Una cuenta que administra HoldBy, que se crea y se recupera desde la consola con `php artisan holdby:admin` (RF-37).
+- La lista de organizaciones: crear una con su primer administrador, cambiar su nombre, regenerar el enlace de sus administradores y corregir el correo del primero mientras no haya activado su cuenta (RF-36).
+- Activar la cuenta con un enlace de un solo uso, que se enseña una vez con un mensaje listo para copiar (RF-04).
+- Una cuenta que administra HoldBy en los datos de ejemplo, `ada@holdby.example`. En ellos, Leo y Nico administran su organización.
+
+### Cambiado
+
+- Sin la cuenta activada no se entra. Las cuentas que ya tenían contraseña siguen activadas.
+- Cambiar la contraseña de una cuenta cierra sus sesiones abiertas en otros equipos.
+- La migración de la administración no se puede deshacer si se perderían las cuentas de HoldBy o el registro de enlaces.
+
+### Seguridad
+
+- De cada enlace solo se guarda su huella, y no queda en la sesión ni se envía a otras páginas.
+- Cada enlace dado o usado, y cada uno que se anula al recuperar la cuenta de HoldBy, se apunta en un registro que la base de datos no deja cambiar ni borrar. Al regenerar un enlace se apunta el nuevo, no la anulación del anterior.
+- Las contraseñas nuevas tienen de 12 caracteres, sin contar los espacios ni lo invisible de sus extremos, a 72 bytes, y se rechazan las más usadas, el nombre y el correo.
+- `holdby:admin` no pide la contraseña si no hay un terminal que la oculte.
+- Recuperar con `holdby:admin` una cuenta anula los enlaces sin usar que dio, y cada uno queda apuntado.
+- Los datos de ejemplo solo se cargan en local y en pruebas.
+- Quien administra HoldBy no puede abrir «Mis proyectos».
+- Dos cambios distintos a la vez sobre el mismo nombre o el mismo correo no se pisan: el segundo recibe un aviso y no guarda nada.
+
 ## [0.2.1] - 2026-12-29
 
 Limpieza de los intentos de entrada. Todavía no se pueden crear bloqueos.
@@ -81,7 +109,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.2.1...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.3.0...main
+[0.3.0]: https://github.com/mrompo/holdby/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/mrompo/holdby/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mrompo/holdby/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/mrompo/holdby/compare/v0.1.1...v0.1.2

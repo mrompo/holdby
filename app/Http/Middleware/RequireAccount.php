@@ -23,6 +23,9 @@ final class RequireAccount extends Authenticate
         // La página de entrada y el envío de su formulario.
         'login',
         'login.submit',
+        // La activación: quien abre su enlace aún no tiene contraseña.
+        'activation',
+        'activation.submit',
         'health',
         // No enseña datos, y en producción no existe.
         'catalogue',

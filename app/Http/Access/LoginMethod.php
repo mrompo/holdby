@@ -12,6 +12,12 @@ use Illuminate\Validation\ValidationException;
  */
 interface LoginMethod
 {
+    /**
+     * Quien comprueba la contraseña guardada en HoldBy anota aquí, en la petición, la huella que ha
+     * comprobado. El paso común no abre la sesión si para entonces es otra.
+     */
+    public const string CHECKED_PASSWORD = 'checked_password';
+
     /** El nombre con el que se activa y que va en la dirección del formulario. */
     public function name(): string;
 

@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos, ni cuentas desde la app.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta, y quien administra HoldBy puede crear organizaciones, cada una con su primer administrador, que activa su cuenta con un enlace. Además existen la portada, la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear áreas, más personas ni bloqueos.
 
 ## El problema
 
@@ -30,7 +30,7 @@ Para pararlo, `docker compose down`. Si añades `--volumes`, también se borran 
 
 ## Datos de ejemplo
 
-Con la app en marcha, carga dos organizaciones inventadas. Se puede repetir sin duplicar nada:
+Con la app en marcha, carga dos organizaciones inventadas y una cuenta que administra HoldBy. Se puede repetir sin duplicar nada:
 
 ```sh
 docker compose exec web php artisan db:seed
@@ -38,17 +38,41 @@ docker compose exec web php artisan db:seed
 
 | Organización | Correo | Contraseña |
 | --- | --- | --- |
-| Organización Norte | `leo@norte.example` | `holdby-de-ejemplo` |
+| Ninguna: administra HoldBy | `ada@holdby.example` | `holdby-de-ejemplo` |
+| Organización Norte, la administra | `leo@norte.example` | `holdby-de-ejemplo` |
 | Organización Norte | `vera@norte.example` | `holdby-de-ejemplo` |
-| Organización Sur | `nico@sur.example` | `holdby-de-ejemplo` |
+| Organización Sur, la administra | `nico@sur.example` | `holdby-de-ejemplo` |
 
-La contraseña es pública: estos datos son solo para desarrollar.
+La contraseña es pública: estos datos son solo para desarrollar. Solo se cargan con `APP_ENV` en `local` o `testing`; en cualquier otro entorno se niegan, también con `--force`.
+
+## La primera cuenta
+
+Al instalar HoldBy no hay ninguna cuenta. La que administra HoldBy se crea desde la consola del servidor:
+
+```sh
+docker compose exec web php artisan holdby:admin
+```
+
+Pide el correo, el nombre y la contraseña dos veces, sin enseñarla. Por eso necesita un terminal: sin él, con `-T` o `docker exec -i`, se niega. Con la imagen de producción el comando es el mismo, `php artisan holdby:admin`, en un contenedor con terminal (`-it`). **Si olvidas la contraseña,** ejecútalo con el mismo correo y confirma: la anterior deja de valer, las sesiones abiertas se cierran y los enlaces sin usar que dio esa cuenta se anulan.
+
+La contraseña tiene 12 caracteres como mínimo, sin contar los espacios de sus extremos, y 72 bytes como máximo (una letra con tilde ocupa dos), y no puede ser una de las más usadas, tu nombre ni tu correo.
+
+## Organizaciones
+
+El orden es: primero la organización y, después, sus áreas y sus personas, que todavía no se pueden crear.
+
+1. Entra con la cuenta que administra HoldBy. Llegarás a la lista de organizaciones.
+2. Crea la organización con el nombre y el correo de quien la administrará.
+3. Copia el mensaje con su enlace y házselo llegar: HoldBy no envía correos. Solo se enseña esa vez.
+4. Esa persona abre el enlace, elige su contraseña y entra.
+
+El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta: no actives en el servidor un registro de accesos que guarde las direcciones `/activar/…`.
 
 ## Entrar
 
-Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos. La sesión se cierra tras 10 horas sin usar HoldBy.
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos; con la cuenta que administra HoldBy, a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
 
-Todas las páginas piden cuenta, salvo la portada, la entrada, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
+Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de una cuenta, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
 
 ## Variables
 
@@ -58,7 +82,7 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 | --- | --- |
 | `APP_ENV` | Entorno: `local` o `production` |
 | `APP_KEY` | Clave de cifrado. En local se genera sola |
-| `APP_URL` | Dirección pública |
+| `APP_URL` | Dirección pública. Con ella se escriben los enlaces de activación |
 | `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión con PostgreSQL |
 | `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
 | `MAIL_FROM_ADDRESS` | Remitente de los correos |

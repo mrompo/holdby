@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Access;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,10 +14,14 @@ use Illuminate\Foundation\Auth\User;
  * Quien usa HoldBy con su cuenta.
  *
  * @property int $id
- * @property int $organization_id
+ * @property int|null $organization_id
  * @property string $name
  * @property string $email
  * @property string|null $password
+ * @property bool $is_holdby_admin
+ * @property bool $is_organization_admin
+ * @property CarbonImmutable|null $activated_at
+ * @property CarbonImmutable|null $first_activated_at
  */
 final class Person extends User
 {
@@ -25,7 +30,13 @@ final class Person extends User
 
     protected $table = 'people';
 
-    protected $fillable = ['organization_id', 'name', 'email', 'password'];
+    protected $fillable = [
+        'organization_id', 'name', 'email', 'password', 'is_holdby_admin', 'is_organization_admin',
+        'activated_at', 'first_activated_at',
+    ];
+
+    // Como en la base de datos, para que un objeto recién creado no los tenga vacíos.
+    protected $attributes = ['is_holdby_admin' => false, 'is_organization_admin' => false];
 
     protected $hidden = ['password'];
 
@@ -68,6 +79,12 @@ final class Person extends User
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return [
+            'password' => 'hashed',
+            'is_holdby_admin' => 'boolean',
+            'is_organization_admin' => 'boolean',
+            'activated_at' => 'immutable_datetime',
+            'first_activated_at' => 'immutable_datetime',
+        ];
     }
 }

@@ -21,7 +21,7 @@ Lee la de cada zona antes de tocarla. Claude Code las carga solo; otros agentes 
 | Zona | Carpetas | Norma |
 | --- | --- | --- |
 | Dominio | `app/Domain`, `tests/Unit/Domain` | [dominio.md](docs/normas/dominio.md) |
-| Back | `app/Application`, `app/Infrastructure`, `app/Http`, `app/Livewire`, `app/Providers`, `bootstrap/app.php`, `routes`, `config` | [back.md](docs/normas/back.md) |
+| Back | `app/Application`, `app/Console`, `app/Infrastructure`, `app/Http`, `app/Livewire`, `app/Providers`, `bootstrap/app.php`, `routes`, `config` | [back.md](docs/normas/back.md) |
 | Front | `resources/views`, `public/css`, `app/Livewire` | [front.md](docs/normas/front.md) |
 | Base de datos | `database`, `app/Infrastructure` | [base-de-datos.md](docs/normas/base-de-datos.md) |
 | Pruebas | `tests` | [pruebas.md](docs/normas/pruebas.md) |
