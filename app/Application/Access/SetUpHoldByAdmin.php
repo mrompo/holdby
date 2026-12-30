@@ -34,7 +34,8 @@ final class SetUpHoldByAdmin
             DB::transaction(function () use ($email, $name, $password, $recover): void {
                 $person = Person::query()
                     ->where(fn (Builder $query) => Person::whereEmail($query, $email))
-                    ->lockForUpdate()
+                    // Sin su clave: apuntar a su nombre una anulación la pide (ver «HoldByAdmins»).
+                    ->lock('for no key update')
                     ->first();
 
                 if ($person !== null && ! $person->is_holdby_admin) {

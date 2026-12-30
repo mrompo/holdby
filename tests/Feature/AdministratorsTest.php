@@ -1,5 +1,6 @@
 <?php
 
+use App\Application\Access\SetUpHoldByAdmin;
 use App\Domain\Access\LinkEventType;
 use App\Infrastructure\Access\ActivationLink;
 use App\Infrastructure\Access\LinkEvent;
@@ -311,3 +312,24 @@ test('RF-38: la organización se bloquea sin su clave y sus personas, por identi
         'select * from "people" where "organization_id" = ? order by "id" asc for update',
     ]);
 });
+
+// Anular al quitar la administración apunta a nombre de quien dio el enlace, que puede ser HoldBy, y eso
+// pide su clave: con «for update» en su fila, las dos peticiones se quedarían esperándose.
+test('RF-38: quien administra HoldBy se bloquea sin su clave, para que se pueda apuntar a su nombre', function (string $action) {
+    $holdBy = holdByAdmin(['email' => 'ada@holdby.example']);
+    [$organization, $admin] = organizationWithAdmin('Tienda Sur');
+    $locks = [];
+    DB::listen(function ($query) use (&$locks): void {
+        if (preg_match('/from "people".* (for (?:no key )?update)$/', $query->sql, $found) === 1) {
+            $locks[] = [$query->sql, $found[1]];
+        }
+    });
+
+    match ($action) {
+        'dar un enlace' => $this->actingAs($holdBy)->post("/organizaciones/{$organization->id}/administradores/{$admin->id}/enlace")->assertOk(),
+        'recuperar su cuenta por consola' => app(SetUpHoldByAdmin::class)->handle('ada@holdby.example', 'Ada', 'una frase bien larga', recover: true),
+    };
+
+    // El primero es el de su propia fila.
+    expect($locks[0][1])->toBe('for no key update');
+})->with(['dar un enlace', 'recuperar su cuenta por consola']);

@@ -75,3 +75,5 @@
 - [x] Revisar las pantallas con teclado, a 360 px, vacías y con error
 - [x] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [x] Pasar formato, análisis, pruebas y validación de especificaciones
+
+Quien administra HoldBy se bloquea con `for no key update`: apuntar a su nombre una anulación pide su clave, y con `for update` acababa en un bloqueo mutuo.
