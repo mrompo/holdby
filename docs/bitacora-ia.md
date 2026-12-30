@@ -325,3 +325,5 @@ Solo especificaciones, a partir de una entrega preparada antes de dos decisiones
 | --- | --- | --- |
 | Abrir el tablero sin cuenta con un enlace (estaba aprobado) | Se descartan RNF-03 y sus criterios | Decidido por el owner: lo pendiente se ve después de entrar |
 | Exigir CA-177, con varias columnas, en el cambio que solo trae «Esperando» (entrega) | Se queda en el cambio que trae las respuestas | No se podía probar |
+| «Que todas las páginas se vean igual en cualquier equipo» (entrega) | Solo las pantallas de trabajo | La portada sigue el modo del equipo (CA-174) |
+| Anunciar que los errores pasan a un rojo más oscuro (IA) | Se quita: cambia la variable, no el color | El valor es el mismo. Lo encontró otro agente al revisar |

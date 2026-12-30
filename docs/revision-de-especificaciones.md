@@ -8,7 +8,7 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp), sus decisiones de producto y las de la revisión final se aprobaron el 29 de diciembre de 2026, al fusionar su pull request. Los [huecos que quedaban](#huecos-cerrados-antes-de-programar) también están escritos. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
-El 30 de diciembre de 2026 el owner aprobó los [cambios en los bloques 8, 9 y 10](#cambios-aprobados-el-30-de-diciembre-de-2026).
+El 30 de diciembre de 2026 el owner aprobó los [cambios en los bloques 8, 9 y 10 y el bloque 17](#cambios-aprobados-el-30-de-diciembre-de-2026).
 
 ## Cómo se revisa un bloque
 
@@ -61,6 +61,7 @@ Lo que la última revisión encontró y dejó para más tarde. Está escrito en 
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42, RF-43 | Aprobada |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11, RNF-12 | Aprobada |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | RF-46 y los anteriores | Aprobada |
+| **17. Marca y portada** | Logotipo, letra y colores | RF-47 | Aprobada |
 
 Del bloque 14 hay un borrador aparcado con el paso al suplente.
 
@@ -238,19 +239,20 @@ Después del MVP: contar los días que un bloqueo lleva «Devuelto» o «Con obj
 | --- | --- |
 | 1. `entrar-con-cuenta` | Entrar y salir |
 | 2. `administrar-la-organizacion` | Organizaciones, áreas y personas |
-| 3. `proyectos-y-roles` | Proyectos, equipos y roles |
-| 4. `crear-bloqueos` | Bloqueos con su historial |
-| 5. `aprobar-bloqueos` | Aprobar y avisar por correo |
-| 6. `tablero-de-la-organizacion` | Qué está parado y quién puede desbloquearlo |
-| 7. `responder-bloqueos` | El recorrido completo, hasta resolverlo |
-| 8. `panel` | Todo lo de un proyecto, ordenado |
-| 9. `plazos` | Qué pasa si no llega a tiempo |
-| 10. `demo-de-ejemplo` | El recorrido con datos inventados, fuera de producción |
-| 11. `demo-publica` | La demo abierta y la de la entrega |
+| 3. `identidad-de-marca` | La marca en todas las pantallas |
+| 4. `proyectos-y-roles` | Proyectos, equipos y roles |
+| 5. `crear-bloqueos` | Bloqueos con su historial |
+| 6. `aprobar-bloqueos` | Aprobar y avisar por correo |
+| 7. `tablero-de-la-organizacion` | Qué está parado y quién puede desbloquearlo |
+| 8. `responder-bloqueos` | El recorrido completo, hasta resolverlo |
+| 9. `panel` | Todo lo de un proyecto, ordenado |
+| 10. `plazos` | Qué pasa si no llega a tiempo |
+| 11. `demo-de-ejemplo` | El recorrido con datos inventados, fuera de producción |
+| 12. `demo-publica` | La demo abierta y la de la entrega |
 
 ## Cambios aprobados el 30 de diciembre de 2026
 
-Los aprobó el owner. Afectan a los bloques 8, 9 y 10.
+Los aprobó el owner. Afectan a los bloques 8, 9 y 10, y traen el 17, marca y portada.
 
 | Qué se decidió | Bloques |
 | --- | --- |
@@ -262,4 +264,6 @@ Los aprobó el owner. Afectan a los bloques 8, 9 y 10.
 | El cambio `tablero-publico` pasa a llamarse `tablero-de-la-organizacion`, con la fase 2 de `administrar-la-organizacion` ya en `main` | 8 |
 | La demo pierde el papel «mirar sin cuenta» | 10 |
 | Se prueba que quien administra HoldBy no toca una demo, y el registro de enlaces de una demo solo se borra con ella | 10 |
+| Marca (RF-47, hito 2). El logotipo lleva al inicio de cada persona | 17 |
+| En la barra del móvil se ve solo la tecla del logotipo | 17 |
 | Un filtro de otra organización puesto en la dirección no enseña nada | 8 |
