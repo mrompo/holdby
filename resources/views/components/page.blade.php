@@ -1,6 +1,7 @@
 @props(['title', 'description' => null, 'top' => null, 'side' => null, 'tabs' => null])
 <!doctype html>
-<html lang="es">
+{{-- Las pantallas de la app no se han revisado en oscuro: se quedan en claro. --}}
+<html lang="es" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

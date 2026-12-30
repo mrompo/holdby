@@ -153,7 +153,7 @@ test('C10: una lista vacía explica por qué', function () {
 
 test('C10: una página sin cuenta tiene título y un salto al contenido, y no lleva menús', function () {
     $this->blade('<x-page title="Entrar" description="Entra en HoldBy">Hola</x-page>')
-        ->assertSee('<html lang="es">', false)
+        ->assertSee('<html lang="es" data-theme="light">', false)
         ->assertSee('<title>Entrar · HoldBy</title>', false)
         ->assertSee('content="Entra en HoldBy"', false)
         ->assertSeeInOrder(['href="#contenido"', 'id="contenido"', 'Hola'], false)

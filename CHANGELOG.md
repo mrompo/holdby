@@ -4,6 +4,19 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-30
+
+HoldBy ya se reconoce en sus páginas.
+
+### Añadido
+
+- La letra Rubik, servida desde la app, con su licencia.
+
+### Cambiado
+
+- La marca de los avisos de éxito pasa a verde. En las variables, «Resuelto» es verde y «Con plan B», violeta.
+- Las pantallas de la app se ven en claro aunque el equipo esté en modo oscuro.
+
 ### Corregido
 
 - Un correo largo en la cabecera de la ficha de una persona ya no ensancha la página en el móvil.
@@ -139,7 +152,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.4.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.5.0...main
+[0.5.0]: https://github.com/mrompo/holdby/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mrompo/holdby/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mrompo/holdby/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/mrompo/holdby/compare/v0.2.0...v0.2.1
