@@ -16,10 +16,10 @@
     @endif
 
     <p class="page-badges">
-        @if ($person->administers)<span class="hb-badge hb-badge--accent">Administra</span>@endif
-        @if ($person->deactivated)<span class="hb-badge">Desactivada</span>@endif
-        @if ($person->inactiveSince !== null)<span class="hb-badge hb-badge--today">Sin activar desde el {{ $person->inactiveSince }}</span>@endif
-        @if ($person->linkRevoked)<span class="hb-badge hb-badge--unresolved">Enlace anulado</span>@endif
+        @if ($person->administers)<x-hb.badge variant="accent">Administra</x-hb.badge>@endif
+        @if ($person->deactivated)<x-hb.badge>Desactivada</x-hb.badge>@endif
+        @if ($person->inactiveSince !== null)<x-hb.badge variant="today">Sin activar desde el {{ $person->inactiveSince }}</x-hb.badge>@endif
+        @if ($person->linkRevoked)<x-hb.badge variant="unresolved">Enlace anulado</x-hb.badge>@endif
     </p>
 
     @if ($person->deactivated)

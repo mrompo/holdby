@@ -15,7 +15,7 @@
             <ul class="page-people" aria-label="Quién administra {{ $organization->name }}">
                 @foreach ($organization->administrators as $person)
                     <li>
-                        <p><strong>{{ $person->name }}</strong> @if ($person->activated_at === null)<span class="hb-badge">Sin activar</span>@endif</p>
+                        <p><strong>{{ $person->name }}</strong> @if ($person->activated_at === null)<x-hb.badge>Sin activar</x-hb.badge>@endif</p>
                         <p class="hb-muted">{{ $person->email }}</p>
 
                         <form method="post" action="{{ route('organizations.admins.link', [$organization->id, $person->id]) }}">

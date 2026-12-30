@@ -20,7 +20,7 @@
             <span class="hb-status hb-status--stopped"><x-hb.icon name="pause" /></span>
             <div class="hb-blocker__body">
                 <div class="hb-blocker__main">
-                    <span class="hb-badge hb-badge--stopped">Parado</span>
+                    <x-hb.badge variant="stopped">Parado</x-hb.badge>
                     <h3 class="hb-blocker__title">Texto legal del recibo</h3>
                     <p>Si no llega, se usa el texto anterior.</p>
                     <p class="hb-blocker__place">Ejemplo inventado: Pago con tarjeta, en App de reservas</p>

@@ -127,7 +127,8 @@ test('RF-01: un nombre de área de más de 100 caracteres se rechaza', function 
 test('RF-01: un error en las casillas de áreas se anuncia en cada una', function () {
     $view = $this->blade('<x-hb.check-group legend="Áreas" name="areas" :options="[1 => \'Legal\']" error="No vale." />');
 
-    $view->assertSee('aria-invalid="true"', false);
+    // La apariencia de la leyenda la da la librería: «pages.css» solo coloca.
+    $view->assertSee('aria-invalid="true"', false)->assertSee('class="hb-field__label"', false);
 });
 
 test('RF-01: tras un error al renombrar un área se sigue comparando con lo que se veía', function () {
