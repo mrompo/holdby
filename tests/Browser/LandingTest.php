@@ -221,7 +221,7 @@ const LOW_CONTRAST = '(() => {'.CONTRAST.<<<'JS'
 
         return [...document.body.querySelectorAll('*')]
             .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
-            .filter((element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(':disabled'))
+            .filter((element) => element.checkVisibility({ visibilityProperty: true }))
             .filter((element) => {
                 const backgrounds = [];
                 for (let each = element; each; each = each.parentElement) {
