@@ -12,6 +12,15 @@ function openLanding(array $options = []): mixed
 const BOARD = <<<'JS'
     (() => {
         const tile = document.querySelector('[data-demo-tile]');
+        // Por su tamaño: «checkVisibility» no ve un «display: none» en un grupo del dibujo.
+        const shown = (symbol) => symbol.getBoundingClientRect().width > 0
+            && getComputedStyle(symbol).visibility === 'visible' && getComputedStyle(symbol).opacity === '1';
+        // Uno de los dos, y solo uno: una tecla sin símbolo no está en pausa.
+        const face = (key) => {
+            const [play, pause] = ['play', 'pause'].map((name) => shown(key.querySelector(`.hb-key__${name}`)));
+
+            return play === pause ? 'sin estado' : play ? 'play' : 'pausa';
+        };
 
         return [
             tile.closest('[data-demo-column]').dataset.demoColumn,
@@ -19,7 +28,7 @@ const BOARD = <<<'JS'
             tile.querySelector('[data-demo-detail]').textContent,
             [...document.querySelectorAll('.hb-key')]
                 .filter((key) => key.checkVisibility())
-                .map((key) => getComputedStyle(key.querySelector('.hb-key__play')).opacity === '1' ? 'play' : 'pausa')
+                .map(face)
                 .join(),
         ].join(' | ');
     })()
