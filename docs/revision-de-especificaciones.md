@@ -271,3 +271,4 @@ Los aprobó el owner. Afectan a los bloques 8, 9 y 10, y traen el 17, marca y po
 | En la barra del móvil se ve solo la tecla del logotipo | 17 |
 | Las opciones del ejemplo de la portada no nombran marcas: «Las dos tarjetas habituales» y «También una tercera» | 17 |
 | Un filtro de otra organización puesto en la dirección no enseña nada | 8 |
+| Quien abre un bloqueo desde el tablero no recibe la nota del líder ni el historial | 7 y 8 |

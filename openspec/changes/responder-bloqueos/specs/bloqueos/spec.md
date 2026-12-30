@@ -297,6 +297,11 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** lo abren el equipo del proyecto, la persona elegida sin rol en él y otra persona de la organización desde el tablero
 - **THEN** la nota la ve el equipo en el historial; no sale en la petición, en el correo ni en el tablero
 
+#### Scenario: RF-06: desde el tablero no se ve el historial
+- **GIVEN** un bloqueo aprobado con una nota del líder
+- **WHEN** lo abre desde el tablero una persona de la organización sin rol en su proyecto
+- **THEN** no recibe la nota ni el historial, solo lo que dice CA-101
+
 ### Requirement: RF-08: Corregir un bloqueo
 La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrijan mientras está «Por aprobar», «Devuelto» o «Con objeción». Al corregirlo queda «Por aprobar» y consta qué ha cambiado.
 
