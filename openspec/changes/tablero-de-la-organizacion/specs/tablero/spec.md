@@ -58,8 +58,8 @@ La app SHALL enseñar en un tablero de solo lectura, en columnas, los bloqueos a
 - **THEN** no se ofrecen y sus nombres no llegan en la respuesta
 
 #### Scenario: RF-17: un filtro de otra organización no enseña nada
-- **GIVEN** un área, un proyecto y una feature de otra organización, puestos en la dirección del tablero
-- **WHEN** alguien de la organización la abre
+- **GIVEN** un área, un proyecto y una feature de otra organización
+- **WHEN** alguien de la organización abre el tablero con cualquiera de ellos en la dirección, solo o con los demás
 - **THEN** no ve ningún bloqueo, tampoco los de su organización, ni ningún nombre de la otra, y se le ofrece quitar los filtros
 
 #### Scenario: RF-17: lo más urgente va primero
