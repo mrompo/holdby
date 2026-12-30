@@ -13,7 +13,7 @@ FROM base AS tools
 RUN install-php-extensions pcov zip
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-FROM node:24.24-trixie-slim AS node
+FROM node:26.15-trixie-slim AS node
 
 # Con Node y Chromium, para las pruebas de navegador (ADR 0005). Nada de esto llega a producción.
 FROM tools AS dev
