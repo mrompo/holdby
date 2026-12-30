@@ -20,7 +20,7 @@ El administrador de una organización ya puede crear sus áreas y sus personas. 
 ### Cambiado
 
 - El mensaje que se copia con el enlace dice para qué es: administrar la organización o entrar en ella.
-- La migración de las áreas no se deshace si hay áreas o cuentas desactivadas.
+- La migración de las áreas no se deshace si hay áreas o cuentas desactivadas o reactivadas.
 
 ### Seguridad
 

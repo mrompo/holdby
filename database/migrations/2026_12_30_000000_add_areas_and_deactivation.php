@@ -41,9 +41,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Ni las áreas ni quién está desactivado caben en la estructura anterior. No se borran solos.
-        if (DB::table('areas')->exists() || DB::table('people')->whereNotNull('deactivated_at')->exists()) {
-            throw new RuntimeException('No se puede deshacer esta migración: se perderían las áreas o qué cuentas están desactivadas. Para volver atrás, restaura una copia de la base de datos anterior a ella.');
+        // Ni las áreas, ni quién está desactivado o desde cuándo se reactivó, caben en la estructura anterior.
+        if (DB::table('areas')->exists() || DB::table('people')->whereNotNull('deactivated_at')->orWhereNotNull('reactivated_at')->exists()) {
+            throw new RuntimeException('No se puede deshacer esta migración: se perderían las áreas, qué cuentas están desactivadas o cuándo se volvieron a activar. Para volver atrás, restaura una copia de la base de datos anterior a ella.');
         }
 
         Schema::dropIfExists('area_person');

@@ -67,12 +67,13 @@ test('RF-01: la migración de las áreas no se deshace si se perderían áreas o
         'una cuenta desactivada' => member($organization)->forceFill([
             'activated_at' => null, 'password' => null, 'deactivated_at' => now(),
         ])->save(),
+        'una cuenta reactivada' => member($organization, activated: false)->forceFill(['reactivated_at' => now()])->save(),
     };
 
     expect(fn () => areasMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
         ->and(Schema::hasTable('area_person'))->toBeTrue()
         ->and(Schema::hasColumn('people', 'deactivated_at'))->toBeTrue();
-})->with(['un área', 'una cuenta desactivada']);
+})->with(['un área', 'una cuenta desactivada', 'una cuenta reactivada']);
 
 // La 0.3.0 está publicada: sus datos tienen que seguir como estaban.
 test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro siguen igual', function () {
@@ -80,11 +81,19 @@ test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro
     [, $admin] = orgAdmin();
     [, $pending] = organizationWithAdmin('Tienda Sur');
     $link = linkFor($pending);
-    $before = [DB::table('organizations')->orderBy('id')->get()->all(), DB::table('link_events')->orderBy('id')->get()->all()];
+    $tables = ['organizations', 'people', 'activation_links', 'link_events'];
+    $rows = fn (): array => array_map(fn (string $table): array => DB::table($table)->orderBy('id')->get()->map(fn (object $row): array => (array) $row)->all(), $tables);
+    $before = $rows();
 
     areasMigration()->up();
 
-    expect([DB::table('organizations')->orderBy('id')->get()->all(), DB::table('link_events')->orderBy('id')->get()->all()])->toEqual($before)
+    // Las columnas que ya existían, con lo que tenían.
+    $after = $rows();
+    foreach ($before as $index => $table) {
+        expect(array_map(fn (array $row, array $old): array => array_intersect_key($row, $old), $after[$index], $table))->toEqual($table);
+    }
+
+    expect($after[1])->toHaveCount(count($before[1]))
         ->and($admin->fresh()->deactivated_at)->toBeNull()
         ->and($admin->fresh()->activated_at)->not->toBeNull()
         ->and($pending->fresh()->reactivated_at)->toBeNull();
