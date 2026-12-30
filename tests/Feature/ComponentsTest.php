@@ -122,7 +122,7 @@ test('C10: los menús marcan la página actual y su contador', function () {
 
 test('C10: las barras colocan lo que reciben', function () {
     $this->blade('<x-hb.top-bar context="Organización Norte"><a href="/entrar">Entrar</a></x-hb.top-bar>')
-        ->assertSeeInOrder(['hb-topbar hb-glass', 'HoldBy', 'Organización Norte', 'Entrar'], false);
+        ->assertSeeInOrder(['hb-topbar hb-glass', 'hb-logo', 'aria-label="HoldBy"', 'Organización Norte', 'Entrar'], false);
 
     $this->blade('<x-hb.action-bar>Continuar</x-hb.action-bar>')
         ->assertSee('hb-actionbar hb-glass', false)

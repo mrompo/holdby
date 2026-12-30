@@ -10,6 +10,7 @@ HoldBy ya se reconoce en sus páginas.
 
 ### Añadido
 
+- El logotipo en la barra y en el menú, que lleva a la portada o, con cuenta, a la página de inicio (RF-47). En la barra del móvil se ve solo la tecla.
 - El icono en la pestaña del navegador y en la pantalla de inicio del móvil.
 - La letra Rubik, servida desde la app, con su licencia.
 

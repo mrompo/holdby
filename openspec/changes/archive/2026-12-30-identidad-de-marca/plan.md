@@ -53,14 +53,14 @@ Al programarlo hay que mirar dos cosas:
 
 ## Fase única: HoldBy se reconoce
 
-- [ ] Copiar `tokens.css` y `holdby.css` del Sistema de HoldBy, donde ya están las variables, la cabecera, los estados y el logotipo nuevos
-- [ ] Escribir las pruebas de RF-47 y verlas fallar
-- [ ] Añadir la letra a `public/fonts`, con su licencia
-- [ ] Crear `x-hb.logo`, enseñarlo en el catálogo y usarlo en la barra superior y en el menú lateral, sin que se vea dos veces en el ordenador
-- [ ] Enseñar solo la tecla en la barra del móvil, también en la portada si ya está hecha
-- [ ] Añadir al catálogo la insignia `done`
-- [ ] Añadir los iconos a `page.blade.php`, sustituir el `favicon.ico` vacío y fijar el modo claro
-- [ ] Adaptar las pruebas de `ComponentsTest` que buscan el texto «HoldBy» en las barras
-- [ ] Revisar a 360 px y en escritorio todas las pantallas que ya existen, porque la letra cambia el ancho de los textos. En especial, la barra superior con un nombre largo y las insignias de Personas
-- [ ] Actualizar README, ADR 0002, `CHANGELOG.md` y bitácora, y archivar este cambio
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Copiar `tokens.css` y `holdby.css` del Sistema de HoldBy, donde ya están las variables, la cabecera, los estados y el logotipo nuevos
+- [x] Escribir las pruebas de RF-47 y verlas fallar
+- [x] Añadir la letra a `public/fonts`, con su licencia
+- [x] Crear `x-hb.logo`, enseñarlo en el catálogo y usarlo en la barra superior y en el menú lateral, sin que se vea dos veces en el ordenador
+- [x] Enseñar solo la tecla en la barra del móvil, también en la portada si ya está hecha
+- [x] Añadir al catálogo la insignia `done`
+- [x] Añadir los iconos a `page.blade.php`, sustituir el `favicon.ico` vacío y fijar el modo claro
+- [x] Adaptar las pruebas de `ComponentsTest` que buscan el texto «HoldBy» en las barras
+- [x] Revisar a 360 px y en escritorio todas las pantallas que ya existen, porque la letra cambia el ancho de los textos. En especial, la barra superior con un nombre largo y las insignias de Personas
+- [x] Actualizar README, ADR 0002, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones

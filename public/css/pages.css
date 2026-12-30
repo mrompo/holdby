@@ -33,6 +33,14 @@ body { margin: 0; }
     body:has(.page-side) .page-top .hb-brand { visibility: hidden; }
 }
 
+/* El logotipo ocupa lo que mide, también en la columna del menú */
+.hb-sidenav .hb-logo { align-self: flex-start; }
+/* En la barra del móvil solo se ve la tecla. El nombre lo sigue leyendo el lector de pantalla */
+@media (max-width: 759.98px) {
+    .hb-topbar .hb-logo { position: relative; justify-content: center; min-width: 44px; min-height: 44px; }
+    .hb-topbar .hb-logo__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
 /* Entrada */
 .page-narrow { max-width: 440px; margin: 0 auto; }
 .page-form { display: flex; flex-direction: column; gap: var(--space-4); }
