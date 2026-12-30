@@ -227,11 +227,10 @@ const LOW_CONTRAST = '(() => {'.CONTRAST.<<<'JS'
                 for (let each = element; each; each = each.parentElement) {
                     backgrounds.unshift(getComputedStyle(each).backgroundColor);
                 }
-                const style = getComputedStyle(element);
-                const size = parseFloat(style.fontSize);
-                const large = size >= 24 || (size >= 18.66 && style.fontWeight >= 700);
+                const colour = getComputedStyle(element).color;
 
-                return contrast(painted([...backgrounds, style.color]), painted(backgrounds)) < (large ? 3 : 4.5);
+                // CA-174 pide 4,5:1 a todo el texto, también al grande.
+                return contrast(painted([...backgrounds, colour]), painted(backgrounds)) < 4.5;
             })
             .map((element) => element.textContent.trim())
             .join(' | ');
