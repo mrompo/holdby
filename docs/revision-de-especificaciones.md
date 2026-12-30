@@ -61,7 +61,7 @@ Lo que la última revisión encontró y dejó para más tarde. Está escrito en 
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42, RF-43 | Aprobada |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11, RNF-12 | Aprobada |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | RF-46 y los anteriores | Aprobada |
-| **17. Marca y portada** | Logotipo, letra y colores | RF-47 | Aprobada |
+| **17. Marca y portada** | Logotipo, letra y colores, y qué cuenta la portada | RF-47, RF-48 | Aprobada |
 
 Del bloque 14 hay un borrador aparcado con el paso al suplente.
 
@@ -240,15 +240,16 @@ Después del MVP: contar los días que un bloqueo lleva «Devuelto» o «Con obj
 | 1. `entrar-con-cuenta` | Entrar y salir |
 | 2. `administrar-la-organizacion` | Organizaciones, áreas y personas |
 | 3. `identidad-de-marca` | La marca en todas las pantallas |
-| 4. `proyectos-y-roles` | Proyectos, equipos y roles |
-| 5. `crear-bloqueos` | Bloqueos con su historial |
-| 6. `aprobar-bloqueos` | Aprobar y avisar por correo |
-| 7. `tablero-de-la-organizacion` | Qué está parado y quién puede desbloquearlo |
-| 8. `responder-bloqueos` | El recorrido completo, hasta resolverlo |
-| 9. `panel` | Todo lo de un proyecto, ordenado |
-| 10. `plazos` | Qué pasa si no llega a tiempo |
-| 11. `demo-de-ejemplo` | El recorrido con datos inventados, fuera de producción |
-| 12. `demo-publica` | La demo abierta y la de la entrega |
+| 4. `portada` | Qué es HoldBy, con un ejemplo que se puede responder |
+| 5. `proyectos-y-roles` | Proyectos, equipos y roles |
+| 6. `crear-bloqueos` | Bloqueos con su historial |
+| 7. `aprobar-bloqueos` | Aprobar y avisar por correo |
+| 8. `tablero-de-la-organizacion` | Qué está parado y quién puede desbloquearlo |
+| 9. `responder-bloqueos` | El recorrido completo, hasta resolverlo |
+| 10. `panel` | Todo lo de un proyecto, ordenado |
+| 11. `plazos` | Qué pasa si no llega a tiempo |
+| 12. `demo-de-ejemplo` | El recorrido con datos inventados, fuera de producción |
+| 13. `demo-publica` | La demo abierta y la de la entrega |
 
 ## Cambios aprobados el 30 de diciembre de 2026
 
@@ -264,6 +265,9 @@ Los aprobó el owner. Afectan a los bloques 8, 9 y 10, y traen el 17, marca y po
 | El cambio `tablero-publico` pasa a llamarse `tablero-de-la-organizacion`, con la fase 2 de `administrar-la-organizacion` ya en `main` | 8 |
 | La demo pierde el papel «mirar sin cuenta» | 10 |
 | Se prueba que quien administra HoldBy no toca una demo, y el registro de enlaces de una demo solo se borra con ella | 10 |
-| Marca (RF-47, hito 2). El logotipo lleva al inicio de cada persona | 17 |
+| Marca y portada (RF-47 y RF-48, hito 2). La portada no enseña bloqueos reales, sale en modo oscuro antes que el resto de la app y el logotipo lleva al inicio de cada persona | 17 |
+| Las pruebas de navegador se instalan con `portada` | 17 |
+| «RF-48: la portada dice qué falta» lo modifica `crear-bloqueos` | 5 y 17 |
 | En la barra del móvil se ve solo la tecla del logotipo | 17 |
+| Las opciones del ejemplo de la portada no nombran marcas: «Las dos tarjetas habituales» y «También una tercera» | 17 |
 | Un filtro de otra organización puesto en la dirección no enseña nada | 8 |
