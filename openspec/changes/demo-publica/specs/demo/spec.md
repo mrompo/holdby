@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: RF-44: Probar la demo sin registro
-La app SHALL dejar probar la demo sin registro desde la portada, también en producción, con una guía. Cada demo se borra a las 24 horas.
+La app SHALL dejar probar la demo sin registro desde la portada, también en producción, con una guía. Cada demo se borra a las 24 horas. El registro de enlaces solo se borra al borrar una demo entera.
 
 #### Scenario: CA-18: el recorrido principal sin crear cuenta
 - **GIVEN** un visitante sin cuenta
