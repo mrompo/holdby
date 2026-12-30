@@ -33,7 +33,7 @@
 .hb-icon--chevron { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5L12 15l5.5-5.5'/%3E%3C/svg%3E"); }
 
 /* Cabecera: solo título, subtítulo y texto. Baja en las pantallas de trabajo, grande en la portada */
-.hb-header { background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card); padding: 14px var(--space-5); }
+.hb-header { background: var(--brand); color: var(--on-brand); border-radius: var(--radius-card); padding: 14px var(--space-5); }
 .hb-header__title { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
 .hb-header__subtitle { margin-top: 2px; font-weight: 600; line-height: 1.35; }
 .hb-header__text { margin-top: 2px; max-width: 64ch; }
@@ -42,14 +42,14 @@
 .hb-header--large .hb-header__subtitle { margin-top: var(--space-2); font-size: 18px; }
 .hb-header--large .hb-header__text { margin-top: 6px; }
 @media (min-width: 760px) { .hb-header--large { padding: 28px var(--space-8); } .hb-header--large .hb-header__title { font-size: 40px; } .hb-header--large .hb-header__subtitle { font-size: 19px; } .hb-header--large .hb-header__text { font-size: 17px; } }
-.hb-header-compact { background: var(--primary); color: var(--on-primary); border-radius: 26px; padding: 14px 22px; font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; box-shadow: var(--shadow-compact); }
+.hb-header-compact { background: var(--brand); color: var(--on-brand); border-radius: 26px; padding: 14px 22px; font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; box-shadow: var(--shadow-compact); }
 
 /* Botones */
 .hb-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; color: var(--ink); cursor: pointer; }
 .hb-button .hb-icon { width: 20px; height: 20px; }
 .hb-button--primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-primary); }
 .hb-button--quiet { background: transparent; color: var(--primary); }
-.hb-button--danger { background: transparent; color: var(--unresolved); }
+.hb-button--danger { background: transparent; color: var(--unresolved-ink); }
 .hb-button--large { min-height: var(--control-lg); font-size: 17px; }
 .hb-button--block { width: 100%; }
 .hb-button:disabled { background: var(--disabled); color: var(--neutral-ink); box-shadow: none; cursor: not-allowed; }
@@ -57,12 +57,13 @@
 @media (hover: hover) { .hb-button:not(:disabled):hover { filter: brightness(.95); } .hb-button--quiet:hover, .hb-button--danger:hover { text-decoration: underline; } }
 
 /* Estado */
-.hb-status { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--stopped); color: #ffffff; }
-.hb-status--stopped, .hb-status--done { background: var(--stopped); }
+.hb-status { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--stopped); color: var(--on-brand); }
+.hb-status--stopped { background: var(--stopped); } .hb-status--done { background: var(--done); }
 .hb-status--today { background: var(--today); } .hb-status--unresolved { background: var(--unresolved); } .hb-status--planb { background: var(--planb); }
 .hb-badge { display: inline-block; padding: var(--space-1) 11px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; line-height: 1.4; white-space: nowrap; background: var(--neutral-soft); color: var(--neutral-ink); }
 .hb-badge--stopped { background: var(--stopped-soft); color: var(--stopped-ink); } .hb-badge--today { background: var(--today-soft); color: var(--today-ink); }
-.hb-badge--unresolved { background: var(--unresolved-soft); color: var(--unresolved); } .hb-badge--planb { background: var(--planb-soft); color: var(--planb-ink); }
+.hb-badge--unresolved { background: var(--unresolved-soft); color: var(--unresolved-ink); } .hb-badge--planb { background: var(--planb-soft); color: var(--planb-ink); }
+.hb-badge--done { background: var(--done-soft); color: var(--done-ink); }
 .hb-badge--accent { background: var(--primary-soft); color: var(--primary); }
 
 /* Tarjetas */
@@ -111,7 +112,7 @@
 .hb-field { display: block; }
 .hb-field__label { display: block; margin: 0 0 6px 4px; font-weight: 600; }
 .hb-field__hint { margin: 6px 4px 0; font-size: 15px; color: var(--muted); }
-.hb-field__error { margin: 6px 4px 0; font-size: 15px; font-weight: 600; color: var(--unresolved); }
+.hb-field__error { margin: 6px 4px 0; font-size: 15px; font-weight: 600; color: var(--unresolved-ink); }
 .hb-input { width: 100%; min-height: 50px; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-field); background: var(--card); }
 .hb-input[aria-invalid="true"] { border: 2px solid var(--unresolved); }
 textarea.hb-input { display: block; resize: vertical; }
@@ -149,3 +150,13 @@ select.hb-input, .hb-select { -webkit-appearance: none; appearance: none; backgr
 
 @media (prefers-reduced-transparency: reduce) { .hb-glass, .hb-select.hb-glass { background-color: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (forced-colors: active) { .hb-icon { background: CanvasText; } .hb-button, .hb-card, .hb-badge { border: 1px solid CanvasText; } }
+
+/* Logotipo: tecla y nombre liso. La tecla grande pasa de pausa a play con data-state="ok" en un antecesor */
+.hb-logo { display: inline-flex; align-items: center; gap: 2px; color: var(--logo); text-decoration: none; }
+.hb-logo__key { width: 38px; height: 38px; }
+.hb-logo__name { width: auto; height: 44px; }
+.hb-key { display: block; }
+.hb-key__pause, .hb-key__play { transform-box: fill-box; transform-origin: center; transition: opacity .25s .15s, transform .35s .15s cubic-bezier(.3, 1.5, .5, 1); }
+.hb-key__play, [data-state="ok"] .hb-key__pause { opacity: 0; transform: scale(.4); }
+[data-state="ok"] .hb-key__play { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .hb-key * { transition: none; animation: none; } }

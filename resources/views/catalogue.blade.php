@@ -1,6 +1,11 @@
 <x-page title="Catálogo de componentes">
     <x-hb.header title="Catálogo de componentes" subtitle="Solo para desarrollar" text="Lo que ya se puede usar en las pantallas. Esta cabecera también es un componente; la grande está en la portada." />
 
+    <section class="catalogue" aria-labelledby="brand">
+        <h2 class="hb-heading" id="brand">Logotipo</h2>
+        <x-hb.logo href="#brand" />
+    </section>
+
     <section class="catalogue" aria-labelledby="buttons">
         <h2 class="hb-heading" id="buttons">Botones</h2>
         <div class="hb-row">
@@ -20,7 +25,7 @@
         <x-hb.field name="missing" label="¿Qué falta?" value="Textos del pago en francés" />
         <x-hb.field name="email" type="email" label="Correo" hint="El que usas en tu organización." />
         <x-hb.field name="password" type="password" label="Contraseña" error="Escribe tu contraseña." />
-        <p><x-hb.badge>Sin variante</x-hb.badge> <x-hb.badge variant="accent">accent</x-hb.badge> <x-hb.badge variant="stopped">stopped</x-hb.badge> <x-hb.badge variant="today">today</x-hb.badge> <x-hb.badge variant="unresolved">unresolved</x-hb.badge> <x-hb.badge variant="planb">planb</x-hb.badge></p>
+        <p><x-hb.badge>Sin variante</x-hb.badge> <x-hb.badge variant="accent">accent</x-hb.badge> <x-hb.badge variant="stopped">stopped</x-hb.badge> <x-hb.badge variant="today">today</x-hb.badge> <x-hb.badge variant="unresolved">unresolved</x-hb.badge> <x-hb.badge variant="planb">planb</x-hb.badge> <x-hb.badge variant="done">done</x-hb.badge></p>
         <x-hb.check-group legend="Áreas" name="example" :options="[1 => 'Legal', 2 => 'Diseño']" :checked="[1]" />
     </section>
 

@@ -1,17 +1,29 @@
-/* Generado desde tokens.json del Sistema de HoldBy. */
+/* Variables de HoldBy, con modo claro y oscuro. Sustituye a public/css/tokens.css.
+   Con data-theme="light" en <html>, la página se queda en claro aunque el dispositivo esté en oscuro. */
+@font-face { font-family: "Rubik"; src: url("../fonts/rubik-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Rubik"; src: url("../fonts/rubik-latin-ext.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  color-scheme: light;
+  --font-sans: "Rubik", system-ui, sans-serif;
+  --brand: #254465;
+  --on-brand: #ffffff;
+  --accent: #019e82;
+  --accent-bright: #3ecbb0;
+  --logo: #254465;
+  --page: #ffffff;
+  --surface: #f5f7f7;
+  --track: #e0e5e5;
+  --card: #ffffff;
+  --border: #d6dbdb;
+  --border-strong: #82898a;
+  --disabled: #dce1e1;
+  --ink: #1b1c1b;
+  --muted: #4d5455;
+  --neutral-soft: #ebeded;
+  --neutral-ink: #3f4647;
   --primary: #254465;
   --on-primary: #ffffff;
   --primary-soft: #e2e9f0;
-  --surface: #f5f7f7;
-  --card: #ffffff;
-  --ink: #1b1c1b;
-  --muted: #4d5455;
-  --border: #d6dbdb;
-  --border-strong: #82898a;
-  --track: #e0e5e5;
-  --disabled: #dce1e1;
   --stopped: #4a5152;
   --stopped-soft: #e4e8e8;
   --stopped-ink: #363d3e;
@@ -20,13 +32,28 @@
   --today-ink: #874400;
   --unresolved: #a50f11;
   --unresolved-soft: #f7e4e3;
-  --planb: #019e82;
-  --planb-soft: #dcf1ed;
-  --planb-ink: #00594a;
-  --neutral-soft: #ebeded;
-  --neutral-ink: #3f4647;
-  --glass: rgba(251,253,253,0.76);
-  --overlay: rgba(27,28,27,0.45);
+  --unresolved-ink: #a50f11;
+  --done: #019e82;
+  --done-soft: #dcf1ed;
+  --done-ink: #00594a;
+  --planb: #6b4aa8;
+  --planb-soft: #ece6f7;
+  --planb-ink: #4f3485;
+  --glass: rgba(251, 253, 253, .76);
+  --overlay: rgba(27, 28, 27, .45);
+  --shadow-glass: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 -10px 18px rgba(255, 255, 255, .22), 0 12px 32px rgba(22, 42, 64, .22);
+  --shadow-primary: inset 0 1px 1px rgba(255, 255, 255, .4), 0 8px 20px rgba(22, 42, 64, .28);
+  --shadow-compact: 0 10px 26px rgba(22, 42, 64, .3);
+  /* La tecla es igual en los dos modos */
+  --key-rim-top: #f7fafc;
+  --key-rim: #b4c3d1;
+  --key-rim-edge: #93a7b9;
+  --key-well: #0e2033;
+  --key-side: #16304a;
+  --key-face-top: #37618b;
+  --key-face: #254465;
+  --key-shine: rgba(255, 255, 255, .4);
+  --key-shadow: rgba(10, 22, 36, .24);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -40,9 +67,92 @@
   --radius-card: 24px;
   --radius-header: 30px;
   --radius-pill: 999px;
-  --shadow-glass: inset 0 1px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.5), inset 0 -10px 18px rgba(255,255,255,0.22), 0 12px 32px rgba(22,42,64,0.22);
-  --shadow-primary: inset 0 1px 1px rgba(255,255,255,0.4), 0 8px 20px rgba(22,42,64,0.28);
-  --shadow-compact: 0 10px 26px rgba(22,42,64,0.3);
   --control: 48px;
   --control-lg: 54px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --brand: #254465;
+    --on-brand: #ffffff;
+    --accent: #019e82;
+    --accent-bright: #3ecbb0;
+    --logo: #ffffff;
+    --page: #0f1a26;
+    --surface: #131f2c;
+    --track: #1a2939;
+    --card: #223447;
+    --border: #35495d;
+    --border-strong: #8296a8;
+    --disabled: #2c3d4f;
+    --ink: #eef3f7;
+    --muted: #b3c1cd;
+    --neutral-soft: #33475a;
+    --neutral-ink: #d3dde5;
+    --primary: #a3c8ee;
+    --on-primary: #10202f;
+    --primary-soft: #29425c;
+    --stopped: #738492;
+    --stopped-soft: #35444f;
+    --stopped-ink: #d5dfe6;
+    --today: #cb6a04;
+    --today-soft: #4a2f14;
+    --today-ink: #ffbe85;
+    --unresolved: #dc5557;
+    --unresolved-soft: #54232a;
+    --unresolved-ink: #ffb3b0;
+    --done: #019e82;
+    --done-soft: #14453f;
+    --done-ink: #7fe3cf;
+    --planb: #8d70cc;
+    --planb-soft: #3a2f57;
+    --planb-ink: #d3c4f5;
+    --glass: rgba(34, 52, 71, .78);
+    --overlay: rgba(0, 0, 0, .6);
+    --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 12px 32px rgba(0, 0, 0, .45);
+    --shadow-primary: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 20px rgba(0, 0, 0, .4);
+    --shadow-compact: 0 10px 26px rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #254465;
+  --on-brand: #ffffff;
+  --accent: #019e82;
+  --accent-bright: #3ecbb0;
+  --logo: #ffffff;
+  --page: #0f1a26;
+  --surface: #131f2c;
+  --track: #1a2939;
+  --card: #223447;
+  --border: #35495d;
+  --border-strong: #8296a8;
+  --disabled: #2c3d4f;
+  --ink: #eef3f7;
+  --muted: #b3c1cd;
+  --neutral-soft: #33475a;
+  --neutral-ink: #d3dde5;
+  --primary: #a3c8ee;
+  --on-primary: #10202f;
+  --primary-soft: #29425c;
+  --stopped: #738492;
+  --stopped-soft: #35444f;
+  --stopped-ink: #d5dfe6;
+  --today: #cb6a04;
+  --today-soft: #4a2f14;
+  --today-ink: #ffbe85;
+  --unresolved: #dc5557;
+  --unresolved-soft: #54232a;
+  --unresolved-ink: #ffb3b0;
+  --done: #019e82;
+  --done-soft: #14453f;
+  --done-ink: #7fe3cf;
+  --planb: #8d70cc;
+  --planb-soft: #3a2f57;
+  --planb-ink: #d3c4f5;
+  --glass: rgba(34, 52, 71, .78);
+  --overlay: rgba(0, 0, 0, .6);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 12px 32px rgba(0, 0, 0, .45);
+  --shadow-primary: inset 0 1px 1px rgba(255, 255, 255, .5), 0 8px 20px rgba(0, 0, 0, .4);
+  --shadow-compact: 0 10px 26px rgba(0, 0, 0, .45);
 }

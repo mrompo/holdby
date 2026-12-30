@@ -96,6 +96,10 @@ test('C10: la cabecera es baja salvo que se pida grande', function () {
     $this->get('/')->assertSee('class="hb-header hb-header--large"', false);
 });
 
+test('C10: un correo largo no ensancha la cabecera', function () {
+    expect((string) file_get_contents(public_path('css/pages.css')))->toContain('.hb-header { overflow-wrap: anywhere; }');
+});
+
 test('C10: los menús marcan la página actual y su contador', function () {
     $this->blade(<<<'BLADE'
         <x-hb.side-nav user="Leo, del equipo">
@@ -118,7 +122,7 @@ test('C10: los menús marcan la página actual y su contador', function () {
 
 test('C10: las barras colocan lo que reciben', function () {
     $this->blade('<x-hb.top-bar context="Organización Norte"><a href="/entrar">Entrar</a></x-hb.top-bar>')
-        ->assertSeeInOrder(['hb-topbar hb-glass', 'HoldBy', 'Organización Norte', 'Entrar'], false);
+        ->assertSeeInOrder(['hb-topbar hb-glass', 'hb-logo', 'aria-label="HoldBy"', 'Organización Norte', 'Entrar'], false);
 
     $this->blade('<x-hb.action-bar>Continuar</x-hb.action-bar>')
         ->assertSee('hb-actionbar hb-glass', false)
@@ -149,7 +153,7 @@ test('C10: una lista vacía explica por qué', function () {
 
 test('C10: una página sin cuenta tiene título y un salto al contenido, y no lleva menús', function () {
     $this->blade('<x-page title="Entrar" description="Entra en HoldBy">Hola</x-page>')
-        ->assertSee('<html lang="es">', false)
+        ->assertSee('<html lang="es" data-theme="light">', false)
         ->assertSee('<title>Entrar · HoldBy</title>', false)
         ->assertSee('content="Entra en HoldBy"', false)
         ->assertSeeInOrder(['href="#contenido"', 'id="contenido"', 'Hola'], false)

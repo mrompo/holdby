@@ -86,7 +86,7 @@ test('C10: las pantallas usan los componentes en lugar de repetir su HTML', func
         fn (string $path): bool => ! str_starts_with($path, 'resources/views/components/hb/'),
         ARRAY_FILTER_USE_KEY,
     );
-    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge';
+    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge|logo';
 
     expect($screens)->not->toBeEmpty()
         ->and(linesMatching("/\bhb-({$pieces})(?![a-z])/", $screens))->toBe([]);

@@ -31,7 +31,7 @@ Como en el resto de la app, enseña solo la tecla (cambio `identidad-de-marca`).
 
 ## Documentación
 
-- **ADR:** el 0002 anota que la portada responde sin servidor con JavaScript propio, y que eso no cumple su «Cuándo revisarla»: es una sola página y funciona sin él.
+- **ADR:** el 0002 anota que la portada responde sin servidor con JavaScript propio, y que eso no cumple su «Cuándo revisarla»: es una sola página y sin él se lee entera.
 - **README:** deja de ser cierto que la cabecera grande está en la portada.
 - **Catálogo:** la misma frase, en `catalogue.blade.php`.
 - **Notion:** la portada se añade a la tabla de pantallas como P11, y se anota que no lleva la cabecera azul.

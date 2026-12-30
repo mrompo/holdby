@@ -331,3 +331,27 @@ Solo especificaciones, a partir de una entrega preparada antes de dos decisiones
 | Anunciar que los errores pasan a un rojo más oscuro (IA) | Se quita: cambia la variable, no el color | El valor es el mismo. Lo encontró otro agente al revisar |
 | Probar que la portada no enseña bloqueos cuando aún no existen (IA) | El escenario parte de áreas y personas, y `crear-bloqueos` lo amplía | No se podía probar al programar la portada |
 | Remitir los textos de la portada a una referencia que no está en el repositorio | Van en `textos.md`, dentro del cambio | Quien programe o revise no los tendría |
+
+## Identidad de marca
+
+**Encargo:** programar el cambio `identidad-de-marca`: logotipo, icono, letra y colores (RF-47). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Copiar los estilos de la entrega sin mirar | Se compararon antes con los de `main` | La copia los sustituye: lo que solo estuviera en `main` se habría perdido. No faltaba nada |
+| Esconder el nombre del logotipo en el móvil con `display: none` (descartado al escribir la prueba) | Se quita de la vista sin quitarlo del árbol de accesibilidad | El lector de pantalla se habría quedado sin «HoldBy» |
+| Dar por buenas unas capturas de «antes» | Repetidas | Docker no dejó cambiar el contenedor y se habían hecho con el código nuevo. Se vio en su salida |
+| Dar la ficha de una persona por correcta a 360 px | Corregida, con su prueba | Las capturas de `main` ya mostraban que un correo largo la ensanchaba a 400 px |
+
+**Comprobado:** en un navegador, a 360, 759, 760 y 1280 px y con el equipo en oscuro, «HoldBy» se lee una vez, la página no se ensancha y no se pide nada a otro servidor. Las pruebas de PHP leen las hojas de estilo, pero no dibujan la página: las de navegador llegan con `portada`.
+
+**La skill `revisar`** no vio fallos de funcionamiento ni de seguridad. Un segundo agente confirmó sus tres puntos: ninguna prueba miraba a dónde lleva el logotipo del menú, que en el ordenador es el único a la vista (añadida y vista fallar); su destino estaba copiado en las dos barras (ahora es el del componente), y `tokens.css` dice que sustituye al archivo que es él mismo (no se edita aquí: queda para el Sistema de HoldBy).
+
+**Otro revisor independiente** vio que la prueba del nombre en el móvil solo fallaba si aparecían `display` y `visibility` a la vez, así que `display: none` pasaba. Ahora son dos comprobaciones, vistas fallar. También exige los seis trazos del nombre y que la letra usada sea Rubik.
+
+**CodeRabbit en local:** ningún hallazgo confirmado y dos dudas que no pudo verificar.
+
+| Qué preguntaba | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Si las dos letras se despliegan, porque no las veía entre los cambios | Nada | Están en `public/fonts`: una prueba las comprueba y se vieron dentro de la imagen de producción. Son binarios |
+| Si el destino del logotipo es una dirección y no el nombre de una ruta | Nada | Es una dirección: la prueba del logotipo la compara con la de cada ruta |

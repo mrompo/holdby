@@ -139,3 +139,5 @@ El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md
 ## Licencia
 
 [MIT](LICENSE)
+
+La letra, [Rubik](https://github.com/googlefonts/rubik), se sirve desde la app y tiene su propia licencia, la [SIL Open Font License 1.1](public/fonts/OFL.txt).
