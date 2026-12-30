@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+### Corregido
+
+- Un correo largo en la cabecera de la ficha de una persona ya no ensancha la página en el móvil.
+
 ## [0.4.0] - 2026-12-30
 
 El administrador de una organización ya puede crear sus áreas y sus personas. Todavía no se pueden crear proyectos ni bloqueos.

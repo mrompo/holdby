@@ -96,6 +96,10 @@ test('C10: la cabecera es baja salvo que se pida grande', function () {
     $this->get('/')->assertSee('class="hb-header hb-header--large"', false);
 });
 
+test('C10: un correo largo no ensancha la cabecera', function () {
+    expect((string) file_get_contents(public_path('css/pages.css')))->toContain('.hb-header { overflow-wrap: anywhere; }');
+});
+
 test('C10: los menús marcan la página actual y su contador', function () {
     $this->blade(<<<'BLADE'
         <x-hb.side-nav user="Leo, del equipo">
