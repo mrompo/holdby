@@ -10,6 +10,7 @@ HoldBy ya se reconoce en sus páginas.
 
 ### Añadido
 
+- El icono en la pestaña del navegador y en la pantalla de inicio del móvil.
 - La letra Rubik, servida desde la app, con su licencia.
 
 ### Cambiado
