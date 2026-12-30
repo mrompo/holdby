@@ -10,11 +10,11 @@ La app SHALL dar a quien abre la demo una organización de ejemplo propia, con d
 #### Scenario: CA-127: hay algo que ver desde el principio
 - **GIVEN** una demo sin registro recién abierta
 - **WHEN** se abren el panel y el tablero
-- **THEN** hay dos proyectos con bloqueos «Por aprobar», «Esperando», «Con objeción», «Sin resolver» y «Resuelto»; las fechas se calculan desde ese día, así que nunca está todo vencido, y el enlace del tablero está encendido
+- **THEN** hay dos proyectos con bloqueos «Por aprobar», «Esperando», «Con objeción», «Sin resolver» y «Resuelto»; las fechas se calculan desde ese día, así que nunca está todo vencido
 
 #### Scenario: CA-129: se cambia de papel y se ve lo de cada uno
 - **GIVEN** una demo abierta
-- **WHEN** el visitante elige entre administrar, liderar, suplir, ser miembro, responder desde Legal o mirar sin cuenta
+- **WHEN** el visitante elige entre administrar, liderar, suplir, ser miembro o responder desde Legal
 - **THEN** ve y puede hacer lo mismo que esa persona con su cuenta, ni más ni menos, y siempre se lee qué papel tiene
 
 #### Scenario: CA-163: el papel de una persona desactivada no se puede elegir
@@ -49,8 +49,8 @@ La app SHALL dar a quien abre la demo una organización de ejemplo propia, con d
 
 #### Scenario: CA-132: la administración se puede probar
 - **GIVEN** una demo con el papel de administrar
-- **WHEN** el visitante crea un área, una persona y un proyecto, y apaga el enlace del tablero
-- **THEN** funciona como en una organización real, y al mirar sin cuenta ya no se ve el tablero; pero la persona nueva se queda «Sin activar» y su enlace explica que en la demo no se eligen contraseñas
+- **WHEN** el visitante crea un área, una persona y un proyecto
+- **THEN** funciona como en una organización real; pero la persona nueva se queda «Sin activar» y su enlace explica que en la demo no se eligen contraseñas
 
 #### Scenario: RF-44: siempre se sabe que es una demo
 - **GIVEN** cualquier página de una demo, también su tablero

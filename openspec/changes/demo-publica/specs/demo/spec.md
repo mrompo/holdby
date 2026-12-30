@@ -5,7 +5,7 @@ La app SHALL dejar probar la demo sin registro desde la portada, también en pro
 
 #### Scenario: CA-18: el recorrido principal sin crear cuenta
 - **GIVEN** un visitante sin cuenta
-- **WHEN** pulsa «Probar la demo» en la portada, crea un bloqueo como miembro, lo aprueba como líder, lo ve en el tablero como visitante y lo responde como la persona de Legal
+- **WHEN** pulsa «Probar la demo» en la portada, crea un bloqueo como miembro, lo aprueba como líder, lo ve en el tablero y lo responde como la persona de Legal
 - **THEN** el bloqueo queda «Resuelto» sin que nadie le haya pedido un nombre, un correo ni una contraseña
 
 #### Scenario: CA-128: la guía acompaña sin obligar
@@ -45,11 +45,6 @@ La app SHALL dar una demo nueva, con sus propios datos de ejemplo, a quien entra
 - **GIVEN** los datos de la entrega configurados
 - **WHEN** un visitante abre la demo sin registro
 - **THEN** recibe los datos públicos y nada de los de la entrega
-
-#### Scenario: CA-136: el tablero de la entrega empieza sin enlace
-- **GIVEN** una demo de la entrega recién abierta
-- **WHEN** se mira su tablero
-- **THEN** solo se abre desde dentro de la demo hasta que se encienda su enlace, y aun así no enseña nombres
 
 #### Scenario: RF-45: sin datos de la entrega se usan los públicos
 - **GIVEN** el usuario fijo configurado, pero sin sus datos o con un archivo que no vale

@@ -11,22 +11,27 @@ La app SHALL mantener en el tablero un bloqueo resuelto durante siete días natu
 ## MODIFIED Requirements
 
 ### Requirement: RF-17: Tablero de la organización
-La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de una organización a sus personas y a quien tenga su enlace. Enseña áreas, nunca personas, y solo textos aprobados por un líder. La feature y el área son las de la última aprobación; el área cambia además si el líder la cambia en un bloqueo que espera. Los filtros solo ofrecen lo que se ve en el tablero.
+La app SHALL enseñar en un tablero de solo lectura, en columnas, los bloqueos aprobados de una organización solo a sus personas, después de entrar. Enseña áreas, nunca personas, y solo textos aprobados por un líder. La feature y el área son las de la última aprobación; el área cambia además si el líder la cambia en un bloqueo que espera. Los filtros solo ofrecen lo que se ve en el tablero.
 
 #### Scenario: CA-101: se entiende un bloqueo sin conocer el proyecto
 - **GIVEN** un bloqueo «Esperando»
-- **WHEN** alguien abre el tablero con el enlace, sin cuenta
+- **WHEN** abre el tablero una persona de la organización sin rol en su proyecto
 - **THEN** ve el resumen, qué pasa si no llega, el área, el proyecto, la feature, el estado, la fecha límite y los días naturales desde que se aprobó por primera vez, y nada más del bloqueo
 
 #### Scenario: CA-10: el tablero no envía nombres
-- **GIVEN** el tablero abierto sin cuenta
+- **GIVEN** el tablero abierto por una persona de la organización sin rol en ningún proyecto, que no ha creado, aprobado ni respondido ningún bloqueo ni tiene ninguno por responder
 - **WHEN** se revisa todo lo que envía el servidor
 - **THEN** no contiene el nombre ni el correo de quien creó, aprobó, respondió o tiene que responder ningún bloqueo, ni features, proyectos o áreas sin ningún bloqueo visible, ni lo escrito en qué hay que decidir, en qué necesita saber quien responde, en las opciones o en la respuesta
 
-#### Scenario: CA-21: el tablero sin menús del equipo
-- **GIVEN** un visitante sin cuenta
-- **WHEN** abre el tablero
-- **THEN** no ve los menús del equipo ni cuántos bloqueos hay por aprobar
+#### Scenario: CA-21: sin cuenta no se ve el tablero
+- **GIVEN** alguien que no ha entrado
+- **WHEN** abre la dirección del tablero, con filtros o sin ellos
+- **THEN** la app le pide entrar y no le envía ningún bloqueo, filtro ni nombre de la organización
+
+#### Scenario: RF-17: quien administra HoldBy no ve ningún tablero
+- **GIVEN** alguien que administra HoldBy, y una organización con bloqueos en su tablero
+- **WHEN** abre el tablero o pide filtrarlo directamente en el servidor
+- **THEN** recibe un 403 y no ve ningún dato de la organización
 
 #### Scenario: CA-102: el líder ve cómo quedará en el tablero
 - **GIVEN** un bloqueo «Por aprobar»
@@ -50,7 +55,7 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 
 #### Scenario: RF-17: lo que no se ha aprobado nunca no aparece
 - **GIVEN** un bloqueo «Por aprobar» o «Devuelto» que nunca se ha aprobado
-- **WHEN** alguien abre el tablero, con cuenta o sin ella
+- **WHEN** una persona de la organización abre el tablero
 - **THEN** no aparece ni se cuenta
 
 #### Scenario: RF-17: lo cancelado o descartado sale del tablero
@@ -68,20 +73,30 @@ La app SHALL enseñar en un tablero de solo lectura los bloqueos aprobados de un
 - **WHEN** alguien abre los filtros del tablero, o pide filtrar por uno de ellos
 - **THEN** no se ofrecen y sus nombres no llegan en la respuesta
 
+#### Scenario: RF-17: un filtro de otra organización no enseña nada
+- **GIVEN** un área, un proyecto y una feature de otra organización, puestos en la dirección del tablero
+- **WHEN** alguien de la organización la abre
+- **THEN** no ve sus nombres ni sus bloqueos
+
 #### Scenario: RF-17: lo más urgente va primero
 - **GIVEN** un tablero con bloqueos que esperan dentro de su fecha, en revisión y resueltos
 - **WHEN** se abre
 - **THEN** primero están los que esperan, por fecha límite; después los que están en revisión, y al final los resueltos
 
 #### Scenario: RF-17: un tablero vacío lo explica
-- **GIVEN** una organización sin bloqueos aprobados, o unos filtros sin resultados
+- **GIVEN** una organización sin ningún bloqueo que enseñar en el tablero, o unos filtros sin resultados
 - **WHEN** se abre el tablero
-- **THEN** en el primer caso dice que no hay nada parado, y en el segundo ofrece quitar los filtros
+- **THEN** en el primer caso dice que no hay nada parado, y en el segundo ofrece quitar los filtros; en los dos, el mensaje sustituye a las columnas y no se ve ninguna
 
 #### Scenario: CA-105: con cuenta se ve el tablero de la propia organización
 - **GIVEN** una persona sin proyectos y otra de otra organización
 - **WHEN** cada una abre el tablero desde el menú
 - **THEN** ve el de su organización y ningún dato de la otra
+
+#### Scenario: CA-175: el tablero se lee por columnas
+- **GIVEN** un tablero con bloqueos «Esperando», «En revisión» y «Resuelto»
+- **WHEN** se abre, con filtros o sin ellos
+- **THEN** cada uno está en la columna de su estado, en este orden: «Esperando», «En revisión» y «Resuelto»; cada columna dice cuántos se ven, y la que no tiene ninguno también se ve y lo dice
 
 ### Requirement: RNF-08: Usar HoldBy en el móvil
 La app SHALL poder usarse a 360 px de ancho para consultar el tablero y responder.
@@ -95,3 +110,8 @@ La app SHALL poder usarse a 360 px de ancho para consultar el tablero y responde
 - **GIVEN** una pantalla de 360 px de ancho
 - **WHEN** la persona elegida responde su petición
 - **THEN** puede hacerlo todo sin desplazarse hacia los lados
+
+#### Scenario: CA-177: en el móvil las columnas se apilan
+- **GIVEN** una pantalla de 360 px de ancho y un tablero con varias columnas
+- **WHEN** se abre
+- **THEN** están una debajo de otra, en el mismo orden, y no hay que desplazarse hacia los lados

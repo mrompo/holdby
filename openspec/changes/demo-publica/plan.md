@@ -1,6 +1,6 @@
 # Demo pública
 
-**Requisitos:** RF-04, RF-18, RF-33, RF-35, RF-44, RF-45, RNF-01, RNF-03, RNF-07, RNF-11 y RNF-12; CA-18, CA-128, CA-133 a CA-141, CA-151, CA-164 y CA-165. RF-45 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `demo-de-ejemplo`, y amplía RF-04, RF-18, RF-33, RF-35, RNF-01 y RNF-03.
+**Requisitos:** RF-04, RF-18, RF-33, RF-35, RF-44, RF-45, RNF-01, RNF-07, RNF-11 y RNF-12; CA-18, CA-128, CA-133 a CA-135, CA-137 a CA-141, CA-151, CA-164 y CA-165. RF-45 y los criterios son nuevos: se crean en Notion al aprobar esta especificación. Es el último cambio del MVP: va después de `demo-de-ejemplo`, y amplía RF-04, RF-18, RF-33, RF-35 y RNF-01.
 
 ## Los datos
 

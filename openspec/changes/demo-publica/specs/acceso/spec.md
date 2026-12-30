@@ -90,7 +90,7 @@ La app SHALL pedir la cuenta en todas las páginas, salvo las que estén en una 
 - **THEN** llega a la página que había pedido
 
 #### Scenario: RNF-01: solo son públicas las páginas de la lista
-- **GIVEN** la portada, la entrada, la activación de la cuenta, el tablero con su enlace encendido, el inicio de la demo, la comprobación del servicio y el catálogo de componentes, que en producción no existe
+- **GIVEN** la portada, la entrada, la activación de la cuenta, el inicio de la demo, la comprobación del servicio y el catálogo de componentes, que en producción no existe
 - **WHEN** se abre sin cuenta cualquier otra página de la app
 - **THEN** la app pide entrar
 

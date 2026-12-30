@@ -294,7 +294,7 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 
 #### Scenario: RF-06: la nota la ve quien ve el historial
 - **GIVEN** un bloqueo aprobado otra vez con su nota
-- **WHEN** lo abren el equipo del proyecto, la persona elegida sin rol en él y un visitante del tablero
+- **WHEN** lo abren el equipo del proyecto, la persona elegida sin rol en él y otra persona de la organización desde el tablero
 - **THEN** la nota la ve el equipo en el historial; no sale en la petición, en el correo ni en el tablero
 
 ### Requirement: RF-08: Corregir un bloqueo

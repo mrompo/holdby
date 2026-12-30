@@ -134,7 +134,7 @@ La app SHALL marcar «Fuera de plazo» el bloqueo que vence, con los días labor
 
 #### Scenario: CA-120: el tablero lo enseña con el área, sin la persona
 - **GIVEN** un bloqueo «Fuera de plazo»
-- **WHEN** alguien abre el tablero sin cuenta
+- **WHEN** una persona de la organización sin rol en el proyecto abre el tablero
 - **THEN** lo ve antes que los que esperan, con el área y los días que lleva, y sin decir quién tenía que responder ni si lo vio
 
 #### Scenario: RF-26: la marca queda en el historial
@@ -245,7 +245,7 @@ La app SHALL dejar que la persona elegida responda un bloqueo «Sin resolver». 
 
 #### Scenario: RF-27: mientras se revisa, el tablero no cambia
 - **GIVEN** un bloqueo «Por revisar»
-- **WHEN** alguien abre el tablero sin cuenta
+- **WHEN** una persona de la organización abre el tablero
 - **THEN** lo sigue viendo «Sin resolver» y «Fuera de plazo»
 
 #### Scenario: T18: lo que está por revisar se puede cancelar

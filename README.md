@@ -10,7 +10,7 @@ Un tablero que enseña a toda la organización qué trabajo está parado, qué �
 
 Un equipo de desarrollo se queda parado esperando algo de otra área: una decisión, un diseño o una traducción. Lo apunta en su herramienta de tareas, pero quien puede resolverlo no la usa y no se entera.
 
-HoldBy lo cuenta en lenguaje claro, sin pedir cuenta para verlo.
+HoldBy lo cuenta en lenguaje claro a cualquier persona de la organización, aunque no use las herramientas del equipo.
 
 ## Instalación
 

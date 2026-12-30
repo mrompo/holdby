@@ -8,6 +8,8 @@ Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo 
 
 Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp), sus decisiones de producto y las de la revisión final se aprobaron el 29 de diciembre de 2026, al fusionar su pull request. Los [huecos que quedaban](#huecos-cerrados-antes-de-programar) también están escritos. La segunda parte empieza por el 12, Plan B, después de programar el MVP.
 
+El 30 de diciembre de 2026 el owner aprobó los [cambios en los bloques 8, 9 y 10](#cambios-aprobados-el-30-de-diciembre-de-2026).
+
 ## Cómo se revisa un bloque
 
 1. **Preparar.** La IA escribe o actualiza la especificación en `openspec/changes` y resume qué hará la app, qué ha decidido por su cuenta y qué queda fuera.
@@ -55,7 +57,7 @@ Lo que la última revisión encontró y dejó para más tarde. Está escrito en 
 | **5. Crear bloqueos y features** | Qué se pide al crearlos y quién corrige uno devuelto | RF-03, RF-05, RF-08, RNF-04 | Aprobada |
 | **6. Aprobar** | Aprobar, devolver, descartar y cancelar; los correos y qué pasa si fallan | RF-06, RF-07, RF-09, RF-32, RF-39, RNF-10 | Aprobada |
 | **7. Responder** | Elegir una opción, oponerse o decir que no le corresponde | RF-08, RF-10, RF-11, RF-25, RF-40 | Aprobada |
-| **8. Tablero y panel** | Qué se ve sin cuenta, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03, RNF-08 | Aprobada |
+| **8. Tablero y panel** | Quién ve el tablero, qué ve el equipo y cómo se usa en el móvil | RF-17, RF-18, RF-20, RF-34, RF-41, RNF-01, RNF-03 (descartado), RNF-08 | Aprobada |
 | **9. Plazos** | Cómo se cuentan los días, qué ocurre al vencer y qué es «Fuera de plazo» | RF-08, RF-14, RF-15, RF-25, RF-26, RF-27, RF-42, RF-43 | Aprobada |
 | **10. Demo** | Probar HoldBy sin registro, sin mezclarlo con datos reales | RF-18, RF-44, RF-45, RNF-01, RNF-07, RNF-11, RNF-12 | Aprobada |
 | **11. Repaso del MVP** | El recorrido completo, de crear la organización a ver el bloqueo resuelto: huecos, contradicciones y estados sin salida | RF-46 y los anteriores | Aprobada |
@@ -239,9 +241,24 @@ Después del MVP: contar los días que un bloqueo lleva «Devuelto» o «Con obj
 | 3. `proyectos-y-roles` | Proyectos, equipos y roles |
 | 4. `crear-bloqueos` | Bloqueos con su historial |
 | 5. `aprobar-bloqueos` | Aprobar y avisar por correo |
-| 6. `tablero-publico` | Qué está parado y quién puede desbloquearlo |
+| 6. `tablero-de-la-organizacion` | Qué está parado y quién puede desbloquearlo |
 | 7. `responder-bloqueos` | El recorrido completo, hasta resolverlo |
 | 8. `panel` | Todo lo de un proyecto, ordenado |
 | 9. `plazos` | Qué pasa si no llega a tiempo |
 | 10. `demo-de-ejemplo` | El recorrido con datos inventados, fuera de producción |
 | 11. `demo-publica` | La demo abierta y la de la entrega |
+
+## Cambios aprobados el 30 de diciembre de 2026
+
+Los aprobó el owner. Afectan a los bloques 8, 9 y 10.
+
+| Qué se decidió | Bloques |
+| --- | --- |
+| El tablero se ve solo después de entrar. Se descartan RNF-03, CA-107 a CA-109, CA-136 y CA-158, y cambian RF-17, CA-10, CA-18, CA-21, CA-101, CA-120, CA-127, CA-129 y CA-132. CA-21 conserva su identificador | 8, 9 y 10 |
+| Quien administra HoldBy recibe un 403 en el tablero | 8 |
+| El tablero sigue enseñando áreas, nunca nombres de personas | 8 |
+| El tablero va en columnas por estado, y lo vencido en la primera (CA-175 a CA-177). Sin nada que enseñar, un mensaje sustituye a las columnas | 8 y 9 |
+| Al entrar se ve lo pendiente y los proyectos, con el tablero en el menú, como ya estaba escrito | 8 |
+| El cambio `tablero-publico` pasa a llamarse `tablero-de-la-organizacion`, con la fase 2 de `administrar-la-organizacion` ya en `main` | 8 |
+| La demo pierde el papel «mirar sin cuenta» | 10 |
+| Un filtro de otra organización puesto en la dirección no enseña nada | 8 |
