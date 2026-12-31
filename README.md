@@ -81,7 +81,7 @@ El orden es: primero la organización y, después, sus áreas y sus personas.
 1. Entra con la cuenta que administra HoldBy. Llegarás a la lista de organizaciones.
 2. Crea la organización con el nombre y el correo de quien la administrará.
 3. Copia el mensaje con su enlace y házselo llegar: HoldBy no envía correos. Solo se enseña esa vez.
-4. Esa persona abre el enlace, elige su contraseña y entra.
+4. Esa persona abre el enlace, elige su contraseña y entra. Si su navegador no tiene JavaScript, la página le pide que pegue el enlace.
 
 Después, quien la administra organiza lo suyo desde «Áreas» y «Personas»:
 
@@ -91,7 +91,7 @@ Después, quien la administra organiza lo suyo desde «Áreas» y «Personas»:
 
 La lista de personas dice quién está «Sin activar» y desde cuándo, y quién dio su último enlace; la ficha de cada una tiene su registro completo. **Para recuperar una contraseña olvidada,** un administrador regenera el enlace de la persona. Al usarlo se cierran sus demás sesiones y se anulan los enlaces sin usar que dio, así que habrá que volver a dárselos a quien siga sin activar. Lo mismo ocurre al quitarle la administración o desactivar su cuenta. Cada enlace anulado queda en el registro, y la lista marca a quién hay que dar otro con «Enlace anulado».
 
-El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta: no actives en el servidor un registro de accesos que guarde las direcciones `/activar/…`.
+El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta, así que hazlo llegar solo a esa persona. Su secreto va detrás de `#`, la parte de la dirección que el navegador no envía: no queda en los registros del servidor ni del proveedor.
 
 ## Entrar
 
@@ -140,7 +140,7 @@ docker compose exec web composer analyse
 docker compose exec web composer format:check
 ```
 
-Las de `tests/Browser` abren las páginas en un Chromium sin pantalla: la portada, con teclado, en el móvil, sin JavaScript y en los dos modos, y las protecciones del navegador. Si ya tenías la imagen de antes, reconstrúyela con `docker compose up --build`: sin eso fallan las pruebas o ni siquiera arranca.
+Las de `tests/Browser` abren las páginas en un Chromium sin pantalla: la portada, con teclado, en el móvil, sin JavaScript y en los dos modos, las protecciones del navegador y la activación de una cuenta. Si ya tenías la imagen de antes, reconstrúyela con `docker compose up --build`: sin eso fallan las pruebas o ni siquiera arranca.
 
 Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída. Si algo falla, no se puede fusionar: [este pull request](https://github.com/mrompo/holdby/pull/9) lleva un fallo a propósito y quedó bloqueado.
 

@@ -12,6 +12,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 ### Cambiado
 
 - La cookie de la sesión se llama siempre `holdby-session`, y con una `APP_URL` que empieza por `https` solo viaja por HTTPS (RNF-16). Quien tuviera otro `APP_NAME` tendrá que volver a entrar.
+- **Los enlaces de activación dados antes de actualizar dejan de abrirse:** hay que regenerarlos. El secreto del enlace va ahora detrás de `#`, que el navegador no envía, y así no queda en los registros del servidor (RF-04). Se abre igual que antes; sin JavaScript, la página pide pegar el enlace.
 
 ### Corregido
 

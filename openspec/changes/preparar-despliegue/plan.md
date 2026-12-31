@@ -94,11 +94,11 @@ El README explicará la revisión así:
 
 ## Fase 2: el enlace de activación sin secreto en la dirección
 
-- [ ] Escribir las pruebas nuevas de RF-04, con navegador y sin JavaScript, y verlas fallar
-- [ ] Dar los enlaces con el secreto detrás de `#` y recibirlo en el cuerpo de la petición
-- [ ] Comprobar que los escenarios actuales de RF-04 siguen pasando, sobre todo CA-60 y CA-66
-- [ ] Actualizar el README, el ADR 0014 y `CHANGELOG.md`
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Escribir las pruebas nuevas de RF-04, con navegador y sin JavaScript, y verlas fallar
+- [x] Dar los enlaces con el secreto detrás de `#` y recibirlo en el cuerpo de la petición
+- [x] Comprobar que los escenarios actuales de RF-04 siguen pasando, sobre todo CA-60 y CA-66
+- [x] Actualizar el README, el ADR 0014 y `CHANGELOG.md`
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones
 
 ## Antes de fusionar las fases 1 y 2
 

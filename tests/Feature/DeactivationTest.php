@@ -35,7 +35,7 @@ test('CA-142: quien se desactiva deja de entrar al momento', function () {
     $one('POST', '/entrar/password', credentials())->assertRedirect('/entrar');
     $one('GET', '/entrar')->assertSee('No hemos podido entrar. Revisa el correo y la contraseña.');
     $one('GET', '/proyectos')->assertRedirect('/entrar');
-    $two('GET', $link)->assertNotFound();
+    $two('POST', '/activar/enlace', ['link' => $link])->assertNotFound();
     $boss('GET', '/personas')->assertOk();
 });
 
@@ -91,7 +91,7 @@ test('CA-143: volver a activarla da un enlace nuevo', function () {
     auth()->logout();
     signIn($this)->assertRedirect('/entrar');
     $this->assertGuest();
-    $this->post($link, ['password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga'])->assertRedirect('/proyectos');
+    choosePassword($this, $link, ['password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga'])->assertRedirect('/proyectos');
     expect(Hash::check('otra frase bien larga', $person->fresh()->password))->toBeTrue()
         ->and($person->fresh()->activated_at)->not->toBeNull();
 });
@@ -107,7 +107,7 @@ test('CA-143: una sesión anterior a desactivarla no vuelve a valer al activarla
     $boss('POST', "/personas/{$person->id}/desactivar");
     $link = shownLink($boss('POST', "/personas/{$person->id}/activar"));
     $new = device($this);
-    $new('POST', $link, ['password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga'])->assertRedirect('/proyectos');
+    $new('POST', '/activar/contrasena', ['link' => $link, 'password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga'])->assertRedirect('/proyectos');
 
     $old('GET', '/proyectos')->assertRedirect('/entrar');
 });
@@ -266,5 +266,5 @@ test('RF-46: si la anulación no se puede apuntar, la cuenta no se desactiva', f
 
     expect(everythingAdministered())->toBe($before);
     auth()->logout();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });

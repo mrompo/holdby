@@ -54,8 +54,8 @@ test('CA-59: con el enlace se elige contraseña y se entra', function () {
     $person = newcomer(['password' => null]);
     $link = linkFor($person);
 
-    $this->get($link)->assertOk()->assertSee('<title>Activar tu cuenta · HoldBy</title>', false);
-    $this->post($link, newPassword('doce letras!'))->assertRedirect('/proyectos');
+    openLink($this, $link)->assertOk()->assertSee('<title>Activar tu cuenta · HoldBy</title>', false);
+    choosePassword($this, $link, newPassword('doce letras!'))->assertRedirect('/proyectos');
 
     $this->assertAuthenticatedAs($person->fresh());
     auth()->logout();
@@ -72,17 +72,17 @@ test('RF-04: el primer enlace vale siete días y el de recuperación, 48 horas',
     $recoveryLink = linkFor($recovering);
 
     $this->travel(48 * 3600 - 1)->seconds();
-    $this->get($recoveryLink)->assertOk();
+    openLink($this, $recoveryLink)->assertOk();
     $this->travel(1)->seconds();
-    $this->get($recoveryLink)->assertNotFound()->assertSee(DEAD_LINK);
-    $this->post($recoveryLink, newPassword())->assertNotFound();
-    $this->get($firstLink)->assertOk();
+    openLink($this, $recoveryLink)->assertNotFound()->assertSee(DEAD_LINK);
+    choosePassword($this, $recoveryLink, newPassword())->assertNotFound();
+    openLink($this, $firstLink)->assertOk();
 
     $this->travel(5 * 24 * 3600 - 1)->seconds();
-    $this->get($firstLink)->assertOk();
+    openLink($this, $firstLink)->assertOk();
     $this->travel(1)->seconds();
-    $this->get($firstLink)->assertNotFound()->assertSee(DEAD_LINK);
-    $this->post($firstLink, newPassword())->assertNotFound();
+    openLink($this, $firstLink)->assertNotFound()->assertSee(DEAD_LINK);
+    choosePassword($this, $firstLink, newPassword())->assertNotFound();
     expect($first->fresh()->activated_at)->toBeNull();
 });
 
@@ -114,8 +114,7 @@ test('RF-04: una contraseña corta o mal repetida se rechaza', function (array $
     $link = linkFor($person);
 
     $before = accountState($person);
-    $this->post($link, $data)->assertRedirect($link);
-    $this->get($link)->assertOk()->assertSee('id="'.$field.'-error">'.$message, false);
+    choosePassword($this, $link, $data)->assertUnprocessable()->assertSee('id="'.$field.'-error">'.$message, false);
 
     $this->assertGuest();
     assertStillInactive($person, $before);
@@ -131,9 +130,7 @@ test('RF-04: una contraseña fácil de adivinar se rechaza', function (string $p
     $link = linkFor($person);
 
     $before = accountState($person);
-    $this->post($link, newPassword($password))->assertRedirect($link);
-
-    $this->get($link)->assertOk()->assertSee('id="password-error">'.$message, false);
+    choosePassword($this, $link, newPassword($password))->assertUnprocessable()->assertSee('id="password-error">'.$message, false);
     assertStillInactive($person, $before);
 })->with([
     'común' => ['PasswordPassword', 'Es una de las contraseñas más usadas y se adivina enseguida. Elige otra.'],
@@ -147,11 +144,10 @@ test('RF-04: una contraseña de más de 72 bytes se rechaza', function (string $
     $message = 'La contraseña es demasiado larga: como mucho 72 caracteres, y menos si lleva acentos o emojis.';
 
     $before = accountState($person);
-    $this->post($link, newPassword($password))->assertRedirect($link);
-    $this->get($link)->assertOk()->assertSee('id="password-error">'.$message, false);
+    choosePassword($this, $link, newPassword($password))->assertUnprocessable()->assertSee('id="password-error">'.$message, false);
     assertStillInactive($person, $before);
 
-    $this->post($link, newPassword($limit))->assertRedirect('/proyectos');
+    choosePassword($this, $link, newPassword($limit))->assertRedirect('/proyectos');
     expect(Hash::check($limit, $person->fresh()->password))->toBeTrue();
 })->with([
     'sin acentos' => [str_repeat('a b ', 18).'c', str_repeat('a b ', 18)],
@@ -164,11 +160,11 @@ test('CA-66: con otra cuenta abierta hay que salir antes', function () {
     [, $other] = organizationWithAdmin('Tienda Sur', activated: true);
 
     $before = accountState($person);
-    $this->actingAs($other)->get($link)->assertOk()
+    openLink($this->actingAs($other), $link)->assertOk()
         ->assertSee('Este enlace es para Vera Ejemplo (vera@tienda.example).')
         ->assertSee('Antes tienes que salir de tu cuenta.')
         ->assertDontSee('name="password"', false);
-    $this->post($link, newPassword())->assertForbidden()->assertSee('Antes tienes que salir de tu cuenta.');
+    choosePassword($this, $link, newPassword())->assertForbidden()->assertSee('Antes tienes que salir de tu cuenta.');
 
     $this->assertAuthenticatedAs($other);
     assertStillInactive($person, $before);
@@ -180,8 +176,8 @@ test('CA-60: un enlace que ya no vale no activa nada', function (Closure $makeDe
     $link = $makeDead($this, $person);
     $before = DB::table('people')->orderBy('id')->get()->toArray();
 
-    $opened = $this->get($link)->assertNotFound()->assertSee(DEAD_LINK)->assertDontSee('name="password"', false);
-    $sent = $this->post($link, newPassword())->assertNotFound()->assertSee(DEAD_LINK);
+    $opened = openLink($this, $link)->assertNotFound()->assertSee(DEAD_LINK)->assertDontSee('name="password"', false);
+    $sent = choosePassword($this, $link, newPassword())->assertNotFound()->assertSee(DEAD_LINK);
 
     $this->assertGuest();
     expect(DB::table('people')->orderBy('id')->get()->toArray())->toEqual($before)
@@ -190,7 +186,7 @@ test('CA-60: un enlace que ya no vale no activa nada', function (Closure $makeDe
 })->with([
     'usado' => function (TestCase $test, Person $person): string {
         $link = linkFor($person);
-        $test->post($link, newPassword('la primera frase larga'))->assertRedirect();
+        choosePassword($test, $link, newPassword('la primera frase larga'))->assertRedirect();
         auth()->logout();
 
         return $link;
@@ -207,7 +203,7 @@ test('CA-60: un enlace que ya no vale no activa nada', function (Closure $makeDe
 
         return $link;
     },
-    'inventado' => fn (): string => '/activar/'.str_repeat('a', 64),
+    'inventado' => fn (): string => '/activar#'.str_repeat('a', 64),
 ]);
 
 test('RF-04: abrir el enlace no lo gasta', function () {
@@ -215,12 +211,12 @@ test('RF-04: abrir el enlace no lo gasta', function () {
     $link = linkFor($person);
 
     $before = accountState($person);
-    $this->get($link)->assertOk();
-    $this->call('HEAD', $link)->assertOk();
-    $this->get($link)->assertOk();
+    $this->get('/activar')->assertOk();
+    openLink($this, $link)->assertOk();
+    openLink($this, $link)->assertOk();
 
     assertStillInactive($person, $before);
-    $this->post($link, newPassword())->assertRedirect('/proyectos');
+    choosePassword($this, $link, newPassword())->assertRedirect('/proyectos');
 });
 
 test('RF-04: al regenerar el enlace, el anterior deja de valer', function (bool $activated, int $hours) {
@@ -235,8 +231,8 @@ test('RF-04: al regenerar el enlace, el anterior deja de valer', function (bool 
 
     expect($new)->not->toBe($old)
         ->and(ActivationLink::query()->where('person_id', $person->id)->sole()->expires_at->equalTo(now()->addHours($hours)))->toBeTrue();
-    $this->get($old)->assertNotFound();
-    $this->get($new)->assertOk();
+    openLink($this, $old)->assertNotFound();
+    openLink($this, $new)->assertOk();
 })->with(['sin activar' => [false, 168], 'ya activada' => [true, 48]]);
 
 test('CA-64: quien olvida su contraseña elige otra', function () {
@@ -247,8 +243,8 @@ test('CA-64: quien olvida su contraseña elige otra', function () {
     $link = linkFor($person);
 
     $here = device($this);
-    $here('GET', $link)->assertOk();
-    $here('POST', $link, newPassword())->assertRedirect('/proyectos');
+    $here('POST', '/activar/enlace', ['link' => $link])->assertOk();
+    $here('POST', '/activar/contrasena', ['link' => $link, ...newPassword()])->assertRedirect('/proyectos');
     $here('GET', '/proyectos')->assertOk();
 
     $otherDevice('GET', '/proyectos')->assertRedirect('/entrar');
@@ -277,7 +273,7 @@ test('RF-04: cada enlace dado y usado queda apuntado en orden', function () {
     auth()->logout();
     $this->flushSession();
     $this->travel(1)->hours();
-    $this->post($link, newPassword())->assertRedirect();
+    choosePassword($this, $link, newPassword())->assertRedirect();
     auth()->logout();
     $this->flushSession();
     $this->travel(1)->hours();
@@ -291,7 +287,7 @@ test('RF-04: cada enlace dado y usado queda apuntado en orden', function () {
     ])
         ->and($events[0]->occurred_at->diffInHours($events[2]->occurred_at))->toEqual(2)
         // Ni el enlace ni su huella.
-        ->and(json_encode(DB::table('link_events')->get()))->not->toContain(basename($link))->not->toContain(hash('sha256', basename($link)));
+        ->and(json_encode(DB::table('link_events')->get()))->not->toContain(secretOf($link))->not->toContain(hash('sha256', secretOf($link)));
 });
 
 test('RF-04: el registro de enlaces no se cambia ni se borra', function (string $statement) {
@@ -330,7 +326,58 @@ test('RF-04: solo se guarda la huella del enlace', function () {
 
     $stored = json_encode(DB::table('activation_links')->get());
 
-    expect($stored)->toContain(hash('sha256', basename($link)))->not->toContain(basename($link));
+    expect($stored)->toContain(hash('sha256', secretOf($link)))->not->toContain(secretOf($link));
+});
+
+test('RF-04: se puede pegar el enlace, el mensaje entero o solo el secreto', function (Closure $paste) {
+    $link = linkFor(newcomer());
+
+    $this->post('/activar/enlace', ['link' => $paste($link)])->assertOk()->assertSee('Elige tu contraseña');
+})->with([
+    'el enlace' => fn (string $link): string => "https://holdby.example{$link}",
+    'el mensaje, con los saltos de línea que quita el campo' => fn (string $link): string => "Abre este enlace para que elijas tu contraseña:https://holdby.example{$link}Vale hasta el 5 de enero de 2027",
+    'el secreto con espacios' => fn (string $link): string => ' '.secretOf($link).' ',
+    'en mayúsculas' => fn (string $link): string => strtoupper($link),
+]);
+
+test('RF-04: sin pegar nada, la página lo pide', function (array $data) {
+    $this->post('/activar/enlace', $data)->assertUnprocessable()
+        ->assertSee('id="link-error">Pega tu enlace.', false)->assertDontSee('name="password"', false);
+})->with(['vacío' => [['link' => '  ']], 'sin el campo' => [[]], 'una lista en lugar de un texto' => [['link' => ['x']]]]);
+
+test('CA-60: lo que no es un enlace de activación tampoco activa nada', function (Closure $wrong) {
+    $wrong = $wrong(linkFor(newcomer()));
+
+    $this->post('/activar/enlace', ['link' => $wrong])->assertNotFound()->assertSee(DEAD_LINK);
+    $this->post('/activar/contrasena', ['link' => $wrong, ...newPassword()])->assertNotFound()->assertSee(DEAD_LINK);
+    $this->assertGuest();
+})->with([
+    'cortado' => fn (string $link): string => substr($link, 0, -1),
+    'con una letra de más' => fn (string $link): string => $link.'a',
+    'otra dirección' => fn (): string => 'https://holdby.example/entrar',
+]);
+
+test('CA-60: con otra cuenta abierta, un enlace que ya no vale se dice igual', function () {
+    [, $other] = organizationWithAdmin('Tienda Sur', activated: true);
+    $dead = '/activar#'.str_repeat('a', 64);
+
+    openLink($this->actingAs($other), $dead)->assertNotFound()->assertSee(DEAD_LINK);
+    choosePassword($this, $dead, newPassword())->assertNotFound()->assertSee(DEAD_LINK);
+});
+
+// Intro en la barra de direcciones mientras se elige la contraseña.
+test('RF-04: volver a pedir la dirección de la activación dice que se vuelva a abrir el enlace', function (string $uri) {
+    $this->get($uri)->assertStatus(405)->assertSee('No se ha hecho nada. Vuelve a abrir tu enlace.')->assertDontSee('Ir a la portada');
+})->with(['/activar/enlace', '/activar/contrasena']);
+
+test('RF-04: sin enlace no se guarda ninguna contraseña', function () {
+    $person = newcomer();
+    linkFor($person);
+    $before = accountState($person);
+
+    $this->post('/activar/contrasena', newPassword())->assertNotFound()->assertSee(DEAD_LINK);
+
+    assertStillInactive($person, $before);
 });
 
 // Mientras vale, el enlace equivale a la cuenta.
@@ -340,27 +387,30 @@ test('RF-04: el enlace no queda en la sesión ni en los registros, ni se envía 
         $logged[] = $log->message.' '.print_r($log->context, true);
     });
     $link = linkFor(newcomer());
-    $token = basename($link);
+    $token = secretOf($link);
     $browser = device($this);
     $sessions = fn (): string => DB::table('sessions')->pluck('payload')->map(base64_decode(...))->implode(' ');
 
-    $page = $browser('GET', $link)->assertOk()->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('X-Robots-Tag', 'noindex');
-    expect($page->headers->get('Cache-Control'))->toContain('no-store')
-        ->and($sessions())->not->toContain($token);
-
-    $browser('POST', $link, newPassword('corta'))->assertRedirect($link);
-    expect($sessions())->not->toContain($token);
+    foreach ([
+        $browser('GET', '/activar')->assertOk(),
+        $browser('POST', '/activar/enlace', ['link' => $link])->assertOk(),
+        $browser('POST', '/activar/contrasena', ['link' => $link, ...newPassword('corta')])->assertUnprocessable(),
+    ] as $page) {
+        $page->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('X-Robots-Tag', 'noindex');
+        expect($page->headers->get('Cache-Control'))->toContain('no-store');
+    }
+    expect($sessions())->not->toBe('')->not->toContain($token);
     // Con cualquier nivel.
     expect(implode("\n", $logged->getArrayCopy()))->not->toContain($token);
 });
 
 test('RNF-05: el enlace no se puede adivinar', function () {
     $person = newcomer();
-    $token = basename(linkFor($person));
+    $token = secretOf(linkFor($person));
 
     // 32 bytes al azar, y otros cada vez.
     expect($token)->toMatch('/\A[0-9a-f]{64}\z/')
-        ->and(basename(linkFor($person)))->not->toBe($token);
+        ->and(secretOf(linkFor($person)))->not->toBe($token);
 });
 
 test('RNF-05: ni la contraseña ni la huella del enlace salen al convertir en texto a una persona o su enlace', function () {
@@ -378,9 +428,9 @@ test('RF-04: con la sesión caducada, la activación dice que se vuelva a abrir 
     $this->app->detectEnvironment(fn (): string => 'local');
 
     $before = accountState($person);
-    $this->post($link, newPassword())->assertStatus(419)
+    choosePassword($this, $link, newPassword())->assertStatus(419)
         ->assertSee('No se ha hecho lo que pedías. Vuelve a abrir tu enlace.')
-        ->assertDontSee(basename($link));
+        ->assertDontSee(secretOf($link));
 
     assertStillInactive($person, $before);
 });
@@ -394,9 +444,11 @@ test('RF-04: un navegador con la sesión caducada abre el enlace sin que quede g
     $person->update(['password' => 'cambiada en otro equipo']);
     $link = linkFor($person);
 
-    $page = $browser('GET', $link)->assertOk()->assertSee('name="password"', false)->assertDontSee('name="_token" value=""', false);
+    // Al mandarlo a la entrada, el navegador se llevaría allí el secreto.
+    $browser('GET', '/activar')->assertOk()->assertDontSee('name="_token" value=""', false);
+    $page = $browser('POST', '/activar/enlace', ['link' => $link])->assertOk()->assertSee('name="password"', false)->assertDontSee('name="_token" value=""', false);
 
-    expect(DB::table('sessions')->pluck('payload')->map(base64_decode(...))->implode(' '))->not->toContain(basename($link))
+    expect(DB::table('sessions')->pluck('payload')->map(base64_decode(...))->implode(' '))->not->toContain(secretOf($link))
         ->and($page->headers->get('Referrer-Policy'))->toBe('no-referrer');
     $browser('GET', '/proyectos')->assertRedirect('/entrar');
 });
@@ -406,9 +458,8 @@ test('RF-04: sin repetir la contraseña no se activa', function () {
     $link = linkFor($person);
 
     $before = accountState($person);
-    $this->post($link, ['password' => NEW_PASSWORD])->assertRedirect($link);
-
-    $this->get($link)->assertSee('id="password_confirmation-error">Repite la contraseña.', false);
+    choosePassword($this, $link, ['password' => NEW_PASSWORD])
+        ->assertUnprocessable()->assertSee('id="password_confirmation-error">Repite la contraseña.', false);
     assertStillInactive($person, $before);
 });
 
@@ -419,7 +470,7 @@ test('RF-04: un navegador con la sesión caducada también puede enviar la contr
     $person->update(['password' => 'cambiada en otro equipo']);
     $link = linkFor($person);
 
-    $browser('POST', $link, newPassword())->assertRedirect('/proyectos');
+    $browser('POST', '/activar/contrasena', ['link' => $link, ...newPassword()])->assertRedirect('/proyectos');
 
     expect(Hash::check(NEW_PASSWORD, $person->fresh()->password))->toBeTrue();
 });
@@ -430,13 +481,13 @@ test('RF-04: al usar el enlace se bloquean la persona y después el enlace', fun
     $link = linkFor($person);
     $locked = lockedRows();
 
-    $this->post($link, newPassword())->assertRedirect('/proyectos');
+    choosePassword($this, $link, newPassword())->assertRedirect('/proyectos');
 
     $rows = $locked->getArrayCopy();
     expect(array_column($rows, 0))->toBe(['people', 'activation_links'])
         ->and(array_column($rows, 2))->toBe([true, true])
         ->and($rows[0][1])->toBe([$person->id])
-        ->and($rows[1][1][0])->toBe(hash('sha256', basename($link)));
+        ->and($rows[1][1][0])->toBe(hash('sha256', secretOf($link)));
 });
 
 test('RF-04: si el enlace se gasta mientras se espera a la persona, no activa nada', function () {
@@ -449,7 +500,7 @@ test('RF-04: si el enlace se gasta mientras se espera a la persona, no activa na
         }
     });
 
-    $this->post($link, newPassword())->assertNotFound()->assertSee(DEAD_LINK);
+    choosePassword($this, $link, newPassword())->assertNotFound()->assertSee(DEAD_LINK);
 
     expect($person->fresh()->activated_at)->toBeNull()
         ->and($person->fresh()->password)->toBe($person->password)
@@ -463,7 +514,7 @@ test('RF-04: el mensaje lleva la dirección pública de la app, no la de la peti
         'organization_name' => 'Tienda Norte', 'admin_name' => 'Vera Ejemplo', 'admin_email' => 'vera@tienda.example',
     ])->assertOk();
 
-    $response->assertSee('https://holdby.example/activar/')->assertDontSee('otra-direccion.example/activar/');
+    $response->assertSee('https://holdby.example/activar#')->assertDontSee('otra-direccion.example/activar');
 });
 
 test('RF-04: una contraseña rellenada con espacios se rechaza', function (string $password) {
@@ -471,7 +522,7 @@ test('RF-04: una contraseña rellenada con espacios se rechaza', function (strin
     $link = linkFor($person);
 
     $before = accountState($person);
-    $this->post($link, newPassword($password))->assertRedirect($link)->assertSessionHasErrors('password');
+    choosePassword($this, $link, newPassword($password))->assertUnprocessable()->assertSee('id="password-error"', false);
 
     assertStillInactive($person, $before);
 })->with(['password    ', str_repeat("\u{00A0}", 12), str_repeat("\u{200B}", 12)]);
@@ -480,7 +531,7 @@ test('RF-04: la contraseña se guarda con sus espacios, tal como se escribe', fu
     $person = newcomer();
     $password = "  una frase bien larga\u{00A0} ";
 
-    $this->post(linkFor($person), newPassword($password))->assertRedirect('/proyectos');
+    choosePassword($this, linkFor($person), newPassword($password))->assertRedirect('/proyectos');
 
     expect(Hash::check($password, $person->fresh()->password))->toBeTrue()
         ->and(Hash::check(trim($password), $person->fresh()->password))->toBeFalse();
@@ -491,7 +542,7 @@ test('RF-04: una contraseña con forma de huella se guarda como cualquier otra',
     $person = newcomer();
     $password = password_hash('otra cosa', PASSWORD_BCRYPT, ['cost' => $rounds]);
 
-    $this->post(linkFor($person), newPassword($password))->assertRedirect('/proyectos');
+    choosePassword($this, linkFor($person), newPassword($password))->assertRedirect('/proyectos');
 
     expect(Hash::check($password, $person->fresh()->password))->toBeTrue();
 })->with(['con el coste de la app' => 4, 'con otro coste' => 5]);

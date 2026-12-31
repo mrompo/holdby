@@ -11,8 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession as LaravelAuthenticateSession;
 
 /**
- * Cierra las sesiones de una cuenta sin activar y las que se abrieron con una contraseña que ya no es. En la activación sigue sin cuenta
- * en lugar de mandar a la entrada: eso apuntaría en la sesión la dirección, que lleva el enlace.
+ * Cierra las sesiones de una cuenta sin activar y las que se abrieron con una contraseña que ya no es. En la activación
+ * sigue sin cuenta en lugar de mandar a la entrada: el navegador se llevaría allí el secreto y habría que volver a abrir
+ * el enlace.
  */
 final class AuthenticateSession extends LaravelAuthenticateSession
 {
@@ -33,7 +34,7 @@ final class AuthenticateSession extends LaravelAuthenticateSession
 
             return parent::handle($request, $next);
         } catch (AuthenticationException $exception) {
-            if (! $request->routeIs('activation', 'activation.submit')) {
+            if (! $request->routeIs('activation', 'activation.*')) {
                 throw $exception;
             }
 

@@ -8,8 +8,9 @@
 
         <x-hb.card>
             {{-- Sin la validación del navegador: los errores los da siempre el servidor. --}}
-            <form class="page-form" method="post" action="{{ route('activation.submit', $token) }}" novalidate>
+            <form class="page-form" method="post" action="{{ route('activation.submit') }}" novalidate>
                 @csrf
+                <input type="hidden" name="link" value="{{ $secret }}">
                 <x-hb.field name="password" type="password" label="Elige tu contraseña" autocomplete="new-password"
                     hint="12 caracteres como mínimo. Una frase larga se recuerda mejor."
                     :error="$errors->first('password')" :autofocus="$errors->has('password')" />

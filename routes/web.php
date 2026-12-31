@@ -12,6 +12,7 @@ use App\Http\Controllers\ListOrganizationsController;
 use App\Http\Controllers\ListPeopleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\OpenActivationLinkController;
 use App\Http\Controllers\ReactivatePersonController;
 use App\Http\Controllers\RegenerateAdminLinkController;
 use App\Http\Controllers\RegeneratePersonLinkController;
@@ -19,7 +20,6 @@ use App\Http\Controllers\RenameAreaController;
 use App\Http\Controllers\RenameOrganizationController;
 use App\Http\Controllers\SetAdministratorController;
 use App\Http\Controllers\SetPersonAreasController;
-use App\Http\Controllers\ShowActivationController;
 use App\Http\Controllers\ShowPersonController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\UpdatePersonController;
@@ -33,9 +33,11 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/entrar/{method}', SignInController::class)->name('login.submit');
 });
 
-// Públicas: quien las abre aún no tiene contraseña.
-Route::get('/activar/{token}', ShowActivationController::class)->name('activation');
-Route::post('/activar/{token}', ActivateAccountController::class)->name('activation.submit');
+// Públicas: quien las abre aún no tiene contraseña. El secreto del enlace nunca va en la dirección, que se queda
+// en los registros del servidor: llega en el cuerpo.
+Route::view('/activar', 'activation.paste')->name('activation');
+Route::post('/activar/enlace', OpenActivationLinkController::class)->name('activation.open');
+Route::post('/activar/contrasena', ActivateAccountController::class)->name('activation.submit');
 
 // Solo quien administra HoldBy (ADR 0015).
 Route::middleware('can:administer-holdby')->group(function (): void {

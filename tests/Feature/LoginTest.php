@@ -291,11 +291,11 @@ test('RF-04: si la cuenta se recupera antes de la entrada automática al activar
         if (! $changed && str_starts_with($query->sql, 'insert into "link_events"')
             && in_array(LinkEventType::Used->value, $query->bindings, true)) {
             $changed = true;
-            app(ActivateAccount::class)->handle(basename(linkFor($person->refresh())), 'una frase recuperada');
+            app(ActivateAccount::class)->handle(secretOf(linkFor($person->refresh())), 'una frase recuperada');
         }
     });
 
-    $this->post($link, ['password' => 'una frase del primero', 'password_confirmation' => 'una frase del primero'])
+    choosePassword($this, $link, ['password' => 'una frase del primero', 'password_confirmation' => 'una frase del primero'])
         ->assertRedirect('/entrar')
         ->assertSessionHasErrors(['login' => 'No hemos podido entrar. Revisa el correo y la contraseña.']);
 

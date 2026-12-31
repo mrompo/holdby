@@ -74,13 +74,13 @@ function organizationWithAdmin(string $name = 'Tienda Norte', array $admin = [],
     return [$organization, $person];
 }
 
-/** Da un enlace como lo haría quien gestiona a la persona, y devuelve su ruta. */
+/** Da un enlace como lo haría quien gestiona a la persona, y devuelve su ruta, con el secreto detrás de la almohadilla. */
 function linkFor(Person $person, ?Person $giver = null): string
 {
     $giver ??= holdByAdminOrExisting();
     $link = DB::transaction(fn () => app(ActivationLinks::class)->issue($person, $giver));
 
-    return '/activar/'.$link->token;
+    return '/activar#'.$link->token;
 }
 
 function holdByAdminOrExisting(): Person
@@ -91,9 +91,31 @@ function holdByAdminOrExisting(): Person
 /** La ruta del enlace que enseña una página. */
 function shownLink(TestResponse $response): string
 {
-    preg_match('#/activar/[A-Za-z0-9]+#', (string) $response->getContent(), $found);
+    preg_match('~/activar#[0-9a-f]{64}~', (string) $response->getContent(), $found);
 
     return $found[0] ?? throw new RuntimeException('La página no enseña ningún enlace.');
+}
+
+/** Lo que hay que mantener en secreto de un enlace. */
+function secretOf(string $link): string
+{
+    return substr((string) strrchr($link, '#'), 1);
+}
+
+/** Abre un enlace: el secreto va en el cuerpo, como lo envía la página de activación. */
+function openLink(TestCase $test, string $link): TestResponse
+{
+    return $test->post('/activar/enlace', ['link' => $link]);
+}
+
+/**
+ * Envía la contraseña elegida con un enlace.
+ *
+ * @param  array<string, mixed>  $data
+ */
+function choosePassword(TestCase $test, string $link, array $data): TestResponse
+{
+    return $test->post('/activar/contrasena', ['link' => secretOf($link), ...$data]);
 }
 
 /** Las pruebas no corren en un terminal de verdad: se dice si lo hay. */

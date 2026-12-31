@@ -10,10 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession as LaravelStartSession;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Laravel apunta en la sesión, y la sesión en la base de datos, la dirección de cada página que se abre.
- * La de un enlace de activación no: de él solo se guarda su huella.
- */
+/** La sesión de Laravel, salvo en la portada, que no abre una a quien no la tiene. */
 final class StartSession extends LaravelStartSession
 {
     /**
@@ -35,15 +32,5 @@ final class StartSession extends LaravelStartSession
         $response->headers->remove('Set-Cookie');
 
         return $response;
-    }
-
-    /**
-     * @param  Session  $session
-     */
-    protected function storeCurrentUrl(Request $request, $session): void
-    {
-        if (! $request->routeIs('activation')) {
-            parent::storeCurrentUrl($request, $session);
-        }
     }
 }

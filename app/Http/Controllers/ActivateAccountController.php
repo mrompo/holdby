@@ -9,6 +9,7 @@ use App\Application\Access\SignIn;
 use App\Application\Access\WeakPassword;
 use App\Http\Access\LandingPage;
 use App\Http\Access\PasswordLoginMethod;
+use App\Http\Access\PastedLink;
 use App\Infrastructure\Access\ActivationLinks;
 use App\Infrastructure\Access\Person;
 use Illuminate\Http\RedirectResponse;
@@ -23,14 +24,14 @@ final class ActivateAccountController
 {
     public function __invoke(
         Request $request,
-        #[SensitiveParameter] string $token,
         ActivationLinks $links,
         ActivateAccount $activate,
         SignIn $signIn,
     ): RedirectResponse|Response {
-        $link = $links->valid($token);
+        $secret = PastedLink::secret($request);
+        $link = $secret === null ? null : $links->valid($secret);
 
-        if ($link === null) {
+        if ($secret === null || $link === null) {
             return response()->view('activation.dead', status: 404);
         }
 
@@ -51,12 +52,11 @@ final class ActivateAccountController
                 'password_confirmation.same' => 'Las dos contraseñas no coinciden.',
             ])->validate();
 
-            $person = $activate->handle($token, $data['password']);
+            $person = $activate->handle($secret, $data['password']);
         } catch (ValidationException $exception) {
-            throw $exception->redirectTo(route('activation', $token));
+            return $this->rejected($secret, $exception->errors());
         } catch (WeakPassword $exception) {
-            throw ValidationException::withMessages(['password' => $exception->problem->message()])
-                ->redirectTo(route('activation', $token));
+            return $this->rejected($secret, ['password' => $exception->problem->message()]);
         }
 
         // Se gastó o se sustituyó mientras se enviaba.
@@ -70,5 +70,16 @@ final class ActivateAccountController
         }
 
         return redirect()->to(LandingPage::for($person));
+    }
+
+    /**
+     * El formulario otra vez, con lo que hay que corregir. En la misma respuesta: redirigir obligaría a guardar el
+     * secreto en la sesión.
+     *
+     * @param  array<string, mixed>  $errors
+     */
+    private function rejected(#[SensitiveParameter] string $secret, array $errors): Response
+    {
+        return response(view('activation.form', ['secret' => $secret])->withErrors($errors), 422);
     }
 }

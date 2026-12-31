@@ -60,7 +60,7 @@ test('CA-167: la pestaña del navegador enseña el icono', function (string $uri
         ->and($icons['icon /favicon.ico'])->toStartWith("\x00\x00\x01\x00")
         ->and($icons['icon /favicon.svg'])->toContain('<svg')
         ->and($icons['apple-touch-icon /apple-touch-icon.png'])->toStartWith("\x89PNG");
-})->with(['/', '/proyectos', '/organizaciones', '/activar/EnlaceQueNoExiste']);
+})->with(['/', '/proyectos', '/organizaciones', '/activar']);
 
 test('CA-168: la marca no pide nada a otros servidores', function (bool $signedIn, string $uri) {
     if ($signedIn) {

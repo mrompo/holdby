@@ -183,8 +183,8 @@ test('CA-155: al dejar de administrar, el enlace de HoldBy deja de valer', funct
     $this->actingAs($admin)->post("/personas/{$other->id}/administracion", ['admin' => '0']);
 
     auth()->logout();
-    $this->get($link)->assertNotFound()->assertSee(DEAD);
-    $this->post($link, ['password' => 'una frase bien larga', 'password_confirmation' => 'una frase bien larga'])
+    openLink($this, $link)->assertNotFound()->assertSee(DEAD);
+    choosePassword($this, $link, ['password' => 'una frase bien larga', 'password_confirmation' => 'una frase bien larga'])
         ->assertNotFound()->assertSee(DEAD);
     expect($other->fresh()->password)->toBe($password);
 });
@@ -199,7 +199,7 @@ test('RF-38: al dejar de administrar, el enlace que le dio otra persona de su or
     $this->actingAs($admin)->post("/personas/{$other->id}/administracion", ['admin' => '0']);
 
     auth()->logout();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 test('RF-38: al dejar de administrar o desactivarse, los enlaces que dio dejan de valer', function (string $uri, array $data) {
@@ -216,10 +216,10 @@ test('RF-38: al dejar de administrar o desactivarse, los enlaces que dio dejan d
 
     auth()->logout();
     foreach ([$own, $third] as $link) {
-        $this->get($link)->assertNotFound()->assertSee(DEAD);
-        $this->post($link, ['password' => 'una frase bien larga', 'password_confirmation' => 'una frase bien larga'])->assertNotFound();
+        openLink($this, $link)->assertNotFound()->assertSee(DEAD);
+        choosePassword($this, $link, ['password' => 'una frase bien larga', 'password_confirmation' => 'una frase bien larga'])->assertNotFound();
     }
-    $this->get($kept)->assertOk();
+    openLink($this, $kept)->assertOk();
     expect(Person::query()->whereIn('id', [$admin->id, $person->id])->orderBy('id')->pluck('password')->all())->toBe($passwords);
 })->with(['al quitarle la administración' => ['administracion', ['admin' => '0']], 'al desactivarse' => ['desactivar', []]]);
 
@@ -245,8 +245,8 @@ test('RF-38: dar un enlace a la vez que se deja de administrar', function (strin
 
     expect(ActivationLink::query()->where('person_id', $person->id)->exists())->toBeFalse();
     auth()->logout();
-    $this->get($new)->assertNotFound();
-    $this->get($old)->assertNotFound();
+    openLink($this, $new)->assertNotFound();
+    openLink($this, $old)->assertNotFound();
 })->with(['quitar', 'desactivar']);
 
 test('RF-38: cada enlace anulado al dejar de administrar queda apuntado', function () {
@@ -293,7 +293,7 @@ test('RF-38: si la anulación no se puede apuntar, no se le quita la administrac
 
     expect(everythingAdministered())->toBe($before);
     auth()->logout();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 // El modo importa tanto como el orden: con «for update» sobre la organización, apuntar un enlace con solo

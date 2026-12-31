@@ -72,7 +72,7 @@ test('RF-37: sin confirmar, el comando no cambia nada', function () {
 
     expect($person->fresh()->password)->toBe($person->password);
     $otherDevice('GET', '/organizaciones')->assertOk();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 test('RF-37: el comando rechaza el correo de una organización', function () {
@@ -298,10 +298,10 @@ test('RF-37: recuperar la cuenta anula los enlaces sin usar que dio', function (
         ->and($locked->getArrayCopy())->toContain(['people', [$first->id, $second->id], true]);
 
     foreach ($given as $link) {
-        $this->get($link)->assertNotFound();
-        $this->post($link, ['password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga'])->assertNotFound();
+        openLink($this, $link)->assertNotFound();
+        choosePassword($this, $link, ['password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga'])->assertNotFound();
     }
-    $this->get($other)->assertOk();
+    openLink($this, $other)->assertOk();
     expect([$first->fresh()->password, $second->fresh()->password])->toBe($passwords);
 });
 
@@ -335,7 +335,7 @@ test('RF-37: si la anulación no se puede apuntar, no se cambia nada', function 
     expect(fn () => app(SetUpHoldByAdmin::class)->handle('leo@norte.example', 'Leo', 'una frase bien larga', recover: true))
         ->toThrow(RuntimeException::class)
         ->and($admin->fresh()->password)->toBe($password);
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 test('RF-37: un enlace que se usa mientras se recupera la cuenta no se apunta como anulado', function () {

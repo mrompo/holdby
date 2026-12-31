@@ -40,9 +40,9 @@ test('CA-51: una organización se crea con su primer administrador', function ()
         ->and($person->is_organization_admin)->toBeTrue()
         ->and($person->is_holdby_admin)->toBeFalse()
         ->and($person->activated_at)->toBeNull();
-    $this->get('/organizaciones')->assertSee('Tienda Norte')->assertSee('Vera Ejemplo')->assertDontSee(basename($link));
+    $this->get('/organizaciones')->assertSee('Tienda Norte')->assertSee('Vera Ejemplo')->assertDontSee(secretOf($link));
     auth()->logout();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 test('RF-36: una organización no se crea sin administrador', function (array $data, string $field, string $message) {
@@ -133,8 +133,8 @@ test('CA-65: quien administra HoldBy regenera el enlace de un administrador', fu
         ->and([$event->type, $event->actor_id, $event->organization_id])->toBe([LinkEventType::Given, $admin->id, $organization->id])
         ->and($event->occurred_at->equalTo(now()))->toBeTrue();
     auth()->logout();
-    $this->get($old)->assertNotFound();
-    $this->get($new)->assertOk();
+    openLink($this, $old)->assertNotFound();
+    openLink($this, $new)->assertOk();
 })->with(['sin activar' => [false, 168], 'ya activada' => [true, 48]]);
 
 // Con la fila bloqueada: quien deja de administrar a la vez no llega a hacer el cambio.
@@ -269,8 +269,8 @@ test('CA-160: quien administra HoldBy corrige el correo del primer administrador
         ->assertSessionHasErrors(['email' => 'Ya hay una cuenta con ese correo.'], null, "email-{$person->id}");
     expect(everything())->toBe($before);
     auth()->logout();
-    $this->get($old)->assertNotFound();
-    $this->get($new)->assertOk();
+    openLink($this, $old)->assertNotFound();
+    openLink($this, $new)->assertOk();
 });
 
 // El registro no se puede borrar: no se apunta una corrección que no corrige nada.
@@ -328,7 +328,7 @@ test('RF-36: quien administra HoldBy no regenera otros enlaces', function () {
 
     expect(everything())->toBe($before);
     auth()->logout();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 test('RF-36: una persona de otra organización no existe en esta', function (string $action) {

@@ -34,7 +34,7 @@ test('RF-01: una persona puede no estar en ninguna área', function () {
     $link = shownLink($response);
     // Para quien no administra, el mensaje no dice que vaya a administrar.
     $response->assertSee('Tienes una cuenta en HoldBy, en «Tienda Norte».')->assertDontSee('para administrar');
-    $this->get('/personas')->assertSee('Nico Ejemplo')->assertSee('Sin área')->assertDontSee(basename($link));
+    $this->get('/personas')->assertSee('Nico Ejemplo')->assertSee('Sin área')->assertDontSee(secretOf($link));
 });
 
 test('RF-01: las áreas de una persona se pueden cambiar', function () {
@@ -117,8 +117,8 @@ test('RF-01: el correo se corrige mientras la cuenta no esté activada', functio
 
     expect(everythingAdministered())->toBe($before);
     auth()->logout();
-    $this->get($old)->assertNotFound();
-    $this->get($kept)->assertOk();
+    openLink($this, $old)->assertNotFound();
+    openLink($this, $kept)->assertOk();
 });
 
 test('RF-01: guardar el mismo correo no cambia el enlace ni apunta nada', function (string $email, string $name) {
@@ -133,7 +133,7 @@ test('RF-01: guardar el mismo correo no cambia el enlace ni apunta nada', functi
     expect([$person->fresh()->name, $person->fresh()->email])->toBe([$name, 'nico@tienda.example'])
         ->and(LinkEvent::query()->count())->toBe($events);
     auth()->logout();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 })->with(['nico@tienda.example', 'NICO@Tienda.example'])->with(['Nioc', 'Nico']);
 
 test('RF-01: al corregir el correo se da un enlace nuevo y queda apuntado', function () {
@@ -154,8 +154,8 @@ test('RF-01: al corregir el correo se da un enlace nuevo y queda apuntado', func
             [LinkEventType::Given, $admin->id],
         ]);
     auth()->logout();
-    $this->get($old)->assertNotFound();
-    $this->get($new)->assertOk();
+    openLink($this, $old)->assertNotFound();
+    openLink($this, $new)->assertOk();
 });
 
 test('RF-01: dos cambios a la vez sobre los datos de una persona no se pisan', function () {
@@ -261,8 +261,8 @@ test('RF-04: se sabe quién dio el último enlace', function () {
     $link = shownLink($this->actingAs($first)->post("/personas/{$person->id}/enlace")->assertOk());
 
     $expected = 'Último enlace: lo dio Vera Ejemplo el 2 de marzo de 2026 a las 10:30';
-    asPerson($this, $second)->get("/personas/{$person->id}")->assertSee($expected)->assertDontSee(basename($link));
-    $this->get('/personas')->assertSee($expected)->assertDontSee(basename($link));
+    asPerson($this, $second)->get("/personas/{$person->id}")->assertSee($expected)->assertDontSee(secretOf($link));
+    $this->get('/personas')->assertSee($expected)->assertDontSee(secretOf($link));
 });
 
 test('RF-04: se ve quién está sin activar y desde cuándo', function () {
@@ -293,7 +293,7 @@ test('RF-04: dar y usar enlaces deja un rastro que no se pierde', function () {
     $given = shownLink($this->actingAs($ada)->post("/organizaciones/{$organization->id}/administradores/{$second->id}/enlace"));
     auth()->logout();
     $this->travelTo('2026-03-03 09:00:00 UTC');
-    $this->post($given, ['password' => 'una frase bien larga', 'password_confirmation' => 'una frase bien larga'])->assertRedirect('/proyectos');
+    choosePassword($this, $given, ['password' => 'una frase bien larga', 'password_confirmation' => 'una frase bien larga'])->assertRedirect('/proyectos');
     auth()->logout();
     $this->travelTo('2026-03-04 09:00:00 UTC');
     $last = shownLink(asPerson($this, $first)->post("/personas/{$second->id}/enlace")->assertOk());
@@ -302,7 +302,7 @@ test('RF-04: dar y usar enlaces deja un rastro que no se pierde', function () {
         'Ada Ejemplo (administra HoldBy) dio un enlace', '2 de marzo de 2026',
         'Leo Ejemplo usó su enlace', '3 de marzo de 2026',
         'Vera Ejemplo dio un enlace', '4 de marzo de 2026',
-    ])->assertDontSee(basename($given))->assertDontSee(basename($last));
+    ])->assertDontSee(secretOf($given))->assertDontSee(secretOf($last));
 });
 
 test('RF-04: el registro enseña también los anulados', function () {
@@ -335,8 +335,8 @@ test('RF-04: un administrador regenera el enlace de una persona de su organizaci
     expect($link->expires_at->equalTo(now()->addHours($hours)))->toBeTrue()
         ->and([$link->given_by_id, LinkEvent::query()->latest('id')->first()->type])->toBe([$admin->id, LinkEventType::Given]);
     auth()->logout();
-    $this->get($old)->assertNotFound();
-    $this->get($new)->assertOk();
+    openLink($this, $old)->assertNotFound();
+    openLink($this, $new)->assertOk();
 })->with(['sin activar' => [false, 168], 'ya activada' => [true, 48]]);
 
 test('RF-01: un nombre de persona de más de 100 caracteres se rechaza', function () {

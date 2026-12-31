@@ -16,7 +16,7 @@ final class ProtectActivationLink
     {
         $response = $next($request);
 
-        if ($request->routeIs('activation', 'activation.submit')) {
+        if ($request->routeIs('activation', 'activation.*')) {
             $response->headers->set('Referrer-Policy', 'no-referrer');
             $response->headers->set('Cache-Control', 'no-store, private');
             $response->headers->set('X-Robots-Tag', 'noindex');
