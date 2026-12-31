@@ -60,7 +60,7 @@ test('RF-01: las pantallas de proyectos caben en un móvil, también con nombres
     $project = project($admin, $long, $admin, name: str_repeat('Proyecto', 31));
     $this->actingAs($admin);
 
-    foreach (['/configuracion/proyectos', "/configuracion/proyectos/{$project->id}", "/personas/{$long->id}", '/proyectos', "/proyectos/{$project->id}"] as $url) {
+    foreach (['/configuracion/proyectos', "/configuracion/proyectos/{$project->id}", "/personas/{$long->id}", '/proyectos', "/proyectos/{$project->id}", '/configuracion'] as $url) {
         visit($url, NARROW)->assertScript(FITS)->assertNoJavaScriptErrors();
     }
 });

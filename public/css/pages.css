@@ -35,6 +35,9 @@ body { margin: 0; }
     body:has(.page-side) .page-top .hb-brand { visibility: hidden; }
 }
 
+/* Lo que cuelga de «Configuración» */
+.page-subnav { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-4); }
+
 /* El logotipo ocupa lo que mide, también en la columna del menú */
 .hb-sidenav .hb-logo { align-self: flex-start; }
 /* En la barra del móvil solo se ve la tecla. El nombre lo sigue leyendo el lector de pantalla */

@@ -16,6 +16,7 @@ Cada persona ve sus proyectos.
 
 ### Cambiado
 
+- «Proyectos», «Áreas» y «Personas» están ahora en «Configuración», que solo tiene en el menú quien administra la organización (RF-34).
 - Guardar un proyecto con cientos de miembros tarda menos.
 
 ## [0.7.0] - 2026-12-31

@@ -5,7 +5,12 @@
     @endif
 
     @if ($projects === [])
-        <x-hb.empty-state>Todavía no estás en ningún proyecto. Pídele a quien administra tu organización que te añada.</x-hb.empty-state>
+        @can('administer-organization')
+            <x-hb.empty-state>Todavía no estás en ningún proyecto. En «Configuración» puedes crear uno o ponerte en uno que ya exista.</x-hb.empty-state>
+            <p><x-hb.button variant="primary" large block :href="route('settings')">Ir a Configuración</x-hb.button></p>
+        @else
+            <x-hb.empty-state>Todavía no estás en ningún proyecto. Pídele a quien administra tu organización que te añada.</x-hb.empty-state>
+        @endcan
     @else
         <ul class="page-records" aria-label="Proyectos en los que estás">
             @foreach ($projects as $project)

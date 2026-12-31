@@ -61,6 +61,7 @@ Route::middleware('can:administer-holdby')->group(function (): void {
 
 // Solo quien administra la organización, y solo la suya.
 Route::middleware('can:administer-organization')->group(function (): void {
+    Route::view('/configuracion', 'settings')->name('settings');
     Route::get('/areas', ListAreasController::class)->name('areas');
     Route::post('/areas', CreateAreaController::class)->name('areas.store');
     Route::post('/areas/{area}', RenameAreaController::class)->where('area', '[0-9]{1,18}')->name('areas.rename');
