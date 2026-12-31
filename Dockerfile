@@ -4,6 +4,10 @@ RUN install-php-extensions pdo_pgsql pcntl
 COPY --from=composer:2.11 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 ENV SERVER_NAME=:8000
+# Los archivos los sirve Caddy sin pasar por la app, que es quien pone las demás cabeceras. El «?» es «si no la lleva ya».
+ENV CADDY_SERVER_EXTRA_DIRECTIVES="header ?X-Content-Type-Options nosniff"
+# Ninguna respuesta dice qué versión de PHP usa.
+RUN echo 'expose_php = Off' > "$PHP_INI_DIR/conf.d/holdby.ini"
 EXPOSE 8000
 # El heredado mira al servidor web, y la cola y las tareas no lo tienen. Se comprueba con /health.
 HEALTHCHECK NONE

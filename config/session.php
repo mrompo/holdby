@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
-
 return [
 
     /*
@@ -117,10 +115,8 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
-    ),
+    // Fijo, para que no dependa de que alguien configure APP_NAME (RNF-16).
+    'cookie' => env('SESSION_COOKIE', 'holdby-session'),
 
     /*
     |--------------------------------------------------------------------------
@@ -159,7 +155,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Con una dirección pública segura, siempre, aunque el proxy no diga que la visita llegó por HTTPS (RNF-16).
+    // Sin ella no se dice nada, y Laravel lo decide en cada petición.
+    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with((string) env('APP_URL'), 'https://') ?: null),
 
     /*
     |--------------------------------------------------------------------------

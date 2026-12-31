@@ -82,10 +82,10 @@ El README explicará la revisión así:
 
 - [ ] Escribir las pruebas de RNF-16, RNF-05, RNF-10 y RNF-11, y verlas fallar
 - [x] Añadir los proxies de confianza y la cabecera de la dirección, vacíos por defecto
-- [ ] Poner nombre propio a la cookie y enviarla solo por HTTPS cuando la dirección pública lo sea
-- [ ] Añadir las cabeceras de seguridad a todas las respuestas, también a las de error y a los archivos
+- [x] Poner nombre propio a la cookie y enviarla solo por HTTPS cuando la dirección pública lo sea
+- [x] Añadir las cabeceras de seguridad a todas las respuestas, también a las de error y a los archivos
 - [ ] Comprobar las pantallas de Livewire con las protecciones puestas y `csp_safe` encendido, cuando los dos cambios estén en `main`. La app ya le da el valor de un solo uso
-- [ ] Quitar la versión de PHP de las respuestas y comprobarlo en `scripts/test-image.sh`
+- [x] Quitar la versión de PHP de las respuestas y comprobarlo en `scripts/test-image.sh`
 - [ ] Abrir la portada sin guardar sesión
 - [ ] Registrar los fallos de la web, la cola y las tareas, con la versión y sin datos personales
 - [ ] Escribir `SECURITY.md`, la explicación de la revisión en el README y los límites en el ADR 0013

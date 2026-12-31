@@ -8,6 +8,14 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 - Los proxies de los que se fía la app, con `TRUSTED_PROXIES` y `CLIENT_IP_HEADER` (RNF-16, RNF-05). Detrás de un proxy, la app sabe que va por HTTPS y el límite de intentos cuenta por persona. Son opcionales; sin ellas no se fía de ninguno.
 
+### Cambiado
+
+- La cookie de la sesión se llama siempre `holdby-session`, y con una `APP_URL` que empieza por `https` solo viaja por HTTPS (RNF-16). Quien tuviera otro `APP_NAME` tendrá que volver a entrar.
+
+### Corregido
+
+- El navegador solo ejecuta en HoldBy lo que es de HoldBy, no deja mostrarlo dentro de otra web y no cuenta a otras de qué página se viene. Las respuestas ya no dicen la versión de PHP (RNF-16). Para desarrollar hay que reconstruir la imagen con `docker compose up --build`.
+
 ## [0.6.1] - 2026-12-31
 
 Los errores se explican en español.

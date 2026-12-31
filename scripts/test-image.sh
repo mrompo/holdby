@@ -39,14 +39,26 @@ echo '3. Con todo en marcha, responde'
 compose up --detach --quiet-pull
 scripts/check-deployment.sh http://localhost:8001 "$version" 120 || { compose logs --tail 40 >&2; exit 1; }
 
-echo '4. Los errores se explican en español y sin detalles internos'
+echo '4. Las respuestas llevan las protecciones del navegador y no dicen la versión de PHP'
+for path in / /entrar /no-existe /css/holdby.css; do
+    headers=$(curl -sS --max-time 10 --output /dev/null --dump-header - "http://localhost:8001$path")
+    if [ "$(printf '%s' "$headers" | grep -ic '^X-Content-Type-Options: nosniff')" != 1 ] || printf '%s' "$headers" | grep -iE '^X-Powered-By|PHP/'; then
+        printf 'ERROR: cabeceras de %s:\n%s\n' "$path" "$headers" >&2
+        exit 1
+    fi
+    case $path in /css/*) continue ;; esac
+    printf '%s' "$headers" | grep -qi "^Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-" \
+        || { printf 'ERROR: %s no lleva la política de contenido:\n%s\n' "$path" "$headers" >&2; exit 1; }
+done
+
+echo '5. Los errores se explican en español y sin detalles internos'
 check_error_page /no-existe 404 'No encontramos esta página'
 check_error_page /salir 405 'Esta dirección no se abre así'
 compose exec -T web php artisan down >/dev/null
 check_error_page /entrar 503 'HoldBy no está disponible'
 compose exec -T web php artisan up >/dev/null
 
-echo '5. Sin base de datos, la comprobación falla y las páginas lo explican'
+echo '6. Sin base de datos, la comprobación falla y las páginas lo explican'
 compose stop db --timeout 2
 check_error_page /entrar 500 'Algo ha fallado'
 compose exec -T web php artisan down >/dev/null
