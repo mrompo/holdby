@@ -7,6 +7,7 @@ namespace App\Infrastructure\Blockers;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
 use App\Domain\Blockers\BlockerAction;
+use App\Domain\Blockers\BlockerContent;
 use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Blockers\NewBlocker;
 use App\Infrastructure\Access\Area;
@@ -85,6 +86,21 @@ final class Blocker extends Model
     public function options(): HasMany
     {
         return $this->hasMany(BlockerOption::class)->orderBy('position');
+    }
+
+    /** Lo que dice ahora, para compararlo con una corrección. */
+    public function content(): BlockerContent
+    {
+        return new BlockerContent(
+            $this->feature->name,
+            $this->stopped,
+            $this->decision,
+            $this->context,
+            $this->consequence,
+            array_values($this->options->map(fn (BlockerOption $option): AnswerOption => new AnswerOption($option->text, $option->is_recommended))->all()),
+            $this->suggestedArea?->name,
+            $this->suggested_deadline?->format('Y-m-d'),
+        );
     }
 
     /** @return array<string, mixed> Lo escrito, por sus columnas. Las opciones van aparte. */

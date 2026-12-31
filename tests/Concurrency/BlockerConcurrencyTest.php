@@ -8,6 +8,8 @@ use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\DeactivatePerson;
 use App\Application\Organizations\NameTaken;
 use App\Application\Projects\UpdateProject;
+use App\Domain\Blockers\ActionRejected;
+use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Features\FeatureDetails;
 use App\Domain\Projects\Team;
 use App\Infrastructure\Blockers\Blocker;
@@ -121,3 +123,65 @@ test('RF-03: al corregir una feature, lo que hay se lee con su fila ya tomada', 
 
     expect($held)->toBeTrue()->and($this->feature->fresh()->name)->toBe('Avisos');
 });
+
+test('CA-79: dos personas corrigen a la vez el mismo bloqueo y la segunda no pisa a la primera', function () {
+    $blocker = blocker($this->ana, $this->feature);
+
+    oneAfterTheOther(
+        fn () => correct($this->leader, $blocker, ['decision' => 'La de quien lidera'], seen: 1),
+        fn () => correct($this->ana, $blocker, ['decision' => 'La de quien llega después'], seen: 1),
+        ChangedMeanwhile::class,
+    );
+    expect([$blocker->refresh()->decision, $blocker->version])->toBe(['La de quien lidera', 2])
+        ->and(DB::table('blocker_events')->count())->toBe(2);
+});
+
+test('CA-79: si deja de estar por aprobar mientras se corrige, la corrección no se guarda', function () {
+    $blocker = blocker($this->ana, $this->feature);
+
+    oneAfterTheOther(
+        fn () => putInStatus($blocker, BlockerStatus::Waiting),
+        fn () => correct($this->ana, $blocker, ['decision' => 'La de quien llega después'], seen: 1),
+        ActionRejected::class,
+    );
+    expect($blocker->refresh()->decision)->toBe('¿Qué tarjetas se admiten?')->and(DB::table('blocker_events')->count())->toBe(1);
+});
+
+// Las de arriba repiten la segunda acción entera, así que no ven si leyó el bloqueo antes de esperar.
+test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', function () {
+    $blocker = blocker($this->ana, $this->feature);
+    $second = secondConnection();
+    withoutWaiting($second);
+    $held = null;
+    DB::listen(function ($query) use (&$held, $second, $blocker): void {
+        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, '"model_has_roles"')) {
+            return;
+        }
+
+        try {
+            $second->table('blockers')->where('id', $blocker->id)->update(['status' => 'waiting']);
+            $held = false;
+        } catch (QueryException $exception) {
+            $held = str_contains($exception->getMessage(), 'lock timeout');
+        }
+    });
+    correct($this->ana, $blocker, ['decision' => 'Otra']);
+
+    expect($held)->toBeTrue()->and($blocker->refresh()->decision)->toBe('Otra');
+});
+
+test('CA-146: quien deja el proyecto o pierde la cuenta a la vez que corrige no cambia nada', function (string $how) {
+    $blocker = blocker($this->ana, $this->feature);
+    $leave = $how === 'deja el proyecto'
+        ? fn () => app(UpdateProject::class)->handle($this->admin, $this->project->id, $this->project->name, new Team($this->leader->id, null, [$this->ana->id]), $this->project->name, $this->leader->id, null, [])
+        : fn () => app(DeactivatePerson::class)->handle($this->admin, $this->ana->id);
+
+    oneAfterTheOther($leave, fn () => correct($this->ana, $blocker, ['decision' => 'Otra']), AuthorizationException::class);
+    expect($blocker->refresh()->decision)->toBe('¿Qué tarjetas se admiten?')->and(DB::table('blocker_events')->count())->toBe(1);
+})->with(['deja el proyecto', 'pierde la cuenta']);
+
+test('CA-146: el permiso para corregir se mira con la fila de la persona ya tomada, y no se suelta hasta guardar', function (string $sql) {
+    $blocker = blocker($this->ana, $this->feature);
+
+    expect(rowHeldDuring($this->ana, $sql, fn () => correct($this->ana, $blocker, ['decision' => 'Otra'])))->toBeTrue();
+})->with(['"model_has_roles"', 'update "blockers"', 'insert into "blocker_events"']);

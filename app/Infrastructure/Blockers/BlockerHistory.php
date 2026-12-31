@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Blockers;
 
 use App\Domain\Blockers\BlockerAction;
+use App\Domain\Blockers\BlockerChange;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Time\Clock;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,13 +15,15 @@ final class BlockerHistory
 {
     public function __construct(private readonly Clock $clock) {}
 
-    public function record(Blocker $blocker, Person $actor, BlockerAction $action): void
+    /** @param list<BlockerChange> $changes Lo que ha cambiado, si es una corrección. */
+    public function record(Blocker $blocker, Person $actor, BlockerAction $action, array $changes = []): void
     {
         BlockerEvent::query()->create([
             'organization_id' => $blocker->organization_id,
             'blocker_id' => $blocker->id,
             'actor_id' => $actor->id,
             'action' => $action,
+            'what_changed' => BlockerEvent::stored($changes),
             'occurred_at' => $this->clock->now(),
         ]);
     }

@@ -2,9 +2,11 @@
 
 // Ayudas para las pruebas de las features y los bloqueos.
 
+use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
+use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Blockers\NewBlocker;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Blockers\Blocker;
@@ -58,6 +60,25 @@ function newBlocker(Feature $feature, array $data = []): NewBlocker
 function blocker(Person $creator, Feature $feature, array $data = [], ?string $submissionId = null): Blocker
 {
     return app(CreateBlocker::class)->handle($creator, $feature->project_id, $submissionId ?? (string) Str::uuid(), newBlocker($feature, $data));
+}
+
+/**
+ * Lo corrige directamente, sin pasar por la pantalla.
+ *
+ * @param  array<string, mixed>  $data  Lo que cambia, por el nombre de cada dato de NewBlocker.
+ * @param  int|null  $seen  La versión que se había leído; si no se dice, la última.
+ */
+function correct(Person $person, Blocker $blocker, array $data, ?int $seen = null): void
+{
+    app(CorrectBlocker::class)->handle($person, $blocker->id, $seen ?? $blocker->refresh()->version, newBlocker($blocker->feature, $data));
+}
+
+/** Lo que aún no se puede hacer desde la app: el estado se pone en la base de datos. */
+function putInStatus(Blocker $blocker, BlockerStatus $status): Blocker
+{
+    DB::table('blockers')->where('id', $blocker->id)->update(['status' => $status->value]);
+
+    return $blocker->refresh();
 }
 
 /** El formulario de un bloqueo, abierto por esa persona. */
