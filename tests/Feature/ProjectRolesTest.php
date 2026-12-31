@@ -25,6 +25,10 @@ use Tests\CheckPermissionJob;
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
 
+beforeEach(function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+});
+
 // Escritos a mano, como los dice la especificación: si salieran del código, no probarían nada.
 const EVERY_PERMISSION = [
     'view_dashboard', 'create_blockers', 'create_features', 'propose_delays', 'decide_delays', 'approve_blockers',

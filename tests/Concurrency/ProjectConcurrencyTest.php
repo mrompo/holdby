@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
 
+beforeEach(function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+});
+
 // Aquí no hay una transacción por prueba: la segunda conexión solo ve lo confirmado.
 
 /** Otra conexión a la misma base de datos, como la de otra petición. */
