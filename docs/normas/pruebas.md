@@ -9,6 +9,7 @@ paths:
 
 - El nombre empieza por el criterio que comprueba: `CA-03: …`, `RNF-06: …`, `T9: …` o `C2: …`.
 - Usan PostgreSQL y siempre la base `holdby_test`.
+- Ninguna página con cuenta enseña nada de otra organización, ni se abre con un identificador suyo. Una página nueva entra sola en la prueba; una tabla nueva con `organization_id` necesita sus datos en `organizationWithEverything()`.
 
 ## Hay que mirarlas
 
