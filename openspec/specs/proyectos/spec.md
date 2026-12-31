@@ -146,6 +146,7 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **GIVEN** el líder de un proyecto y varias personas a las que puede añadir, dos de ellas con el mismo nombre y las mismas áreas, aunque cambien las mayúsculas, los espacios o algo que no se ve
 - **WHEN** busca a quién añadir
 - **THEN** ve el correo de esas dos y el de nadie más, tampoco el de quien se llama igual pero tiene otras áreas; un miembro que no puede añadir no ve ninguno
+- **AND** en un móvil, lo elegido se lee entero
 
 #### Scenario: RF-01: al añadir, el correo de una persona no delata a otra que no se ofrece
 - **GIVEN** el líder de un proyecto y una persona a la que puede añadir, con el mismo nombre y las mismas áreas que otra sin activar, desactivada, que ya está en el proyecto o de otra organización

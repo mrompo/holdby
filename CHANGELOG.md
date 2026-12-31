@@ -22,6 +22,7 @@ Cada persona ve sus proyectos.
 ### Corregido
 
 - En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
+- En el móvil, los desplegables de personas enseñan entera la elegida, en lugar de cortarla.
 
 ## [0.7.0] - 2026-12-31
 

@@ -2,6 +2,7 @@
 
 // Las pantallas de proyectos en un navegador de verdad: el teclado y el móvil (RF-01).
 
+use App\Infrastructure\Access\Person;
 use App\Infrastructure\Projects\Project;
 
 require_once __DIR__.'/../SignsIn.php';
@@ -120,3 +121,37 @@ test('RF-01: dos personas iguales con un correo larguísimo caben en un móvil',
 
     expect(rolesOf($project))->toBe([$admin->id => 'leader', $two->id => 'member']);
 });
+
+test('RF-01: en un móvil se lee entero a quién se ha elegido', function (string $screen) {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    $people = array_map(
+        fn (string $email): Person => member($organization, ['name' => 'Nombre bastante largo de Mar', 'email' => "{$email}.larguisimo@tienda.example"]),
+        ['uno', 'dos'],
+    );
+    $project = project($admin, $admin);
+    $this->actingAs($admin);
+    [$url, $fields] = $screen === 'al añadir' ? ["/proyectos/{$project->id}", ['person']] : ["/configuracion/proyectos/{$project->id}", ['leader', 'deputy']];
+    $page = visit($url, NARROW);
+
+    if ($screen === 'al añadir') {
+        $page->keys('details > summary', 'Enter');
+    }
+
+    foreach ($fields as $field) {
+        // Un desplegable no dice si corta su texto: se mide el mismo texto suelto, con su letra y su ancho.
+        $page->select("#{$field}", (string) $people[1]->id)->assertScript(FITS)->assertScript(<<<JS
+            (() => {
+                const select = document.getElementById('{$field}'), style = getComputedStyle(select), copy = document.createElement('div');
+                copy.textContent = select.selectedOptions[0].textContent.trim();
+                copy.style.cssText = `font: \${style.font}; letter-spacing: \${style.letterSpacing}; line-height: \${style.lineHeight}; overflow-wrap: anywhere;`;
+                copy.style.width = `\${select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)}px`;
+                document.body.append(copy);
+                const needed = copy.getBoundingClientRect().height;
+                copy.remove();
+
+                return style.whiteSpace !== 'nowrap' && select.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) >= needed - 1;
+            })()
+            JS);
+    }
+})->with(['al añadir', 'al cambiar el proyecto']);
