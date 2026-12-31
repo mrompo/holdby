@@ -28,6 +28,11 @@ La app SHALL dar enlaces de activación cuyo secreto no llegue al servidor como 
 - **WHEN** lo abre
 - **THEN** la página dice que ese enlace ya no se abre y que pida otro, y la cuenta sigue igual
 
+#### Scenario: RF-04: un enlace antiguo vale pegado hasta que caduca o se regenera
+- **GIVEN** una persona con un enlace dado antes de este cambio
+- **WHEN** lo pega en la página de activación
+- **THEN** puede elegir su contraseña, salvo que el enlace haya caducado o se haya regenerado
+
 ## MODIFIED Requirements
 
 ### Requirement: RNF-05: Contraseñas e intentos

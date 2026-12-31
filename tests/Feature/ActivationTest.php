@@ -357,6 +357,23 @@ test('RF-04: un enlace antiguo dice que se pida otro', function () {
     expect(DB::table('sessions')->count())->toBe(0);
 });
 
+// El secreto que quedó en registros e historiales sigue sirviendo mientras tanto.
+test('RF-04: un enlace antiguo vale pegado hasta que caduca o se regenera', function () {
+    $this->freezeSecond();
+    $person = newcomer();
+    $old = fn (): string => 'https://holdby.example/activar/'.secretOf(linkFor($person));
+    $open = fn (string $link) => $this->post('/activar/enlace', ['link' => $link]);
+
+    $regenerated = $old();
+    $open($regenerated)->assertOk()->assertSee('Elige tu contraseña');
+    $expired = $old();
+    $open($regenerated)->assertNotFound()->assertSee(DEAD_LINK);
+
+    $open($expired)->assertOk();
+    $this->travel(7)->days();
+    $open($expired)->assertNotFound()->assertSee(DEAD_LINK);
+});
+
 // El navegador no guarda lo pegado ni lo vuelve a poner al ir atrás.
 test('RF-04: el campo del enlace no se autocompleta', function () {
     $this->get('/activar')->assertOk()->assertSeeHtmlInOrder(['name="link"', 'autocomplete="off"']);
