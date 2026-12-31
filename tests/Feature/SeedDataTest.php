@@ -266,3 +266,8 @@ test('RF-01: al cargar proyectos se deja fuera a quien está desactivada, y no p
     expect(fn () => $this->seed(DatabaseSeeder::class))->toThrow(RuntimeException::class, '«carla@faro.example», con la cuenta desactivada, no puede liderar «Aula virtual»')
         ->and(Project::count())->toBe(0);
 });
+
+// La caché guarda la ruta del archivo privado de quien la creó, y la base de datos de desarrollo.
+test('RF-33: las pruebas no leen la configuración en caché', function () {
+    expect(app()->getCachedConfigPath())->not->toBe(app()->bootstrapPath('cache/config.php'));
+});
