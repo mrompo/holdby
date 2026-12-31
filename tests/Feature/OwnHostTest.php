@@ -5,11 +5,14 @@
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
     config(['app.url' => 'https://holdby.example', 'app.debug' => false]);
     $this->app->detectEnvironment(fn (): string => 'production');
+    // En memoria, para no contar lo de la app que se esté usando.
+    config(['cache.stores.file' => ['driver' => 'array']]);
 });
 
 /** Abre una página con ese nombre en la petición. Las ayudas de Laravel lo cambian por el suyo. */
@@ -68,6 +71,23 @@ test('RNF-16: da igual que la dirección pública lleve mayúsculas en el nombre
     config(['app.url' => 'https://HoldBy.example']);
 
     openAs('holdby.example', '/entrar')->assertOk();
+});
+
+// Si es el proxy quien cambia el nombre, no se abre ninguna página: quien despliega tiene que poder saberlo.
+test('RNF-10: el nombre ajeno queda apuntado, como mucho una vez por minuto', function () {
+    $this->freezeTime();
+    $log = Log::spy();
+
+    openAs('mala.example', '/entrar');
+    openAs('otra.example', '/entrar');
+    $this->travel(61)->seconds();
+    openAs('mala"><x'.str_repeat('a', 5000), '/entrar');
+    openAs('10.0.0.7', '/health');
+
+    $log->shouldHaveReceived('error')->twice();
+    $log->shouldHaveReceived('error')->withArgs(fn (string $text, array $data): bool => str_contains($text, 'APP_URL')
+        && $data['received'] === 'mala.example' && $data['expected'] === 'holdby.example')->once();
+    $log->shouldHaveReceived('error')->withArgs(fn (string $text, array $data): bool => $data['received'] === 'un nombre imposible')->once();
 });
 
 // Quien aloja la app la llama por su dirección interna.

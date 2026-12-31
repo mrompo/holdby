@@ -118,7 +118,7 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 
 `TRUSTED_PROXIES` y `CLIENT_IP_HEADER` son opcionales y solo hacen falta si HoldBy está detrás de un proxy, como en casi cualquier alojamiento. La primera dice de qué direcciones o rangos se fía, separados por comas; vacía, de ninguno. Si alguno no es una dirección ni un rango, como `*`, la app no arranca. La segunda, en qué cabecera dicen desde qué dirección llega cada visita: por defecto, `X-Real-IP`. Sin ellas todas las visitas parecen venir de la misma dirección, y los fallos al entrar de una persona frenarían a las demás. El proxy tiene que sustituir esa cabecera si la visita la trae.
 
-HoldBy solo se abre con el nombre de `APP_URL`; con otro responde con un error. Si hay un proxy, tiene que pasar el nombre que pidió la visita (`Host`). `/health` responde con cualquiera, para quien aloja la app, y al desarrollar (`APP_ENV=local`) no se mira.
+HoldBy solo se abre con el nombre de `APP_URL`; con otro responde con un error. Si hay un proxy, tiene que pasar el nombre que pidió la visita (`Host`). Si llega otro, el registro dice cuál, como mucho una vez por minuto. `/health` responde con cualquiera, para quien aloja la app, y al desarrollar (`APP_ENV=local`) no se mira.
 
 Si `APP_URL` empieza por `https`, las cookies solo viajan por HTTPS, la app escribe sus direcciones con HTTPS aunque el proxy no lo diga y el navegador recuerda durante un año que HoldBy no se abre sin él.
 

@@ -42,6 +42,11 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **WHEN** quien la aloja pide `/health` por su dirección interna
 - **THEN** responde como siempre
 
+#### Scenario: RNF-10: el nombre ajeno queda apuntado, como mucho una vez por minuto
+- **GIVEN** la misma instalación, detrás de un proxy que cambia el nombre que pidió la visita
+- **WHEN** alguien abre varias páginas
+- **THEN** el registro dice qué nombre ha llegado y cuál se esperaba, una sola vez por minuto
+
 #### Scenario: RNF-05: detrás del proxy, los fallos de una persona no frenan a las demás
 - **GIVEN** dos personas con direcciones distintas que llegan por el mismo proxy de confianza
 - **WHEN** una llega al límite de intentos fallidos de su dirección
