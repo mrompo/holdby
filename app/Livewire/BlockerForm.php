@@ -221,7 +221,7 @@ final class BlockerForm extends Component
         if ($blocker === null && $this->blockerId !== null && $access->toCorrect(request(), (string) $this->blockerId)->version !== $this->version) {
             // Ya no está como se leyó, así que no se va a guardar nada: solo queda decir si es lo que ya se guardó o si ha
             // cambiado. Para eso no importa que la fecha haya pasado mientras tanto.
-            $this->problems(new DateTimeImmutable('@0'), $blocker);
+            $this->problems(new DateTimeImmutable('0001-01-01'), $blocker);
         }
 
         if ($blocker !== null) {
