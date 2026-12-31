@@ -2,10 +2,12 @@
 
 // La portada en un navegador de verdad (RF-48): el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos.
 
+require_once __DIR__.'/../Screens.php';
+
 /** @param array<string, mixed> $options Cómo es el equipo de quien la abre. */
 function openLanding(array $options = []): mixed
 {
-    return visit('/', $options);
+    return visit('/', [...PROTECTED_BROWSER, ...$options]);
 }
 
 /** En qué columna está la tarjeta del ejemplo, los contadores, lo que dice debajo y la tecla. */
