@@ -35,7 +35,7 @@ reviews:
         Las vistas públicas muestran áreas, nunca nombres ni correos de personas.
     - path: tests/**
       instructions: >-
-        El nombre empieza por el criterio que comprueba, si existe (CA-03, RNF-06).
+        El nombre empieza por el criterio que comprueba, si existe (CA-03, RF-06, RNF-06).
         Avisa si una prueba se ha debilitado para que pase o si pasaría con el código roto.
     - path: database/migrations/**
       instructions: >-

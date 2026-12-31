@@ -26,6 +26,7 @@ Casos de uso, permisos, correos e infraestructura.
 - En `app`, tipos estrictos y clases `final` o `abstract`. Fuera de `app` no se exigen.
 - Ningún `dd` o `dump` olvidado.
 - Los permisos de un proyecto se preguntan a `ProjectPermissions`, que es el único que se lo indica a la librería ([ADR 0010](../adr/0010-roles-y-permisos.md)).
+- Cobertura mínima del 80 % en `Http`.
 
 ## Hay que mirarlas
 

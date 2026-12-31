@@ -26,7 +26,7 @@ Hay que poder decir qué versión está publicada, qué trae y cómo volver atr�
 - El tipo de cada commit importa: un `feat` mal puesto publica una versión.
 - Para hacer un commit hace falta Docker en marcha.
 - Unir los `fixup!` reescribe la rama antes de fusionar, y la integración continua se repite.
-- El número de versión todavía no se enseña en la app: llegará con el despliegue ([ADR 0006](0006-despliegue.md)).
+- El número de versión todavía no se enseña en la app: llegará con el despliegue ([ADR 0006](0006-despliegue.md)). Lo que dice `/health` es el commit que se indica al construir la imagen, como hace la integración continua; sin él, «desconocida».
 
 ## Cuándo revisarla
 

@@ -4,6 +4,8 @@ El orden en que se revisa qué hará HoldBy, antes de programarlo. Cuando todos 
 
 Lo que se construye y en qué hito está en el roadmap del proyecto. Aquí solo se sigue la revisión.
 
+**Esto es un registro, no la especificación.** Cada decisión se quedó como se tomó, y algunas las sustituyó otra posterior de este mismo documento. Lo que vale hoy está en [`openspec/specs`](../openspec/specs) y, si aún no está programado, en [`openspec/changes`](../openspec/changes).
+
 ## Por dónde vamos
 
 Bloques 1 a 11 aprobados: el MVP está revisado entero. Las [correcciones de la segunda revisión](#segunda-revisión-del-mvp), sus decisiones de producto y las de la revisión final se aprobaron el 29 de diciembre de 2026, al fusionar su pull request. Los [huecos que quedaban](#huecos-cerrados-antes-de-programar) también están escritos. La segunda parte empieza por el 12, Plan B, después de programar el MVP.

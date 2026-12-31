@@ -162,7 +162,7 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 **La app**
 
 - Página pública de inicio.
-- `/health` dice si funcionan la base de datos y la cola, y qué versión está en marcha (RNF-14).
+- `/health` dice si funcionan la base de datos y la cola, y qué está en marcha: el commit que se indicó al construir la imagen, no el número de versión (RNF-14).
 - La app no arranca si falta una variable obligatoria, y dice cuáles faltan (RNF-06).
 - Cola y tareas programadas, listas para los avisos.
 
