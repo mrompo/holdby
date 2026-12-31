@@ -188,6 +188,7 @@ final class BlockerForm extends Component
     {
         $this->resetErrorBag();
         $errors = $this->problems($clock, $blocker);
+        $created = null;
 
         if ($blocker !== null) {
             try {
@@ -197,7 +198,10 @@ final class BlockerForm extends Component
             }
         }
 
-        if (! isset($created)) {
+        // Si ya se guardó y la respuesta se perdió, lo que ahora esté mal no importa: el día ha podido cambiar.
+        $created ??= $create->sent(OwnOrganization::actor(request()), $this->submissionId);
+
+        if ($created === null) {
             // Con algo mal en un paso anterior, se vuelve al primero que lo tenga: el día ha podido cambiar.
             $this->step = min([self::LAST_STEP, ...array_map($this->stepOf(...), array_keys($errors))]);
             $this->showErrors($errors);

@@ -84,12 +84,18 @@ final class CreateBlocker
                 throw $exception;
             }
 
-            return Blocker::query()
-                ->where('organization_id', $actor->organization_id)
-                ->where('created_by_id', $actor->id)
-                ->where('submission_id', $submissionId)
-                ->firstOrFail();
+            return $this->sent($actor, $submissionId) ?? throw (new ModelNotFoundException)->setModel(Blocker::class);
         }
+    }
+
+    /** El bloqueo que ya creó ese envío, si es de esa persona. */
+    public function sent(Person $actor, string $submissionId): ?Blocker
+    {
+        return Blocker::query()
+            ->where('organization_id', $actor->organization_id)
+            ->where('created_by_id', $actor->id)
+            ->where('submission_id', $submissionId)
+            ->first();
     }
 
     /** Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin rol, y si lo tiene, no es de este. */

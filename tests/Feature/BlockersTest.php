@@ -204,6 +204,18 @@ test('RF-05: repetir un envío con otro texto lleva al que ya existe', function 
         ->and(session('status'))->toBe('Este bloqueo ya se había enviado, y no se ha creado otro. Comprueba que pone lo que querías.');
 });
 
+test('RF-05: repetir al día siguiente un envío que ya se guardó lleva a él, aunque su fecha haya pasado', function () {
+    // La respuesta se perdió, y quien lo envió lo intenta otra vez.
+    $this->travelTo('2026-12-31 22:30:00 UTC');
+    $form = filledBlockerForm($this->ana, $this->feature)->set('suggestedDeadline', '2027-01-01')->call('submit')->assertHasNoErrors();
+    $blocker = Blocker::query()->sole();
+    $before = everythingBlocked();
+
+    $this->travelTo('2026-12-31 23:30:00 UTC');
+    $form->call('submit')->assertHasNoErrors()->assertRedirect("/bloqueos/{$blocker->id}");
+    expect(everythingBlocked())->toEqual($before);
+});
+
 test('RF-05: el envío de otra persona no se puede repetir ni ver', function () {
     $blocker = blocker($this->leader, $this->feature);
     $before = everythingBlocked();
