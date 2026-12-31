@@ -69,6 +69,11 @@ if printf '%s' "$log" | grep -qF 'solo-para-esta-prueba'; then
     echo 'ERROR: el registro lleva la contraseña de la base de datos' >&2
     exit 1
 fi
+console=$(compose exec -T web php artisan migrate --force 2>&1 || true)
+if ! printf '%s' "$console" | grep -qF 'El motivo está en el registro.' || printf '%s' "$console" | grep -qF '(Connection:'; then
+    printf 'ERROR: un comando que falla enseña el texto de Laravel, con los valores de la consulta:\n%s\n' "$console" >&2
+    exit 1
+fi
 compose exec -T web php artisan down >/dev/null
 check_error_page /entrar 503 'HoldBy no está disponible'
 compose exec -T web php artisan up >/dev/null

@@ -4,15 +4,21 @@
 
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobTimedOut;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\FailingJob;
 
 require_once __DIR__.'/../SignsIn.php';
@@ -167,4 +173,32 @@ test('RNF-10: un correo o el secreto de un enlace tampoco salen de la cola', fun
     $this->artisan('queue:work', ['--once' => true, '--tries' => 1]);
 
     expect(written($this->log))->toContain('no existe')->not->toContain('norte.example')->not->toContain($secret);
+});
+
+/** Lo que enseña la consola cuando un comando falla así. */
+function shownInConsole(Throwable $failure): string
+{
+    $output = new BufferedOutput;
+    app(ExceptionHandler::class)->renderForConsole($output, $failure);
+
+    return $output->fetch();
+}
+
+// La salida de los comandos, como la de las migraciones, va al mismo sitio que el registro.
+test('RNF-10: la salida de un comando que falla no enseña los valores de la consulta', function () {
+    person();
+    Artisan::command('se-rompe', fn () => person());
+
+    $code = app(ConsoleKernel::class)->handle(new ArrayInput(['command' => 'se-rompe']), $output = new BufferedOutput);
+
+    expect($code)->toBe(1)
+        ->and($output->fetch())->toContain('El motivo está en el registro.')->not->toContain('leo@norte.example')->not->toContain('Leo')
+        ->and(written($this->log))->toContain('SQLSTATE[23505]')->not->toContain('leo@norte.example');
+});
+
+test('RNF-10: la consola explica un comando mal escrito, y todo al desarrollar', function () {
+    expect(shownInConsole(new CommandNotFoundException('Command "no-existe" is not defined.')))->toContain('no-existe');
+
+    config(['app.debug' => true]);
+    expect(shownInConsole(new RuntimeException('Se ha roto algo')))->toContain('Se ha roto algo');
 });

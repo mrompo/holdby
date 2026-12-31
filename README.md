@@ -124,7 +124,7 @@ HoldBy no usa todavía ningún servicio externo.
 
 ## Cuando algo falla
 
-Quien usa la app ve una página en español, sin detalles. El fallo queda en la salida del contenedor (`docker compose logs`), en una sola línea: cuándo, en qué página, trabajo de la cola o tarea, en qué versión, qué ha fallado y dónde. No lleva los valores de las consultas, ni correos, ni lo que se envió en la petición.
+Quien usa la app ve una página en español, sin detalles. El fallo queda en la salida del contenedor (`docker compose logs`), en una sola línea: cuándo, en qué página, trabajo de la cola o tarea, en qué versión, qué ha fallado y dónde. No lleva los valores de las consultas, ni correos, ni lo que se envió en la petición. Un comando que falla, como las migraciones, solo dice que el motivo está en el registro; al desarrollar (`APP_DEBUG=true`) enseña el error entero.
 
 ## Componentes
 
