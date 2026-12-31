@@ -466,10 +466,12 @@ test('RF-01: quien deja de suplir también cuenta para el tope de miembros', fun
     $project = project($admin, $ana, $leo);
     $url = PROJECTS_URL."/{$project->id}";
     $full = array_map(strval(...), range(1_000_001, 1_000_000 + (int) ini_get('max_input_vars') - 20));
+    $before = everythingWithProjects();
 
     $this->actingAs($admin)->post($url, projectForm($project, ['deputy' => (string) $mar->id, 'members' => $full]))->assertRedirect($url);
 
     $this->get($url)->assertSee('Son demasiados miembros');
+    expect(everythingWithProjects())->toBe($before);
 });
 
 test('RF-01: con el proyecto cambiado, se juntan los cambios de las dos personas', function (string $case) {
