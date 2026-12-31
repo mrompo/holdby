@@ -7,8 +7,11 @@ use App\Domain\Projects\ProjectPermission;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Projects\Project;
 use App\Infrastructure\Projects\ProjectPermissions;
+use Dom\Element;
+use Dom\HTMLDocument;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
 
 /** @param list<Person> $members */
 function project(Person $admin, Person $leader, ?Person $deputy = null, array $members = [], string $name = 'App de reservas'): Project
@@ -59,4 +62,15 @@ function everythingWithProjects(): array
 function projectsMigration(): Migration
 {
     return require database_path('migrations/2026_12_31_000000_create_projects_and_permissions.php');
+}
+
+/** @return array<string, string> Los proyectos que esa persona ve en «Mis proyectos», en orden, con el rol que se lee en cada uno. */
+function ownProjects(TestCase $test, Person $person): array
+{
+    $page = asPerson($test, $person)->get('/proyectos')->assertOk();
+    $rows = HTMLDocument::createFromString((string) $page->getContent(), LIBXML_NOERROR)->querySelectorAll('li[data-project]');
+
+    return array_column(array_map(fn (Element $row): array => [
+        trim((string) $row->querySelector('h2 a')?->textContent), trim((string) $row->querySelector('.hb-badge')?->textContent),
+    ], iterator_to_array($rows, false)), 1, 0);
 }

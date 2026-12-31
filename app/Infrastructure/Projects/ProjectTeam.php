@@ -92,6 +92,27 @@ final class ProjectTeam
         return $members;
     }
 
+    /** @return list<OwnProject> Los proyectos en los que está, por su nombre, con una sola consulta. */
+    public function projectsOf(Person $person): array
+    {
+        $found = $this->rows()
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->join('projects', 'projects.id', '=', 'model_has_roles.project_id')
+            ->where('projects.organization_id', $person->organization_id)
+            ->where('model_has_roles.model_id', $person->id)
+            ->orderBy('projects.name')
+            ->select(['projects.id', 'projects.name', 'roles.name as role'])
+            ->get();
+        $projects = [];
+
+        /** @var object{id: int, name: string, role: string} $row */
+        foreach ($found as $row) {
+            $projects[] = new OwnProject($row->id, $row->name, ProjectRole::from($row->role));
+        }
+
+        return $projects;
+    }
+
     /** @return Collection<int, Project> Los que lidera, por su nombre. */
     public function ledBy(Person $person): Collection
     {

@@ -5,13 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Access;
 
 use App\Infrastructure\Access\Person;
+use App\Infrastructure\Projects\ProjectTeam;
 
 /** La página a la que llega cada persona si no ha pedido otra. */
 final class LandingPage
 {
     public static function for(Person $person): string
     {
-        return route($person->is_holdby_admin ? 'organizations' : 'projects');
+        if ($person->is_holdby_admin) {
+            return route('organizations');
+        }
+
+        $projects = resolve(ProjectTeam::class)->projectsOf($person);
+
+        // Con uno solo no hay nada que elegir (RF-34).
+        return count($projects) === 1 ? route('projects.show', $projects[0]->id) : route('projects');
     }
 
     /** Tras entrar: la página que había pedido, salvo que sea una que no puede abrir. */

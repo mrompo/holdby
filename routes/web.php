@@ -10,6 +10,7 @@ use App\Http\Controllers\CreateProjectController;
 use App\Http\Controllers\DeactivatePersonController;
 use App\Http\Controllers\ListAreasController;
 use App\Http\Controllers\ListOrganizationsController;
+use App\Http\Controllers\ListOwnProjectsController;
 use App\Http\Controllers\ListPeopleController;
 use App\Http\Controllers\ListProjectsController;
 use App\Http\Controllers\LoginController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\RenameOrganizationController;
 use App\Http\Controllers\SetAdministratorController;
 use App\Http\Controllers\SetPersonAreasController;
 use App\Http\Controllers\ShowActivationController;
+use App\Http\Controllers\ShowOwnProjectController;
 use App\Http\Controllers\ShowPersonController;
 use App\Http\Controllers\ShowProjectController;
 use App\Http\Controllers\SignInController;
@@ -82,5 +84,9 @@ Route::middleware('can:administer-organization')->group(function (): void {
 });
 
 // Piden cuenta, como toda ruta que no esté en la lista de RequireAccount.
-Route::view('/proyectos', 'projects')->middleware('can:have-projects')->name('projects');
+Route::middleware('can:have-projects')->group(function (): void {
+    Route::get('/proyectos', ListOwnProjectsController::class)->name('projects');
+    // Qué se puede hacer en cada uno lo dicen los permisos de quien lo abre en ese proyecto (RNF-02).
+    Route::get('/proyectos/{project}', ShowOwnProjectController::class)->where('project', '[0-9]{1,18}')->name('projects.show');
+});
 Route::post('/salir', LogoutController::class)->name('logout');
