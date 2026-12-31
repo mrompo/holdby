@@ -85,10 +85,14 @@ final class BlockerForm extends Component
     /** @var array<array-key, mixed> */
     public array $newFeature = self::NO_FEATURE;
 
+    /** Solo en la primera respuesta, la de la página: después, el formulario ya funciona. No viaja al navegador. */
+    private bool $loading = false;
+
     public function mount(int $projectId): void
     {
         $this->projectId = $projectId;
         $this->submissionId = (string) Str::uuid();
+        $this->loading = true;
     }
 
     /** En cada petición, antes de hacer nada: quien ha salido del proyecto con el formulario abierto no sigue. */
@@ -218,6 +222,7 @@ final class BlockerForm extends Component
                 ->orderBy('name')->pluck('name', 'id')->all(),
             'areas' => Area::query()->where('organization_id', $project->organization_id)->orderBy('name')->pluck('name', 'id')->all(),
             'canCreateFeatures' => $permissions->allows(OwnOrganization::actor(request()), $project, ProjectPermission::CreateFeatures),
+            'loading' => $this->loading,
             'answerOptions' => $this->answerOptions(),
             'deadline' => $this->step === self::LAST_STEP ? $this->deadline() : null,
         ]);

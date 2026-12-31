@@ -393,6 +393,15 @@ test('RNF-04: una opción demasiado larga se rechaza', function () {
     expect(Blocker::query()->count())->toBe(1);
 });
 
+test('RF-05: hasta que carga su JavaScript, el formulario no deja escribir ni enviar', function () {
+    // Con una red lenta, lo enviado antes de tiempo se lo lleva el navegador a una dirección que no lo admite, y se pierde.
+    $form = blockerForm($this->ana, $this->project);
+    expect($form->html())->toMatch('/<fieldset[^>]* disabled/')->toContain('El formulario se está cargando.');
+
+    // Lo activa el guion, y lo que llega después del servidor no lo vuelve a desactivar.
+    expect($form->call('next')->html())->not->toMatch('/<fieldset[^>]* disabled/')->not->toContain('El formulario se está cargando.');
+});
+
 test('RNF-11: el formulario pide no escribir datos delicados', function () {
     $warning = 'No escribas contraseñas, claves ni datos personales: una parte se hará pública para toda la organización.';
     $this->actingAs($this->ana)->get("/proyectos/{$this->project->id}/bloqueos/nuevo")->assertOk()->assertSee($warning);

@@ -9,122 +9,128 @@
     @endif
 
     <x-hb.card aria-labelledby="step-title">
-        <form class="page-form" method="post" wire:submit="{{ $step === 3 ? 'submit' : 'next' }}" novalidate>
+        <form method="post" wire:submit="{{ $step === 3 ? 'submit' : 'next' }}" novalidate>
             @csrf
-            <div>
-                <p class="hb-muted">Paso {{ $step }} de 3</p>
-                <h2 class="hb-heading" id="step-title" tabindex="-1">{{ [1 => 'Qué está parado', 2 => 'Qué hace falta', 3 => 'Revisar y enviar'][$step] }}</h2>
-                <p>No escribas contraseñas, claves ni datos personales: una parte se hará pública para toda la organización.</p>
-            </div>
-
-            @if ($step === 1)
-                <x-hb.select name="featureId" label="Feature a la que afecta" empty="Elige una feature" :options="$features" wire:model="featureId" wire:key="feature-select"
-                    :hint="$features === [] ? 'Todavía no hay ninguna en este proyecto.'.($canCreateFeatures ? ' Crea la primera con el botón de abajo.' : '') : null"
-                    :error="$errors->first('featureId')" />
-
-                @if ($creatingFeature)
-                    <div class="page-inset page-form" role="group" aria-labelledby="new-feature-title" wire:key="new-feature">
-                        <h3 class="hb-heading" id="new-feature-title">Nueva feature</h3>
-                        <x-hb.field name="newFeature[name]" id="newFeature-name" label="Nombre" autocomplete="off" wire:model="newFeature.name" wire:keydown.enter.prevent="createFeature"
-                            :error="$errors->first('newFeature.name')" />
-                        <x-hb.field name="newFeature[target_date]" id="newFeature-target_date" type="date" label="Fecha objetivo (opcional)" wire:model="newFeature.target_date" wire:keydown.enter.prevent="createFeature"
-                            :error="$errors->first('newFeature.target_date')" />
-                        <x-hb.field name="newFeature[task_url]" id="newFeature-task_url" type="url" label="Enlace a la herramienta de tareas (opcional)" autocomplete="off" hint="Empieza por «https://»."
-                            wire:model="newFeature.task_url" wire:keydown.enter.prevent="createFeature" :error="$errors->first('newFeature.task_url')" />
-                        <div class="hb-row">
-                            <x-hb.button variant="primary" wire:click="createFeature" wire:loading.attr="disabled">Crear y elegir</x-hb.button>
-                            <x-hb.button variant="quiet" wire:click="cancelFeature">Cancelar</x-hb.button>
-                        </div>
-                    </div>
-                @elseif ($canCreateFeatures)
-                    <p wire:key="start-feature"><x-hb.button icon="plus" wire:click="startFeature">Crear una feature nueva</x-hb.button></p>
+            {{-- Hasta que Livewire está listo no recoge nada, y el navegador enviaría el formulario por su cuenta. Lo activa blocker-form.js. --}}
+            <fieldset class="page-form" @disabled($loading)>
+                @if ($loading)
+                    <p data-form-loading>El formulario se está cargando. Si tarda mucho, vuelve a cargar la página.</p>
                 @endif
-
-                <x-hb.field name="stopped" label="¿Qué está parado?" autocomplete="off" wire:model="stopped" wire:key="stopped"
-                    hint="En una frase que se entienda fuera del equipo, como «La pantalla de pago». Hasta {{ \App\Domain\Blockers\NewBlocker::STOPPED_MAX_LENGTH }} caracteres." :error="$errors->first('stopped')" />
-                <x-hb.textarea name="consequence" label="¿Qué pasa si no llega?" wire:model="consequence" wire:key="consequence"
-                    hint="Qué se retrasa o se queda sin hacer." :error="$errors->first('consequence')" />
-            @elseif ($step === 2)
-                <x-hb.textarea name="decision" label="¿Qué hay que decidir?" wire:model="decision" wire:key="decision"
-                    hint="Una sola decisión. Si hay varias, crea un bloqueo para cada una." :error="$errors->first('decision')" />
-                <x-hb.textarea name="context" label="¿Qué necesita saber quien responde?" wire:model="context" wire:key="context"
-                    hint="Lo justo para decidir sin tener que preguntar." :error="$errors->first('context')" />
-
-                <x-hb.field-group id="answerType" label="¿Cómo se responde?" :error="$errors->first('answerType')" wire:key="answer-type">
-                    <x-hb.options aria-labelledby="answerType-label">
-                        <x-hb.options.option name="answerType" value="options" id="answerType-options" wire:model.live="answerType">Eligiendo una opción</x-hb.options.option>
-                        <x-hb.options.option name="answerType" value="free_text" id="answerType-free" wire:model.live="answerType">Con texto libre</x-hb.options.option>
-                    </x-hb.options>
-                </x-hb.field-group>
-
-                @if ($answerType === 'options')
-                    <x-hb.field-group id="options" class="page-inset page-form" label="Opciones" hint="De dos a cinco. Si quieres, recomienda una." :error="$errors->first('options')" wire:key="options">
-                        @foreach ($answerOptions as $index => $option)
-                            <div class="page-option" wire:key="option-{{ $index }}">
-                                <x-hb.field name="options[{{ $index }}][text]" id="option-{{ $index }}" label="Opción {{ $index + 1 }}" autocomplete="off" wire:model="options.{{ $index }}.text"
-                                    :error="$errors->first('options.'.$index)" />
-                                <div class="hb-row">
-                                    <label class="hb-check"><input type="checkbox" wire:model="options.{{ $index }}.recommended"><span>Recomendada<span class="hb-sr">, la opción {{ $index + 1 }}</span></span></label>
-                                    @if (count($answerOptions) > 2)
-                                        <x-hb.button variant="quiet" class="hb-row__end" wire:click="removeOption({{ $index }})">Quitar<span class="hb-sr"> la opción {{ $index + 1 }}</span></x-hb.button>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
-                        @if (count($answerOptions) < 5)
-                            <p><x-hb.button icon="plus" wire:click="addOption">Añadir otra opción</x-hb.button></p>
-                        @endif
-                    </x-hb.field-group>
-                @endif
-
-                <div class="page-form" role="group" aria-labelledby="suggestions-title" wire:key="suggestions">
-                    <div>
-                        <h3 class="hb-heading" id="suggestions-title">Sugerencias (opcional)</h3>
-                        <p class="hb-muted">Ayudan a quien lo apruebe, que es quien decide. No eligen a nadie ni empiezan ningún plazo.</p>
-                    </div>
-                    <x-hb.select name="suggestedAreaId" label="¿Qué área puede responder?" empty="Sin sugerencia" :options="$areas" wire:model="suggestedAreaId" />
-                    <x-hb.field name="suggestedDeadline" type="date" label="¿Para cuándo hace falta?" wire:model="suggestedDeadline" :error="$errors->first('suggestedDeadline')" />
+                <div>
+                    <p class="hb-muted">Paso {{ $step }} de 3</p>
+                    <h2 class="hb-heading" id="step-title" tabindex="-1">{{ [1 => 'Qué está parado', 2 => 'Qué hace falta', 3 => 'Revisar y enviar'][$step] }}</h2>
+                    <p>No escribas contraseñas, claves ni datos personales: una parte se hará pública para toda la organización.</p>
                 </div>
-            @else
-                <x-hb.facts>
-                    <div><dt>Feature</dt><dd>{{ $features[$featureId] ?? '' }}</dd></div>
-                    <div><dt>Qué está parado</dt><dd class="page-text">{{ $stopped }}</dd></div>
-                    <div><dt>Qué pasa si no llega</dt><dd class="page-text">{{ $consequence }}</dd></div>
-                    <div><dd><x-hb.button wire:click="back(1)">Cambiar qué está parado</x-hb.button></dd></div>
-                    <div><dt>Qué hay que decidir</dt><dd class="page-text">{{ $decision }}</dd></div>
-                    <div><dt>Qué necesita saber quien responde</dt><dd class="page-text">{{ $context }}</dd></div>
-                    <div>
-                        <dt>Cómo se responde</dt>
-                        @if ($answerType === 'free_text')
-                            <dd>Con texto libre</dd>
-                        @else
-                            <dd>Eligiendo una de estas opciones:</dd>
-                            <dd>
-                                <ol class="page-answers">
-                                    @foreach ($answerOptions as $option)
-                                        <li>{{ $option->text }} @if ($option->recommended)<x-hb.badge variant="accent">Recomendada</x-hb.badge>@endif</li>
-                                    @endforeach
-                                </ol>
-                            </dd>
-                        @endif
-                    </div>
-                    <div><dt>Área sugerida</dt><dd>{{ $areas[$suggestedAreaId] ?? 'Ninguna' }}</dd></div>
-                    <div><dt>Fecha sugerida</dt><dd>{{ $deadline === null ? 'Ninguna' : \App\Http\LocalTime::day($deadline) }}</dd></div>
-                    <div><dd><x-hb.button wire:click="back(2)">Cambiar qué hace falta</x-hb.button></dd></div>
-                </x-hb.facts>
-                <p>Al enviarlo queda por aprobar. Lo verá el equipo del proyecto, y nadie más hasta que se apruebe.</p>
-            @endif
 
-            {{-- Mientras se envía, Livewire ya desactiva los botones del formulario: repetirlo aquí los dejaría así tras un fallo. --}}
-            <div class="page-actions">
-                @if ($step > 1)
-                    <x-hb.button icon="back" large wire:click="back({{ $step - 1 }})" wire:key="back">Atrás</x-hb.button>
+                @if ($step === 1)
+                    <x-hb.select name="featureId" label="Feature a la que afecta" empty="Elige una feature" :options="$features" wire:model="featureId" wire:key="feature-select"
+                        :hint="$features === [] ? 'Todavía no hay ninguna en este proyecto.'.($canCreateFeatures ? ' Crea la primera con el botón de abajo.' : '') : null"
+                        :error="$errors->first('featureId')" />
+
+                    @if ($creatingFeature)
+                        <div class="page-inset page-form" role="group" aria-labelledby="new-feature-title" wire:key="new-feature">
+                            <h3 class="hb-heading" id="new-feature-title">Nueva feature</h3>
+                            <x-hb.field name="newFeature[name]" id="newFeature-name" label="Nombre" autocomplete="off" wire:model="newFeature.name" wire:keydown.enter.prevent="createFeature"
+                                :error="$errors->first('newFeature.name')" />
+                            <x-hb.field name="newFeature[target_date]" id="newFeature-target_date" type="date" label="Fecha objetivo (opcional)" wire:model="newFeature.target_date" wire:keydown.enter.prevent="createFeature"
+                                :error="$errors->first('newFeature.target_date')" />
+                            <x-hb.field name="newFeature[task_url]" id="newFeature-task_url" type="url" label="Enlace a la herramienta de tareas (opcional)" autocomplete="off" hint="Empieza por «https://»."
+                                wire:model="newFeature.task_url" wire:keydown.enter.prevent="createFeature" :error="$errors->first('newFeature.task_url')" />
+                            <div class="hb-row">
+                                <x-hb.button variant="primary" wire:click="createFeature" wire:loading.attr="disabled">Crear y elegir</x-hb.button>
+                                <x-hb.button variant="quiet" wire:click="cancelFeature">Cancelar</x-hb.button>
+                            </div>
+                        </div>
+                    @elseif ($canCreateFeatures)
+                        <p wire:key="start-feature"><x-hb.button icon="plus" wire:click="startFeature">Crear una feature nueva</x-hb.button></p>
+                    @endif
+
+                    <x-hb.field name="stopped" label="¿Qué está parado?" autocomplete="off" wire:model="stopped" wire:key="stopped"
+                        hint="En una frase que se entienda fuera del equipo, como «La pantalla de pago». Hasta {{ \App\Domain\Blockers\NewBlocker::STOPPED_MAX_LENGTH }} caracteres." :error="$errors->first('stopped')" />
+                    <x-hb.textarea name="consequence" label="¿Qué pasa si no llega?" wire:model="consequence" wire:key="consequence"
+                        hint="Qué se retrasa o se queda sin hacer." :error="$errors->first('consequence')" />
+                @elseif ($step === 2)
+                    <x-hb.textarea name="decision" label="¿Qué hay que decidir?" wire:model="decision" wire:key="decision"
+                        hint="Una sola decisión. Si hay varias, crea un bloqueo para cada una." :error="$errors->first('decision')" />
+                    <x-hb.textarea name="context" label="¿Qué necesita saber quien responde?" wire:model="context" wire:key="context"
+                        hint="Lo justo para decidir sin tener que preguntar." :error="$errors->first('context')" />
+
+                    <x-hb.field-group id="answerType" label="¿Cómo se responde?" :error="$errors->first('answerType')" wire:key="answer-type">
+                        <x-hb.options aria-labelledby="answerType-label">
+                            <x-hb.options.option name="answerType" value="options" id="answerType-options" wire:model.live="answerType">Eligiendo una opción</x-hb.options.option>
+                            <x-hb.options.option name="answerType" value="free_text" id="answerType-free" wire:model.live="answerType">Con texto libre</x-hb.options.option>
+                        </x-hb.options>
+                    </x-hb.field-group>
+
+                    @if ($answerType === 'options')
+                        <x-hb.field-group id="options" class="page-inset page-form" label="Opciones" hint="De dos a cinco. Si quieres, recomienda una." :error="$errors->first('options')" wire:key="options">
+                            @foreach ($answerOptions as $index => $option)
+                                <div class="page-option" wire:key="option-{{ $index }}">
+                                    <x-hb.field name="options[{{ $index }}][text]" id="option-{{ $index }}" label="Opción {{ $index + 1 }}" autocomplete="off" wire:model="options.{{ $index }}.text"
+                                        :error="$errors->first('options.'.$index)" />
+                                    <div class="hb-row">
+                                        <label class="hb-check"><input type="checkbox" wire:model="options.{{ $index }}.recommended"><span>Recomendada<span class="hb-sr">, la opción {{ $index + 1 }}</span></span></label>
+                                        @if (count($answerOptions) > 2)
+                                            <x-hb.button variant="quiet" class="hb-row__end" wire:click="removeOption({{ $index }})">Quitar<span class="hb-sr"> la opción {{ $index + 1 }}</span></x-hb.button>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                            @if (count($answerOptions) < 5)
+                                <p><x-hb.button icon="plus" wire:click="addOption">Añadir otra opción</x-hb.button></p>
+                            @endif
+                        </x-hb.field-group>
+                    @endif
+
+                    <div class="page-form" role="group" aria-labelledby="suggestions-title" wire:key="suggestions">
+                        <div>
+                            <h3 class="hb-heading" id="suggestions-title">Sugerencias (opcional)</h3>
+                            <p class="hb-muted">Ayudan a quien lo apruebe, que es quien decide. No eligen a nadie ni empiezan ningún plazo.</p>
+                        </div>
+                        <x-hb.select name="suggestedAreaId" label="¿Qué área puede responder?" empty="Sin sugerencia" :options="$areas" wire:model="suggestedAreaId" />
+                        <x-hb.field name="suggestedDeadline" type="date" label="¿Para cuándo hace falta?" wire:model="suggestedDeadline" :error="$errors->first('suggestedDeadline')" />
+                    </div>
+                @else
+                    <x-hb.facts>
+                        <div><dt>Feature</dt><dd>{{ $features[$featureId] ?? '' }}</dd></div>
+                        <div><dt>Qué está parado</dt><dd class="page-text">{{ $stopped }}</dd></div>
+                        <div><dt>Qué pasa si no llega</dt><dd class="page-text">{{ $consequence }}</dd></div>
+                        <div><dd><x-hb.button wire:click="back(1)">Cambiar qué está parado</x-hb.button></dd></div>
+                        <div><dt>Qué hay que decidir</dt><dd class="page-text">{{ $decision }}</dd></div>
+                        <div><dt>Qué necesita saber quien responde</dt><dd class="page-text">{{ $context }}</dd></div>
+                        <div>
+                            <dt>Cómo se responde</dt>
+                            @if ($answerType === 'free_text')
+                                <dd>Con texto libre</dd>
+                            @else
+                                <dd>Eligiendo una de estas opciones:</dd>
+                                <dd>
+                                    <ol class="page-answers">
+                                        @foreach ($answerOptions as $option)
+                                            <li>{{ $option->text }} @if ($option->recommended)<x-hb.badge variant="accent">Recomendada</x-hb.badge>@endif</li>
+                                        @endforeach
+                                    </ol>
+                                </dd>
+                            @endif
+                        </div>
+                        <div><dt>Área sugerida</dt><dd>{{ $areas[$suggestedAreaId] ?? 'Ninguna' }}</dd></div>
+                        <div><dt>Fecha sugerida</dt><dd>{{ $deadline === null ? 'Ninguna' : \App\Http\LocalTime::day($deadline) }}</dd></div>
+                        <div><dd><x-hb.button wire:click="back(2)">Cambiar qué hace falta</x-hb.button></dd></div>
+                    </x-hb.facts>
+                    <p>Al enviarlo queda por aprobar. Lo verá el equipo del proyecto, y nadie más hasta que se apruebe.</p>
                 @endif
-                <x-hb.button type="submit" variant="primary" large wire:key="forward">
-                    <span wire:loading.remove wire:target="next, submit">{{ $step === 3 ? 'Enviar' : 'Siguiente' }}</span>
-                    <span wire:loading wire:target="next, submit">{{ $step === 3 ? 'Enviando…' : 'Comprobando…' }}</span>
-                </x-hb.button>
-            </div>
+
+                {{-- Mientras se envía, Livewire ya desactiva los botones del formulario: repetirlo aquí los dejaría así tras un fallo. --}}
+                <div class="page-actions">
+                    @if ($step > 1)
+                        <x-hb.button icon="back" large wire:click="back({{ $step - 1 }})" wire:key="back">Atrás</x-hb.button>
+                    @endif
+                    <x-hb.button type="submit" variant="primary" large wire:key="forward">
+                        <span wire:loading.remove wire:target="next, submit">{{ $step === 3 ? 'Enviar' : 'Siguiente' }}</span>
+                        <span wire:loading wire:target="next, submit">{{ $step === 3 ? 'Enviando…' : 'Comprobando…' }}</span>
+                    </x-hb.button>
+                </div>
+            </fieldset>
         </form>
     </x-hb.card>
 </div>

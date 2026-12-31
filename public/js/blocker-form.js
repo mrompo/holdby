@@ -1,5 +1,10 @@
 // El formulario de un bloqueo: lleva el foco a donde toca y explica en español lo que falla al hablar con el
 // servidor. Livewire lo haría en inglés o taparía la página. Lo escrito sigue siempre en su campo.
+document.addEventListener('livewire:initialized', () => {
+    document.querySelector('[data-form-loading]')?.remove();
+    document.querySelector('[data-blocker-form] fieldset')?.removeAttribute('disabled');
+});
+
 document.addEventListener('livewire:init', () => {
     const { Livewire } = window;
     const MESSAGES = {
