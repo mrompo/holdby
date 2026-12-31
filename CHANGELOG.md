@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Para desarrollar: las pruebas se niegan a empezar con la configuración en caché o en una base de datos que no sea la de pruebas.
+
 ## [0.6.1] - 2026-12-31
 
 Los errores se explican en español.

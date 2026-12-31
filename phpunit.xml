@@ -35,6 +35,8 @@
         <server name="PRIVATE_DATA_FILE" value=""/>
         <!-- Un archivo que no existe: la configuración en caché ganaría a las variables de arriba. -->
         <server name="APP_CONFIG_CACHE" value="bootstrap/cache/testing-config.php"/>
+        <!-- Y esta para los procesos que lanzan algunas pruebas: <server> no les llega. -->
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/testing-config.php" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
