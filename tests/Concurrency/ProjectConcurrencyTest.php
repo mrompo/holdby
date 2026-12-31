@@ -16,28 +16,13 @@ use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Connections.php';
 
 beforeEach(function () {
     $this->travelTo('2026-12-31 10:00:00 UTC');
 });
 
 // Aquí no hay una transacción por prueba: la segunda conexión solo ve lo confirmado.
-
-/** Otra conexión a la misma base de datos, como la de otra petición. */
-function secondConnection(): Connection
-{
-    config(['database.connections.second' => config('database.connections.pgsql')]);
-
-    return DB::connection('second');
-}
-
-/** Lo que espera a otra conexión más de medio segundo se rinde, en lugar de quedarse colgado. */
-function withoutWaiting(Connection ...$connections): void
-{
-    foreach ($connections as $connection) {
-        $connection->statement("SET lock_timeout = '500ms'");
-    }
-}
 
 afterEach(function () {
     DB::connection('second')->rollBack();
@@ -108,65 +93,12 @@ test('RF-01: elegir a quien lidera a la vez que se desactiva su cuenta', functio
         ->and(DB::table('projects')->count())->toBe(0);
 });
 
-/**
- * Si otra conexión tiene que esperar por la fila de esa persona justo cuando se ejecuta esa consulta.
- *
- * @return bool|null Nada si la consulta no se ha ejecutado.
- */
-function rowHeldDuring(Person $person, string $sql, Closure $action): ?bool
-{
-    $second = secondConnection();
-    withoutWaiting($second);
-    $held = null;
-    DB::listen(function ($query) use (&$held, $second, $person, $sql): void {
-        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, $sql)) {
-            return;
-        }
-
-        try {
-            // Como al desactivarla. Se cambia el nombre: PostgreSQL mira las restricciones antes de esperar la
-            // fila, y la clave ajena no lo impide.
-            $second->table('people')->where('id', $person->id)->update(['name' => 'Otro nombre']);
-            $held = false;
-        } catch (QueryException $exception) {
-            $held = str_contains($exception->getMessage(), 'lock timeout');
-        }
-    });
-    $action();
-
-    return $held;
-}
-
 test('RF-02: la persona elegida queda con su fila tomada hasta que se guarda el proyecto', function () {
     [$organization, $admin] = orgAdmin();
     $person = member($organization);
 
     expect(rowHeldDuring($person, 'insert into "model_has_roles"', fn () => project($admin, $person)))->toBeTrue();
 });
-
-/**
- * Dos acciones a la vez: la primera, en la otra conexión, se queda sin confirmar; la segunda tiene que
- * esperarla, y cuando la primera confirma, se repite.
- *
- * @param  class-string<Throwable>  $refusal  Con qué se rechaza la que llega después.
- */
-function oneAfterTheOther(Closure $first, Closure $second, string $refusal): void
-{
-    $other = secondConnection();
-    withoutWaiting(DB::connection());
-    $other->beginTransaction();
-    DB::setDefaultConnection('second');
-
-    try {
-        $first();
-    } finally {
-        DB::setDefaultConnection('pgsql');
-    }
-
-    expect($second)->toThrow(QueryException::class, 'lock timeout');
-    $other->commit();
-    expect($second)->toThrow($refusal);
-}
 
 /** Guarda el formulario de un proyecto, abierto cuando su equipo era ese. */
 function updating(Person $admin, Project $project, Team $seen, Team $wanted): Closure
