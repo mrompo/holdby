@@ -474,6 +474,6 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **El owner decidió** que, al añadir, dos personas que se leen igual enseñen su correo, que la especificación prohibía. Se compara solo entre quienes se ofrecen: contar también a las demás delataría a quien está sin activar.
 
-**CodeRabbit,** en el pull request, encontró que quien añade a alguien a quien otra persona acaba de añadir era redirigido con un aviso, en lugar de recibir el 409 que pide la norma de back. También, que una tilde separada de su letra por algo invisible escapaba a la comparación, lo mismo que vio a la vez una revisión con otro agente. Los dos se corrigieron. Esa revisión vio además que en el móvil no se leía entera a la persona elegida.
+**CodeRabbit,** en el pull request, encontró que quien añade a alguien a quien otra persona acaba de añadir era redirigido con un aviso, en lugar de recibir el 409 que pide la norma de back. También, que una tilde separada de su letra por algo invisible escapaba a la comparación, lo mismo que vio a la vez una revisión con otro agente. Los dos se corrigieron. Esa revisión vio además que en el móvil no se leía entera a la persona elegida, y después, que el menú no señalaba dónde se estaba en la página del 409 y que la especificación no lo recogía.
 
-**Comprobado:** 65 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
+**Comprobado:** 68 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
