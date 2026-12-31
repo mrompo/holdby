@@ -18,6 +18,9 @@ const WITHOUT_SCRIPTS = ['bypassCSP' => false, 'javaScriptEnabled' => false];
 /** La barra de direcciones y todo lo que esta pestaña recuerda haber abierto. */
 const SEEN_ADDRESSES = '() => [location.href, ...navigation.entries().map((entry) => entry.url)].join(" ")';
 
+/** Después de responder: si la página se va antes, el controlador del navegador a veces repite la orden y retrocede dos. */
+const GO_BACK = '() => { setTimeout(() => history.back()); }';
+
 /**
  * Las direcciones que el navegador pide a la app a partir de ahora, y las que dice que venía de ver.
  *
@@ -77,7 +80,7 @@ test('RF-04: al abrir otro enlace en la misma pestaña tampoco hay que pegar nad
     $page->assertSee('Elige tu contraseña');
 
     // Con «atrás» se ve la página de pegar, sin rastro del enlace.
-    $page->script('() => history.back()');
+    $page->script(GO_BACK);
     $page->assertSee('Pega aquí el enlace')->assertDontSee('Abriendo tu enlace')->assertValue('link', '');
     expect($page->script(SEEN_ADDRESSES))->not->toContain($secret);
 });
@@ -102,8 +105,9 @@ test('RF-04: el secreto desaparece de la barra de direcciones', function () {
 
     expect($page->script(SEEN_ADDRESSES))->toContain('/activar')->not->toContain(secretOf($link));
 
-    $page->script('() => history.back()');
-    $page->assertDontSee('Elige tu contraseña');
+    $page->script(GO_BACK);
+    // Se espera a ver la entrada: dejar de ver la otra página pasa también mientras carga, y entonces no se puede leer.
+    $page->assertSee('Correo');
     expect($page->script(SEEN_ADDRESSES).$page->content())->toContain('/entrar')->not->toContain(secretOf($link));
 });
 
