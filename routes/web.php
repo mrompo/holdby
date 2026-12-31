@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivateAccountController;
+use App\Http\Controllers\AddMemberController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CorrectAdminEmailController;
 use App\Http\Controllers\CreateAreaController;
@@ -88,5 +89,6 @@ Route::middleware('can:have-projects')->group(function (): void {
     Route::get('/proyectos', ListOwnProjectsController::class)->name('projects');
     // Qué se puede hacer en cada uno lo dicen los permisos de quien lo abre en ese proyecto (RNF-02).
     Route::get('/proyectos/{project}', ShowOwnProjectController::class)->where('project', '[0-9]{1,18}')->name('projects.show');
+    Route::post('/proyectos/{project}/miembros', AddMemberController::class)->where('project', '[0-9]{1,18}')->name('projects.members.add');
 });
 Route::post('/salir', LogoutController::class)->name('logout');

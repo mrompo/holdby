@@ -48,3 +48,7 @@ Si hace falta un permiso que no dependa de un proyecto, o si una persona tiene q
   - **El equipo de un proyecto se lee y se cambia en `ProjectTeam`,** directamente sobre la tabla de la librería y siempre con el proyecto. `removeRole()` filtra por el proyecto indicado y, sin ninguno, no quita nada ni avisa. Los permisos se siguen preguntando solo en `ProjectPermissions`.
   - **Los roles que cambian se quitan antes de darlos,** en la misma transacción: los índices únicos se comprueban fila a fila y no admiten dos líderes ni por un momento.
   - **Nadie desactivado conserva un rol.** Desactivar una cuenta la saca de sus proyectos, y se rechaza si lidera alguno. Lo comprueba el caso de uso con las personas bloqueadas, no la base de datos: son dos tablas y una restricción no llega. Por si algo le dejara un rol, `ProjectPermissions` responde que no a una cuenta desactivada.
+- **31 de diciembre de 2026.** Programada la tercera parte, con lo que ve cada persona:
+  - **La página de un proyecto se abre con el permiso de ver el panel,** no por tener un rol. Hoy lo tienen los tres. Quien añada roles propios (hito 10) tiene que decidir qué ve quien no lo tenga: su proyecto saldría en «Mis proyectos» y su página respondería 403.
+  - **El permiso se pregunta dos veces al añadir a un miembro:** al recibir la petición y otra vez con las personas bloqueadas, por si quien añade deja de liderar a la vez.
+  - **El líder y su suplente añaden desde su página,** y entra siempre como miembro: el rol no llega en la petición.

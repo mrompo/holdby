@@ -99,6 +99,12 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **THEN** el primero se crea y se puede cambiar después, y el segundo se rechaza diciendo cuál es el máximo
 - **AND** tampoco se guarda un cambio que lo deje con 981, como elegir líder a alguien de fuera cuando ya tiene 980: quien lideraba queda como miembro
 
+#### Scenario: RF-01: el líder no añade al miembro 981
+- **GIVEN** un proyecto con 979 miembros, y dos personas activadas de la organización que no están en él
+- **WHEN** su líder añade a una y después intenta añadir a la otra, o su suplente la añade a la vez
+- **THEN** la primera queda como miembro, y la segunda se rechaza diciendo cuál es el máximo
+- **AND** el administrador puede seguir cambiando el proyecto
+
 #### Scenario: RF-01: quien sale de un proyecto deja de verlo al momento
 - **GIVEN** un miembro que tiene abierta la página de su proyecto
 - **WHEN** el administrador lo quita del proyecto y él vuelve a abrirla

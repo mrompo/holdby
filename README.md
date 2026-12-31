@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y quien lidera o suple uno le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos.
 
 ## El problema
 
@@ -107,7 +107,7 @@ Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa �
 
 Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de una cuenta, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
 
-La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta.
+La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta. **Quien lo lidera y quien lo suple añaden ahí a miembros,** eligiendo entre las personas de la organización con la cuenta activada, de las que ven su nombre y sus áreas. Quitar a alguien o cambiar su rol sigue siendo cosa de quien administra.
 
 ## Variables
 

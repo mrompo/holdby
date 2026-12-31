@@ -12,6 +12,7 @@ Cada persona ve sus proyectos.
 
 - «Mis proyectos» enseña a cada persona los suyos, con su rol en cada uno, y dice qué hacer si no está en ninguno. Quien solo tiene uno llega a él directamente al entrar (RF-34).
 - La página de un proyecto, con su nombre, su equipo y el rol de cada persona, sin sus correos (RF-34). Solo la abre quien está en él, y el proyecto de otra organización no existe (RNF-02).
+- El líder de un proyecto y su suplente le añaden miembros desde su página (RF-01). Solo se puede añadir a quien tiene la cuenta activada, y de cada persona se ven su nombre y sus áreas. El máximo de 980 miembros vale también aquí.
 
 ### Cambiado
 

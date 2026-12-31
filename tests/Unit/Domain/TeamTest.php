@@ -3,6 +3,7 @@
 use App\Domain\Projects\ProjectRole;
 use App\Domain\Projects\RepeatedPerson;
 use App\Domain\Projects\Team;
+use App\Domain\Projects\TooManyMembers;
 
 test('RF-02: un equipo dice el rol de cada persona', function () {
     $team = new Team(4, 2, [9, 3, 9]);
@@ -62,3 +63,28 @@ test('RF-02: a quien no era miembro no se le dan dos roles a la vez', function (
     'líder y suplente' => [2, 2, [3]],
     'quien lidera, también miembro' => [1, 2, [1, 3]],
 ])->throws(RepeatedPerson::class);
+
+test('RF-01: añadir a un miembro no cambia a nadie más', function () {
+    expect((new Team(1, 2, [3]))->withMember(4)->assignments())
+        ->toBe([1 => ProjectRole::Leader, 2 => ProjectRole::Deputy, 3 => ProjectRole::Member, 4 => ProjectRole::Member]);
+});
+
+test('RF-02: no se añade a quien ya está en el equipo', function (int $personId) {
+    expect(fn () => (new Team(1, 2, [3]))->withMember($personId))->toThrow(RepeatedPerson::class);
+})->with(['a quien lidera' => 1, 'a quien suple' => 2, 'a un miembro' => 3]);
+
+test('RF-01: un proyecto tiene 980 miembros como máximo, sin contar a quien lidera ni a quien suple', function () {
+    $full = new Team(1, 2, range(3, 982));
+
+    expect($full->memberIds)->toHaveCount(980)
+        // Repetidos no cuentan dos veces.
+        ->and((new Team(1, 2, [...range(3, 982), 3]))->memberIds)->toHaveCount(980)
+        ->and(fn () => new Team(1, 2, range(3, 983)))->toThrow(TooManyMembers::class)
+        ->and(fn () => $full->withMember(983))->toThrow(TooManyMembers::class)
+        // Quien deja de liderar pasaría a ser el 981.
+        ->and(fn () => $full->changedTo(983, 2, $full->memberIds))->toThrow(TooManyMembers::class);
+});
+
+test('C5: cada rol tiene su nombre', function () {
+    expect(array_map(fn (ProjectRole $role): string => $role->label(), ProjectRole::cases()))->toBe(['Líder', 'Suplente', 'Miembro']);
+});

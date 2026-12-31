@@ -8,6 +8,7 @@ use App\Application\Organizations\AccountDeactivated;
 use App\Application\Organizations\NameTaken;
 use App\Domain\Projects\RepeatedPerson;
 use App\Domain\Projects\Team;
+use App\Domain\Projects\TooManyMembers;
 use App\Infrastructure\Access\OrganizationAdmins;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Database\UniqueIndex;
@@ -30,6 +31,7 @@ final class CreateProject
      * @throws NameTaken
      * @throws NameTooLong
      * @throws RepeatedPerson
+     * @throws TooManyMembers
      */
     public function handle(Person $actor, string $name, ?int $leaderId, ?int $deputyId, array $memberIds): Project
     {

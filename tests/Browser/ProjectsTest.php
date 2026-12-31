@@ -64,3 +64,23 @@ test('RF-01: las pantallas de proyectos caben en un móvil, también con nombres
         visit($url, NARROW)->assertScript(FITS)->assertNoJavaScriptErrors();
     }
 });
+
+test('RF-01: el líder añade a un miembro solo con el teclado', function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    [$ana, $leo] = [member($organization, ['name' => 'Ana']), member($organization, ['name' => 'Leo'])];
+    area($organization, str_repeat('Área larguísima ', 6), $leo);
+    $project = project($admin, $ana, members: [$admin]);
+    $this->actingAs($ana);
+    $page = visit("/proyectos/{$project->id}", NARROW);
+
+    // Cerrado al llegar. Sin elegir a nadie, vuelve abierto y con el foco en el campo.
+    $page->assertScript('document.querySelector("#person").checkVisibility()', false)
+        ->keys('details > summary', 'Enter')->assertScript(FITS)
+        ->keys('#person', 'Tab')->assertScript('document.activeElement.textContent', 'Añadir al proyecto')
+        ->keys('main form > button', 'Enter')->assertSee('Elige a quién añadir.')
+        ->assertScript('document.activeElement.id', 'person')->assertScript(FITS);
+    $page->keys('#person', 'ArrowDown')->keys('main form > button', 'Enter')->assertSee('Leo ya está en el proyecto.')->assertScript(FITS);
+
+    expect(rolesOf($project))->toBe([$admin->id => 'member', $ana->id => 'leader', $leo->id => 'member']);
+});
