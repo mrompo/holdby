@@ -78,7 +78,7 @@ test('RF-01: la barra del móvil no tapa el campo que hay que corregir', functio
     $project = project($admin, $admin);
     $this->actingAs($admin);
 
-    visit("/proyectos/{$project->id}", [...PROTECTED_BROWSER, 'viewport' => ['width' => 360, 'height' => $height]], PROTECTED_BROWSER)
+    visit("/proyectos/{$project->id}", [...PROTECTED_BROWSER, 'viewport' => ['width' => 360, 'height' => $height]])
         ->keys('details > summary', 'Enter')->keys('main form > button', 'Enter')->assertSee('Elige a quién añadir.')
         ->assertScript('document.activeElement.id', 'person')
         ->assertScript(<<<'JS'
