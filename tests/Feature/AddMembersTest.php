@@ -67,6 +67,79 @@ test('RF-01: al añadir solo se ven nombres y áreas', function () {
     }
 });
 
+test('RF-01: al añadir, si dos personas se leen igual se ve también su correo', function () {
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada', 'email' => 'ada@tienda.example']);
+    $ana = member($organization, ['name' => 'Ana', 'email' => 'ana@tienda.example']);
+    $mar = fn (string $email, bool $activated = true): Person => member($organization, ['name' => 'Mar', 'email' => "{$email}@tienda.example"], $activated);
+    [$one, $two, $three, $legal, $member] = array_map($mar, ['uno', 'dos', 'tres', 'legal', 'dentro']);
+    area($organization, 'Legal', $legal);
+    $project = project($admin, $ana, members: [$member]);
+    $url = "/proyectos/{$project->id}";
+
+    $page = $this->actingAs($ana)->get($url)->assertOk();
+
+    // Mismo nombre y distintas áreas: ya se distinguen. Las que no se ofrecen no salen por ningún sitio.
+    expect(candidates($page))->toBe([
+        $admin->id => 'Ada (sin área)',
+        $one->id => 'Mar, uno@tienda.example (sin área)',
+        $two->id => 'Mar, dos@tienda.example (sin área)',
+        $three->id => 'Mar, tres@tienda.example (sin área)',
+        $legal->id => 'Mar (Legal)',
+    ])->and(substr_count((string) $page->getContent(), '@tienda.example'))->toBe(3);
+
+    // Un miembro no puede añadir: no ve ninguno.
+    asPerson($this, $member)->get($url)->assertOk()->assertDontSee('@tienda.example');
+
+    // Tampoco se quedan en la sesión, ni al fallar ni al añadir.
+    asPerson($this, $ana)->post("{$url}/miembros")->assertRedirect($url);
+    expect(json_encode(session()->all(), JSON_THROW_ON_ERROR))->not->toContain('tienda.example');
+    $this->post("{$url}/miembros", ['person' => (string) $two->id])->assertSessionHasNoErrors();
+    expect(json_encode(session()->all(), JSON_THROW_ON_ERROR))->not->toContain('tienda.example')
+        ->and(rolesOf($project)[$two->id])->toBe('member');
+});
+
+test('RF-01: al añadir, el correo de una persona no delata a otra que no se ofrece', function (string $who) {
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    [$south] = orgAdmin('Tienda Sur');
+    $mar = member($organization, ['name' => 'Mar', 'email' => 'mar@tienda.example']);
+    $same = ['name' => 'Mar', 'email' => 'otra@tienda.example'];
+    $other = match ($who) {
+        'sin activar' => member($organization, $same, activated: false),
+        'desactivada' => member($organization, [...$same, 'password' => null, 'deactivated_at' => now()], activated: false),
+        'en el proyecto' => member($organization, $same),
+        'de otra organización' => member($south, $same),
+    };
+    $project = project($admin, $admin, members: $who === 'en el proyecto' ? [$other] : []);
+
+    $page = $this->actingAs($admin)->get("/proyectos/{$project->id}")->assertOk()->assertDontSee('@tienda.example');
+
+    expect(candidates($page))->toBe([$mar->id => 'Mar (sin área)']);
+})->with(['sin activar', 'desactivada', 'en el proyecto', 'de otra organización']);
+
+test('RF-01: al añadir, dos personas son iguales si lo parecen en pantalla', function (string $name, bool $same) {
+    [$organization, $admin] = orgAdmin();
+    member($organization, ['name' => 'José Mar', 'email' => 'una@tienda.example']);
+    member($organization, ['name' => $name, 'email' => 'otra@tienda.example']);
+    $project = project($admin, $admin);
+
+    $page = (string) $this->actingAs($admin)->get("/proyectos/{$project->id}")->assertOk()->getContent();
+
+    expect(substr_count($page, '@tienda.example'))->toBe($same ? 2 : 0);
+})->with([
+    'mayúsculas' => ['JOSÉ mar', true],
+    'dos espacios' => ['José  Mar', true],
+    'un espacio que no se parte' => ["José\u{A0}Mar", true],
+    'un espacio al final' => ['José Mar ', true],
+    'un espacio al principio' => [' José Mar', true],
+    'un carácter invisible' => ["Jo\u{200B}sé Mar", true],
+    'un carácter invisible entre espacios' => ["José \u{200B} Mar", true],
+    'un guion que no se ve' => ["Jo\u{AD}sé Mar", true],
+    'un relleno que parece un espacio' => ["José\u{3164}Mar", true],
+    'la tilde en un carácter aparte' => ["Jose\u{301} Mar", true],
+    'sin tilde' => ['Jose Mar', false],
+    'sin espacio' => ['JoséMar', false],
+]);
+
 test('RF-01: solo se añade a quien tiene la cuenta activada en la organización', function (string $who) {
     [$organization, $admin] = orgAdmin();
     [$south] = orgAdmin('Tienda Sur');

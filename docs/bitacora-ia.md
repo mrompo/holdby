@@ -472,6 +472,6 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **Una revisión con otro agente** no vio nada que bloquee. La especificación no decía a dónde llega quien administra HoldBy si había pedido un proyecto, el submenú de «Configuración» no tenía nombre para un lector de pantalla, y dos casos de uso no anunciaban que un equipo puede pasar del máximo. Los tres se corrigieron, y se repartieron mejor los commits. Propuso además que ninguna página prohibida que se pida antes de entrar acabe en «Sin permiso»: se aplaza, porque ya pasaba con «Áreas».
 
-**Queda para el owner:** dos personas con el mismo nombre y las mismas áreas no se distinguen al añadir, porque la especificación no deja enseñar el correo.
+**El owner decidió** que, al añadir, dos personas que se leen igual enseñen su correo, que la especificación prohibía. Se compara solo entre quienes se ofrecen: contar también a las demás delataría a quien está sin activar.
 
-**Comprobado:** 52 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
+**Comprobado:** 62 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.

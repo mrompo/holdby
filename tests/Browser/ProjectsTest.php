@@ -104,3 +104,19 @@ test('RF-01: la barra del móvil no tapa el campo que hay que corregir', functio
             })()
             JS);
 })->with([740, 700, 660, 620]);
+
+test('RF-01: dos personas iguales con un correo larguísimo caben en un móvil', function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    $long = str_repeat('larguisimo', 6).'@'.str_repeat('tienda', 10).'.example';
+    [$one, $two] = [member($organization, ['name' => 'Mar', 'email' => "uno.{$long}"]), member($organization, ['name' => 'Mar', 'email' => "dos.{$long}"])];
+    $project = project($admin, $admin);
+    $this->actingAs($admin);
+
+    visit("/proyectos/{$project->id}", NARROW)->keys('details > summary', 'Enter')->assertScript(FITS)
+        ->select('#person', (string) $two->id)->assertScript(FITS)
+        ->assertScript('document.querySelector("#person").selectedOptions[0].textContent.trim()', "Mar, dos.{$long} (sin área)")
+        ->press('Añadir al proyecto')->assertSee('Mar ya está en el proyecto.')->assertScript(FITS);
+
+    expect(rolesOf($project))->toBe([$admin->id => 'leader', $two->id => 'member']);
+});

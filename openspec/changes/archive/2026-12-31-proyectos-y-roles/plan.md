@@ -13,7 +13,7 @@
 - **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
 - **Quien deja de suplir queda como miembro,** igual que quien deja de liderar: nadie pierde el acceso sin querer. Decidido por el owner el 31 de diciembre de 2026. Está solo en `Team::changedTo()`.
 - **Guardar el formulario del proyecto comprueba que el equipo no ha cambiado desde que se abrió,** porque ahora lo cambian dos personas y el administrador quitaría sin saberlo a quien se acaba de añadir.
-- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
+- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca sus proyectos ni quién está sin activar. Su correo, solo si dos de las personas que se ofrecen se leen igual, para no añadir a quien no era: el líder no puede quitarla después. Decidido por el owner el 31 de diciembre de 2026.
 
 ## Documentación
 
