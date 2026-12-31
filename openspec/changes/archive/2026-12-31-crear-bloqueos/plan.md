@@ -15,6 +15,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 - **Cuenta como texto todo lo que lee quien responde:** la feature, qué está parado, qué hay que decidir, el contexto, la consecuencia y las opciones, con la recomendada. Lo sugerido no: es para quien aprueba.
 - **Lo que ha cambiado va en la fila de su evento,** con lo que ponía antes y lo que pone después, en lugar de en otra tabla: así lo protege el mismo disparador y no puede faltar. La feature y el área constan por su nombre de entonces.
 - **Repetir una corrección propia que ya se guardó no da un 409.** Pasa si se corta la red y se envía otra vez: lo último es suyo, el bloqueo ya dice eso y no se pisa nada. Si lo último es de otra persona, sí lo da, aunque ponga lo mismo.
+- **Un bloqueo devuelto no se reenvía sin cambiar algo,** y una fecha sugerida que ya ha pasado hay que cambiarla o quitarla al corregir. Decidido por el owner el 31 de diciembre de 2026.
 - **El motivo de un 409 llega en texto y lo enseña el guion del formulario,** sin volver a pintarlo: lo escrito sigue en sus campos.
 - **La app no juzga si el contexto es suficiente,** solo que esté. Lo juzga el líder, que puede devolverlo.
 
@@ -52,5 +53,5 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 - [x] Corregir según el estado y quién lo intenta, y guardar qué ha cambiado en la misma transacción
 - [x] Rechazar una corrección hecha sobre una versión anterior, sin perder lo escrito
 - [x] Enseñar los cambios en el detalle del bloqueo
-- [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [x] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [x] Pasar formato, análisis, pruebas y validación de especificaciones
