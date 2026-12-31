@@ -122,6 +122,10 @@ Si `APP_URL` empieza por `https`, las cookies solo viajan por HTTPS, la app escr
 
 HoldBy no usa todavía ningún servicio externo.
 
+## Cuando algo falla
+
+Quien usa la app ve una página en español, sin detalles. El fallo queda en la salida del contenedor (`docker compose logs`), en una sola línea: cuándo, en qué página, trabajo de la cola o tarea, en qué versión, qué ha fallado y dónde. No lleva los valores de las consultas, ni correos, ni lo que se envió en la petición.
+
 ## Componentes
 
 Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo la página con menú lateral e inferior, que ve quien administra una organización. En producción el catálogo no existe.

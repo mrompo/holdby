@@ -8,6 +8,7 @@ use App\Http\Middleware\ProtectBrowser;
 use App\Http\Middleware\RequireAccount;
 use App\Http\Middleware\StartSession;
 use App\Http\Middleware\TrustConfiguredProxies;
+use App\Infrastructure\Logging\FailureLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -39,5 +40,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request): string => LandingPage::for($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // En lugar del registro de Laravel, que escribe los valores de las consultas (RNF-10).
+        $exceptions->report(fn (Throwable $failure) => app(FailureLog::class)->write($failure))->stop();
     })->create();

@@ -58,9 +58,17 @@ compose exec -T web php artisan down >/dev/null
 check_error_page /entrar 503 'HoldBy no está disponible'
 compose exec -T web php artisan up >/dev/null
 
-echo '6. Sin base de datos, la comprobación falla y las páginas lo explican'
+echo '6. Sin base de datos, la comprobación falla, las páginas lo explican y el fallo queda registrado'
 compose stop db --timeout 2
 check_error_page /entrar 500 'Algo ha fallado'
+log=$(compose logs --no-log-prefix web 2>&1)
+for expected in '"page":"GET entrar"' "\"version\":\"$version\"" 'SQLSTATE[08006]'; do
+    printf '%s' "$log" | grep -qF "$expected" || { printf 'ERROR: el registro no contiene «%s»:\n%s\n' "$expected" "$log" >&2; exit 1; }
+done
+if printf '%s' "$log" | grep -qF 'solo-para-esta-prueba'; then
+    echo 'ERROR: el registro lleva la contraseña de la base de datos' >&2
+    exit 1
+fi
 compose exec -T web php artisan down >/dev/null
 check_error_page /entrar 503 'HoldBy no está disponible'
 compose exec -T web php artisan up >/dev/null

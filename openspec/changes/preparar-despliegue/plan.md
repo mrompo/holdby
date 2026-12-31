@@ -87,7 +87,7 @@ El README explicará la revisión así:
 - [ ] Comprobar las pantallas de Livewire con las protecciones puestas y `csp_safe` encendido, cuando los dos cambios estén en `main`. La app ya le da el valor de un solo uso
 - [x] Quitar la versión de PHP de las respuestas y comprobarlo en `scripts/test-image.sh`
 - [x] Abrir la portada sin guardar sesión
-- [ ] Registrar los fallos de la web, la cola y las tareas, con la versión y sin datos personales
+- [x] Registrar los fallos de la web, la cola y las tareas, con la versión y sin datos personales
 - [ ] Escribir `SECURITY.md`, la explicación de la revisión en el README y los límites en el ADR 0013
 - [ ] Actualizar `.env.example`, README, el ADR 0002 y `CHANGELOG.md`
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

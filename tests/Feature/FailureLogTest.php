@@ -1,0 +1,170 @@
+<?php
+
+// El registro de los fallos (RNF-10). La imagen de producción se comprueba en scripts/test-image.sh.
+
+use App\Infrastructure\Access\Organization;
+use App\Infrastructure\Access\Person;
+use Illuminate\Database\Connection;
+use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\JobTimedOut;
+use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schedule;
+use Tests\FailingJob;
+
+require_once __DIR__.'/../SignsIn.php';
+
+// El registro lleva la hora del servidor, no la que fija la prueba.
+const WRITTEN_AT = '/^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] /';
+
+beforeEach(function () {
+    $this->travelTo('2026-03-02 09:00:00 UTC');
+    $this->log = tempnam(sys_get_temp_dir(), 'registro');
+    config([
+        'app.debug' => false,
+        'holdby.version' => 'abc123',
+        'logging.default' => 'single',
+        'logging.channels.single.path' => $this->log,
+    ]);
+});
+
+afterEach(fn () => unlink($this->log));
+
+/** Lo escrito, tal como lo guarda el servidor. */
+function written(string $log): string
+{
+    return (string) file_get_contents($log);
+}
+
+test('RNF-10: un fallo en una página queda registrado', function () {
+    Route::get('/rota/{number}', fn () => throw new RuntimeException('Se ha roto algo', previous: new LogicException('Por esto otro')));
+
+    $this->get('/rota/7')->assertStatus(500)->assertSee('Algo ha fallado')->assertDontSee('Se ha roto algo');
+
+    expect(written($this->log))->toMatch(WRITTEN_AT)
+        ->toContain('GET rota/{number}')
+        ->toContain('abc123')
+        ->toContain('RuntimeException: Se ha roto algo')
+        ->toContain('LogicException: Por esto otro')
+        // Dónde, y por dónde se llegó.
+        ->toContain('tests/Feature/FailureLogTest.php:'.(__LINE__ - 10))
+        ->toContain('Router->')
+        // Un fallo, una línea: así se busca y se lee en el registro del proveedor.
+        ->and(substr_count(trim(written($this->log)), "\n"))->toBe(0);
+});
+
+test('RNF-10: los fallos de la cola y de las tareas quedan registrados', function () {
+    config(['queue.default' => 'database']);
+    FailingJob::dispatch();
+    $this->artisan('queue:work', ['--once' => true, '--tries' => 1]);
+
+    $fromQueue = written($this->log);
+    expect($fromQueue)->toMatch(WRITTEN_AT)
+        ->toContain('"job":"Tests\\\\FailingJob"')->toContain('abc123')->toContain('RuntimeException: Falla el trabajo');
+
+    // El proceso de la cola sigue: va a por otro trabajo y no hay más.
+    $this->artisan('queue:work', ['--once' => true, '--tries' => 1, '--sleep' => 0]);
+    file_put_contents($this->log, '');
+    Schedule::call(fn () => throw new RuntimeException('Falla la tarea'))->name('tarea-de-prueba')->everyMinute();
+    $this->artisan('schedule:run');
+
+    expect(written($this->log))->toMatch(WRITTEN_AT)
+        ->toContain('tarea-de-prueba')->toContain('abc123')->toContain('RuntimeException: Falla la tarea')
+        // Lo que ya terminó no se le achaca al siguiente.
+        ->not->toContain('FailingJob');
+});
+
+test('RNF-10: el registro no lleva datos personales ni secretos', function (Closure $break, string $known = 'Exception') {
+    $secrets = [
+        'email' => 'leo@norte.example', 'password' => 'contraseña "de" prueba', 'token' => str_repeat('a1', 32),
+        'cookie' => str_repeat('sesion12', 5),
+    ];
+    $this->actingAs(person());
+    area(organizationWithAdmin()[0], 'Área Reservada');
+    Route::middleware('web')->post('/rota/{number}', fn (Request $request) => $break($request, $secrets));
+
+    // Lo que va en la cookie no va en el formulario. Un valor corto que es parte de otro no deja a la vista el resto.
+    $sent = ['antes' => 'contraseña', ...Arr::except($secrets, 'cookie'), 'lista' => [$secrets['password']]];
+    $this->withCookie('holdby-prueba', $secrets['cookie'])->post('/rota/7', $sent)->assertStatus(500);
+
+    // Lo que hay que saber sí está.
+    $log = written($this->log);
+    expect($log)->toContain('POST rota/{number}')->toContain($known);
+    foreach ([...$secrets, json_encode($secrets['password']), 'leo@', 'norte.example', 'de" prueba', 'Reservada', 'área reservada'] as $secret) {
+        expect($log)->not->toContain(trim($secret, '"'));
+    }
+})->with([
+    'en el mensaje' => [fn (Request $request, array $secrets) => throw new RuntimeException('No vale: '.implode(' y ', $secrets))],
+    'en el de un fallo anterior' => [fn (Request $request, array $secrets) => throw new RuntimeException('Fallo', previous: new LogicException(implode(' y ', $secrets)))],
+    'entre los argumentos' => [fn (Request $request, array $secrets) => (function (string ...$values): void {
+        throw new RuntimeException('Fallo');
+    })(...array_values($secrets))],
+    'en una consulta' => [fn (Request $request, array $secrets) => DB::select('select * from people where no_existe in (?, ?, ?, ?)', array_values($secrets)), 'SQLSTATE[42703]'],
+    'en lo que explica la base de datos' => [fn () => Person::factory()->create(['email' => 'leo@norte.example']), 'SQLSTATE[23505]'],
+    'en una fila que no se ha enviado' => [fn () => area(Organization::query()->where('name', 'Tienda Norte')->sole(), 'Área Reservada'), 'SQLSTATE[23505]'],
+    'en un valor que la base de datos no entiende' => [fn (Request $request, array $secrets) => DB::select('select ?::int', [$secrets['password']]), 'SQLSTATE[22P02]'],
+]);
+
+test('RNF-10: de un fallo de la base de datos se sabe la consulta, el código y la restricción', function () {
+    person();
+    Route::get('/rota', fn () => person());
+
+    $this->get('/rota')->assertStatus(500);
+
+    expect(written($this->log))->toContain('SQLSTATE[23505]')->toContain('people_email')->toContain('insert into');
+});
+
+// Sin conexión, PDO no da el código de PostgreSQL sino el suyo.
+test('RNF-10: si no hay conexión con la base de datos se sabe por qué', function () {
+    config(['database.connections.caida' => [...config('database.connections.pgsql'), 'host' => '127.0.0.1', 'port' => 1, 'password' => 'clave-inventada']]);
+    Route::get('/rota', fn () => DB::connection('caida')->select('select 1'));
+
+    $this->get('/rota')->assertStatus(500);
+
+    expect(written($this->log))->toContain('SQLSTATE[08006]')->toContain('Connection refused')->not->toContain('clave-inventada');
+});
+
+test('RNF-10: si la conexión se corta a medias se sabe por qué', function () {
+    config(['database.connections.cortada' => config('database.connections.pgsql')]);
+    Route::get('/rota', fn () => DB::connection('cortada')->transaction(function (Connection $cut): void {
+        DB::select('select pg_terminate_backend(?)', [$cut->scalar('select pg_backend_pid()')]);
+        $cut->select('select 1');
+    }));
+
+    $this->get('/rota')->assertStatus(500);
+
+    expect(written($this->log))->toContain('SQLSTATE[HY000] no connection to the server');
+});
+
+test('RNF-10: un mensaje de varias líneas se apunta en una', function () {
+    Route::get('/rota', fn () => throw new RuntimeException("Se ha roto\n  Åsa\r\nuno", previous: new LogicException("Por esto\notro")));
+    $this->get('/rota')->assertStatus(500);
+
+    expect(written($this->log))->toContain('Se ha roto Åsa uno')->toContain('Por esto otro')
+        ->and(substr_count(trim(written($this->log)), "\n"))->toBe(0);
+});
+
+// Laravel para el proceso sin avisar de ningún fallo.
+test('RNF-10: un trabajo de la cola que tarda demasiado queda registrado', function () {
+    $job = new SyncJob(app(), json_encode(['displayName' => FailingJob::class, 'job' => FailingJob::class]), 'sync', 'sync');
+    event(new JobProcessing('sync', $job));
+
+    event(new JobTimedOut('sync', $job));
+
+    expect(written($this->log))->toMatch(WRITTEN_AT)
+        ->toContain('"job":"Tests\\\\FailingJob"')->toContain('abc123')->toContain('TimeoutExceededException');
+});
+
+// Sin petición con la que comparar: en la cola, un correo solo se reconoce por su forma.
+test('RNF-10: un correo o el secreto de un enlace tampoco salen de la cola', function () {
+    config(['queue.default' => 'database']);
+    $secret = str_repeat('0f', 32);
+    FailingJob::dispatch("550 <leo.ejemplo+1@norte.example> no existe; enlace {$secret}");
+
+    $this->artisan('queue:work', ['--once' => true, '--tries' => 1]);
+
+    expect(written($this->log))->toContain('no existe')->not->toContain('norte.example')->not->toContain($secret);
+});
