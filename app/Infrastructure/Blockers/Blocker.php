@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Blockers;
 
+use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerStatus;
+use App\Domain\Blockers\NewBlocker;
 use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Features\Feature;
@@ -83,6 +85,38 @@ final class Blocker extends Model
     public function options(): HasMany
     {
         return $this->hasMany(BlockerOption::class)->orderBy('position');
+    }
+
+    /** @return array<string, mixed> Lo escrito, por sus columnas. Las opciones van aparte. */
+    public static function columns(NewBlocker $written): array
+    {
+        return [
+            'feature_id' => $written->featureId,
+            'stopped' => $written->stopped,
+            'decision' => $written->decision,
+            'context' => $written->context,
+            'consequence' => $written->consequence,
+            'answer_type' => $written->answerType,
+            'suggested_area_id' => $written->suggestedAreaId,
+            'suggested_deadline' => $written->suggestedDeadline,
+        ];
+    }
+
+    /** @param list<AnswerOption> $options */
+    public function replaceOptions(array $options): void
+    {
+        $this->options()->delete();
+
+        foreach ($options as $index => $option) {
+            $this->options()->create([
+                'organization_id' => $this->organization_id,
+                'position' => $index + 1,
+                'text' => $option->text,
+                'is_recommended' => $option->recommended,
+            ]);
+        }
+
+        $this->unsetRelation('options');
     }
 
     /** La segunda barrera: el dominio decide, y aquí no se guarda un cambio de estado que no conozca (ADR 0012). */
