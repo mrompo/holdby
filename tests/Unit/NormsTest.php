@@ -208,6 +208,77 @@ test('C5: el nombre de cada prueba empieza por su criterio', function () {
         ->and(linesMatching("/^\\h*(test|it|arch)\\(\\s*+(?!\\)|{$criterion})/m", $files))->toBe([]);
 });
 
+/**
+ * «expect($x)->not->toContain('a', 'b')» solo falla si están todos: con que falte uno, pasa.
+ *
+ * @param  array<string, string>  $files
+ * @return list<string> «archivo:línea» de cada una.
+ */
+function negatedLists(array $files): array
+{
+    $found = [];
+
+    foreach ($files as $path => $content) {
+        $tokens = array_values(array_filter(PhpToken::tokenize($content), fn (PhpToken $token): bool => ! $token->isIgnorable()));
+        $texts = array_map(fn (PhpToken $token): string => $token->text, $tokens);
+
+        foreach ($tokens as $index => $token) {
+            $before = implode('', array_slice($texts, max(0, $index - 5), min(5, $index)));
+
+            if (! $token->is(['toContain', 'toContainEqual']) || preg_match('/->not(\(\))?->$/', $before) !== 1) {
+                continue;
+            }
+
+            for ($depth = 0, $next = $index + 1; isset($texts[$next]); $next++) {
+                // Lo escrito dentro de un texto no abre ni cierra nada.
+                $sign = $tokens[$next]->is([T_ENCAPSED_AND_WHITESPACE, T_CONSTANT_ENCAPSED_STRING]) ? '' : $texts[$next];
+                $depth += match ($sign) {
+                    '(', '[', '{', '${', '#[' => 1,
+                    ')', ']', '}' => -1,
+                    default => 0,
+                };
+
+                if ($depth === 0) {
+                    break;
+                }
+
+                // Una coma al final no añade nada. Con «...» no se sabe cuántos son.
+                if ($depth === 1 && ($sign === '...' || ($sign === ',' && $texts[$next + 1] !== ')'))) {
+                    $found[] = "{$path}:{$token->line}";
+
+                    break;
+                }
+            }
+        }
+    }
+
+    return $found;
+}
+
+test('C5: lo que no debe aparecer se comprueba de uno en uno', function () {
+    $files = projectFiles('tests/*.php');
+
+    expect($files)->not->toBeEmpty()
+        ->and(negatedLists($files))->toBe([]);
+});
+
+test('C5: una lista negada se reconoce se escriba como se escriba', function (string $code, bool $isList) {
+    expect(negatedLists(['x.php' => '<?php expect($x)'.$code.';']))->toBe($isList ? ['x.php:1'] : []);
+})->with([
+    'dos valores' => ["->not->toContain('a', 'b')", true],
+    'con paréntesis' => ["->not()->toContain('a', 'b')", true],
+    'en varias líneas' => ["->toBeString()->not->toContain(\n    'a',\n    'b',\n)", true],
+    'una lista desplegada' => ['->not->toContain(...$words)', true],
+    'con otra comparación' => ["->not->toContainEqual('a', 'b')", true],
+    'un texto con variables' => ['->not->toContain("{$a}", "b")', true],
+    'un paréntesis dentro de un texto con variables' => ['->not->toContain("{$a})", "b")', true],
+    'una coma dentro de un texto con variables' => ['->not->toContain("{$a},")', false],
+    'un valor' => ["->not->toContain('a, b')", false],
+    'un valor y una coma al final' => ["->not->toContain(\n    'a',\n)", false],
+    'las comas de otra llamada' => ["->not->toContain(implode(',', ['a', 'b']))", false],
+    'lo que sí tiene que estar' => ["->not->toContain('a')->toContain('b', 'c')", false],
+]);
+
 test('C1: cada escenario especificado tiene una prueba con su mismo nombre', function () {
     $names = [];
 

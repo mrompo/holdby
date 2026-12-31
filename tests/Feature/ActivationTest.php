@@ -291,7 +291,7 @@ test('RF-04: cada enlace dado y usado queda apuntado en orden', function () {
     ])
         ->and($events[0]->occurred_at->diffInHours($events[2]->occurred_at))->toEqual(2)
         // Ni el enlace ni su huella.
-        ->and(json_encode(DB::table('link_events')->get()))->not->toContain(basename($link), hash('sha256', basename($link)));
+        ->and(json_encode(DB::table('link_events')->get()))->not->toContain(basename($link))->not->toContain(hash('sha256', basename($link)));
 });
 
 test('RF-04: el registro de enlaces no se cambia ni se borra', function (string $statement) {
