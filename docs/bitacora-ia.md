@@ -508,6 +508,11 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Un formulario que se puede usar antes de que cargue su JavaScript | Nace desactivado y dice que se está cargando | El recorrido fallaba a veces. No era la carga del equipo: con una red lenta, «Siguiente» lo enviaba el navegador por su cuenta y se perdía lo escrito |
 | Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: cuentan como invisibles |
 | Subir la página hasta el aviso de un fallo y dar por hecho que se lee | Se deja sitio para la cabecera, el foco va al aviso y una prueba mira si se ve | La cabecera fija lo tapaba. La prueba miraba que el texto existiera, y la captura era de la página entera |
+| Mirar si la persona ha cambiado de campo al llegar la respuesta | Mirar dónde estaba al pedirlo | Con la red lenta ya estaba escribiendo en otro campo, y el foco saltaba igual. Las pruebas no lo veían porque la respuesta llegaba enseguida: ahora tarda de verdad |
+| Dar por bueno el arreglo del foco para no perder texto al añadir una opción | Se copia lo enviado antes de esperar la respuesta | Al escribir en la prueba letra a letra, el campo volvía a su texto anterior. Livewire comparaba con la misma lista en la que se seguía escribiendo |
+| Dejar cambiar las opciones mientras se quita una | Las demás no se tocan hasta que llega la respuesta | Cambian de sitio con lo que tenían al pedirlo, y lo escrito entretanto se perdía |
+| Probar que el formulario no se usa sin JavaScript quitando el JavaScript | La prueba retrasa el archivo de verdad e intenta escribir | Sin él no se probaba que se activara después |
+| Una prueba de concurrencia sin área sugerida | Con área, y otra persona cambiándola a la vez | Bloquear el área entera no la hacía fallar |
 | Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
 
 ## Crear bloqueos, fase 2

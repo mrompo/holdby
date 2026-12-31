@@ -62,6 +62,16 @@ La app SHALL dejar que quien tiene permiso en un proyecto cree un bloqueo con co
 - **WHEN** intenta crear directamente en el servidor un bloqueo en uno con una feature del otro
 - **THEN** recibe un 404 y nada cambia
 
+#### Scenario: RF-05: el formulario no se usa hasta que carga
+- **GIVEN** una persona que abre el formulario de un bloqueo con una red lenta
+- **WHEN** intenta escribir o enviarlo antes de que termine de cargar
+- **THEN** no puede, y la página dice que el formulario se está cargando; en cuanto carga, se activa solo
+
+#### Scenario: RF-05: con la red lenta no se pierde ni se descoloca lo escrito
+- **GIVEN** una persona que añade una opción, quita otra o crea una feature en el formulario, y la respuesta tarda
+- **WHEN** sigue escribiendo en otro campo mientras llega
+- **THEN** al llegar, el foco sigue en su campo y no falta nada de lo escrito; mientras se quita una opción, las demás no se pueden cambiar
+
 #### Scenario: RNF-04: lo que se escribe se enseña como texto
 - **GIVEN** un bloqueo con código HTML en sus textos
 - **WHEN** el equipo lo abre
