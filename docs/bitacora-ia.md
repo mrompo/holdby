@@ -473,3 +473,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **La skill `revisar`** vio que aún se escapaba una IP incompleta, como `https://192.168.1`, y que el aviso del nombre ajeno se perdía con `LOG_LEVEL=error`. Se corrigieron los dos.
 
 **Comprobado:** 22 roturas más, todas detectadas.
+
+**La tercera vuelta** dio la rama por apta, con cuatro fallos menores ya corregidos. El más útil: si no se podía escribir en el disco, la página del nombre ajeno daba un 500 y el límite del aviso dejaba de funcionar. Otras 6 roturas, todas detectadas.
