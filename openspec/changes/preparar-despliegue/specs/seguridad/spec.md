@@ -5,7 +5,7 @@ Protege a quien usa HoldBy en internet: la app sabe quién llama y por dónde, y
 ## ADDED Requirements
 
 ### Requirement: RNF-16: Protección en internet
-La app SHALL creer lo que un proxy dice de una visita solo si es uno de los configurados. Sin ninguno configurado, no cree a nadie, y con uno mal escrito no arranca. No arranca sin su dirección pública completa, y solo se abre con ese nombre, salvo la comprobación del sistema, al desarrollar y los estilos e iconos. Sus respuestas impiden que otra web la muestre dentro de la suya y que el navegador ejecute código que no sea de HoldBy. Ninguna respuesta dice qué versión de PHP usa.
+La app SHALL creer lo que un proxy dice de una visita solo si es uno de los configurados. Sin ninguno, no cree a nadie, y con uno mal escrito no arranca. Tampoco sin su dirección pública completa, y solo se abre con ese nombre, salvo la comprobación del sistema, al desarrollar y los estilos, guiones e iconos. Sus respuestas impiden que otra web la muestre dentro de la suya y que el navegador ejecute código que no sea de HoldBy. Ninguna respuesta dice qué versión de PHP usa.
 
 #### Scenario: RNF-16: detrás del proxy de confianza, la app sabe que va por HTTPS
 - **GIVEN** la app detrás de un proxy configurado, que recibe la visita por HTTPS
@@ -47,10 +47,10 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **WHEN** alguien la abre con un nombre que no es el de su dirección pública
 - **THEN** se abre
 
-#### Scenario: RNF-16: los estilos y los iconos se sirven con cualquier nombre
+#### Scenario: RNF-16: los estilos, los guiones y los iconos se sirven con cualquier nombre
 - **GIVEN** una instalación con su dirección pública
-- **WHEN** alguien pide un estilo o un icono con otro nombre
-- **THEN** lo recibe: son iguales para todos y no pasan por la app
+- **WHEN** alguien pide un estilo, un guion o un icono con otro nombre
+- **THEN** lo recibe: son iguales para todos y no pasan por la app. El JavaScript de Livewire sí pasa, y pide el nombre bueno
 
 #### Scenario: RNF-10: el nombre ajeno queda apuntado, como mucho una vez por minuto
 - **GIVEN** la misma instalación, detrás de un proxy que cambia el nombre que pidió la visita
