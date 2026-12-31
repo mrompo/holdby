@@ -18,7 +18,7 @@ return new class extends Migration
             $table->jsonb('what_changed')->nullable();
         });
         $this->allowActions("'created', 'corrected'");
-        // Una acción que llegue después puede no cambiar la versión: aprobar no toca lo que dice el bloqueo.
+        // Lo que haga una persona sube la versión. Vencer, que llegará con los plazos, no: puede llegar a la primera.
         DB::statement(<<<'SQL'
             ALTER TABLE blocker_events ADD CONSTRAINT blocker_events_version_check CHECK (
                 CASE action WHEN 'created' THEN version = 1 WHEN 'corrected' THEN version > 1 ELSE version >= 1 END
@@ -53,13 +53,13 @@ return new class extends Migration
         });
     }
 
-    /** Uno de los campos de BlockerField, con lo que ponía antes y lo que pone después, que no puede ser lo mismo. */
+    /** Uno de los campos de BlockerField, con lo que ponía antes y lo que pone después. No puede ser lo mismo, salvo en las opciones: ahí no se pueden comparar. */
     private function validChange(): string
     {
         $both = fn (string $rule): string => str_replace('SIDE', '@.before', $rule).' && '.str_replace('SIDE', '@.after', $rule);
         $text = $both('SIDE.type() == "string"');
         $area = $both('(SIDE.type() == "string" || SIDE.type() == "null")');
-        $deadline = $both('(SIDE.type() == "null" || (SIDE.type() == "string" && SIDE like_regex "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))');
+        $deadline = $both('(SIDE.type() == "null" || (SIDE.type() == "string" && SIDE like_regex "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" && exists(SIDE.datetime("YYYY-MM-DD"))))');
         $options = $both('SIDE.type() == "array" && !exists(SIDE[*].type() ? (@ != "object"))'
             .' && !exists(SIDE[*] ? (!exists(@.text) || @.text.type() != "string" || !exists(@.recommended) || @.recommended.type() != "boolean"))');
 

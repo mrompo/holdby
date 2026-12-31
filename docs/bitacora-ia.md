@@ -531,6 +531,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Un historial sin la versión del bloqueo | Cada evento guarda a cuál llega | El historial no se puede cambiar: después de publicar ya no se podría completar |
 | Comprobar en la base de datos que la lista de cambios no esté vacía | Que cada cambio tenga sentido, mirando el tipo de cada cosa | Admitía `[1, "x"]`. La primera versión dejaba pasar una lista dentro de otra, porque PostgreSQL mira también dentro al filtrar: lo vio la prueba |
 | Dar por invisible todo lo que no se ve suelto | Los emojis se comparan enteros | Lo encontró la revisión: al cambiar la bandera de Inglaterra por la de Escocia, el historial decía que no se apreciaba |
+| Comprobar solo la forma de una fecha en el historial | También que exista | Lo encontró la revisión: con «2027-99-99» en la base, la página del bloqueo no se abría |
 | Escribir en el ADR que ya hay una sola forma de comparar textos | Decir cuáles faltan y qué no detecta la prueba | Lo encontró la revisión: las áreas y los proyectos aún se comparan solo sin mayúsculas |
 | Cargar todo el historial para mirar el último evento | Leer solo ese | Crece con cada corrección |
 

@@ -256,6 +256,8 @@ test('RF-18: la base de datos no guarda una corrección que no diga qué cambió
     'lo mismo antes y después' => ['corrected', '[{"field": "context", "before": "A", "after": "A"}]'],
     'sin área antes ni después' => ['corrected', '[{"field": "suggested_area", "before": null, "after": null}]'],
     'una fecha que no lo es' => ['corrected', '[{"field": "suggested_deadline", "before": null, "after": "mañana"}]'],
+    'una fecha que no existe' => ['corrected', '[{"field": "suggested_deadline", "before": null, "after": "2027-99-99"}]'],
+    'el 30 de febrero' => ['corrected', '[{"field": "suggested_deadline", "before": "2027-02-30", "after": null}]'],
     'opciones que son un texto' => ['corrected', '[{"field": "options", "before": [], "after": "A"}]'],
     'una opción que es un texto' => ['corrected', '[{"field": "options", "before": [], "after": ["A"]}]'],
     'una opción sin texto' => ['corrected', '[{"field": "options", "before": [], "after": [{"recommended": true}]}]'],
