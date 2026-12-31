@@ -24,7 +24,11 @@ use Illuminate\Support\Facades\DB;
 /** Crea un bloqueo, que queda por aprobar, con sus opciones y el primer evento de su historial (RF-05, RF-18). */
 final class CreateBlocker
 {
-    public function __construct(private readonly ProjectWorker $worker, private readonly BlockerHistory $history) {}
+    public function __construct(
+        private readonly ProjectWorker $worker,
+        private readonly BlockerHistory $history,
+        private readonly FindSentBlocker $sent,
+    ) {}
 
     /**
      * @param  string  $submissionId  El identificador del formulario. Si ya se envió, devuelve el bloqueo que creó.
@@ -84,18 +88,8 @@ final class CreateBlocker
                 throw $exception;
             }
 
-            return $this->sent($actor, $submissionId) ?? throw (new ModelNotFoundException)->setModel(Blocker::class);
+            return $this->sent->handle($actor, $submissionId) ?? throw (new ModelNotFoundException)->setModel(Blocker::class);
         }
-    }
-
-    /** El bloqueo que ya creó ese envío, si es de esa persona. */
-    public function sent(Person $actor, string $submissionId): ?Blocker
-    {
-        return Blocker::query()
-            ->where('organization_id', $actor->organization_id)
-            ->where('created_by_id', $actor->id)
-            ->where('submission_id', $submissionId)
-            ->first();
     }
 
     /** Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin rol, y si lo tiene, no es de este. */
