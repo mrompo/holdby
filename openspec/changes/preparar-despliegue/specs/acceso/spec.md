@@ -22,3 +22,8 @@ La app SHALL dar enlaces de activación cuyo secreto no llegue al servidor como 
 - **GIVEN** una persona que ha abierto su enlace en un navegador con JavaScript
 - **WHEN** ve la página donde elige su contraseña
 - **THEN** ni la barra de direcciones ni el historial del navegador enseñan el secreto
+
+#### Scenario: RF-04: un enlace antiguo dice que se pida otro
+- **GIVEN** una persona con un enlace dado antes de este cambio, con el secreto en la dirección
+- **WHEN** lo abre
+- **THEN** la página dice que ese enlace ya no se abre y que pida otro, y la cuenta sigue igual
