@@ -15,6 +15,7 @@ use App\Domain\Projects\Team;
 use App\Infrastructure\Blockers\Blocker;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -184,18 +185,18 @@ test('CA-79: si deja de estar por aprobar mientras se corrige, la corrección no
 });
 
 // Las de arriba repiten la segunda acción entera, así que no ven si leyó el bloqueo antes de esperar.
-test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', function () {
+test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', function (Closure $attempt) {
     $blocker = blocker($this->ana, $this->feature);
     $second = secondConnection();
     withoutWaiting($second);
     $held = null;
-    DB::listen(function ($query) use (&$held, $second, $blocker): void {
+    DB::listen(function ($query) use (&$held, $second, $blocker, $attempt): void {
         if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, '"model_has_roles"')) {
             return;
         }
 
         try {
-            $second->table('blockers')->where('id', $blocker->id)->update(['status' => 'waiting']);
+            $attempt($second->table('blockers')->where('id', $blocker->id));
             $held = false;
         } catch (QueryException $exception) {
             $held = str_contains($exception->getMessage(), 'lock timeout');
@@ -204,7 +205,11 @@ test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', 
     correct($this->ana, $blocker, ['decision' => 'Otra']);
 
     expect($held)->toBeTrue()->and($blocker->refresh()->decision)->toBe('Otra');
-});
+})->with([
+    'cambiarlo' => [fn (Builder $row) => $row->update(['status' => 'waiting'])],
+    // Si dos personas pudieran tomarla a la vez para corregirlo, después se esperarían la una a la otra: un error 500 y no un 409.
+    'tomarla para leerlo' => [fn (Builder $row) => $row->sharedLock()->first()],
+]);
 
 test('CA-146: quien deja el proyecto o pierde la cuenta a la vez que corrige no cambia nada', function (string $how) {
     $blocker = blocker($this->ana, $this->feature);

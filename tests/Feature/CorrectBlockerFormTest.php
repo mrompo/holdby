@@ -42,6 +42,12 @@ test('CA-78: se corrige mientras está por aprobar', function (string $who) {
     ]);
 })->with(['quien lo creó' => 'ana', 'el líder' => 'leader', 'el suplente' => 'deputy']);
 
+test('CA-78: si solo cambia la opción recomendada, el historial lo enseña', function () {
+    correct($this->ana, $this->blocker, ['options' => [new AnswerOption('Todas'), new AnswerOption('Solo dos marcas', true)]]);
+
+    asPerson($this, $this->ana)->get($this->url)->assertSeeInOrder(['Cómo se responde', 'Antes:', '1. Todas (recomendada)', '2. Solo dos marcas', 'Después:', '1. Todas', '2. Solo dos marcas (recomendada)']);
+});
+
 test('CA-11: al corregir uno devuelto vuelve a por aprobar', function () {
     // Devolver llega con «aprobar-bloqueos»: aquí el estado se pone a mano.
     putInStatus($this->blocker, BlockerStatus::Returned);

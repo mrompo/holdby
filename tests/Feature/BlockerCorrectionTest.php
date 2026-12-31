@@ -73,6 +73,7 @@ test('RF-08: un contador sube con cualquier cambio y el otro solo con el texto',
     'la feature' => [fn () => ['featureId' => feature($this->project, 'Web')->id], 2],
     'una opción' => [fn () => ['options' => [new AnswerOption('Todas', true), new AnswerOption('Ninguna')]], 2],
     'a texto libre' => [fn () => ['answerType' => AnswerType::FreeText], 2],
+    'un texto y una sugerencia a la vez' => [fn () => ['decision' => 'Otra', 'suggestedAreaId' => area($this->organization, 'Legal')->id], 2],
     'solo el área sugerida' => [fn () => ['suggestedAreaId' => area($this->organization, 'Legal')->id], 1],
     'solo la fecha sugerida' => [fn () => ['suggestedDeadline' => new DateTimeImmutable('2027-01-11')], 1],
 ]);
