@@ -171,3 +171,10 @@ test('RF-05: el foco no se le quita a quien ya está escribiendo en otro campo',
     JS);
     expect($moved)->toBe('consequence');
 });
+
+test('RF-03: con el nombre más largo, el formulario de una feature se ve sin bajar en un móvil', function (string $name) {
+    $feature = feature($this->project, $name);
+
+    visit("/features/{$feature->id}", NARROW)->assertSee('Corregir la feature')->assertScript(FITS)
+        ->assertScript('document.getElementById("name").getBoundingClientRect().bottom < window.innerHeight');
+})->with(['ideogramas' => str_repeat('漢', 512), 'sin espacios' => str_repeat('W', 512)]);

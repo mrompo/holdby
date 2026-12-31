@@ -114,6 +114,8 @@ body { margin: 0; }
 .page-actions > :last-child { flex: 1; }
 .page-blockers { display: flex; flex-direction: column; gap: var(--space-3); }
 .page-features li { display: flex; flex-direction: column; gap: 2px; }
+/* El nombre de una feature, bajo un título fijo: entero está en su campo */
+.page-header-short .hb-header__subtitle { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* Un nombre de feature puede tener 512 caracteres: en la lista se ve su principio, y entero en el bloqueo */
 .hb-blocker { overflow-wrap: anywhere; }
 .hb-blocker__body, .hb-blocker__main { min-width: 0; }

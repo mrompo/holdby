@@ -474,3 +474,14 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Límite reconocido:** casi todo el código se escribió antes que sus pruebas, así que no se vieron fallar primero, como pide la norma. Sí las de lo que encontró la revisión. Se comprobaron después, rompiendo el código.
 
 **Comprobado:** 76 roturas del código. Al principio nueve no se detectaban. Cuatro eran huecos de las pruebas y ya tienen la suya: cuenta desactivada o contraseña cambiada durante el envío, historial de otro bloqueo y feature leída sin tomar su fila. En otras cuatro, una segunda barrera da el mismo resultado: tres filtros de organización y la comprobación del permiso al empezar cada petición. La última era un estilo que sobraba.
+
+**Una segunda revisión,** de otro agente, no encontró nada que bloqueara, y sí seis fallos menores que las pruebas no veían. Se corrigieron con su prueba primero:
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Leer el área y la feature sin tomar su fila | Tomarlas con `for key share` | Si desaparecían a la vez, un error 500 en lugar de un 404 |
+| Comparar los nombres de las features solo sin mayúsculas | Guardar también cómo se lee el nombre, y comparar eso | Se admitían dos «Pago con tarjeta», una con dos espacios. No se cambia lo escrito: quitar lo que no se ve rompería algunos emojis |
+| El índice único sobre esa columna, sin más | Sobre una expresión | PostgreSQL la trataba como una clave, y renombrar una feature esperaba a quien creaba un bloqueo en ella. Lo vio una prueba que ya existía |
+| Dejar «Sí» con la tilde aparte como un texto distinto | Unir cada letra a su tilde al guardar, salvo en los enlaces | En un enlace podría llevar a otro sitio |
+| Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
+| Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |

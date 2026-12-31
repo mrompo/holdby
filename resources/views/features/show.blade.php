@@ -1,5 +1,5 @@
-<x-account-page :title="$feature->name">
-    <x-hb.header :title="$feature->name" subtitle="Feature" />
+<x-account-page title="Corregir la feature">
+    <x-hb.header class="page-header-short" title="Corregir la feature" :subtitle="$feature->name" />
 
     <p><x-hb.button icon="back" :href="route('projects.show', $feature->project_id)">Volver al proyecto</x-hb.button></p>
 
@@ -20,7 +20,7 @@
     @endif
 
     <x-hb.card aria-labelledby="edit-title">
-        <h2 class="hb-heading" id="edit-title">Corregir la feature</h2>
+        <h2 class="hb-heading" id="edit-title">Sus datos</h2>
         <form class="page-form" method="post" action="{{ route('features.update', $feature->id) }}" novalidate>
             @csrf
             <input type="hidden" name="current_name" value="{{ $seen->name }}">
