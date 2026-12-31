@@ -340,6 +340,11 @@ test('RF-04: se puede pegar el enlace, el mensaje entero o solo el secreto', fun
     'en mayúsculas' => fn (string $link): string => strtoupper($link),
 ]);
 
+// El navegador no guarda lo pegado ni lo vuelve a poner al ir atrás.
+test('RF-04: el campo del enlace no se autocompleta', function () {
+    $this->get('/activar')->assertOk()->assertSeeHtmlInOrder(['name="link"', 'autocomplete="off"']);
+});
+
 test('RF-04: sin pegar nada, la página lo pide', function (array $data) {
     $this->post('/activar/enlace', $data)->assertUnprocessable()
         ->assertSee('id="link-error">Pega tu enlace.', false)->assertDontSee('name="password"', false);

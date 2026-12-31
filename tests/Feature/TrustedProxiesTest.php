@@ -70,6 +70,14 @@ test('RNF-16: los proxies y la cabecera de la dirección se configuran con varia
     expect(seenBy(arriving($this, PROXY, ['X-Visita' => '192.0.2.1'])))->toBe([PROXY, false]);
 });
 
+test('RNF-16: del proxy de confianza solo se cree la dirección y el HTTPS', function (string $header, string $value) {
+    Route::get('/donde', fn (Request $request): string => url('/entrar').' '.$request->root());
+
+    $page = arriving($this, PROXY, [$header => $value])->get('http://localhost/donde');
+
+    expect($page->getContent())->toBe('http://localhost/entrar http://localhost');
+})->with([['X-Forwarded-Host', 'mala.example'], ['X-Forwarded-Port', '99'], ['X-Forwarded-Prefix', '/mal']]);
+
 test('RNF-16: si el proxy no da una dirección que valga, cuenta la del proxy', function (array $headers) {
     expect(seenBy(arriving($this, PROXY, $headers)))->toBe([PROXY, false]);
 })->with([
