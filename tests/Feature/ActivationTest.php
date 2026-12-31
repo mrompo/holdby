@@ -348,7 +348,10 @@ test('RF-04: un enlace antiguo dice que se pida otro', function () {
 
     $this->get("/activar/{$secret}")->assertNotFound()
         ->assertSee('Este enlace es de los antiguos y ya no se abre. Pide otro a quien te lo envió.')
-        ->assertDontSee($secret);
+        ->assertDontSee($secret)
+        // El secreto aún vale: que el navegador no lo repita al pedir los estilos ni lo guarde.
+        ->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('X-Robots-Tag', 'noindex')
+        ->assertHeader('Cache-Control', 'no-store, private');
 
     assertStillInactive($person, $before);
     expect(DB::table('sessions')->count())->toBe(0);

@@ -32,11 +32,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend([ProtectBrowser::class, RequireOwnHost::class]);
+        $middleware->prepend([ProtectBrowser::class, ProtectActivationLink::class, RequireOwnHost::class]);
         $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
         // Todo cerrado por defecto: las páginas públicas son las de su lista (ADR 0014).
         $middleware->web(
-            prepend: [ProtectActivationLink::class],
             // Si la contraseña cambia, las sesiones abiertas en otros equipos dejan de valer (RF-04, RF-37).
             append: [AuthenticateSession::class, RequireAccount::class],
             replace: [LaravelStartSession::class => StartSession::class],
