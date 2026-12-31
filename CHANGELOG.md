@@ -17,7 +17,7 @@ El equipo de un proyecto ya puede contar qué está parado.
 ### Cambiado
 
 - La portada dice que ya se pueden crear y corregir bloqueos y qué falta todavía (RF-48).
-- Al actualizar se aplican dos migraciones, que solo añaden tablas y una columna.
+- Al actualizar se aplican dos migraciones, que solo añaden tablas y dos columnas.
 - Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
 
 ## [0.8.0] - 2026-12-31

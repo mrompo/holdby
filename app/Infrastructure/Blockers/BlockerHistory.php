@@ -23,6 +23,7 @@ final class BlockerHistory
             'blocker_id' => $blocker->id,
             'actor_id' => $actor->id,
             'action' => $action,
+            'version' => $blocker->version,
             'what_changed' => BlockerEvent::stored($changes),
             'occurred_at' => $this->clock->now(),
         ]);

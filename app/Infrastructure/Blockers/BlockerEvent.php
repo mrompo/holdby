@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $blocker_id
  * @property int $actor_id
  * @property BlockerAction $action
+ * @property int $version La del bloqueo después de esto. Como la suya, sube al corregirlo.
  * @property list<StoredChange>|null $what_changed
  * @property CarbonImmutable $occurred_at
  * @property-read Person $actor
@@ -32,7 +33,7 @@ final class BlockerEvent extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['organization_id', 'blocker_id', 'actor_id', 'action', 'what_changed', 'occurred_at'];
+    protected $fillable = ['organization_id', 'blocker_id', 'actor_id', 'action', 'version', 'what_changed', 'occurred_at'];
 
     /** @return BelongsTo<Person, $this> */
     public function actor(): BelongsTo

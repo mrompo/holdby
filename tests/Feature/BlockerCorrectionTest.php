@@ -228,19 +228,45 @@ test('RNF-04: dos opciones que la base de datos ve iguales se rechazan también 
     expect($problems)->toBe(['options' => BlockerProblem::RepeatedOptions])->and(everythingBlocked())->toEqual($before);
 });
 
-test('RF-18: la base de datos no guarda una corrección que no diga qué cambió', function (string $action, ?string $changes) {
-    $insert = fn () => DB::table('blocker_events')->insert([
-        'organization_id' => $this->organization->id, 'blocker_id' => $this->blocker->id, 'actor_id' => $this->ana->id,
-        'action' => $action, 'what_changed' => $changes, 'occurred_at' => now(),
-    ]);
+/** Un evento escrito directamente en la base de datos. */
+function writeEvent(mixed $test, string $action, ?string $changes, int $version): void
+{
+    DB::transaction(fn () => DB::table('blocker_events')->insert([
+        'organization_id' => $test->organization->id, 'blocker_id' => $test->blocker->id, 'actor_id' => $test->ana->id,
+        'action' => $action, 'what_changed' => $changes, 'version' => $version, 'occurred_at' => now(),
+    ]));
+}
 
-    expect(fn () => DB::transaction($insert))->toThrow(QueryException::class, 'blocker_events_what_changed_check');
+test('RF-18: la base de datos no guarda una corrección que no diga qué cambió', function (string $action, ?string $changes) {
+    expect(fn () => writeEvent($this, $action, $changes, $action === 'created' ? 1 : 2))->toThrow(QueryException::class, 'blocker_events_what_changed_check');
 })->with([
     'corregido, sin nada' => ['corrected', null],
     'corregido, con una lista vacía' => ['corrected', '[]'],
     'corregido, con otra cosa' => ['corrected', '{"field": "context"}'],
     'creado, con cambios' => ['created', '[{"field": "context", "before": "A", "after": "B"}]'],
 ]);
+
+test('RF-18: cada evento guarda a qué versión del bloqueo llega', function () {
+    correct($this->ana, $this->blocker, ['decision' => 'Otra']);
+    correct($this->leader, $this->blocker, ['decision' => 'Y otra']);
+
+    expect(BlockerEvent::query()->orderBy('id')->pluck('version')->all())->toBe([1, 2, 3])
+        ->and($this->blocker->refresh()->version)->toBe(3);
+});
+
+test('RF-18: la base de datos no guarda un evento con una versión imposible', function (string $action, ?string $changes, int $version) {
+    expect(fn () => writeEvent($this, $action, $changes, $version))->toThrow(QueryException::class, 'blocker_events_version_check');
+})->with([
+    'crear es siempre la primera' => ['created', null, 2],
+    'corregir nunca lo es' => ['corrected', '[{"field": "context", "before": "A", "after": "B"}]', 1],
+]);
+
+test('RF-18: un bloqueo que ya existía al llegar las correcciones consta como su primera versión', function () {
+    correctionsMigration()->down();
+    correctionsMigration()->up();
+
+    expect(BlockerEvent::query()->pluck('version')->all())->toBe([1]);
+});
 
 test('RF-18: la migración de las correcciones se deshace solo si no se pierde ninguna', function () {
     correctionsMigration()->down();

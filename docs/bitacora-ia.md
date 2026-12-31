@@ -528,6 +528,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Dar por guardada una corrección si el bloqueo ya decía lo mismo | Solo si lo último lo hizo la misma persona | Lo encontró la revisión: a la segunda de dos personas que cambian lo mismo se le decía que su corrección se había guardado, y en el historial no estaba |
 | Un 409 que nombraba siempre a quien se adelantó | Si es la misma persona, se le dice que ya había guardado otra | Lo encontró la revisión: tras un corte de red, Ana leía «Ana lo ha corregido mientras lo hacías tú» |
 | Enseñar «Antes» y «Después» sin más | Si no se aprecia la diferencia, se dice | Con un espacio de más, los dos textos parecían iguales. Una mayúscula se aprecia, así que no se avisa |
+| Un historial sin la versión del bloqueo | Cada evento guarda a cuál llega | El historial no se puede cambiar: después de publicar ya no se podría completar |
 
 **Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
 
