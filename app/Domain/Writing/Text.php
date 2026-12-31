@@ -70,11 +70,12 @@ final class Text
 
     /**
      * Como se ve: sin lo que no se ve y con un solo espacio entre palabras. Lo que no se ve se quita antes de unir las
-     * tildes: puede estar entre una letra y la suya.
+     * tildes: puede estar entre una letra y la suya. Tres caracteres de relleno dejan un hueco y cuentan como un espacio;
+     * los demás, como U+3164, no se pintan.
      */
     private static function seenAs(string $written): string
     {
-        $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], $written) ?? $written;
+        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
 
         return self::clean($seen);
     }

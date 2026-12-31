@@ -474,7 +474,9 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **El owner decidió** que, al añadir, dos personas que se leen igual enseñen su correo, que la especificación prohibía. Se compara solo entre quienes se ofrecen: contar también a las demás delataría a quien está sin activar.
 
-**Comprobado:** 62 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
+**CodeRabbit,** en el pull request, encontró que quien añade a alguien a quien otra persona acaba de añadir era redirigido con un aviso, en lugar de recibir el 409 que pide la norma de back. También, que una tilde separada de su letra por algo invisible escapaba a la comparación, lo mismo que vio a la vez una revisión con otro agente. Los dos se corrigieron. Esa revisión vio además que en el móvil no se leía entera a la persona elegida, y después, que el menú no señalaba dónde se estaba en la página del 409 y que la especificación no lo recogía.
+
+**Comprobado:** 68 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
 
 ## Crear bloqueos, fase 1
 
@@ -506,7 +508,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Dejar «Sí» con la tilde aparte como un texto distinto | Unir cada letra a su tilde al guardar, salvo en los enlaces | En un enlace podría llevar a otro sitio |
 | Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
 | Un formulario que se puede usar antes de que cargue su JavaScript | Nace desactivado y dice que se está cargando | El recorrido fallaba a veces. No era la carga del equipo: con una red lenta, «Siguiente» lo enviaba el navegador por su cuenta y se perdía lo escrito |
-| Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: cuentan como invisibles |
+| Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: los que no se pintan cuentan como invisibles, y los tres que dejan un hueco, como un espacio |
 | Subir la página hasta el aviso de un fallo y dar por hecho que se lee | Se deja sitio para la cabecera, el foco va al aviso y una prueba mira si se ve | La cabecera fija lo tapaba. La prueba miraba que el texto existiera, y la captura era de la página entera |
 | Mirar si la persona ha cambiado de campo al llegar la respuesta | Mirar dónde estaba al pedirlo | Con la red lenta ya estaba escribiendo en otro campo, y el foco saltaba igual. Las pruebas no lo veían porque la respuesta llegaba enseguida: ahora tarda de verdad |
 | Dar por bueno el arreglo del foco para no perder texto al añadir una opción | Se copia lo enviado antes de esperar la respuesta | Al escribir en la prueba letra a letra, el campo volvía a su texto anterior. Livewire comparaba con la misma lista en la que se seguía escribiendo |
