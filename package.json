@@ -2,6 +2,6 @@
     "private": true,
     "description": "Solo el navegador de las pruebas. La app no usa Node: ver docs/adr/0005-php-85-y-pest.md",
     "devDependencies": {
-        "playwright": "1.63.0"
+        "playwright": "1.65.2"
     }
 }
