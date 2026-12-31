@@ -120,12 +120,14 @@ test('RF-03: todos los errores de una feature se dicen de una vez', function (ar
 test('RF-03: no se corrige una feature sobre datos que ya no son los últimos', function () {
     $feature = feature($this->project);
     $change = featureChange($feature, ['name' => 'Mi versión']);
-    $feature->update(['name' => 'La de Leo', 'target_date' => '2027-01-20']);
+    $feature->update(['name' => 'La de Leo', 'target_date' => '2027-01-20', 'task_url' => 'https://tareas.example/leo']);
     $before = everythingBlocked();
 
     $page = $this->actingAs($this->ana)->post("/features/{$feature->id}", $change)->assertStatus(409)
         ->assertSee('Otra persona ha cambiado esta feature mientras lo hacías.')
-        ->assertSee('La de Leo')->assertSee('20 de enero de 2027')->assertSee('value="Mi versión"', false);
+        // Dentro de la tarjeta: el nombre sale también en otros sitios.
+        ->assertSeeInOrder(['Así está ahora', 'Nombre', 'La de Leo', 'Fecha objetivo', '20 de enero de 2027', 'Enlace', 'https://tareas.example/leo', 'Abajo tienes lo que habías escrito'])
+        ->assertSee('value="Mi versión"', false);
     expect(everythingBlocked())->toEqual($before);
 
     // Con lo que ahora se ve, ya se puede guardar.

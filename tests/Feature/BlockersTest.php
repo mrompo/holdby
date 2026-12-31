@@ -4,9 +4,12 @@
 // móvil, en tests/Browser.
 
 use App\Application\Blockers\CreateBlocker;
+use App\Application\Features\CreateFeature;
+use App\Application\Features\UpdateFeature;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
 use App\Domain\Blockers\BlockerStatus;
+use App\Domain\Features\FeatureDetails;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Features\Feature;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -15,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Spatie\Permission\PermissionRegistrar;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -52,7 +56,8 @@ test('CA-74: un bloqueo con opciones queda por aprobar', function () {
     foreach ([$this->ana, $this->leader] as $person) {
         asPerson($this, $person)->get("/bloqueos/{$blocker->id}")->assertOk()->assertSee('Por aprobar')->assertSee('La pantalla de pago')
             ->assertSee('¿Qué tarjetas se admiten?')->assertSee('Cada marca tiene su comisión.')->assertSee('El pago con tarjeta se retrasa.')
-            ->assertSeeInOrder(['Todas', 'Solo dos marcas', 'Recomendada', 'Ninguna'])->assertSee('Pago con tarjeta');
+            ->assertSeeInOrder(['Todas', 'Solo dos marcas', 'Recomendada', 'Ninguna'])->assertSee('Pago con tarjeta')
+            ->assertSee('href="https://tareas.example/7"', false)->assertSee('Ver en la herramienta de tareas');
         $this->get("/proyectos/{$this->project->id}")->assertOk()->assertSee('La pantalla de pago')->assertSee("/bloqueos/{$blocker->id}");
     }
     // Y nadie de fuera, tampoco quien administra la organización ni quien administra HoldBy.
@@ -180,15 +185,23 @@ test('RF-05: enviarlo dos veces crea uno solo', function () {
     expect(session('status'))->toBe('El bloqueo se ha enviado y queda por aprobar.');
     $before = everythingBlocked();
 
-    // El mismo formulario otra vez, también con otro texto: lleva al que ya hay y lo dice.
+    // El mismo formulario otra vez: lleva al que ya hay.
     $form->call('submit')->assertRedirect("/bloqueos/{$blocker->id}");
-    $form->set('stopped', 'Otra cosa')->call('submit')->assertRedirect("/bloqueos/{$blocker->id}");
+    expect(everythingBlocked())->toEqual($before);
 
-    expect(everythingBlocked())->toEqual($before)
-        ->and(session('status'))->toContain('ya se había enviado');
     // Otro formulario sí crea otro.
     filledBlockerForm($this->ana, $this->feature)->call('submit');
     expect(Blocker::query()->count())->toBe(2);
+});
+
+test('RF-05: repetir un envío con otro texto lleva al que ya existe', function () {
+    $form = filledBlockerForm($this->ana, $this->feature)->call('submit');
+    $blocker = Blocker::query()->sole();
+    $before = everythingBlocked();
+
+    $form->set('stopped', 'Otra cosa')->call('submit')->assertRedirect("/bloqueos/{$blocker->id}");
+    expect(everythingBlocked())->toEqual($before)
+        ->and(session('status'))->toBe('Este bloqueo ya se había enviado, y no se ha creado otro. Comprueba que pone lo que querías.');
 });
 
 test('RF-05: el envío de otra persona no se puede repetir ni ver', function () {
@@ -216,13 +229,39 @@ test('RF-05: solo se crea en un proyecto propio', function () {
     filledBlockerForm($this->ana, $this->feature, ['featureId' => (string) $foreignFeature->id])->call('submit')->assertNotFound();
     filledBlockerForm($this->ana, $this->feature, ['suggestedAreaId' => (string) $foreignArea->id])->call('submit')->assertNotFound();
     filledBlockerForm($this->ana, $this->feature, ['suggestedAreaId' => 'legal'])->call('submit')->assertNotFound();
-    // Con rol en los dos, la feature tampoco es de este proyecto.
-    filledBlockerForm($this->leader, $this->feature, ['featureId' => (string) $otherFeature->id])->call('submit')->assertNotFound();
     // Y el caso de uso, sin pantalla.
     $create = app(CreateBlocker::class);
     $id = '0b7f0f0e-6f7e-4b5c-9f3a-2f6f1f0c1a11';
     expect(fn () => $create->handle($this->ana, $other->id, $id, newBlocker($otherFeature)))->toThrow(AuthorizationException::class)
         ->and(fn () => $create->handle($this->ana, $foreignFeature->project_id, $id, newBlocker($foreignFeature)))->toThrow(ModelNotFoundException::class)
+        ->and(everythingBlocked())->toEqual($before);
+});
+
+test('RF-05: una feature de otro proyecto propio no se encuentra en este', function () {
+    $otherFeature = feature(project($this->admin, $this->leader, name: 'Web'), 'La de otro proyecto');
+    $before = everythingBlocked();
+
+    filledBlockerForm($this->leader, $this->feature, ['featureId' => (string) $otherFeature->id])->call('submit')->assertNotFound();
+    expect(everythingBlocked())->toEqual($before);
+});
+
+test('RF-05: ver un proyecto no basta para crear en él', function () {
+    // Los tres roles iniciales pueden las dos cosas: hace falta uno que solo vea.
+    $permission = DB::table('permissions')->where('name', 'view_dashboard')->value('id');
+    $role = DB::table('roles')->insertGetId(['project_id' => $this->project->id, 'name' => 'solo_ver', 'guard_name' => 'web', 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('role_has_permissions')->insert(['permission_id' => $permission, 'role_id' => $role]);
+    DB::table('model_has_roles')->where('model_id', $this->ana->id)->update(['role_id' => $role]);
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    $before = everythingBlocked();
+
+    blockerForm($this->ana, $this->project)->assertForbidden();
+    $this->actingAs($this->ana)->get("/proyectos/{$this->project->id}/bloqueos/nuevo")->assertForbidden();
+    $this->get("/features/{$this->feature->id}")->assertForbidden();
+    $this->post("/proyectos/{$this->project->id}/features", ['name' => 'Otra'])->assertForbidden();
+    // Y los casos de uso, sin pantalla.
+    expect(fn () => blocker($this->ana, $this->feature))->toThrow(AuthorizationException::class)
+        ->and(fn () => app(CreateFeature::class)->handle($this->ana, $this->project->id, new FeatureDetails('Otra')))->toThrow(AuthorizationException::class)
+        ->and(fn () => app(UpdateFeature::class)->handle($this->ana, $this->feature->id, $this->feature->details(), new FeatureDetails('Otra')))->toThrow(AuthorizationException::class)
         ->and(everythingBlocked())->toEqual($before);
 });
 

@@ -47,10 +47,20 @@ La app SHALL dejar que quien tiene permiso en un proyecto cree un bloqueo con co
 - **WHEN** se pulsa «Enviar» dos veces seguidas
 - **THEN** se crea un solo bloqueo
 
+#### Scenario: RF-05: repetir un envío con otro texto lleva al que ya existe
+- **GIVEN** un bloqueo ya enviado, con su formulario todavía abierto
+- **WHEN** se cambia un texto en ese formulario y se envía otra vez
+- **THEN** no se crea otro ni cambia el que hay: la app lleva a él y dice que ya se había enviado
+
 #### Scenario: RF-05: solo se crea en un proyecto propio
 - **GIVEN** una persona con rol en un proyecto y sin rol en otro de su organización
 - **WHEN** intenta crear directamente en el servidor un bloqueo en una feature del otro, o con un área sugerida de otra organización
 - **THEN** recibe un 403 y nada cambia; si la feature o el área sugerida son de otra organización, recibe un 404
+
+#### Scenario: RF-05: una feature de otro proyecto propio no se encuentra en este
+- **GIVEN** una persona con rol en dos proyectos
+- **WHEN** intenta crear directamente en el servidor un bloqueo en uno con una feature del otro
+- **THEN** recibe un 404 y nada cambia
 
 #### Scenario: RNF-04: lo que se escribe se enseña como texto
 - **GIVEN** un bloqueo con código HTML en sus textos
