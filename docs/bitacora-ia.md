@@ -461,3 +461,15 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **La skill `revisar`,** sobre estos arreglos, vio cuatro cosas más, comprobadas antes de corregirlas. Con una `APP_URL` incompleta la app arrancaba, no abría ninguna página y `/health` decía que todo iba bien: ahora no arranca. La página del nombre ajeno salía también con peticiones mal escritas desde la dirección buena, y mentía. El límite por red de IPv6 contradecía el requisito que ya estaba publicado. Y el ADR 0006 no contaba dos de las decisiones.
 
 **Comprobado:** 54 roturas más. Dos descubrieron huecos en las pruebas del registro, ya cubiertos, y otras dos no cambian nada que se pueda ver.
+
+**Una segunda vuelta de ese agente** encontró que los arreglos traían un fallo que bloqueaba: con algunas `APP_URL` mal escritas, la app se paraba y remitía a un registro vacío. La prueba solo arrancaba con un valor que sí funcionaba; ahora arranca con once. También vio que la página del nombre ajeno salía sin estilos, que la de los enlaces antiguos había perdido sus tres cabeceras y que `0.0.0.0/0` valía como proxy.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un parche que comprobaba antes solo `APP_URL` | Se comprueban también las variables que faltan y los proxies, en un único sitio | Con un espacio como `APP_URL`, el parche dejaba un mensaje de Laravel que no se entendía |
+| Esperar otro texto en la prueba que fallaba a veces | Ir atrás después de responder al controlador del navegador | Esperando seguía fallando, 3 de 60: el controlador repetía la orden y retrocedía dos páginas. Ahora, 200 de 200 |
+| Evitar el doble envío al pulsar Intro dos veces, por si era un retroceso de la rama | Sin tocar, medido | No lo es. Con 60 ms o más entre pulsaciones falla siempre, 80 de 80 antes y después. Con 10 ms, 152 y 171 errores de 320, una diferencia que puede ser azar |
+
+**La skill `revisar`** vio que aún se escapaba una IP incompleta, como `https://192.168.1`, y que el aviso del nombre ajeno se perdía con `LOG_LEVEL=error`. Se corrigieron los dos.
+
+**Comprobado:** 22 roturas más, todas detectadas.
