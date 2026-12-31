@@ -303,6 +303,18 @@ test('RF-18: un bloqueo que ya existía al llegar las correcciones consta como s
     expect(BlockerEvent::query()->pluck('version')->all())->toBe([1]);
 });
 
+test('RF-08: para saber si una corrección repetida es la misma se lee solo el último evento', function () {
+    correct($this->ana, $this->blocker, ['decision' => 'Otra']);
+    correct($this->ana, $this->blocker, ['decision' => 'Y otra']);
+    $read = 0;
+    BlockerEvent::retrieved(function () use (&$read): void {
+        $read++;
+    });
+
+    correct($this->ana, $this->blocker, ['decision' => 'Y otra'], seen: 2);
+    expect($read)->toBe(1)->and($this->blocker->refresh()->version)->toBe(3);
+});
+
 test('RF-18: la migración de las correcciones se deshace solo si no se pierde ninguna', function () {
     correctionsMigration()->down();
     expect(DB::table('blocker_events')->count())->toBe(1);

@@ -530,6 +530,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Enseñar «Antes» y «Después» sin más | Si no se aprecia la diferencia, se dice | Con un espacio de más, los dos textos parecían iguales. Una mayúscula se aprecia, así que no se avisa |
 | Un historial sin la versión del bloqueo | Cada evento guarda a cuál llega | El historial no se puede cambiar: después de publicar ya no se podría completar |
 | Comprobar en la base de datos que la lista de cambios no esté vacía | Que cada cambio tenga sentido, mirando el tipo de cada cosa | Admitía `[1, "x"]`. La primera versión dejaba pasar una lista dentro de otra, porque PostgreSQL mira también dentro al filtrar: lo vio la prueba |
+| Cargar todo el historial para mirar el último evento | Leer solo ese | Crece con cada corrección |
 
 **Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
 

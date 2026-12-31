@@ -8,6 +8,7 @@ use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerChange;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Time\Clock;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /** El historial de cada bloqueo (RF-18). Se apunta en la misma transacción que el cambio: o los dos, o ninguno. */
@@ -32,17 +33,18 @@ final class BlockerHistory
     /** Lo último que se le ha hecho. */
     public function last(Blocker $blocker): ?BlockerEvent
     {
-        return $this->of($blocker)->last();
+        return $this->events($blocker)->orderByDesc('id')->first();
     }
 
     /** @return Collection<int, BlockerEvent> Por orden de apunte, con quien hizo cada cosa. */
     public function of(Blocker $blocker): Collection
     {
-        return BlockerEvent::query()
-            ->with('actor')
-            ->where('organization_id', $blocker->organization_id)
-            ->where('blocker_id', $blocker->id)
-            ->orderBy('id')
-            ->get();
+        return $this->events($blocker)->with('actor')->orderBy('id')->get();
+    }
+
+    /** @return Builder<BlockerEvent> */
+    private function events(Blocker $blocker): Builder
+    {
+        return BlockerEvent::query()->where('organization_id', $blocker->organization_id)->where('blocker_id', $blocker->id);
     }
 }
