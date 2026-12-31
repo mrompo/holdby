@@ -449,3 +449,15 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **También se corrigió** un error de la propia rama: las protecciones nuevas cambiaban la norma más estricta que ya tenía la activación. Lo vio una prueba que ya existía.
 
 **Comprobado:** 91 roturas del código. A la primera quedaron diez sin detectar: siete se cubrieron, dos demostraron que un trozo recién escrito sobraba y se quitó, y la última, admitir secretos de 63 cifras, no cambia nada que se pueda ver.
+
+**Una revisión con otro agente** no dio la rama por lista. Reprodujo que la salida de un comando que falla, como las migraciones, enseñaba los valores de la consulta, que un valor enviado se escapaba del registro si cambiaba de forma y que un enlace antiguo no decía qué hacer. Los tres se corrigieron viendo fallar antes su prueba. También mostró que la especificación prometía de más: el secreto sí queda en el historial general del navegador, y una página no puede borrarlo. Se cambió el escenario y se anotó el límite.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Quitar el aviso de trabajo terminado, porque parecía sobrar | Se queda, con su prueba | Sin él, si una página lanza un trabajo en el momento y luego falla, el registro culpa al trabajo |
+| Prometer que el registro oculta todo lo enviado | Se ocultan las formas más comunes y el README dice el límite | Un valor recortado o transformado de otra manera no se puede reconocer |
+| Corregir aquí el doble clic en Firefox, que acaba en «El enlace ya no vale» | Sin tocar, avisado | Pasaba igual antes de la rama: 3 de 3 en las dos versiones |
+
+**La skill `revisar`,** sobre estos arreglos, vio cuatro cosas más, comprobadas antes de corregirlas. Con una `APP_URL` incompleta la app arrancaba, no abría ninguna página y `/health` decía que todo iba bien: ahora no arranca. La página del nombre ajeno salía también con peticiones mal escritas desde la dirección buena, y mentía. El límite por red de IPv6 contradecía el requisito que ya estaba publicado. Y el ADR 0006 no contaba dos de las decisiones.
+
+**Comprobado:** 54 roturas más. Dos descubrieron huecos en las pruebas del registro, ya cubiertos, y otras dos no cambian nada que se pueda ver.
