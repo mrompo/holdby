@@ -86,8 +86,8 @@ test('C2: los permisos de un proyecto se comprueban en un único sitio', functio
         '\\bhas(Any|All|Exact)?Roles?\\(',
         // Leer sus roles o permisos tampoco vale: sin proyecto indicado salen vacíos, sin avisar.
         '\\bget(Role|Permission)Names\\(|\\bget(All|Direct)Permissions\\(|\\bgetPermissionsViaRoles\\(',
-        // También si se guardan en una variable para mirarlos después.
-        '->(roles|permissions)\\b(?!\\()',
+        // También si se guardan en una variable para mirarlos después. «$this->permissions->allows(» es el sitio único.
+        '->(roles|permissions)\\b(?!\\()(?<!\\$this->permissions(?=->allows\\())',
         '::(role|permission|withoutRole|withoutPermission)\\(',
         '@(has)?(any|all|exact)?(role|permission)s?\\b',
         // Cargar la relación por su nombre, o filtrar por ella, es leerla igual.
