@@ -136,6 +136,8 @@ test('RF-01: al añadir, dos personas son iguales si lo parecen en pantalla', fu
     'un guion que no se ve' => ["Jo\u{AD}sé Mar", true],
     'un relleno que no se pinta' => ["Jo\u{3164}sé Mar", true],
     'otro relleno que no se pinta' => ["Jo\u{115F}sé Mar", true],
+    'un relleno que deja hueco' => ["José\u{1160}Mar", true],
+    'otro relleno que deja hueco' => ["José\u{FFA0}Mar", true],
     'un braille en blanco, que parece un espacio' => ["José\u{2800}Mar", true],
     'la tilde en un carácter aparte' => ["Jose\u{301} Mar", true],
     'algo invisible entre la letra y su tilde' => ["Jose\u{200B}\u{301} Mar", true],
