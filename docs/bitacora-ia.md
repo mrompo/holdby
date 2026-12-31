@@ -397,3 +397,14 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Una revisión con otro agente** no vio fallos en el código, pero sí que la prueba del único sitio seguía en verde con ocho incumplimientos, como `with('roles')`, `assignRole()` o `can('add_members')`. Se usó su arreglo, corregido: marcaba también la llamada buena, `allows($persona, $proyecto, ProjectPermission::…)`, que la fase 3 habría escrito. De paso, la base de datos ya no admite dos roles iniciales con el mismo nombre, porque dos proyectos nulos no chocaban en el índice; los borrados en cascada y el tipo de modelo tienen prueba, y la de la cola falla si el trabajo no pasa por ella. Los comandos `permission:*` se quedan y se anotan en el ADR 0010.
 
 **Comprobado:** 36 roturas del código, todas detectadas.
+
+**Antes de publicar,** el owner pidió además datos para desarrollar con proyectos, y un máximo de 255 caracteres para el nombre.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Escribir los datos privados en el seeder | Un archivo fuera del repositorio, con el mismo formato que los ejemplos, que pasan a otro archivo | El repositorio es público y esos datos llevan nombres de personas reales |
+| Reconocer una organización ya cargada por el correo de cualquiera de sus personas, como hasta ahora | Se sigue haciendo, pero sin reutilizar la de otra del mismo archivo | Un correo de los ejemplos en el archivo privado metía a sus personas en la organización de ejemplo. Lo vio su prueba |
+| Validar el archivo con los mensajes de Laravel | Mensajes propios, con las claves que admite cada objeto | No hay traducciones, y el de las claves no permitidas no las decía |
+
+**La skill `revisar`,** sobre lo añadido, encontró dos fallos de la carga, reproducidos con su prueba. Una organización del archivo privado que se llamara como una de ejemplo se mezclaba con ella. Y un texto vacío donde va una lista acababa en un `TypeError`, porque Laravel no mira las demás reglas de un texto vacío. Se descartó renombrar las pruebas de la carga: siguen la costumbre de las de los datos de ejemplo. No tiene requisito propio: la recoge el plan de `demo-publica`, de donde se adelanta.
+

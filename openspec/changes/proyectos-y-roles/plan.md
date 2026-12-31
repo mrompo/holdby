@@ -47,7 +47,7 @@
 ## Fase 3: cada persona ve sus proyectos
 
 - [ ] Escribir las pruebas de RF-34, RNF-02 y de añadir miembros (RF-01), y verlas fallar
-- [ ] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro
+- [x] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro
 - [ ] Completar «Mis proyectos» y crear la página del proyecto, con su nombre, su equipo y el rol de cada persona
 - [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto, y no perderlos al guardar un formulario antiguo
 - [ ] Enseñar «Configuración» en el menú solo a quien administra

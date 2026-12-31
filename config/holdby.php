@@ -22,6 +22,9 @@ return [
     // La de todas las organizaciones: el MVP no necesita más, así que no se pregunta ni se guarda.
     'timezone' => 'Europe/Madrid',
 
+    // Archivo con datos que no van al repositorio. Solo lo lee la carga de ejemplos, en local y en pruebas.
+    'private_data_file' => env('PRIVATE_DATA_FILE'),
+
     'repository_url' => 'https://github.com/mrompo/holdby',
 
 ];
