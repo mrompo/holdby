@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use PDOException;
 use Throwable;
 
@@ -39,7 +40,6 @@ final class FailureLog
 
     public function write(Throwable $failure): void
     {
-        $route = $this->request()->route();
         $causes = [];
 
         for ($cause = $failure->getPrevious(); $cause !== null; $cause = $cause->getPrevious()) {
@@ -48,8 +48,7 @@ final class FailureLog
 
         $message = $this->describe($failure);
         $context = array_filter([
-            // La ruta y no la dirección, que puede llevar datos.
-            'page' => $route === null ? null : $this->request()->method().' '.$route->uri(),
+            'page' => $this->page(),
             'job' => $this->job,
             'task' => $this->task,
             'version' => config('holdby.version'),
@@ -66,6 +65,33 @@ final class FailureLog
         }
 
         Log::error($message, $context);
+    }
+
+    /** La ruta y no la dirección, que puede llevar datos. */
+    private function page(): ?string
+    {
+        $route = $this->request()->route();
+
+        if ($route === null) {
+            return null;
+        }
+
+        $page = $this->request()->method().' '.$route->uri();
+
+        if (! $route->named('*livewire.update')) {
+            return $page;
+        }
+
+        // Todos los formularios de Livewire se envían a la misma: su estado dice en qué página están.
+        $state = $this->request()->input('components.0.snapshot');
+        $path = is_string($state) ? data_get(json_decode($state, true), 'memo.path') : null;
+
+        try {
+            return is_string($path) ? $page.' en '.Route::getRoutes()->match(Request::create('/'.$path))->uri() : $page;
+        } catch (Throwable) {
+            // Lo ha podido escribir cualquiera, y quizá no sea una página.
+            return $page;
+        }
     }
 
     private function describe(Throwable $failure): string
@@ -98,7 +124,7 @@ final class FailureLog
     private function withoutData(string $text): string
     {
         $sent = array_filter(
-            Arr::flatten([$this->request()->all(), $this->request()->cookies->all()]),
+            Arr::flatten(self::opened([$this->request()->all(), $this->request()->cookies->all()])),
             fn (mixed $value): bool => is_string($value) && mb_strlen($value) >= self::SHORTEST_HIDDEN_VALUE,
         );
         $forms = array_merge(...array_map(self::forms(...), array_values($sent)));
@@ -111,6 +137,23 @@ final class FailureLog
             [self::HIDDEN, self::HIDDEN, ' '],
             str_ireplace($forms, self::HIDDEN, $text),
         );
+    }
+
+    /**
+     * Los textos en JSON, como el estado de un formulario de Livewire, con los valores que llevan dentro.
+     *
+     * @param  array<array-key, mixed>  $sent
+     * @return array<array-key, mixed>
+     */
+    private static function opened(array $sent): array
+    {
+        return array_map(function (mixed $value): mixed {
+            if (is_string($value) && preg_match('/\A\s*[\[{]/', $value) === 1) {
+                return [$value, json_decode($value, true)];
+            }
+
+            return is_array($value) ? self::opened($value) : $value;
+        }, $sent);
     }
 
     /**

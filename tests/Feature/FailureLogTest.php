@@ -4,6 +4,7 @@
 
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
+use Dom\HTMLDocument;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Connection;
@@ -16,13 +17,17 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\View;
+use Illuminate\Testing\TestResponse;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
 use Symfony\Component\Console\Exception\RuntimeException as ConsoleException;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\FailingJob;
+use Tests\TestCase;
 
 require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
 
 // El registro lleva la hora del servidor, no la que fija la prueba.
 const WRITTEN_AT = '/^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] /';
@@ -243,6 +248,59 @@ test('RNF-10: lo enviado tampoco sale escrito de otra forma', function (Closure 
     'en mayúsculas' => [mb_strtoupper(...)],
 ]);
 
+/** Lo que envía el formulario de un bloqueo al pulsar «Siguiente», con el estado que devolvió el servidor la última vez. */
+function pressNext(TestCase $test, string $state, array $written = []): TestResponse
+{
+    return $test->postJson(app('livewire')->getUpdateUri(), ['components' => [[
+        'snapshot' => $state, 'updates' => $written, 'calls' => [['method' => 'next', 'params' => [], 'metadata' => []]],
+    ]]], ['X-Livewire' => '1']);
+}
+
+/** El formulario de un bloqueo recién abierto. */
+function openedForm(TestCase $test): string
+{
+    [, $ana] = orgAdmin();
+    $project = project($ana, $ana);
+    $page = (string) $test->actingAs($ana)->get("/proyectos/{$project->id}/bloqueos/nuevo")->assertOk()->getContent();
+
+    return (string) HTMLDocument::createFromString($page, LIBXML_NOERROR)->querySelector('[data-blocker-form]')?->getAttribute('wire:snapshot');
+}
+
+// Lo escrito en los pasos anteriores no vuelve a enviarse suelto: va dentro del estado de Livewire, en JSON.
+test('RNF-10: lo que se escribió en un paso anterior de un formulario tampoco sale', function () {
+    $written = ['consequence' => 'Ágata "la jefa" no cobra', 'options.0.text' => 'Llamar a Ágata'];
+    $state = pressNext($this, openedForm($this), $written)->assertOk()->json('components.0.snapshot');
+    View::composer('livewire.blocker-form', fn () => throw new RuntimeException('No vale: '.implode(' y ', $written).'.'));
+
+    pressNext($this, $state)->assertStatus(500);
+
+    expect(written($this->log))->toContain('No vale: [oculto] y [oculto].')->not->toContain('gata');
+});
+
+// Todos los formularios de Livewire se envían a la misma dirección: sola no dice cuál ha fallado.
+test('RNF-10: de un formulario que se actualiza sin recargarse se sabe la página', function () {
+    $state = openedForm($this);
+    View::composer('livewire.blocker-form', fn () => throw new RuntimeException('Se ha roto algo'));
+
+    pressNext($this, $state)->assertStatus(500);
+
+    expect(written($this->log))->toMatch('#"page":"POST livewire-\w+/update en proyectos/\{project\}/bloqueos/nuevo"#');
+});
+
+test('RNF-10: un estado inventado no impide apuntar el fallo', function (mixed $state) {
+    Route::post('/rota', fn () => throw new RuntimeException('Se ha roto algo'))->name('prueba.livewire.update');
+
+    $this->postJson('/rota', ['components' => [['snapshot' => $state]]])->assertStatus(500);
+
+    expect(written($this->log))->toContain('Se ha roto algo')->toContain('"page":"POST rota"');
+})->with([
+    'una página que no existe' => '{"memo":{"path":"inventada"}}',
+    'una dirección que no vale' => '{"memo":{"path":"//:0"}}',
+    'una lista' => '{"memo":{"path":["una"]}}',
+    'algo que no es JSON' => '{inventado',
+    'algo que no es un texto' => [['memo' => 1]],
+]);
+
 // En la cola no hay petición con la que comparar.
 test('RNF-10: un correo codificado para una dirección tampoco sale de la cola', function () {
     config(['queue.default' => 'database']);
@@ -251,6 +309,14 @@ test('RNF-10: un correo codificado para una dirección tampoco sale de la cola',
     $this->artisan('queue:work', ['--once' => true, '--tries' => 1]);
 
     expect(written($this->log))->toContain('correo.example')->toContain('ha fallado')->not->toContain('leo.ejemplo')->not->toContain('norte.example');
+});
+
+test('RNF-10: un texto que empieza como un JSON y no lo es tampoco sale', function () {
+    Route::post('/rota', fn () => throw new RuntimeException('No vale: [Ágata] no cobra.'));
+
+    $this->post('/rota', ['name' => '[Ágata] no cobra'])->assertStatus(500);
+
+    expect(written($this->log))->toContain('No vale: [oculto].');
 });
 
 test('RNF-10: se ocultan los valores de cuatro letras o más', function () {
