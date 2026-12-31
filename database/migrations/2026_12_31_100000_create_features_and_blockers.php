@@ -42,7 +42,7 @@ return new class extends Migration
             // El nombre como se lee, sin mayúsculas ni lo que no se ve: es lo que no se puede repetir.
             $table->text('read_as');
             $table->date('target_date')->nullable();
-            $table->text('task_url')->nullable();
+            $table->string('task_url', 2048)->nullable();
             $table->timestampsTz();
             $table->unique(['organization_id', 'project_id', 'id'], 'features_organization_id_project_id_id_unique');
         });

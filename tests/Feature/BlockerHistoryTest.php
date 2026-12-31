@@ -144,6 +144,7 @@ test('RNF-04: la base de datos y el dominio admiten el mismo largo', function (s
     expect(DB::table('information_schema.columns')->where('table_schema', 'public')->where('table_name', $table)->where('column_name', $column)->value('character_maximum_length'))->toBe($max);
 })->with([
     ['features', 'name', FeatureDetails::NAME_MAX_LENGTH],
+    ['features', 'task_url', FeatureDetails::URL_MAX_LENGTH],
     ['blockers', 'stopped', NewBlocker::STOPPED_MAX_LENGTH],
     ['blockers', 'decision', NewBlocker::TEXT_MAX_LENGTH],
     ['blockers', 'context', NewBlocker::TEXT_MAX_LENGTH],
