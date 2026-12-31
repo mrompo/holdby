@@ -202,3 +202,10 @@ test('RNF-02: el bloqueo de otra organización no se abre para corregirlo', func
     correctionForm($foreign, $this->blocker)->assertNotFound();
     asPerson($this, $foreign)->get("{$this->url}/corregir")->assertNotFound();
 });
+
+test('RF-08: hasta que carga su JavaScript, el formulario para corregir no deja escribir ni enviar', function () {
+    $form = correctionForm($this->ana, $this->blocker);
+
+    expect($form->html())->toMatch('/<fieldset[^>]* disabled/')
+        ->and($form->call('next')->html())->not->toMatch('/<fieldset[^>]* disabled/');
+});
