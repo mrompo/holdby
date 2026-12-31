@@ -47,6 +47,7 @@ final class AppServiceProvider extends ServiceProvider
         // Para que un fallo diga en qué trabajo de la cola o en qué tarea ha sido (RNF-10).
         $failures = $app->make(FailureLog::class);
         Event::listen(fn (JobProcessing $event) => $failures->job = $event->job->resolveName());
+        // El que se hace en la propia petición, sin cola, solo da este aviso.
         Event::listen(fn (JobProcessed $event) => $failures->job = null);
         // Uno que falla no llega a «procesado», y se apunta después de su último aviso: se olvida al ir a por otro.
         Event::listen(fn (JobPopping $event) => $failures->job = null);

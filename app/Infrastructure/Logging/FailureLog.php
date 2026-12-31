@@ -90,14 +90,33 @@ final class FailureLog
             Arr::flatten([$this->request()->all(), $this->request()->cookies->all()]),
             fn (mixed $value): bool => is_string($value) && mb_strlen($value) >= self::SHORTEST_HIDDEN_VALUE,
         );
+        $forms = array_merge(...array_map(self::forms(...), array_values($sent)));
         // Los largos primero: uno corto puede ser parte de otro y dejaría el resto a la vista.
-        usort($sent, fn (string $one, string $other): int => strlen($other) <=> strlen($one));
+        usort($forms, fn (string $one, string $other): int => strlen($other) <=> strlen($one));
 
         return (string) preg_replace(
-            ['/[^\s<>"\'(),;:=]+@[^\s<>"\'(),;:=]+/', '/[0-9a-f]{64}/i', '/[ \t]*[\r\n]+[ \t]*/'],
+            // La arroba, también como se escribe en una dirección.
+            ['/[^\s<>"\'(),;:=]+(?:@|%40)[^\s<>"\'(),;:=]+/i', '/[0-9a-f]{64}/i', '/[ \t]*[\r\n]+[ \t]*/'],
             [self::HIDDEN, self::HIDDEN, ' '],
-            str_replace($sent, self::HIDDEN, $text),
+            str_ireplace($forms, self::HIDDEN, $text),
         );
+    }
+
+    /**
+     * Un valor, como puede acabar en un mensaje. Uno cortado, o cambiado de otra manera, no se reconoce.
+     *
+     * @return list<string>
+     */
+    private static function forms(string $value): array
+    {
+        $json = fn (int $flags): string => substr((string) json_encode($value, $flags | JSON_INVALID_UTF8_SUBSTITUTE), 1, -1);
+
+        // Las mayúsculas sin tilde ya no cuentan al buscarlos.
+        return [
+            $value, mb_strtolower($value), mb_strtoupper($value),
+            urlencode($value), rawurlencode($value),
+            $json(0), $json(JSON_UNESCAPED_UNICODE), $json(JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ];
     }
 
     /** @param array{function: string, line?: int, file?: string, class?: class-string, type?: string} $step */

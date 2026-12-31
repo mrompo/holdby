@@ -202,3 +202,63 @@ test('RNF-10: la consola explica un comando mal escrito, y todo al desarrollar',
     config(['app.debug' => true]);
     expect(shownInConsole(new RuntimeException('Se ha roto algo')))->toContain('Se ha roto algo');
 });
+
+test('RNF-10: lo enviado tampoco sale escrito de otra forma', function (Closure $write) {
+    $sent = ['name' => 'Ágata/"Inventada" Ñu', 'email' => 'lía.pérez+x@norte.example'];
+    Route::post('/rota', fn () => throw new RuntimeException('No vale: '.implode(' y ', array_map($write, $sent)).'.'));
+
+    $this->post('/rota', $sent)->assertStatus(500);
+
+    expect(written($this->log))->toContain('No vale: [oculto] y [oculto].');
+})->with([
+    'para una dirección' => [urlencode(...)],
+    'para una dirección, con %20' => [rawurlencode(...)],
+    'en JSON' => [fn (string $value): string => trim((string) json_encode($value), '"')],
+    'en JSON con tildes' => [fn (string $value): string => trim((string) json_encode($value, JSON_UNESCAPED_UNICODE), '"')],
+    'en JSON con barras' => [fn (string $value): string => trim((string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), '"')],
+    'con alguna mayúscula cambiada' => [strtolower(...)],
+    'en minúsculas' => [mb_strtolower(...)],
+    'en mayúsculas' => [mb_strtoupper(...)],
+]);
+
+// En la cola no hay petición con la que comparar.
+test('RNF-10: un correo codificado para una dirección tampoco sale de la cola', function () {
+    config(['queue.default' => 'database']);
+    FailingJob::dispatch('POST https://correo.example/?to=leo.ejemplo%2B1%40norte.example&asunto=1 ha fallado');
+
+    $this->artisan('queue:work', ['--once' => true, '--tries' => 1]);
+
+    expect(written($this->log))->toContain('correo.example')->toContain('ha fallado')->not->toContain('leo.ejemplo')->not->toContain('norte.example');
+});
+
+test('RNF-10: se ocultan los valores de cuatro letras o más', function () {
+    Route::post('/rota', fn () => throw new RuntimeException('Corto abc, largo wxyz'));
+
+    $this->post('/rota', ['corto' => 'abc', 'largo' => 'wxyz'])->assertStatus(500);
+
+    expect(written($this->log))->toContain('Corto abc, largo [oculto]');
+});
+
+// PostgreSQL repite en el mensaje el valor que no entiende, y este no se ha enviado.
+test('RNF-10: un valor guardado que la base de datos no entiende no sale en el registro', function () {
+    Route::get('/rota', fn () => DB::select('select name::int from people where id = ?', [person(['name' => 'Ágata Inventada'])->id]));
+
+    $this->get('/rota')->assertStatus(500);
+
+    expect(written($this->log))->toContain('SQLSTATE[22P02]')->not->toContain('Ágata');
+});
+
+test('RNF-10: a un fallo no se le achaca lo que ya ha terminado', function () {
+    Schedule::call(fn () => null)->name('tarea-terminada')->everyMinute();
+    $this->artisan('schedule:run');
+    // En la misma petición, sin pasar por la cola.
+    Route::get('/rota', function (): never {
+        dispatch_sync(fn () => null);
+
+        throw new RuntimeException('Falla la página');
+    });
+
+    $this->get('/rota')->assertStatus(500);
+
+    expect(written($this->log))->toContain('Falla la página')->not->toContain('tarea-terminada')->not->toContain('"job"');
+});
