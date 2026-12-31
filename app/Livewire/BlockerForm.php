@@ -6,6 +6,7 @@ namespace App\Livewire;
 
 use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
+use App\Application\Blockers\FindSentBlocker;
 use App\Application\Blockers\NothingToCorrect;
 use App\Application\Features\CreateFeature;
 use App\Application\Organizations\ChangedMeanwhile;
@@ -211,7 +212,7 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    public function submit(CreateBlocker $create, CorrectBlocker $correct, Clock $clock): void
+    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, Clock $clock): void
     {
         $this->resetErrorBag();
         $errors = $this->problems($clock, $blocker);
@@ -229,7 +230,7 @@ final class BlockerForm extends Component
         }
 
         // Si ya se guardó y la respuesta se perdió, lo que ahora esté mal no importa: el día ha podido cambiar.
-        $created = $this->blockerId === null ? $create->sent(OwnOrganization::actor(request()), $this->submissionId) : null;
+        $created = $this->blockerId === null ? $sent->handle(OwnOrganization::actor(request()), $this->submissionId) : null;
 
         if ($created !== null) {
             $this->goToCreated($created);
