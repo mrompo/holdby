@@ -132,7 +132,7 @@ final class BlockerForm extends Component
     public function next(Clock $clock): void
     {
         $this->resetErrorBag();
-        $errors = array_filter($this->problems($clock), fn (string $field): bool => $this->stepOf($field) <= $this->step, ARRAY_FILTER_USE_KEY);
+        $errors = array_filter($this->problems($clock->today()), fn (string $field): bool => $this->stepOf($field) <= $this->step, ARRAY_FILTER_USE_KEY);
 
         if ($errors !== []) {
             $this->showErrors($errors);
@@ -213,10 +213,18 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, Clock $clock): void
+    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, BlockerAccess $access, Clock $clock): void
     {
         $this->resetErrorBag();
-        $errors = $this->problems($clock, $blocker);
+        $errors = $this->problems($clock->today(), $blocker);
+
+        if ($blocker === null && $this->blockerId !== null) {
+            // La fecha ha podido pasar mientras tanto, y solo importa si se va a guardar algo. Si el bloqueo ya no está como
+            // se leyó, o si no se ha cambiado nada, solo queda decirlo.
+            $this->problems(new DateTimeImmutable('0001-01-01'), $undated);
+            $now = $access->toCorrect(request(), (string) $this->blockerId);
+            $blocker = $undated !== null && ($now->version !== $this->version || $now->says($undated)) ? $undated : null;
+        }
 
         if ($blocker !== null) {
             try {
@@ -311,7 +319,7 @@ final class BlockerForm extends Component
      *
      * @return array<string, string>
      */
-    private function problems(Clock $clock, ?NewBlocker &$blocker = null): array
+    private function problems(DateTimeImmutable $today, ?NewBlocker &$blocker = null): array
     {
         $blocker = null;
         $errors = [];
@@ -337,7 +345,7 @@ final class BlockerForm extends Component
                 $this->answerOptions(),
                 $areaId,
                 $deadline,
-                $clock->today(),
+                $today,
             );
         } catch (BlockerRejected $rejected) {
             return [...$errors, ...self::messages($rejected)];

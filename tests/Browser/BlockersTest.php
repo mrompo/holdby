@@ -268,6 +268,24 @@ test('RF-05: con dos peticiones seguidas y la red lenta, el foco sigue donde se 
         ->assertScript('document.activeElement.id', 'option-0')->assertValue('#option-0', 'Una y algo más que se sigue escribiendo');
 });
 
+test('RF-05: con tres peticiones seguidas y la red lenta, el foco sigue donde se escribe', function () {
+    feature($this->project);
+    $page = slowly(withOptions(visit($this->url, PROTECTED_BROWSER)), 900);
+
+    // La segunda y la tercera salen juntas, y su respuesta pide mover el foco dos veces.
+    $page->press('Añadir otra opción')->press('Añadir otra opción')->press('Quitar la opción 3')->click('#context')
+        ->typeSlowly('#context', 'Se sigue escribiendo mientras llegan las dos', 90)->assertDontSee('Opción 5')
+        ->assertScript('document.activeElement.id', 'context')->assertValue('#context', 'Se sigue escribiendo mientras llegan las dos');
+});
+
+test('RF-05: tras quitar una opción, el espacio no mueve la página', function () {
+    feature($this->project);
+    $page = withOptions(visit($this->url, NARROW))->press('Quitar la opción 1')->assertDontSee('Opción 3')->assertScript('document.activeElement.id', 'options');
+    $page->script('window.before = window.scrollY');
+
+    $page->typeSlowly('#options', 'a b c d', 100)->assertScript('window.scrollY === window.before')->assertScript('document.activeElement.id', 'options');
+});
+
 test('RF-05: al quitar una opción con la red lenta, lo que se sigue tecleando no cae en otra', function (string $field) {
     feature($this->project);
     $page = slowly(withOptions(visit($this->url, PROTECTED_BROWSER)))->press('Quitar la opción 1')->click($field);

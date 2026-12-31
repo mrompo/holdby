@@ -53,11 +53,18 @@ final class Text
 
     /**
      * Si dos textos se ven iguales, aunque uno tenga otros espacios o algo que no se ve. Una mayúscula sí se ve, y
-     * también lo que cambia un emoji: lo que une a una familia o distingue dos banderas no se ve suelto.
+     * también lo que cambia un emoji: lo que une a una familia o distingue dos banderas no se ve suelto. Y lo que hace
+     * leer un trozo de derecha a izquierda, que cambia las letras de sitio.
      */
     public static function looksLike(string $one, string $other): bool
     {
-        return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other);
+        return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other) && self::reversed($one) === self::reversed($other);
+    }
+
+    /** El texto, si algo hace leer un trozo de derecha a izquierda. Lo que solo marca de izquierda a derecha no mueve nada. */
+    private static function reversed(string $written): ?string
+    {
+        return preg_match('/[\x{202B}\x{202E}\x{2067}]/u', $written) === 1 ? $written : null;
     }
 
     /** @return list<string> Cada emoji entero, con todo lo que lo forma. */

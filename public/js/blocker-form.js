@@ -5,6 +5,13 @@ document.addEventListener('livewire:initialized', () => {
     document.querySelector('[data-blocker-form] fieldset')?.removeAttribute('disabled');
 });
 
+// En el grupo de opciones, a donde va el foco al quitar una, no se escribe: el espacio bajaría la página.
+document.addEventListener('keydown', (event) => {
+    if (event.key === ' ' && event.target.matches('[data-blocker-form] [role=group]')) {
+        event.preventDefault();
+    }
+});
+
 document.addEventListener('livewire:init', () => {
     const { Livewire } = window;
     const MESSAGES = {
@@ -84,8 +91,8 @@ document.addEventListener('livewire:init', () => {
     Livewire.on('focus-field', ({ id }) => {
         const place = document.getElementById(id);
         const now = document.activeElement;
+        // No se olvida dónde estaba: una respuesta puede pedir mover el foco dos veces.
         const moved = asked !== null && now !== asked && now !== document.body;
-        asked = null;
 
         // A un grupo se va también desde uno de sus campos, y sin esperar: al quitar una opción, en él hay ahora otra, y
         // lo que se sigue tecleando caería en ella.

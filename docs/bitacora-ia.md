@@ -536,6 +536,8 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | El arreglo que propuso esa revisión, tal cual | Se mira también dónde está la persona al llegar la respuesta | Se quitaba el foco a quien volvía enseguida al mismo botón. Una prueba que ya existía falló 4 veces de 12; ahora, ninguna de 20 |
 | Llevar el foco a «Añadir otra opción» al quitar una | Al grupo de opciones, que se lee y no se puede pulsar | Quien sigue tecleando pulsaría el botón con el espacio |
 | Mover solo el foco | Quitar también el cursor del campo | Una tilde seguía cayendo en él y le devolvía el foco. Se vio al repetir el guion de la revisión |
+| Olvidar dónde estaba la persona tras mover el foco una vez | No se olvida hasta la respuesta siguiente | Con tres peticiones seguidas, dos salen juntas y su respuesta pide moverlo dos veces: la segunda se lo quitaba a quien escribía |
+| Dejar el foco en el grupo de opciones sin más | Allí el espacio no hace nada | Bajaba la página, y el grupo quedaba fuera de la pantalla |
 
 ## Crear bloqueos, fase 2
 
@@ -556,10 +558,19 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Comprobar solo la forma de una fecha en el historial | También que exista | Lo encontró la revisión: con «2027-99-99» en la base, la página del bloqueo no se abría |
 | Escribir en el ADR que ya hay una sola forma de comparar textos | Decir cuáles faltan y qué no detecta la prueba | Lo encontró la revisión: las áreas y los proyectos aún se comparan solo sin mayúsculas |
 | Cargar todo el historial para mirar el último evento | Leer solo ese | Crece con cada corrección |
+| Mirar la fecha sugerida al repetir una corrección ya guardada | No se mira si el bloqueo ya no está como se leyó, porque entonces no se guarda nada | Pasada la medianoche decía que la fecha no valía, aunque ya estaba guardada. El primer arreglo la miraba con el día en que se guardó, y pedía un caso de uso más |
 
 **Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
 
 **Comprobado:** 54 roturas del código. Al principio tres no se detectaban. Una era un hueco y ya tiene su prueba. En las otras dos, el filtro de organización del proyecto da el mismo resultado que el del bloqueo.
+
+**CodeRabbit,** en el pull request, encontró tres fallos menores en el código. Los tres se corrigieron, y sus pruebas se vieron fallar antes:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Leer el nombre de la feature elegida y, después, el de la anterior | Los dos en la misma consulta, y también los de las áreas | Si alguien los intercambiaba entre medias, parecían la misma y el cambio no constaba |
+| Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta | Cambia las letras de sitio, y el historial decía que no se apreciaba |
+| Mirar la fecha antes que si se ha cambiado algo | Sin cambios, se dice eso | Si la fecha pasaba con el formulario abierto, pedía otra para un envío que no cambiaba nada |
 
 ## Preparar el primer despliegue, fases 1 y 2
 

@@ -103,6 +103,13 @@ final class Blocker extends Model
         );
     }
 
+    /** Si dice justo lo escrito: no hay nada que corregir. */
+    public function says(NewBlocker $written): bool
+    {
+        return $written->featureId === $this->feature_id && $written->suggestedAreaId === $this->suggested_area_id
+            && $this->content()->changesTo($written->content($this->feature->name, $this->suggestedArea?->name)) === [];
+    }
+
     /** @return array<string, mixed> Lo escrito, por sus columnas. Las opciones van aparte. */
     public static function columns(NewBlocker $written): array
     {

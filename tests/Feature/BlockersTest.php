@@ -120,9 +120,11 @@ test('RF-05: las opciones son de dos a cinco y distintas', function (array $opti
     'dos iguales' => [options('Todas', 'Otra', ' todas '), 'options', 'Hay dos opciones iguales. Cambia o quita una.'],
     'dos recomendadas' => [options('*Todas', '*Ninguna'), 'options', 'Recomienda solo una opción, o ninguna.'],
     'dos iguales con un carácter que no se ve' => [options('Todas', "Todas\u{200B}"), 'options', 'Hay dos opciones iguales. Cambia o quita una.'],
+    'dos iguales con una nota sin cabeza, que no se ve' => [options('Todas', "To\u{1D159}das"), 'options', 'Hay dos opciones iguales. Cambia o quita una.'],
     'dos iguales solo para la base de datos' => [options("\u{0130}", 'i'), 'options', 'Hay dos opciones iguales. Cambia o quita una.'],
     'dos iguales con otra minúscula final' => [options('ΟΔΟΣ', 'οδοσ'), 'options', 'Hay dos opciones iguales. Cambia o quita una.'],
     'una vacía' => [options('Todas', ' '), 'options.1', 'Falta escribir esto.'],
+    'una con solo una nota sin cabeza' => [options('Todas', "\u{1D159}"), 'options.1', 'Falta escribir esto.'],
 ]);
 
 test('CA-77: el área y la fecha se pueden sugerir', function () {
