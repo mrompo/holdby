@@ -244,7 +244,42 @@ test('RF-18: la base de datos no guarda una corrección que no diga qué cambió
     'corregido, con una lista vacía' => ['corrected', '[]'],
     'corregido, con otra cosa' => ['corrected', '{"field": "context"}'],
     'creado, con cambios' => ['created', '[{"field": "context", "before": "A", "after": "B"}]'],
+    'algo que no es un cambio' => ['corrected', '[1, "x"]'],
+    'una lista dentro de otra' => ['corrected', '[[{"field": "context", "before": "A", "after": "B"}]]'],
+    'uno bueno y uno malo' => ['corrected', '[{"field": "context", "before": "A", "after": "B"}, {}]'],
+    'un campo que no existe' => ['corrected', '[{"field": "status", "before": "A", "after": "B"}]'],
+    'sin campo' => ['corrected', '[{"before": "A", "after": "B"}]'],
+    'sin lo de antes' => ['corrected', '[{"field": "context", "after": "B"}]'],
+    'sin lo de después' => ['corrected', '[{"field": "suggested_area", "before": "A"}]'],
+    'un texto que falta' => ['corrected', '[{"field": "context", "before": null, "after": "B"}]'],
+    'un texto que es un número' => ['corrected', '[{"field": "stopped", "before": "A", "after": 1}]'],
+    'lo mismo antes y después' => ['corrected', '[{"field": "context", "before": "A", "after": "A"}]'],
+    'sin área antes ni después' => ['corrected', '[{"field": "suggested_area", "before": null, "after": null}]'],
+    'una fecha que no lo es' => ['corrected', '[{"field": "suggested_deadline", "before": null, "after": "mañana"}]'],
+    'opciones que son un texto' => ['corrected', '[{"field": "options", "before": [], "after": "A"}]'],
+    'una opción que es un texto' => ['corrected', '[{"field": "options", "before": [], "after": ["A"]}]'],
+    'una opción sin texto' => ['corrected', '[{"field": "options", "before": [], "after": [{"recommended": true}]}]'],
+    'una opción con un texto que no lo es' => ['corrected', '[{"field": "options", "before": [{"text": null, "recommended": true}], "after": []}]'],
+    'una opción que no dice si se recomienda' => ['corrected', '[{"field": "options", "before": [{"text": "A"}], "after": []}]'],
+    'una opción dentro de otra lista' => ['corrected', '[{"field": "options", "before": [], "after": [[{"text": "A", "recommended": true}]]}]'],
+    'un campo que es una lista' => ['corrected', '[{"field": ["context"], "before": "A", "after": "B"}]'],
+    'un área que es una lista' => ['corrected', '[{"field": "suggested_area", "before": [null], "after": "B"}]'],
+    'una fecha que es una lista' => ['corrected', '[{"field": "suggested_deadline", "before": null, "after": ["2027-01-11"]}]'],
+    'una recomendación que no es sí o no' => ['corrected', '[{"field": "options", "before": [], "after": [{"text": "A", "recommended": "no"}]}]'],
 ]);
+
+test('RF-18: la base de datos admite un cambio de cada cosa que se puede corregir', function (BlockerField $field) {
+    $values = match ($field) {
+        BlockerField::Options => [[], [new AnswerOption('Una', true), new AnswerOption('Dos')]],
+        BlockerField::SuggestedArea => [null, 'Legal'],
+        BlockerField::SuggestedDeadline => [null, '2027-01-11'],
+        default => ['Antes', 'Después'],
+    };
+    writeEvent($this, 'corrected', json_encode(BlockerEvent::stored([new BlockerChange($field, $values[0], $values[1])])), 2);
+    writeEvent($this, 'corrected', json_encode(BlockerEvent::stored([new BlockerChange($field, $values[1], $values[0])])), 3);
+
+    expect(BlockerEvent::query()->count())->toBe(3);
+})->with(BlockerField::cases());
 
 test('RF-18: cada evento guarda a qué versión del bloqueo llega', function () {
     correct($this->ana, $this->blocker, ['decision' => 'Otra']);

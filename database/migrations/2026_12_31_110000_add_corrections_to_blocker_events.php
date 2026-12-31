@@ -24,13 +24,16 @@ return new class extends Migration
                 CASE action WHEN 'created' THEN version = 1 WHEN 'corrected' THEN version > 1 ELSE version >= 1 END
             )
             SQL);
-        // Con «CASE», PostgreSQL no cuenta los elementos de algo que no es una lista.
-        DB::statement(<<<'SQL'
+        // Con «CASE», PostgreSQL no cuenta los elementos de algo que no es una lista. Los cambios con sentido tienen que
+        // ser todos. Se cuentan aparte los que son un objeto, porque al filtrar se mira también dentro de las listas.
+        DB::statement(<<<SQL
             ALTER TABLE blocker_events ADD CONSTRAINT blocker_events_what_changed_check CHECK (
                 CASE
                     WHEN action <> 'corrected' THEN what_changed IS NULL
                     WHEN what_changed IS NULL OR jsonb_typeof(what_changed) <> 'array' THEN false
                     ELSE jsonb_array_length(what_changed) > 0
+                        AND NOT jsonb_path_exists(what_changed, '$[*].type() ? (@ != "object")')
+                        AND jsonb_array_length(what_changed) = jsonb_array_length(jsonb_path_query_array(what_changed, '$[*] ? ({$this->validChange()})'))
                 END
             )
             SQL);
@@ -48,6 +51,23 @@ return new class extends Migration
         Schema::table('blocker_events', function (Blueprint $table) {
             $table->dropColumn(['version', 'what_changed']);
         });
+    }
+
+    /** Uno de los campos de BlockerField, con lo que ponía antes y lo que pone después, que no puede ser lo mismo. */
+    private function validChange(): string
+    {
+        $both = fn (string $rule): string => str_replace('SIDE', '@.before', $rule).' && '.str_replace('SIDE', '@.after', $rule);
+        $text = $both('SIDE.type() == "string"');
+        $area = $both('(SIDE.type() == "string" || SIDE.type() == "null")');
+        $deadline = $both('(SIDE.type() == "null" || (SIDE.type() == "string" && SIDE like_regex "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))');
+        $options = $both('SIDE.type() == "array" && !exists(SIDE[*].type() ? (@ != "object"))'
+            .' && !exists(SIDE[*] ? (!exists(@.text) || @.text.type() != "string" || !exists(@.recommended) || @.recommended.type() != "boolean"))');
+
+        return '@.field.type() == "string" && ('
+            .'((@.field == "feature" || @.field == "stopped" || @.field == "decision" || @.field == "context" || @.field == "consequence")'." && {$text} && @.before != @.after)"
+            ." || (@.field == \"options\" && {$options})"
+            ." || (@.field == \"suggested_area\" && {$area} && @.before != @.after)"
+            ." || (@.field == \"suggested_deadline\" && {$deadline} && @.before != @.after))";
     }
 
     private function allowActions(string $actions): void
