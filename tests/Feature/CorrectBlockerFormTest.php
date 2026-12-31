@@ -193,6 +193,30 @@ test('RF-08: una fecha sugerida que ha pasado se cambia al corregir', function (
     asPerson($this, $this->ana)->get($this->url)->assertSeeInOrder(['Fecha sugerida', 'Antes:', '11 de enero de 2027', 'Después:', 'Ninguna']);
 });
 
+test('RF-08: sin cambiar nada se dice eso, aunque la fecha haya pasado con el formulario abierto', function () {
+    correct($this->ana, $this->blocker, ['suggestedDeadline' => new DateTimeImmutable('2027-01-01'), 'suggestedAreaId' => area($this->organization, 'Legal')->id]);
+    $this->travelTo('2026-12-31 22:30:00 UTC');
+    $form = correctionForm($this->ana, $this->blocker)->call('next')->call('next')->assertSet('step', 3);
+    $before = everythingBlocked();
+
+    $this->travelTo('2026-12-31 23:30:00 UTC');
+    $form->call('submit')->assertNoRedirect()->assertSee('No has cambiado nada')->assertHasNoErrors('suggestedDeadline')->assertSet('step', 3);
+    expect(everythingBlocked())->toEqual($before);
+});
+
+test('RF-08: cambiar solo la feature o el área con la fecha ya pasada también pide otra fecha', function (Closure $change) {
+    correct($this->ana, $this->blocker, ['suggestedDeadline' => new DateTimeImmutable('2027-01-01')]);
+    $this->travelTo('2026-12-31 23:30:00 UTC');
+    $form = $change($this, correctionForm($this->ana, $this->blocker));
+    $before = everythingBlocked();
+
+    $form->call('submit')->assertHasErrors('suggestedDeadline')->assertNoRedirect();
+    expect(everythingBlocked())->toEqual($before);
+})->with([
+    'la feature' => [fn ($test, $form) => $form->set('featureId', (string) feature($test->project, 'Otra')->id)],
+    'el área' => [fn ($test, $form) => $form->set('suggestedAreaId', (string) area($test->organization, 'Legal')->id)],
+]);
+
 test('RF-08: repetir al día siguiente una corrección que ya se guardó la da por guardada, aunque su fecha haya pasado', function () {
     // La respuesta se perdió, y quien la envió lo intenta otra vez.
     $this->travelTo('2026-12-31 22:30:00 UTC');

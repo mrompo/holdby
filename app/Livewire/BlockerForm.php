@@ -218,10 +218,12 @@ final class BlockerForm extends Component
         $this->resetErrorBag();
         $errors = $this->problems($clock->today(), $blocker);
 
-        if ($blocker === null && $this->blockerId !== null && $access->toCorrect(request(), (string) $this->blockerId)->version !== $this->version) {
-            // Ya no está como se leyó, así que no se va a guardar nada: solo queda decir si es lo que ya se guardó o si ha
-            // cambiado. Para eso no importa que la fecha haya pasado mientras tanto.
-            $this->problems(new DateTimeImmutable('0001-01-01'), $blocker);
+        if ($blocker === null && $this->blockerId !== null) {
+            // La fecha ha podido pasar mientras tanto, y solo importa si se va a guardar algo. Si el bloqueo ya no está como
+            // se leyó, o si no se ha cambiado nada, solo queda decirlo.
+            $this->problems(new DateTimeImmutable('0001-01-01'), $undated);
+            $now = $access->toCorrect(request(), (string) $this->blockerId);
+            $blocker = $undated !== null && ($now->version !== $this->version || $now->says($undated)) ? $undated : null;
         }
 
         if ($blocker !== null) {
