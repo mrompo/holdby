@@ -31,17 +31,28 @@ document.addEventListener('livewire:init', () => {
         }
     };
 
-    // Dónde estaba la persona al pedir algo.
+    // Dónde estaba la persona al pedir lo que se acaba de recibir. Se apunta al pedirlo y no al enviarlo: lo segundo que
+    // se pide espera a lo primero, y cuando sale la persona puede estar ya en otro campo.
     let asked = null;
+
+    Livewire.interceptAction(({ action }) => {
+        action.askedFrom = document.activeElement;
+    });
+    Livewire.interceptMessage(({ message, onSuccess }) => {
+        onSuccess(() => {
+            asked = [...message.actions].at(-1)?.askedFrom ?? null;
+        });
+    });
 
     Livewire.interceptRequest(({ request, onSend, onResponse, onError, onFailure, onRedirect }) => {
         onSend(() => {
             // Cuando cambian todas las opciones, Livewire apunta como enviada la misma lista en la que se sigue
             // escribiendo, y al recibir la respuesta borra lo escrito entretanto. Con una copia, lo conserva.
             request.messages.forEach((message) => {
-                message.updates = JSON.parse(JSON.stringify(message.updates));
+                if (message.updates) {
+                    message.updates = JSON.parse(JSON.stringify(message.updates));
+                }
             });
-            asked = document.activeElement;
             show('');
         });
         onResponse(({ response }) => {
@@ -71,13 +82,30 @@ document.addEventListener('livewire:init', () => {
     });
 
     Livewire.on('focus-field', ({ id }) => {
-        const before = asked ?? document.activeElement;
+        const place = document.getElementById(id);
+        const now = document.activeElement;
+        const moved = asked !== null && now !== asked && now !== document.body;
         asked = null;
 
-        // Cuando ya está puesto lo que se acaba de recibir. Si desde que lo pidió la persona ha entrado en otro campo,
-        // se queda en él: lo que está escribiendo iría a parar al que recibiera el foco.
+        // A un grupo se va también desde uno de sus campos, y sin esperar: al quitar una opción, en él hay ahora otra, y
+        // lo que se sigue tecleando caería en ella.
+        if (place !== now && place?.contains(now)) {
+            place.focus({ preventScroll: true });
+            // El teclado de un móvil y las tildes escriben donde quedó el cursor, aunque el foco ya no esté allí.
+            document.getSelection()?.removeAllRanges();
+
+            return;
+        }
+
+        // Si desde que lo pidió la persona ha entrado en otro campo, o entra ahora, se queda en él: lo que está
+        // escribiendo iría a parar al que recibiera el foco.
+        if (moved) {
+            return;
+        }
+
+        // Cuando ya está puesto lo que se acaba de recibir.
         requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (document.activeElement === before || document.activeElement === document.body) {
+            if (document.activeElement === now || document.activeElement === document.body) {
                 document.getElementById(id)?.focus();
             }
         }));

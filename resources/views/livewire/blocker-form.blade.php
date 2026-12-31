@@ -66,7 +66,7 @@
                     </x-hb.field-group>
 
                     @if ($answerType === 'options')
-                        <x-hb.field-group id="options" class="page-inset page-form" label="Opciones" hint="De dos a cinco. Si quieres, recomienda una." :error="$errors->first('options')" wire:key="options">
+                        <x-hb.field-group id="options" tabindex="-1" class="page-inset page-form" label="Opciones" hint="De dos a cinco. Si quieres, recomienda una." :error="$errors->first('options')" wire:key="options">
                             @foreach ($answerOptions as $index => $option)
                                 {{-- Al quitar una, las demás cambian de sitio con lo que tenían al pedirlo: hasta que llega la respuesta no se tocan. --}}
                                 <div class="page-option" wire:key="option-{{ $index }}">

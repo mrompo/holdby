@@ -342,7 +342,7 @@ test('RF-05: se añaden y se quitan opciones entre dos y cinco', function () {
     }
 
     $form->set('options.2.text', 'Tres')->call('removeOption', 0)->assertCount('options', 4)
-        ->assertSet('options.0.text', 'Dos')->assertSet('options.1.text', 'Tres')->assertDispatched('focus-field', id: 'option-0');
+        ->assertSet('options.0.text', 'Dos')->assertSet('options.1.text', 'Tres')->assertDispatched('focus-field', id: 'options');
 });
 
 test('RF-03: una feature se crea sin salir del formulario del bloqueo', function () {

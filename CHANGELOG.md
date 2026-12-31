@@ -4,20 +4,34 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-31
+
+Un bloqueo se puede corregir sin perder lo que decía antes.
+
+### Añadido
+
+- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si solo cambian espacios o algo que no se ve, lo dice. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
+
+### Cambiado
+
+- La portada dice que los bloqueos ya se pueden corregir y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que añade dos columnas al historial.
+
+## [0.9.0] - 2026-12-31
+
 El equipo de un proyecto ya puede contar qué está parado.
 
 ### Añadido
 
 - Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo y que no se lea igual que otro del proyecto, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
-- Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden aprobar ni responder.
-- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si solo cambian espacios o algo que no se ve, lo dice. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
+- Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden corregir, aprobar ni responder.
 - El historial de cada bloqueo, con quién hizo qué y cuándo (RF-18). La base de datos no deja cambiarlo ni borrarlo.
 - La página de un proyecto enseña sus bloqueos por aprobar, el más antiguo primero, y sus features.
 
 ### Cambiado
 
-- La portada dice que ya se pueden crear y corregir bloqueos y qué falta todavía (RF-48).
-- Al actualizar se aplican dos migraciones, que solo añaden tablas y dos columnas.
+- La portada dice que ya se pueden crear bloqueos y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que solo añade tablas.
 - Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
 
 ## [0.8.0] - 2026-12-31
@@ -235,7 +249,9 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.8.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.10.0...main
+[0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/mrompo/holdby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/mrompo/holdby/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/mrompo/holdby/compare/v0.6.0...v0.6.1

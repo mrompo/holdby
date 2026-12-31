@@ -528,6 +528,15 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Buscar los cambios que se saltan la guarda en una línea | También con los argumentos partidos | Una consulta escrita en varias líneas se escapaba |
 | Probar la página del 409 solo con una feature | También con un bloqueo | Son dos consultas distintas |
 
+**Una revisión con otro agente** probó el formulario con la red lenta. Vio que el foco aún podía saltar, que lo tecleado aún podía caer en otra opción y que el registro de cambios no anunciaba la versión:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Apuntar dónde estaba la persona al enviar la petición | Al pedirla | La segunda espera a la primera, y al salir la persona ya estaba en otro campo |
+| El arreglo que propuso esa revisión, tal cual | Se mira también dónde está la persona al llegar la respuesta | Se quitaba el foco a quien volvía enseguida al mismo botón. Una prueba que ya existía falló 4 veces de 12; ahora, ninguna de 20 |
+| Llevar el foco a «Añadir otra opción» al quitar una | Al grupo de opciones, que se lee y no se puede pulsar | Quien sigue tecleando pulsaría el botón con el espacio |
+| Mover solo el foco | Quitar también el cursor del campo | Una tilde seguía cayendo en él y le devolvía el foco. Se vio al repetir el guion de la revisión |
+
 ## Crear bloqueos, fase 2
 
 **Encargo:** corregir un bloqueo por aprobar o devuelto, con lo que ha cambiado en su historial (RF-08). Hecho con Claude Code, con un agente coordinador. Esta vez, las pruebas primero.

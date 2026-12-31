@@ -165,7 +165,8 @@ final class BlockerForm extends Component
             $this->options = array_values($this->options);
             // Los errores van por posición, y las de después han cambiado de sitio.
             $this->resetErrorBag();
-            $this->focus('option-'.min($index, array_key_last($this->options)));
+            // A ningún campo ni botón: quien sigue tecleando escribiría en otra opción o pulsaría.
+            $this->focus('options');
         }
     }
 

@@ -52,8 +52,9 @@ test('RF-05: un bloqueo se crea solo con el teclado, con su feature', function (
     $page->keys('#decision', ['C', 'Tab'])->keys('#context', ['D', 'Tab'])->assertScript($focus, 'answerType-options');
     $page->keys('#answerType-options', 'Space')->assertSee('De dos a cinco')->assertScript($focus, 'answerType-options');
     $page->keys('button:has-text("Añadir otra opción")', 'Enter')->assertScript($focus, 'option-2');
-    $page->keys('button:has-text("Quitar la opción 3")', 'Enter')->assertDontSee('Opción 3')->assertScript($focus, 'option-1');
-    $page->keys('#option-0', ['S', 'Tab'])->assertScript('document.activeElement.type', 'checkbox')->keys('main input[type=checkbox] >> nth=0', 'Space')->keys('#option-1', ['N', 'Enter'])->assertSee('Paso 3 de 3')->assertScript($focus, 'step-title');
+    $page->keys('button:has-text("Quitar la opción 3")', 'Enter')->assertDontSee('Opción 3')->assertScript($focus, 'options')
+        ->assertScript('document.getElementById(document.activeElement.getAttribute("aria-labelledby")).textContent', 'Opciones');
+    $page->keys('#options', 'Tab')->assertScript($focus, 'option-0')->keys('#option-0', ['S', 'Tab'])->assertScript('document.activeElement.type', 'checkbox')->keys('main input[type=checkbox] >> nth=0', 'Space')->keys('#option-1', ['N', 'Enter'])->assertSee('Paso 3 de 3')->assertScript($focus, 'step-title');
     $page->keys(NEXT, 'Enter')->assertSee('El bloqueo se ha enviado y queda por aprobar.')->assertNoJavaScriptErrors();
 
     $blocker = Blocker::query()->sole();
@@ -269,6 +270,42 @@ test('RF-05: mientras se quita una opción con la red lenta, las demás no se pu
         ->assertScript('[...document.querySelectorAll(".page-option :is(input[type=checkbox], button)")].every((control) => control.disabled)')
         ->assertDontSee('Opción 3')->assertValue('#option-0', 'Dos')->assertValue('#option-1', 'Tres')
         ->assertScript('[...document.querySelectorAll(".page-option :is(input, button)")].some((control) => control.disabled || control.readOnly)', false);
+});
+
+test('RF-05: con dos peticiones seguidas y la red lenta, el foco sigue donde se escribe', function () {
+    feature($this->project);
+    $page = slowly(withOptions(visit($this->url)), 900);
+
+    // La segunda no sale hasta que vuelve la primera, y entonces la persona ya está en otro campo.
+    $page->press('Añadir otra opción')->press('Añadir otra opción')->click('#option-0')->keys('#option-0', 'End')
+        ->typeSlowly('#option-0', ' y algo más que se sigue escribiendo', 90)->assertSee('Opción 5')
+        ->assertScript('document.activeElement.id', 'option-0')->assertValue('#option-0', 'Una y algo más que se sigue escribiendo');
+});
+
+test('RF-05: al quitar una opción con la red lenta, lo que se sigue tecleando no cae en otra', function (string $field) {
+    feature($this->project);
+    $page = slowly(withOptions(visit($this->url)))->press('Quitar la opción 1')->click($field);
+
+    // Tarda más en escribirse que en llegar la respuesta. El espacio pulsaría un botón que recibiera el foco, y la tilde
+    // va a donde quedó el cursor, como lo que escribe el teclado de un móvil.
+    $page->typeSlowly($field, ' y se sigue escribiendo algo más', 90)->assertDontSee('Opción 3')->assertScript('document.activeElement.id', 'options')
+        ->assertScript('[...document.querySelectorAll("[id^=option-]:is(input)")].map((field) => field.value).join()', 'Dos,Tres');
+})->with(['la que sube a su sitio' => '#option-1', 'la última, que desaparece' => '#option-2']);
+
+test('RF-05: al quitar una opción con la red lenta, quien escribe fuera de ellas sigue en su campo', function () {
+    feature($this->project);
+    $page = slowly(withOptions(visit($this->url)))->press('Quitar la opción 1')->click('#context');
+
+    $page->typeSlowly('#context', 'Se sigue escribiendo', 90)->assertDontSee('Opción 3')
+        ->assertScript('document.activeElement.id', 'context')->assertValue('#context', 'Se sigue escribiendo');
+});
+
+test('RF-05: si Livewire deja de decir qué ha cambiado, el formulario sigue funcionando', function () {
+    feature($this->project);
+    $page = visit($this->url);
+    $page->script('void window.Livewire.interceptMessage(({ message }) => { delete message.updates; })');
+
+    $page->press('Crear una feature nueva')->assertSee('Crear y elegir')->assertDontSee('No se ha podido conectar.');
 });
 
 test('RF-05: si falla la red al quitar una opción, siguen todas y se pueden cambiar', function () {

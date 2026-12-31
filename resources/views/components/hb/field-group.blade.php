@@ -1,6 +1,7 @@
 @props(['id', 'label', 'hint' => null, 'error' => null])
 {{-- Varios controles que responden a lo mismo, con su nombre, su ayuda y su error. --}}
 <div {{ $attributes->class('hb-field-group')->merge(array_filter([
+    'id' => $id,
     'role' => 'group',
     'aria-labelledby' => $id.'-label',
     'aria-describedby' => implode(' ', array_filter([
