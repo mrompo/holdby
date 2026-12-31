@@ -84,3 +84,23 @@ test('RF-01: el líder añade a un miembro solo con el teclado', function () {
 
     expect(rolesOf($project))->toBe([$admin->id => 'member', $ana->id => 'leader', $leo->id => 'member']);
 });
+
+test('RF-01: la barra del móvil no tapa el campo que hay que corregir', function (int $height) {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    member($organization, ['name' => 'Ana']);
+    $project = project($admin, $admin);
+    $this->actingAs($admin);
+
+    visit("/proyectos/{$project->id}", ['viewport' => ['width' => 360, 'height' => $height]])
+        ->keys('details > summary', 'Enter')->keys('main form > button', 'Enter')->assertSee('Elige a quién añadir.')
+        ->assertScript('document.activeElement.id', 'person')
+        ->assertScript(<<<'JS'
+            (() => {
+                const bar = document.querySelector('.page-tabs').getBoundingClientRect().top;
+                const error = document.getElementById(document.activeElement.getAttribute('aria-describedby').split(' ').at(-1));
+
+                return [document.activeElement, error].every((element) => element.getBoundingClientRect().bottom <= bar);
+            })()
+            JS);
+})->with([740, 700, 660, 620]);

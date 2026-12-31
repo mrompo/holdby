@@ -23,6 +23,11 @@ body { margin: 0; }
 .page-tabs { position: fixed; right: var(--space-4); bottom: 22px; left: var(--space-4); z-index: 2; }
 .page--account { padding-bottom: 120px; }
 .page--account .hb-actionbar { bottom: 100px; }
+/* Al llevar el foco a un campo, la barra no lo tapa, ni al mensaje de debajo si está mal */
+@media (max-width: 759.98px) {
+    html:has(.page-tabs) { scroll-padding-bottom: 100px; }
+    .hb-field [aria-invalid="true"] { scroll-margin-bottom: 100px; }
+}
 @media (min-width: 760px) {
     .page-side { position: fixed; top: var(--space-4); bottom: var(--space-4); left: var(--space-4); z-index: 2; display: flex; }
     .page-side > .hb-sidenav { overflow-y: auto; }

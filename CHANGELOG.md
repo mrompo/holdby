@@ -19,6 +19,10 @@ Cada persona ve sus proyectos.
 - «Proyectos», «Áreas» y «Personas» están ahora en «Configuración», que solo tiene en el menú quien administra la organización (RF-34).
 - Guardar un proyecto con cientos de miembros tarda menos.
 
+### Corregido
+
+- En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
+
 ## [0.7.0] - 2026-12-31
 
 El administrador de una organización ya puede crear sus proyectos.
