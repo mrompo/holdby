@@ -164,6 +164,72 @@ test('RNF-04: las vistas no muestran texto sin filtrar', function () {
     expect(linesMatching('/\{!!/', projectFiles('resources/views/*.blade.php')))->toBe([]);
 });
 
+// Laravel no comprueba el testigo durante las pruebas: ninguna otra vería un formulario sin él.
+/** Los atributos de una etiqueta, aunque lleven un «>» entre comillas. */
+const TAG_ATTRIBUTES = '\b(?:"[^"]*"|\'[^\']*\'|[^>"\'])*+>';
+
+/** El valor de un atributo, sin confundirlo con otro que acabe igual, como «data-id». */
+function attribute(string $tag, string $name): ?string
+{
+    return preg_match('/(?<![\w:-])'.$name.'\s*=\s*(["\']?)(.*?)\1(?=[\s\/>])/is', $tag, $value) === 1 ? $value[2] : null;
+}
+
+/** @return array{int, int} Cuántos formularios de una vista envían datos y cuántos de ellos van sin testigo. */
+function countForms(string $view): array
+{
+    // Un cierre comentado cortaría el formulario antes de tiempo.
+    $view = (string) preg_replace('/<!--.*?-->/s', '', $view);
+    // Lo que hay en «@verbatim» no se compila, y en un área de texto el testigo sería texto.
+    $view = (string) preg_replace_callback('/@verbatim\b.*?@endverbatim\b|<textarea\b.*?<\/textarea>/si', fn (array $block): string => str_replace('@csrf', '', $block[0]), $view);
+    preg_match_all('/<form\b.*?<\/form>/si', $view, $forms);
+    // Uno sin cerrar no se habría mirado.
+    expect($forms[0])->toHaveCount(preg_match_all('/<form\b/i', $view));
+
+    // Un botón de fuera también envía el formulario que nombra.
+    preg_match_all('/<[a-z][\w.:-]*'.TAG_ATTRIBUTES.'/i', $view, $tags);
+    $whole = array_map(function (string $form) use ($tags): string {
+        preg_match('/^<form'.TAG_ATTRIBUTES.'/i', $form, $opening);
+        $id = attribute($opening[0] ?? '', 'id');
+
+        return $form.implode('', array_filter($tags[0], fn (string $tag): bool => $id !== null && attribute($tag, 'form') === $id));
+    }, $forms[0]);
+
+    $sending = array_filter($whole, fn (string $form): bool => preg_match('/(?<![\w-])(form)?method\s*=(?!\s*["\']?get\b)/i', $form) === 1);
+    // Uno escapado con otra arroba no cuenta.
+    $without = array_filter($sending, fn (string $form): bool => preg_match('/(?<!@)@csrf\b/', $form) !== 1);
+
+    return [count($sending), count($without)];
+}
+
+test('RNF-04: cada formulario que envía datos lleva su testigo', function () {
+    $forms = array_map(countForms(...), projectFiles('resources/views/*.blade.php'));
+
+    expect(array_sum(array_column($forms, 0)))->toBeGreaterThan(0)
+        ->and(array_keys(array_filter($forms, fn (array $count): bool => $count[1] > 0)))->toBe([]);
+});
+
+test('RNF-04: un formulario sin testigo se reconoce se escriba como se escriba', function (string $view, bool $isMissing) {
+    expect(countForms($view)[1])->toBe($isMissing ? 1 : 0);
+})->with([
+    'sin él' => ['<form method="post"></form>', true],
+    'comentado' => ['<form method="post"><!-- @csrf --></form>', true],
+    'escapado' => ['<form method="post">@@csrf</form>', true],
+    'con el método calculado' => ['<form method="{{ $method }}"></form>', true],
+    'sin compilar' => ['<form method="post">@verbatim @csrf @endverbatim</form>', true],
+    'entero sin compilar' => ['@verbatim <form method="post">@csrf</form> @endverbatim', true],
+    'con un botón que envía' => ['<form method="get"><button formmethod="post">Enviar</button></form>', true],
+    'con un botón de fuera que envía' => ['<form id="alta"></form><button form="alta" formmethod="post">Enviar</button>', true],
+    'dentro de un área de texto' => ['<form method="post"><textarea name="nota">@csrf</textarea></form>', true],
+    'con él' => ['<form method="POST">@csrf</form>', false],
+    'con él y un botón de fuera' => ['<form id="alta">@csrf</form><button form="alta" formmethod="post">Enviar</button>', false],
+    'con un botón de fuera para otro' => ['<form id="busca"></form><form id="alta">@csrf</form><button form="alta" formmethod="post">Enviar</button>', false],
+    'con él y un área de texto' => ['<form method="post">@csrf<textarea name="nota"></textarea></form>', false],
+    'con un atributo que se parece' => ['<form method="get" data-method="post"></form>', false],
+    'con un cierre comentado' => ['<form method="post"><!-- </form> -->@csrf</form>', false],
+    'de búsqueda' => ['<form method="get"></form>', false],
+    'sin método' => ['<form data-demo></form>', false],
+]);
+
 test('C10: un comentario de CSS dentro de una cadena no esconde código', function () {
     $css = <<<'CSS'
         .x::before { content: "/*"; }

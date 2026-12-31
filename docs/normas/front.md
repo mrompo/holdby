@@ -16,6 +16,7 @@ Pantallas con Blade, Livewire y el CSS del sistema de diseño.
 - Ningún color escrito a mano: se usan las variables de `tokens.css`.
 - Las pantallas usan los componentes `x-hb.…` en lugar de escribir su HTML, y solo iconos que existen.
 - Cada componente aparece en el catálogo, `/componentes`.
+- Cada formulario que envía datos lleva `@csrf`. Laravel no lo comprueba en las pruebas.
 - Ningún `{!! !!}`: mostraría sin filtrar lo que escriba una persona.
 - Cobertura mínima del 80 % en `Livewire`.
 

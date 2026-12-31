@@ -354,6 +354,24 @@ test('RF-04: el enlace no queda en la sesión ni en los registros, ni se envía 
     expect(implode("\n", $logged->getArrayCopy()))->not->toContain($token);
 });
 
+test('RNF-05: el enlace no se puede adivinar', function () {
+    $person = newcomer();
+    $token = basename(linkFor($person));
+
+    // 32 bytes al azar, y otros cada vez.
+    expect($token)->toMatch('/\A[0-9a-f]{64}\z/')
+        ->and(basename(linkFor($person)))->not->toBe($token);
+});
+
+test('RNF-05: ni la contraseña ni la huella del enlace salen al convertir en texto a una persona o su enlace', function () {
+    $person = person();
+    linkFor($person);
+    $link = ActivationLink::query()->where('person_id', $person->id)->sole();
+
+    expect($person->toJson())->toContain($person->email)->not->toContain('password')
+        ->and($link->toJson())->toContain('expires_at')->not->toContain('token_hash');
+});
+
 test('RF-04: con la sesión caducada, la activación dice que se vuelva a abrir el enlace', function () {
     $person = newcomer();
     $link = linkFor($person);

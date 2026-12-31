@@ -9,16 +9,21 @@ test('RNF-14: responde bien si funcionan la base de datos y la cola', function (
     config(['holdby.version' => 'abc123']);
     dispatch(new RecordQueueHeartbeat);
 
-    $this->getJson('/health')->assertOk()->assertExactJson([
+    $response = $this->getJson('/health')->assertOk()->assertExactJson([
         'status' => 'ok',
         'version' => 'abc123',
         'checks' => ['database' => true, 'queue' => true],
     ]);
+
+    // Una respuesta guardada taparía una caída.
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
 });
 
 test('RNF-14: falla si la cola nunca ha dado señales', function () {
-    $this->getJson('/health')->assertStatus(503)
+    $response = $this->getJson('/health')->assertStatus(503)
         ->assertJsonPath('checks', ['database' => true, 'queue' => false]);
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
 });
 
 test('RNF-14: acepta un latido de tres minutos y rechaza uno más antiguo', function () {
