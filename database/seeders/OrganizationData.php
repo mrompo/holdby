@@ -117,7 +117,7 @@ final class OrganizationData
             'organizations.*.projects.*' => ['array:name,leader,deputy,members'],
             'organizations.*.projects.*.name' => $name(Project::NAME_MAX_LENGTH),
             'organizations.*.projects.*.leader' => $email,
-            'organizations.*.projects.*.deputy' => ['nullable', 'string'],
+            'organizations.*.projects.*.deputy' => ['bail', 'nullable', 'string', 'max:254', 'email'],
             'organizations.*.projects.*.members' => ['list'],
             'organizations.*.projects.*.members.*' => $email,
         ];

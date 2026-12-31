@@ -408,3 +408,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **La skill `revisar`,** sobre lo añadido, encontró dos fallos de la carga, reproducidos con su prueba. Una organización del archivo privado que se llamara como una de ejemplo se mezclaba con ella. Y un texto vacío donde va una lista acababa en un `TypeError`, porque Laravel no mira las demás reglas de un texto vacío. Se descartó renombrar las pruebas de la carga: siguen la costumbre de las de los datos de ejemplo. No tiene requisito propio: la recoge el plan de `demo-publica`, de donde se adelanta.
 
+
+**CodeRabbit,** en el pull request, encontró un suplente `"0"` que se cargaba como si no hubiera, las pruebas leyendo la configuración en caché, una lectura de `permissions` que la prueba del sitio único no veía y pruebas sin la hora fijada. Los cuatro se corrigieron.

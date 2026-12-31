@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Hash;
 
 require_once __DIR__.'/../Projects.php';
 
+beforeEach(function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+});
+
 /** @return array<string, mixed> Una organización inventada, como la que llevaría el archivo privado. */
 function inventedData(): array
 {
@@ -216,6 +220,10 @@ test('RF-33: un archivo privado mal formado dice qué falla y no carga nada', fu
     'persona desconocida en un proyecto' => [function (array &$data): void {
         $data['organizations'][0]['projects'][1]['leader'] = 'nadie@faro.example';
     }, '«nadie@faro.example», en «organizations.0.projects.1», no está en las personas'],
+    'suplente que no es un correo' => [function (array &$data): void {
+        // «0» es falso para PHP: sin comprobarlo, el proyecto se cargaba sin suplente.
+        $data['organizations'][0]['projects'][0]['deputy'] = '0';
+    }, '«organizations.0.projects.0.deputy» no es un correo'],
     'proyecto sin líder' => [function (array &$data): void {
         unset($data['organizations'][0]['projects'][1]['leader']);
     }, 'Falta «organizations.0.projects.1.leader»'],
