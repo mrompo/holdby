@@ -147,8 +147,26 @@ test('C2: un permiso de proyecto preguntado por otro camino se reconoce', functi
     'una capacidad de la app en una ruta' => ["Route::middleware('can:administer-organization')", false],
 ]);
 
-/** Lo que cambia un bloqueo o su historial sin pasar por la guarda del modelo (ADR 0012). */
-const SKIPS_GUARD = '/\b(save|update|create|delete|push|increment|decrement)Quietly\(|\bwithoutEvents\(|\b(Blocker|BlockerEvent)::(query\(\)|where\w*\()(?!.*->(find\w*|first\w*|sole)\().*->(update|upsert|increment|decrement|touch|updateOrInsert)\(|\btable\(\s*[\'"]blocker/';
+/**
+ * Lo que cambia un bloqueo o su historial sin pasar por la guarda del modelo (ADR 0012).
+ *
+ * Buscar antes el modelo solo cuenta si es en la misma consulta: por eso se siguen sus llamadas, con sus paréntesis.
+ */
+const SKIPS_GUARD = <<<'REGEX'
+    /(?(DEFINE)
+        (?<text> '(?:[^'\\]|\\.)*+' | "(?:[^"\\]|\\.)*+" )
+        (?<arguments> \( (?: (?&text) | (?&arguments) | [^()] )*+ \) )
+        (?<call> ->(?!(?:find\w*|first\w*|sole)\()\w+ )
+    )
+    \b(save|update|create|delete|push|increment|decrement)Quietly\(
+    | \bwithoutEvents\(
+    | \b(Blocker|BlockerEvent)::(query|where\w*)(?&arguments)
+        (?: (?&call)(?&arguments) )*
+        (?: (?&call)\( (?> (?&text) | (?&arguments) | [^()] )*? )?
+        ->(update|upsert|increment|decrement|touch|updateOrInsert)\(
+    | \btable\(\s*['"]blocker
+    /x
+    REGEX;
 
 /** Cada instrucción en una sola línea, para que una consulta partida en varias no se escape. */
 function inOneLine(string $code): string
@@ -172,6 +190,11 @@ test('T6: una forma de saltarse la guarda se reconoce', function (string $code, 
     'partida en varias líneas' => ["Blocker::query()\n    ->where('id', 1)\n    ->update([]);", true],
     'con los argumentos partidos' => ["Blocker::query()\n    ->where(\n        'id', 1,\n    )\n    ->update([\n        'status' => 'resolved',\n    ]);", true],
     'con los argumentos partidos, por el modelo' => ["Blocker::query()\n    ->where(\n        'id', 1,\n    )\n    ->firstOrFail()\n    ->update([]);", false],
+    'con una búsqueda en otra expresión de la misma lista' => ["return [\n    'updated' => Blocker::query()->whereKey(\$id)->update([]),\n    'blocker' => Blocker::query()->findOrFail(\$id),\n];", true],
+    'con una búsqueda dentro de sus argumentos' => ["Blocker::query()->where('area_id', Area::query()->firstOrFail()->id)->update([]);", true],
+    'dentro de una función' => ['Blocker::query()->when($late, fn ($query) => $query->update([]));', true],
+    'con un paréntesis suelto en un texto' => ["Blocker::query()->where('title', ':)')->update([]);", true],
+    'otra expresión de la misma lista cambia otra cosa' => ["return [\n    'blockers' => Blocker::query()->get(),\n    'area' => \$area->update([]),\n];", false],
     'dos instrucciones seguidas' => ["Blocker::query()->get();\n\$area->update([]);", false],
     ["Blocker::query()->where('id', 1)->get();", false],
     ['Blocker::query()->findOrFail($id)->update([]);', false],
