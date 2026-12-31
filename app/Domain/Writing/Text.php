@@ -45,11 +45,12 @@ final class Text
     /**
      * Para saber si dos textos se leen igual: sin mayúsculas, sin lo que no se ve y con un solo espacio entre palabras.
      * Quien compare textos en la app usa esta forma y no otra propia. Lo que no se ve se quita antes de unir las tildes:
-     * puede estar entre una letra y la suya.
+     * puede estar entre una letra y la suya. Tres caracteres de relleno dejan un hueco y cuentan como un espacio; los
+     * demás, como U+3164, no se pintan.
      */
     public static function readAs(string $written): string
     {
-        $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], $written) ?? $written;
+        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
 
         return mb_strtolower(self::clean($seen));
     }

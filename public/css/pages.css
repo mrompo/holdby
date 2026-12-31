@@ -86,8 +86,8 @@ body { margin: 0; }
 /* Proyectos: cada rol con quien lo tiene */
 .page-team { display: flex; flex-direction: column; gap: var(--space-2); }
 .page-team dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-/* Las opciones de un desplegable pueden ser más anchas que la pantalla */
-.page-form select { min-width: 0; text-overflow: ellipsis; }
+/* Un desplegable crece para enseñar entera la opción elegida, aunque sea más ancha que la pantalla */
+.page-form select { min-width: 0; height: auto; white-space: normal; overflow-wrap: anywhere; }
 
 /* Texto para copiar */
 .page-copy textarea { overflow-wrap: anywhere; field-sizing: content; }
