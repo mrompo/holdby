@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-31
+
+HoldBy se prepara para publicarse en internet.
+
 ### Añadido
 
 - Los proxies de los que se fía la app, con `TRUSTED_PROXIES` y `CLIENT_IP_HEADER` (RNF-16, RNF-05). Detrás de un proxy, la app sabe que va por HTTPS y el límite de intentos cuenta por persona. Son opcionales; sin ellas no se fía de ninguno.
@@ -200,7 +204,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.6.1...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.7.0...main
+[0.7.0]: https://github.com/mrompo/holdby/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/mrompo/holdby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mrompo/holdby/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mrompo/holdby/compare/v0.4.0...v0.5.0

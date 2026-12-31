@@ -431,3 +431,21 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **CodeRabbit,** en el pull request, encontró que el logotipo de la página de mantenimiento seguía llevando a la portada, que las pruebas de las páginas de error no miraban el texto del aviso, que la de aislamiento se saltaba lo ajeno enseñado con un 403, que las de los formularios y las listas negadas se confundían con algunos textos y que una clave entre comillas como valor por defecto se colaba si la variable tenía un nombre corto. Todo era cierto y se corrigió. En la segunda vuelta vio tres casos más: una clave que empieza por un símbolo, un formulario entero dentro de `@verbatim` y que el guion del control daba por bueno un caso cortado a medias. En la tercera, ocho más, todos menores: una clave entre comillas tras una variable en una dirección; en la prueba de aislamiento, las direcciones con una parte opcional, el contenido de las páginas de HoldBy y la hora sin fijar, que tampoco lo estaba en las de error; y en la de los formularios, un botón de fuera, un `@csrf` dentro de un área de texto y un `data-method`.
 
 **Una revisión con otro agente** no vio fallos en el código, pero sí seis roturas que ninguna prueba detectaba: proyectos reales en la portada, suplentes o cuentas desactivadas de otra organización, una página abierta a todos entre las excluidas del recorrido, y las páginas 403 y 419 sin logotipo. Se usaron sus pruebas, tras ver que cada una falla con su rotura.
+
+## Preparar el primer despliegue, fases 1 y 2
+
+**Encargo:** que HoldBy pueda ponerse en internet con cualquier proveedor: proxies, protecciones del navegador, registro de fallos y el enlace de activación sin su secreto en la dirección. El alojamiento, el correo y el dominio siguen sin decidir. Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Confiar en cualquier proxy con `*`, como en muchas guías | Una lista que se configura, vacía por defecto | Una instalación sin proxy se creería una dirección inventada, y el límite de intentos no serviría |
+| Escribir los fallos con el registro de Laravel | Uno propio | El de Laravel escribe la consulta con sus valores, y entre ellos hay correos |
+| Mantener que los errores de la contraseña volvieran a la página del enlace, como antes | Salen en la misma respuesta | Volver obligaba a guardar el secreto en la sesión. A cambio, recargar esa página vuelve a enviarla |
+| Enviar la contraseña a la misma dirección `/activar` | Direcciones distintas | Al abrir otro enlace en esa pestaña solo cambiaba lo que va tras la almohadilla, y la página no se enteraba |
+| Abrir el enlace en las pruebas solo con su ruta | La dirección completa | El complemento de navegador de Pest quita lo que va tras la almohadilla: la prueba habría abierto la página sin enlace |
+
+**La skill `revisar`** encontró siete cosas y un segundo agente no pudo desmentir ninguna. Con dirección HTTPS y un proxy que no lo dice, la página pedía sus estilos y enviaba la entrada por HTTP, y la propia protección nueva lo bloqueaba: nadie habría podido entrar. El registro no decía por qué no había conexión con la base de datos, partía en varias líneas un mensaje con saltos y no apuntaba el trabajo de la cola que tarda demasiado. Una prueba del registro seguía en verde sin el orden que protege. Volver a pedir la dirección en mitad de la activación mandaba a la portada, sin salida. Las seis se corrigieron, viendo fallar antes su prueba. La séptima es del owner: `SECURITY.md` pide avisar por un botón de GitHub que aún no está activado. En la segunda vuelta vio que el arreglo del HTTPS se quedaba corto: al entrar tras pedir una página, la vuelta a ella seguía en HTTP y el navegador la bloqueaba. Se arregló en la petición en lugar de en cada dirección, y se comprobó en un navegador con un proxy de verdad.
+
+**También se corrigió** un error de la propia rama: las protecciones nuevas cambiaban la norma más estricta que ya tenía la activación. Lo vio una prueba que ya existía.
+
+**Comprobado:** 91 roturas del código. A la primera quedaron diez sin detectar: siete se cubrieron, dos demostraron que un trozo recién escrito sobraba y se quitó, y la última, admitir secretos de 63 cifras, no cambia nada que se pueda ver.
