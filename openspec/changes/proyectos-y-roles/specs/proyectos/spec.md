@@ -71,7 +71,7 @@ La app SHALL dar a cada persona, en cada proyecto, solo los permisos de su rol e
 - **THEN** no tiene ninguno
 
 ### Requirement: RF-01: Crear proyectos
-La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles. El líder y su suplente pueden añadir a su proyecto, como miembros, a personas de la organización con la cuenta activada, y nada más.
+La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles. El nombre de un proyecto tiene 255 caracteres como máximo. El líder y su suplente pueden añadir a su proyecto, como miembros, a personas de la organización con la cuenta activada, y nada más.
 
 #### Scenario: CA-61: un proyecto se crea con sus personas
 - **GIVEN** el administrador de una organización con cuatro personas
@@ -87,6 +87,11 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **GIVEN** una organización con el proyecto «App de reservas»
 - **WHEN** se intenta crear otro que se llama «app de reservas», o cambiar el nombre de otro a ese
 - **THEN** se rechaza y nada cambia, aunque otra organización sí puede tener el suyo
+
+#### Scenario: RF-01: el nombre de un proyecto tiene 255 caracteres como máximo
+- **GIVEN** el administrador de una organización
+- **WHEN** crea un proyecto con un nombre de 255 caracteres, y otro con uno de 256
+- **THEN** el primero se crea, y el segundo se rechaza diciendo cuál es el máximo
 
 #### Scenario: RF-01: quien sale de un proyecto deja de verlo al momento
 - **GIVEN** un miembro que tiene abierta la página de su proyecto

@@ -4,6 +4,7 @@ use App\Application\Organizations\AccountDeactivated;
 use App\Application\Organizations\NameTaken;
 use App\Application\Projects\CreateProject;
 use App\Application\Projects\LeaderRequired;
+use App\Application\Projects\NameTooLong;
 use App\Application\Projects\RepeatedPerson;
 use App\Domain\Projects\ProjectPermission;
 use App\Domain\Projects\ProjectRole;
@@ -361,4 +362,14 @@ test('RF-02: la base de datos solo da roles a personas', function () {
 
     expect(fn () => DB::transaction(fn () => DB::table('model_has_roles')->insert($row)))
         ->toThrow(QueryException::class, 'model_has_roles_model_type_check');
+});
+
+test('RF-01: el nombre de un proyecto tiene 255 caracteres como máximo', function () {
+    [$organization, $admin] = orgAdmin();
+    $leader = member($organization);
+    // Con tilde: se cuentan caracteres, no bytes.
+    project($admin, $leader, name: str_repeat('é', 255));
+
+    expect(fn () => project($admin, $leader, name: str_repeat('a', 256)))->toThrow(NameTooLong::class, '255 caracteres como máximo')
+        ->and(Project::count())->toBe(1);
 });

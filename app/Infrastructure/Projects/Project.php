@@ -16,5 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class Project extends Model
 {
+    /** El de la columna, en caracteres (RF-01). */
+    public const int NAME_MAX_LENGTH = 255;
+
     protected $fillable = ['organization_id', 'name'];
 }

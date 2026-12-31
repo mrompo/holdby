@@ -7,6 +7,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 ### Añadido
 
 - Para desarrollar, todavía sin pantallas: los proyectos, con su líder, su suplente y sus miembros, y los permisos de cada rol en cada proyecto, comprobados en el servidor y protegidos en la base de datos (RF-02). Al actualizar se aplica una migración, que no cambia ningún dato.
+- Para desarrollar: el nombre de un proyecto tiene 255 caracteres como máximo (RF-01).
 
 ## [0.6.0] - 2026-12-30
 

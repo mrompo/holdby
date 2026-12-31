@@ -26,6 +26,7 @@ final class CreateProject
      * @throws AccountDeactivated
      * @throws LeaderRequired
      * @throws NameTaken
+     * @throws NameTooLong
      * @throws RepeatedPerson
      */
     public function handle(Person $actor, string $name, ?int $leaderId, ?int $deputyId, array $memberIds): Project
@@ -37,6 +38,10 @@ final class CreateProject
 
                 if ($leaderId === null) {
                     throw new LeaderRequired;
+                }
+
+                if (mb_strlen($name) > Project::NAME_MAX_LENGTH) {
+                    throw new NameTooLong;
                 }
 
                 $project = Project::query()->create(['organization_id' => $admin->organization_id, 'name' => $name]);
