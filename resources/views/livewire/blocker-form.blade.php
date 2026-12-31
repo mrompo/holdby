@@ -9,7 +9,8 @@
     @endif
 
     <x-hb.card aria-labelledby="step-title">
-        <form method="post" wire:submit="{{ $step === 3 ? 'submit' : 'next' }}" novalidate>
+        <form method="post" autocomplete="off" wire:submit="{{ $step === 3 ? 'submit' : 'next' }}" novalidate>
+            {{-- Con «autocomplete» activado, al volver con «Atrás» el navegador rellena los campos y Livewire no se entera. --}}
             @csrf
             {{-- Hasta que Livewire está listo no recoge nada, y el navegador enviaría el formulario por su cuenta. Lo activa blocker-form.js. --}}
             <fieldset class="page-form" @disabled($loading)>
@@ -65,13 +66,14 @@
                     @if ($answerType === 'options')
                         <x-hb.field-group id="options" class="page-inset page-form" label="Opciones" hint="De dos a cinco. Si quieres, recomienda una." :error="$errors->first('options')" wire:key="options">
                             @foreach ($answerOptions as $index => $option)
+                                {{-- Al quitar una, las demás cambian de sitio con lo que tenían al pedirlo: hasta que llega la respuesta no se tocan. --}}
                                 <div class="page-option" wire:key="option-{{ $index }}">
-                                    <x-hb.field name="options[{{ $index }}][text]" id="option-{{ $index }}" label="Opción {{ $index + 1 }}" autocomplete="off" wire:model="options.{{ $index }}.text"
+                                    <x-hb.field name="options[{{ $index }}][text]" id="option-{{ $index }}" label="Opción {{ $index + 1 }}" autocomplete="off" wire:model="options.{{ $index }}.text" wire:loading.attr="readonly" wire:target="removeOption"
                                         :error="$errors->first('options.'.$index)" />
                                     <div class="hb-row">
-                                        <label class="hb-check"><input type="checkbox" wire:model="options.{{ $index }}.recommended"><span>Recomendada<span class="hb-sr">, la opción {{ $index + 1 }}</span></span></label>
+                                        <label class="hb-check"><input type="checkbox" wire:model="options.{{ $index }}.recommended" wire:loading.attr="disabled" wire:target="removeOption"><span>Recomendada<span class="hb-sr">, la opción {{ $index + 1 }}</span></span></label>
                                         @if (count($answerOptions) > 2)
-                                            <x-hb.button variant="quiet" class="hb-row__end" wire:click="removeOption({{ $index }})">Quitar<span class="hb-sr"> la opción {{ $index + 1 }}</span></x-hb.button>
+                                            <x-hb.button variant="quiet" class="hb-row__end" wire:click="removeOption({{ $index }})" wire:loading.attr="disabled" wire:target="removeOption">Quitar<span class="hb-sr"> la opción {{ $index + 1 }}</span></x-hb.button>
                                         @endif
                                     </div>
                                 </div>

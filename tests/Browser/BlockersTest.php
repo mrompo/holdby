@@ -2,9 +2,14 @@
 
 // El formulario de un bloqueo y su página en un navegador de verdad: el teclado, el móvil y los fallos (RF-05).
 
+use App\Http\LivewireRoutes;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Features\Feature;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+
+use function Amp\delay;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -191,19 +196,96 @@ test('RF-05: el foco no se le quita a quien ya está escribiendo en otro campo',
     expect($moved)->toBe('consequence');
 });
 
-test('RF-05: si el JavaScript del formulario no llega, no se puede escribir en él y se dice por qué', function () {
-    feature($this->project);
-    $page = visit($this->url);
-    $page->assertScript('document.getElementById("stopped").matches(":disabled")', false)->assertDontSee('El formulario se está cargando.');
+/** Lo que responde el servidor llega tarde. Lo que se pide sale enseguida, como con una red lenta de verdad. */
+function slowly(mixed $page, int $milliseconds = 500): mixed
+{
+    $page->script("(() => { const real = window.fetch; window.fetch = async (...request) => { const response = await real(...request); await new Promise((done) => setTimeout(done, {$milliseconds})); return response; }; })()");
 
-    // La misma página sin sus guiones, como si aún no hubieran llegado.
-    $page->script(<<<'JS'
-    fetch(location.href).then((response) => response.text()).then((html) => {
-        document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
-    })
-    JS);
+    return $page;
+}
+
+/** El segundo paso, con tres opciones escritas. */
+function withOptions(mixed $page): mixed
+{
+    return $page->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->click('Eligiendo una opción')->assertSee('Opción 1')->press('Añadir otra opción')->assertSee('Opción 3')
+        ->fill('#option-0', 'Una')->fill('#option-1', 'Dos')->fill('#option-2', 'Tres');
+}
+
+test('RF-05: el formulario no se usa hasta que carga', function () {
+    feature($this->project);
+    // Desde otra página, que no lo carga: si no, el navegador ya tendría el guion de Livewire.
+    $page = visit("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
+    $slow = new class
+    {
+        public function handle(Request $request, Closure $next): mixed
+        {
+            if ($request->routeIs(LivewireRoutes::SCRIPT) || str_contains($request->path(), 'livewire') && $request->isMethod('get')) {
+                delay(1.5);
+            }
+
+            return $next($request);
+        }
+    };
+    app()->instance('slow-script', $slow);
+    app(Kernel::class)->prependMiddleware('slow-script');
+    $page->script('void setTimeout(() => { location.href = "'.$this->url.'"; }, 0)');
+
     $page->assertSee('El formulario se está cargando.')->assertScript('document.getElementById("stopped").matches(":disabled")', true)
         ->assertScript('document.querySelector("main button[type=submit]").matches(":disabled")', true);
+    // Ni siquiera cuando Livewire ha llegado pero aún no ha preparado el formulario.
+    $page->script('document.addEventListener("livewire:initializing", () => { window.tooSoon = !document.getElementById("stopped").matches(":disabled"); })');
+    $page->assertDontSee('El formulario se está cargando.')->assertScript('document.getElementById("stopped").matches(":disabled")', false)
+        ->assertScript('window.tooSoon', false)
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')->assertSee('Paso 2 de 3');
+});
+
+test('RF-05: con la red lenta no se pierde ni se descoloca lo escrito', function (Closure $prepare, string $button, string $field, string $arrived, array $values) {
+    feature($this->project);
+    $page = slowly($prepare(visit($this->url)));
+
+    $page->press($button)->click($field)->keys($field, 'End')
+        // Tarda más en escribirse que en llegar la respuesta.
+        ->typeSlowly($field, ' y algo más', 90)->assertSee($arrived)->assertScript('document.activeElement.id', ltrim($field, '#'));
+    foreach ($values as $id => $value) {
+        $page->assertValue($id, $value);
+    }
+})->with([
+    'al añadir una opción' => [fn ($page) => withOptions($page), 'Añadir otra opción', '#option-0', 'Opción 4', ['#option-0' => 'Una y algo más', '#option-1' => 'Dos', '#option-3' => '']],
+    'al crear una feature' => [
+        fn ($page) => $page->fill('#stopped', 'La pantalla')->press('Crear una feature nueva')->assertSee('Crear y elegir')->fill('#newFeature-name', 'Avisos'),
+        'Crear y elegir', '#stopped', 'Crear una feature nueva', ['#stopped' => 'La pantalla y algo más'],
+    ],
+]);
+
+test('RF-05: mientras se quita una opción con la red lenta, las demás no se pueden cambiar', function () {
+    feature($this->project);
+    $page = slowly(withOptions(visit($this->url)))->press('Quitar la opción 1');
+
+    // Al llegar la respuesta suben de sitio con lo que tenían: lo que se cambiara ahora se perdería.
+    $page->assertScript('[...document.querySelectorAll("[id^=option-]:is(input)")].map((field) => field.readOnly).join()', 'true,true,true')
+        ->assertScript('[...document.querySelectorAll(".page-option :is(input[type=checkbox], button)")].every((control) => control.disabled)')
+        ->assertDontSee('Opción 3')->assertValue('#option-0', 'Dos')->assertValue('#option-1', 'Tres')
+        ->assertScript('[...document.querySelectorAll(".page-option :is(input, button)")].some((control) => control.disabled || control.readOnly)', false);
+});
+
+test('RF-05: si falla la red al quitar una opción, siguen todas y se pueden cambiar', function () {
+    feature($this->project);
+    $page = withOptions(visit($this->url));
+    $page->script('(() => { window.fetch = () => Promise.reject(new TypeError("Failed to fetch")); })()');
+
+    $page->press('Quitar la opción 1')->assertSee('No se ha podido conectar.')->fill('#option-2', 'Otra')->assertValue('#option-0', 'Una')->assertValue('#option-2', 'Otra')
+        ->assertScript('[...document.querySelectorAll(".page-option :is(input, button)")].some((control) => control.disabled || control.readOnly)', false);
+});
+
+test('RF-05: al volver con «Atrás» en el navegador, el formulario no enseña lo que ya no tiene', function () {
+    feature($this->project);
+    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa');
+    $page->navigate("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
+    $page->back();
+
+    $page->assertScript('document.getElementById("stopped")?.matches(":disabled")', false)
+        ->assertScript('["featureId", "stopped", "consequence"].map((id) => document.getElementById(id).value).join("")', '');
 });
 
 test('RF-03: con el nombre más largo, el formulario de una feature se ve sin bajar en un móvil', function (string $name) {

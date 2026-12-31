@@ -30,8 +30,19 @@ document.addEventListener('livewire:init', () => {
         }
     };
 
-    Livewire.interceptRequest(({ onSend, onError, onFailure, onRedirect }) => {
-        onSend(() => show(''));
+    // Dónde estaba la persona al pedir algo.
+    let asked = null;
+
+    Livewire.interceptRequest(({ request, onSend, onError, onFailure, onRedirect }) => {
+        onSend(() => {
+            // Cuando cambian todas las opciones, Livewire apunta como enviada la misma lista en la que se sigue
+            // escribiendo, y al recibir la respuesta borra lo escrito entretanto. Con una copia, lo conserva.
+            request.messages.forEach((message) => {
+                message.updates = JSON.parse(JSON.stringify(message.updates));
+            });
+            asked = document.activeElement;
+            show('');
+        });
         onError(({ response, preventDefault }) => {
             preventDefault();
             show(MESSAGES[response.status] ?? MESSAGES.other);
@@ -48,10 +59,11 @@ document.addEventListener('livewire:init', () => {
     });
 
     Livewire.on('focus-field', ({ id }) => {
-        const before = document.activeElement;
+        const before = asked ?? document.activeElement;
+        asked = null;
 
-        // Cuando ya está puesto lo que se acaba de recibir. Si entre tanto la persona ha entrado en otro campo, se
-        // queda en él: lo que está escribiendo iría a parar al que recibiera el foco.
+        // Cuando ya está puesto lo que se acaba de recibir. Si desde que lo pidió la persona ha entrado en otro campo,
+        // se queda en él: lo que está escribiendo iría a parar al que recibiera el foco.
         requestAnimationFrame(() => requestAnimationFrame(() => {
             if (document.activeElement === before || document.activeElement === document.body) {
                 document.getElementById(id)?.focus();
