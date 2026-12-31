@@ -15,7 +15,7 @@ use DateTimeImmutable;
 /** Un paso del historial de un bloqueo, como se lee en su página (RF-18). */
 final class HistoryEntry
 {
-    /** @param list<array{label: string, before: string, after: string}> $changes */
+    /** @param list<array{label: string, before: string, after: string, unseen: bool}> $changes */
     private function __construct(public readonly string $what, public readonly string $when, public readonly array $changes) {}
 
     public static function of(BlockerEvent $event): self
@@ -32,6 +32,7 @@ final class HistoryEntry
                 'label' => $change->field->label(),
                 'before' => self::read($change->field, $change->before),
                 'after' => self::read($change->field, $change->after),
+                'unseen' => $change->isUnseen(),
             ], $event->corrections()),
         );
     }

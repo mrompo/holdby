@@ -75,6 +75,27 @@ test('CA-78: varios cambios salen en el orden de la pantalla, y sin cambios no s
         ->and(blockerContent()->changesTo(blockerContent()))->toBe([]);
 });
 
+test('RF-18: un cambio que no se aprecia se explica', function (BlockerField $field, mixed $before, mixed $after, bool $unseen) {
+    expect((new BlockerChange($field, $before, $after))->isUnseen())->toBe($unseen)
+        ->and((new BlockerChange($field, $after, $before))->isUnseen())->toBe($unseen);
+})->with([
+    'un espacio de más' => [BlockerField::Stopped, 'El pago', 'El  pago', true],
+    'un espacio de otro tipo' => [BlockerField::Decision, 'El pago', "El\u{00A0}pago", true],
+    'un salto de línea' => [BlockerField::Context, 'Uno. Dos.', "Uno.\n\nDos.", true],
+    'algo que no se ve' => [BlockerField::Consequence, 'El pago', "El pa\u{200B}go", true],
+    'una mayúscula' => [BlockerField::Stopped, 'El pago', 'El Pago', false],
+    'una tilde' => [BlockerField::Stopped, 'Si', 'Sí', false],
+    'un espacio que separa dos palabras' => [BlockerField::Stopped, 'El pago', 'Elpago', false],
+    'una palabra y un espacio' => [BlockerField::Stopped, 'El pago', 'El  cobro', false],
+    'un espacio en una opción' => [BlockerField::Options, [new AnswerOption('A b'), new AnswerOption('C')], [new AnswerOption('A  b'), new AnswerOption('C')], true],
+    'un espacio en una opción y otra que cambia' => [BlockerField::Options, [new AnswerOption('A b'), new AnswerOption('C')], [new AnswerOption('A  b'), new AnswerOption('D')], false],
+    'un espacio en una opción y la recomendada' => [BlockerField::Options, [new AnswerOption('A b'), new AnswerOption('C')], [new AnswerOption('A  b', true), new AnswerOption('C')], false],
+    'una opción más' => [BlockerField::Options, [new AnswerOption('A'), new AnswerOption('B')], [new AnswerOption('A'), new AnswerOption('B'), new AnswerOption('C')], false],
+    'a texto libre' => [BlockerField::Options, [new AnswerOption('A'), new AnswerOption('B')], [], false],
+    'el área, que se elige' => [BlockerField::SuggestedArea, 'Legal', 'Le  gal', false],
+    'una fecha que no había' => [BlockerField::SuggestedDeadline, null, '2027-01-11', false],
+]);
+
 test('RF-08: cambia el texto cuando cambia algo que lee quien responde, y no con una sugerencia', function () {
     $text = array_filter(BlockerField::cases(), fn (BlockerField $field): bool => $field->isText());
 

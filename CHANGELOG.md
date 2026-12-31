@@ -10,7 +10,7 @@ El equipo de un proyecto ya puede contar qué está parado.
 
 - Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo y que no se lea igual que otro del proyecto, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
 - Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden aprobar ni responder.
-- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
+- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si solo cambian espacios o algo que no se ve, lo dice. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
 - El historial de cada bloqueo, con quién hizo qué y cuándo (RF-18). La base de datos no deja cambiarlo ni borrarlo.
 - La página de un proyecto enseña sus bloqueos por aprobar, el más antiguo primero, y sus features.
 

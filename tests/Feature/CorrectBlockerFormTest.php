@@ -27,6 +27,16 @@ beforeEach(function () {
     $this->url = "/bloqueos/{$this->blocker->id}";
 });
 
+test('RF-18: el historial avisa solo de los cambios que no se aprecian', function () {
+    $note = 'Solo cambian los espacios, los saltos de línea o algo que no se ve.';
+    correct($this->ana, $this->blocker, ['context' => 'Cada  marca tiene su comisión.']);
+    asPerson($this, $this->ana)->get("/bloqueos/{$this->blocker->id}")->assertSeeInOrder(['Qué necesita saber quien responde', 'Antes:', 'Después:', $note]);
+
+    $this->blocker = blocker($this->ana, $this->blocker->feature);
+    correct($this->ana, $this->blocker, ['context' => 'Cada Marca tiene su comisión.']);
+    asPerson($this, $this->ana)->get("/bloqueos/{$this->blocker->id}")->assertSee('Después:')->assertDontSee($note);
+});
+
 test('CA-78: se corrige mientras está por aprobar', function (string $who) {
     /** @var Person $person */
     $person = $this->{$who};

@@ -138,6 +138,11 @@ La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió 
 - **WHEN** se crea, se corrige o cambia por cualquier acción
 - **THEN** su historial dice quién, qué y cuándo, con el motivo si lo hay; si el evento no se puede guardar, el bloqueo tampoco cambia
 
+#### Scenario: RF-18: un cambio que no se aprecia se explica
+- **GIVEN** una corrección que en un texto solo cambia espacios, saltos de línea o caracteres que no se ven
+- **WHEN** el equipo lee el historial
+- **THEN** junto a lo que ponía antes y después, dice que solo ha cambiado eso; si cambia algo más, aunque sea una mayúscula, no lo dice
+
 #### Scenario: RF-18: el historial solo lo ve el equipo del proyecto
 - **GIVEN** una persona de la organización sin rol en el proyecto y otra de otra organización
 - **WHEN** cada una pide el historial de un bloqueo directamente en el servidor

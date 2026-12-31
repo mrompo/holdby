@@ -43,15 +43,23 @@ final class Text
     }
 
     /**
-     * Para saber si dos textos se leen igual: sin mayúsculas, sin lo que no se ve y con un solo espacio entre palabras.
-     * Quien compare textos en la app usa esta forma y no otra propia. Lo que no se ve se quita antes de unir las tildes:
-     * puede estar entre una letra y la suya.
+     * Para saber si dos textos se leen igual: como se ven y sin mayúsculas. Quien compare textos en la app usa esta
+     * forma y no otra propia.
      */
     public static function readAs(string $written): string
     {
+        return mb_strtolower(self::seenAs($written));
+    }
+
+    /**
+     * Como se ve: sin lo que no se ve y con un solo espacio entre palabras. Lo que no se ve se quita antes de unir las
+     * tildes: puede estar entre una letra y la suya.
+     */
+    public static function seenAs(string $written): string
+    {
         $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], $written) ?? $written;
 
-        return mb_strtolower(self::clean($seen));
+        return self::clean($seen);
     }
 
     /** El primer motivo por el que un texto no vale, o nada si vale. */
