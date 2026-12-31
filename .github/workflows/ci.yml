@@ -22,6 +22,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - run: scripts/test-gitleaks.sh
       - run: scripts/gitleaks.sh history
       - run: scripts/check-changelog.sh
       - if: github.event_name == 'pull_request'

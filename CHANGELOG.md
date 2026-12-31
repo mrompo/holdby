@@ -10,6 +10,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 - Para desarrollar: el nombre de un proyecto tiene 255 caracteres como máximo (RF-01).
 - Para desarrollar: los datos de ejemplo traen dos proyectos, y `db:seed` puede cargar además, desde un archivo que no está en el repositorio, una organización con sus áreas, personas y proyectos.
 
+### Corregido
+
+- Para desarrollar: el control que busca claves ya no deja pasar una escrita como valor por defecto de otra variable, ni dentro de una dirección.
+
 ## [0.6.0] - 2026-12-30
 
 La portada explica qué es HoldBy y deja probarlo.

@@ -49,7 +49,7 @@ El mensaje que propone Git no sirve: el hook lo rechaza y no publicaría versió
 
 Tres barreras, de la más cercana a la más lejana:
 
-1. **Antes del commit,** un hook pasa [gitleaks](https://github.com/gitleaks/gitleaks) y rechaza archivos como `.env` o `.p12` y los binarios que no sean imágenes o fuentes, porque no se pueden leer. Necesita Docker en marcha. Se activa una vez por copia del repositorio: `git config core.hooksPath .githooks`.
+1. **Antes del commit,** un hook pasa [gitleaks](https://github.com/gitleaks/gitleaks) y rechaza archivos como `.env` o `.p12` y los binarios que no sean imágenes o fuentes, porque no se pueden leer. Necesita Docker en marcha. Se activa una vez por copia del repositorio: `git config core.hooksPath .githooks`. Si cambias sus reglas, `scripts/test-gitleaks.sh` comprueba qué rechaza y qué admite.
 2. **Al subir,** GitHub rechaza las claves de proveedores conocidos.
 3. **En la integración continua,** la misma revisión pasa por todo el historial.
 
