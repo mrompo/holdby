@@ -134,6 +134,7 @@ final class FailureLog
 
     private function request(): Request
     {
-        return $this->app->make(Request::class);
+        // Si la app se para al arrancar, aún no hay petición.
+        return $this->app->bound('request') ? $this->app->make(Request::class) : new Request;
     }
 }

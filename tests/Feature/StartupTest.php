@@ -21,9 +21,30 @@ test('RNF-16: con un proxy mal escrito la app no arranca y dice cuál es', funct
         ->and($result->output().$result->errorOutput())->toContain('TRUSTED_PROXIES no admite «*»');
 });
 
-test('RNF-16: con una dirección pública mal escrita la app no arranca y dice cuál es', function () {
-    $result = Process::path(base_path())->env(['APP_URL' => 'holdby.example'])->run(['php', 'artisan', 'about']);
+// Arrancando de verdad: Laravel lee la dirección antes que nadie, y con algunas de estas fallaría él sin decir cuál es.
+test('RNF-16: con una dirección pública mal escrita la app no arranca y dice cuál es', function (string $url) {
+    $result = Process::path(base_path())->env(['APP_URL' => $url, 'APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'LOG_CHANNEL' => 'stderr'])
+        ->run(['php', 'artisan', 'about']);
 
     expect($result->failed())->toBeTrue()
-        ->and($result->output().$result->errorOutput())->toContain('APP_URL no admite «holdby.example»');
+        ->and($result->errorOutput())->toContain("APP_URL no admite «{$url}»");
+})->with([
+    'sin https' => 'holdby.example',
+    'solo el principio' => 'https://',
+    'espacio delante' => ' https://holdby.example',
+    'espacio detrás' => 'https://holdby.example ',
+    'con eñe' => 'https://año.example',
+    'comodín' => 'https://*',
+    'dos direcciones' => 'https://holdby.example,https://otro.example',
+    'puerto imposible' => 'https://holdby.example:99999',
+    'puerto con letras' => 'https://holdby.example:puerto',
+    'punto final' => 'https://holdby.example.',
+    'IP incompleta' => 'https://192.168.1',
+]);
+
+test('RNF-06: una dirección pública con solo un espacio es como si faltara', function () {
+    $result = Process::path(base_path())->env(['APP_URL' => ' ', 'APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'LOG_CHANNEL' => 'stderr'])
+        ->run(['php', 'artisan', 'about']);
+
+    expect($result->failed())->toBeTrue()->and($result->errorOutput())->toContain('Faltan variables de entorno: APP_URL');
 });

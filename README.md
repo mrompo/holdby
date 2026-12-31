@@ -107,7 +107,7 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 | --- | --- |
 | `APP_ENV` | Entorno: `local` o `production` |
 | `APP_KEY` | Clave de cifrado. En local se genera sola |
-| `APP_URL` | Dirección pública completa, como `https://holdby.example`. Si no lo está, la app no arranca. Con ella se escriben los enlaces de activación |
+| `APP_URL` | Dirección pública completa, como `https://holdby.example`, sin tildes, eñes, guiones bajos ni punto final en el nombre. Si no lo está, la app no arranca. Con ella se escriben los enlaces de activación |
 | `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión con PostgreSQL |
 | `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
 | `MAIL_FROM_ADDRESS` | Remitente de los correos |

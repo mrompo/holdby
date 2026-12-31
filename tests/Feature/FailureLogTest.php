@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
+use Symfony\Component\Console\Exception\RuntimeException as ConsoleException;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\FailingJob;
@@ -194,6 +195,27 @@ test('RNF-10: la salida de un comando que falla no enseña los valores de la con
     expect($code)->toBe(1)
         ->and($output->fetch())->toContain('El motivo está en el registro.')->not->toContain('leo@norte.example')->not->toContain('Leo')
         ->and(written($this->log))->toContain('SQLSTATE[23505]')->not->toContain('leo@norte.example');
+});
+
+// Laravel no apunta algunos fallos, y la consola remite al registro: sin esto, el motivo no estaría en ningún sitio.
+test('RNF-10: el motivo de un comando que falla está en el registro aunque Laravel no lo apunte', function (Closure $break, string $reason) {
+    Artisan::command('se-rompe', $break);
+
+    $code = app(ConsoleKernel::class)->handle(new ArrayInput(['command' => 'se-rompe']), $output = new BufferedOutput);
+
+    expect($code)->toBe(1)->and($output->fetch())->toContain('El motivo está en el registro.')
+        ->and(substr_count(written($this->log), $reason))->toBe(1);
+})->with([
+    'algo que no existe' => [fn () => Person::query()->findOrFail(999), 'ModelNotFoundException'],
+    'una respuesta cortada' => [fn () => abort(503, 'Proveedor caído'), 'Proveedor caído'],
+    'uno que Laravel sí apunta' => [fn () => throw new RuntimeException('Se ha roto algo'), 'Se ha roto algo'],
+]);
+
+test('RNF-10: un fallo de consola que lleva dentro el de una consulta tampoco enseña sus valores', function () {
+    $query = rescue(fn () => person() && person(), fn (Throwable $failure) => $failure, false);
+
+    expect(shownInConsole(new ConsoleException('No se pudo', 0, $query)))
+        ->toContain('El motivo está en el registro.')->not->toContain('leo@norte.example');
 });
 
 test('RNF-10: la consola explica un comando mal escrito, y todo al desarrollar', function () {

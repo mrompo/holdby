@@ -10,9 +10,7 @@ use App\Http\Access\LoginMethod;
 use App\Http\Access\LoginMethods;
 use App\Http\Access\PasswordLoginMethod;
 use App\Infrastructure\Access\Person;
-use App\Infrastructure\Configuration\PublicAddress;
-use App\Infrastructure\Configuration\RequiredVariables;
-use App\Infrastructure\Configuration\TrustedProxiesList;
+use App\Infrastructure\Configuration\StartupConfiguration;
 use App\Infrastructure\Logging\FailureLog;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskStarting;
@@ -29,9 +27,6 @@ use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
 {
-    // Se ejecutan antes de que exista la configuración: al instalar y al construir la imagen.
-    private const array COMMANDS_WITHOUT_CONFIGURATION = ['key:generate', 'package:discover'];
-
     public function register(): void
     {
         $this->app->singleton(FailureLog::class);
@@ -64,18 +59,9 @@ final class AppServiceProvider extends ServiceProvider
         // Quien administra HoldBy no tiene proyectos ni ve los de nadie (RF-36).
         Gate::define('have-projects', fn (Person $person): bool => ! $person->is_holdby_admin);
 
-        if ($app->runningConsoleCommand(self::COMMANDS_WITHOUT_CONFIGURATION)) {
-            return;
+        if (StartupConfiguration::isNeeded($app)) {
+            StartupConfiguration::ensureValid();
+            $app->make(LoginMethods::class)->ensureValid();
         }
-
-        /** @var list<string> $missing */
-        $missing = config('holdby.missing_variables');
-
-        RequiredVariables::ensureNoneMissing($missing);
-        PublicAddress::ensureValid(config()->string('app.url'));
-        /** @var list<string> $proxies */
-        $proxies = config('holdby.trusted_proxies');
-        TrustedProxiesList::ensureValid($proxies);
-        $app->make(LoginMethods::class)->ensureValid();
     }
 }

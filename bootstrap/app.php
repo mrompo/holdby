@@ -9,10 +9,12 @@ use App\Http\Middleware\RequireAccount;
 use App\Http\Middleware\RequireOwnHost;
 use App\Http\Middleware\StartSession;
 use App\Http\Middleware\TrustConfiguredProxies;
+use App\Infrastructure\Configuration\StartupConfiguration;
 use App\Infrastructure\Logging\ConsoleFailures;
 use App\Infrastructure\Logging\FailureLog;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -48,5 +50,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })->create();
 
 $app->singleton(ExceptionHandler::class, ConsoleFailures::class);
+
+// En la consola, Laravel usa «APP_URL» antes de que la app arranque: con una mal escrita fallaría él, sin decir cuál es.
+$app->beforeBootstrapping(SetRequestForConsole::class, function (Application $app): void {
+    if (StartupConfiguration::isNeeded($app)) {
+        StartupConfiguration::ensureValid();
+    }
+});
 
 return $app;

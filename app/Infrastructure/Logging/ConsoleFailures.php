@@ -18,11 +18,16 @@ final class ConsoleFailures extends Handler
     /** @param  OutputInterface  $output */
     public function renderForConsole($output, Throwable $e): void
     {
-        // Un comando mal escrito no lleva datos y hay que explicarlo.
-        if (config()->boolean('app.debug') || $e instanceof ExceptionInterface) {
+        // Un comando mal escrito no lleva datos y hay que explicarlo. Si lleva dentro otro fallo, puede tenerlos.
+        if (config()->boolean('app.debug') || ($e instanceof ExceptionInterface && $e->getPrevious() === null)) {
             parent::renderForConsole($output, $e);
 
             return;
+        }
+
+        // Laravel no apunta algunos fallos, como el de algo que no existe: el motivo no estaría en ningún sitio.
+        if ($this->shouldntReport($e)) {
+            app(FailureLog::class)->write($e);
         }
 
         $output->writeln('<error>Ha fallado. El motivo está en el registro.</error>');
