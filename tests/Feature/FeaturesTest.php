@@ -91,6 +91,7 @@ test('RF-03: dos features que se leen igual tampoco se llaman distinto', functio
     'un espacio duro' => ["Pago con\u{00A0}tarjeta"],
     'dos espacios' => ['Pago  con tarjeta'],
     'algo que no se ve' => ["Pago con tar\u{200B}jeta"],
+    'una nota sin cabeza, que tampoco' => ["Pago con tar\u{1D159}jeta"],
     'mayúsculas' => ['PAGO CON TARJETA'],
 ]);
 
@@ -138,6 +139,7 @@ test('RF-03: todos los errores de una feature se dicen de una vez', function (ar
     expect(Feature::query()->count())->toBe(0);
 })->with([
     'nada' => [['name' => '   '], ['name']],
+    'solo una nota sin cabeza, que no se ve' => [['name' => "\u{1D159}"], ['name']],
     'todo mal' => [['name' => '', 'target_date' => 'mañana', 'task_url' => 'http://a.example'], ['name', 'target_date' => 'No se ha entendido la fecha. Vuelve a escribirla.', 'task_url']],
     'un día que no existe' => [['name' => 'A', 'target_date' => '2027-02-30'], ['target_date']],
     'una lista en lugar de un texto' => [['name' => ['A']], ['name']],
