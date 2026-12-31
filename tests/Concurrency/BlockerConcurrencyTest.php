@@ -71,15 +71,17 @@ test('RF-05: el permiso se mira con la fila de la persona ya tomada, y no se sue
         ->and(Blocker::query()->count())->toBe(1);
 })->with(['"model_has_roles"', 'insert into "blockers"', 'insert into "blocker_events"']);
 
-test('RF-05: dos personas crean bloqueos en la misma feature sin esperarse', function () {
+test('RF-05: dos personas crean bloqueos en la misma feature y con la misma área sin esperarse', function () {
+    $area = area($this->organization, 'Legal');
     $second = secondConnection();
     withoutWaiting(DB::connection());
     $second->beginTransaction();
     DB::setDefaultConnection('second');
-    blocker($this->ana, $this->feature);
+    blocker($this->ana, $this->feature, ['suggestedAreaId' => $area->id]);
     DB::setDefaultConnection('pgsql');
-    blocker($this->leader, $this->feature);
-    // Ni quien corrige la feature mientras tanto.
+    blocker($this->leader, $this->feature, ['suggestedAreaId' => $area->id]);
+    // Ni quien cambia el nombre de la feature o del área mientras tanto.
+    $area->update(['name' => 'Privacidad']);
     app(UpdateFeature::class)->handle($this->leader, $this->feature->id, $this->feature->details(), new FeatureDetails('Otro nombre', null, ''));
     $second->commit();
 
