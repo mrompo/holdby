@@ -23,6 +23,11 @@ function blockersMigration(): Migration
     return require database_path('migrations/2026_12_31_100000_create_features_and_blockers.php');
 }
 
+function correctionsMigration(): Migration
+{
+    return require database_path('migrations/2026_12_31_110000_add_corrections_to_blocker_events.php');
+}
+
 function feature(Project $project, string $name = 'Pago con tarjeta', ?string $targetDate = null, ?string $taskUrl = null): Feature
 {
     return Feature::query()->create([

@@ -29,6 +29,7 @@ final class ShowBlockerController
             'history' => $history->of($found)->map(fn (BlockerEvent $event): array => [
                 'what' => match ($event->action) {
                     BlockerAction::Create => "{$event->actor->name} lo creó y quedó por aprobar",
+                    BlockerAction::Correct => "{$event->actor->name} lo corrigió y quedó por aprobar",
                 },
                 'when' => LocalTime::dateTime($event->occurred_at),
             ])->all(),
