@@ -5,7 +5,7 @@ Protege a quien usa HoldBy en internet: la app sabe quién llama y por dónde, y
 ## ADDED Requirements
 
 ### Requirement: RNF-16: Protección en internet
-La app SHALL creer lo que un proxy dice de una visita solo si es uno de los configurados. Sin ninguno configurado, no cree a nadie, y con uno mal escrito no arranca. Solo se abre con el nombre de su dirección pública, salvo la comprobación del sistema, y no arranca si esa dirección no está completa. Sus respuestas impiden que otra web la muestre dentro de la suya y que el navegador ejecute código que no sea de HoldBy. Ninguna respuesta dice qué versión de PHP usa.
+La app SHALL creer lo que un proxy dice de una visita solo si es uno de los configurados. Sin ninguno configurado, no cree a nadie, y con uno mal escrito no arranca. No arranca sin su dirección pública completa, y solo se abre con ese nombre, salvo la comprobación del sistema, al desarrollar y los estilos e iconos. Sus respuestas impiden que otra web la muestre dentro de la suya y que el navegador ejecute código que no sea de HoldBy. Ninguna respuesta dice qué versión de PHP usa.
 
 #### Scenario: RNF-16: detrás del proxy de confianza, la app sabe que va por HTTPS
 - **GIVEN** la app detrás de un proxy configurado, que recibe la visita por HTTPS
