@@ -84,7 +84,10 @@ El README explicará la revisión así:
 - [x] Añadir los proxies de confianza y la cabecera de la dirección, vacíos por defecto
 - [x] Poner nombre propio a la cookie y enviarla solo por HTTPS cuando la dirección pública lo sea
 - [x] Añadir las cabeceras de seguridad a todas las respuestas, también a las de error y a los archivos
-- [ ] Comprobar las pantallas de Livewire con las protecciones puestas y `csp_safe` encendido, cuando los dos cambios estén en `main`. La app ya le da el valor de un solo uso
+- [ ] Al unir con `crear-bloqueos`, que trae Livewire. La app ya le da el valor de un solo uso, y no hace falta aflojar la política:
+  - [ ] Encender `livewire.csp_safe`. Sin él, el formulario de bloqueos no funciona con la política puesta
+  - [ ] Abrir las páginas de `tests/Browser/BlockersTest.php` con `['bypassCSP' => false]`: sin eso se saltan la política y siguen en verde aunque la pantalla no funcione
+  - [ ] Mirar dentro del estado de Livewire al ocultar lo enviado en `FailureLog`: llega como un texto JSON, y lo escrito en pasos anteriores no se reconocería. Con su prueba
 - [x] Quitar la versión de PHP de las respuestas y comprobarlo en `scripts/test-image.sh`
 - [x] Abrir la portada sin guardar sesión
 - [x] Registrar los fallos de la web, la cola y las tareas, con la versión y sin datos personales

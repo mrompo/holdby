@@ -57,6 +57,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 - [ ] Enseñar al líder el correo que no ha salido, con enviar otra vez y copiar el enlace
 - [ ] Enseñar los días que lleva cada bloqueo por aprobar
 - [ ] Enseñar «Por aprobar» arriba en la página de inicio de quien puede aprobarlo
+- [ ] Que `failed_jobs` no guarde datos personales de más: hoy guarda el error completo y los datos del trabajo, y nada la limpia. Con los correos llevará direcciones
 - [ ] Añadir las variables del correo a `RequiredVariables` y a `.env.example`
 - [ ] Pasar formato, análisis y pruebas
 
