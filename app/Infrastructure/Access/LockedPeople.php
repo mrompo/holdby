@@ -10,12 +10,18 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 /** Las personas de una organización, con sus filas bloqueadas. */
 final class LockedPeople
 {
+    /** @var array<int, Person> Por su identificador: con cientos de personas, recorrerlas para dar con cada una se nota. */
+    private readonly array $people;
+
     /** @param Collection<int, Person> $people */
-    public function __construct(private readonly Collection $people) {}
+    public function __construct(Collection $people)
+    {
+        $this->people = $people->keyBy('id')->all();
+    }
 
     public function find(int $id): ?Person
     {
-        return $this->people->first(fn (Person $person): bool => $person->id === $id);
+        return $this->people[$id] ?? null;
     }
 
     /** La persona de otra organización no existe en esta: 404. */
@@ -27,7 +33,8 @@ final class LockedPeople
     /** Si queda alguien más que pueda entrar a administrar (RF-38). */
     public function hasAnotherActivatedAdmin(Person $person): bool
     {
-        return $this->people->contains(
+        return array_any(
+            $this->people,
             fn (Person $other): bool => $other->id !== $person->id && $other->is_organization_admin && $other->activated_at !== null,
         );
     }

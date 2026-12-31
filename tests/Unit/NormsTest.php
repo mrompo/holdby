@@ -73,13 +73,10 @@ test('C2: las rutas no consultan la base de datos ni envían correos', function 
     expect(linesMatching('/\b(DB|Mail|Notification)::/', projectFiles('routes/*.php')))->toBe([]);
 });
 
-// Comprobado en otro sitio, la librería respondería con el proyecto que hubiera quedado, o con ninguno.
-test('C2: los permisos de un proyecto se comprueban en un único sitio', function () {
-    $files = array_diff_key(
-        projectFiles('app/*.php') + projectFiles('routes/*.php') + projectFiles('resources/views/*.php'),
-        array_flip(['app/Infrastructure/Projects/ProjectPermissions.php', 'app/Domain/Projects/ProjectPermission.php']),
-    );
-    $calls = implode('|', [
+/** Las formas de preguntar por un permiso o un rol de un proyecto, o de darlo, sin pasar por ProjectPermissions. */
+function projectPermissionCalls(): string
+{
+    return implode('|', [
         'setPermissionsTeamId',
         '\\b(has|check)(Any|All)?(Direct)?PermissionTo\\(',
         '\\bhas(Any|All)?(Direct)?Permissions?\\(',
@@ -99,17 +96,56 @@ test('C2: los permisos de un proyecto se comprueban en un único sitio', functio
         '[\'"](view_dashboard|create_blockers|create_features|propose_delays|decide_delays|approve_blockers|return_blockers|discard_blockers|cancel_blockers|review_answers|close_features|reopen_features|add_members)[\'"]',
         // En las puertas el permiso va primero; en el sitio único, «allows» lo recibe el último.
         '\\b(can|cannot|canany)\\(.*ProjectPermission::|\\b(allows|denies|authorize)\\(\\s*\\[?\\s*ProjectPermission::',
+        // Ni en una variable: a las puertas solo se les pregunta por una capacidad escrita ahí mismo, entre comillas.
+        '\\b(can|cannot|canAny|canany)\\(\\s*(?:\\w+:\\s*)?\\[?\\s*(?![\'"\\s\\[]|\\w+:\\s)',
+        '\\b(can|cannot|canAny|canany|allows|denies|authorize|check|any|none|inspect|using)\\(\\s*(?:\\w+:\\s*)?\\[?\\s*[^,()]*->value\\b',
+        '\\bGate::(?:forUser\\([^()]*\\)->)?(allows|denies|authorize|check|any|none|inspect)\\(\\s*(?:\\w+:\\s*)?\\[?\\s*(?![\'"\\s\\[]|\\w+:\\s)',
+        '[\'"]can:([\'"]\\s*\\.|\\{?\\$)',
         '\\bcan:(view_dashboard|create_blockers|create_features|propose_delays|decide_delays|approve_blockers|return_blockers|discard_blockers|cancel_blockers|review_answers|close_features|reopen_features|add_members)\\b',
         '[\'"](role|permission|role_or_permission):',
     ]);
+}
+
+// Comprobado en otro sitio, la librería respondería con el proyecto que hubiera quedado, o con ninguno.
+test('C2: los permisos de un proyecto se comprueban en un único sitio', function () {
+    $files = array_diff_key(
+        projectFiles('app/*.php') + projectFiles('routes/*.php') + projectFiles('resources/views/*.php'),
+        array_flip(['app/Infrastructure/Projects/ProjectPermissions.php', 'app/Domain/Projects/ProjectPermission.php']),
+    );
     $tables = '\\bmodel_has_(roles|permissions)\\b|\\brole_has_permissions\\b';
     // Solo quien lee y escribe el equipo usa la relación y su tabla. Tampoco él comprueba permisos.
     $others = array_diff_key($files, array_flip(['app/Infrastructure/Projects/ProjectTeam.php']));
 
     expect($files)->not->toBeEmpty()
-        ->and(linesMatching("/{$calls}/", $files))->toBe([])
+        ->and(linesMatching('/'.projectPermissionCalls().'/', $files))->toBe([])
         ->and(linesMatching("/->(roles|permissions)\\(\\)|{$tables}/", $others))->toBe([]);
 });
+
+test('C2: un permiso de proyecto preguntado por otro camino se reconoce', function (string $code, bool $isWrong) {
+    expect(linesMatching('/'.projectPermissionCalls().'/', ['x.php' => $code]))->toBe($isWrong ? ['x.php:1'] : []);
+})->with([
+    'a la persona, por su valor' => ['$person->can($permission->value)', true],
+    'a la persona, en una variable' => ['$person->can($ability)', true],
+    'a la persona, con el nombre del argumento' => ['$person->can(abilities: $permission->value)', true],
+    'en una lista' => ['$person->canAny([$permission->value])', true],
+    'en varias líneas' => ["\$person->cannot(\n    \$permission->value,\n)", true],
+    'por el caso del enum' => ['$person->can(ProjectPermission::AddMembers->value)', true],
+    'en una vista' => ['@can($permission->value)', true],
+    'a las puertas' => ['Gate::allows($permission->value, $project)', true],
+    'a las puertas, en una variable' => ['Gate::authorize($ability)', true],
+    'a las puertas de otra persona' => ['Gate::forUser($person)->check($ability)', true],
+    'desde el controlador' => ['$this->authorize($permission->value)', true],
+    'en una ruta' => ['->can($permission->value)', true],
+    'en el middleware' => ["'can:'.\$permission->value", true],
+    'en el middleware, dentro del texto' => ['"can:{$permission->value}"', true],
+    'con su clase' => ['Authorize::using($permission->value)', true],
+    'por su nombre' => ["\$person->can('add_members')", true],
+    'en el sitio único' => ['$this->permissions->allows($person, $project, $permission)', false],
+    'en el sitio único, con el caso' => ['$permissions->allows($person, $project, ProjectPermission::AddMembers)', false],
+    'una capacidad de la app' => ["\$person->can('administer-organization')", false],
+    'una capacidad de la app en una vista' => ["@can('administer-organization')", false],
+    'una capacidad de la app en una ruta' => ["Route::middleware('can:administer-organization')", false],
+]);
 
 /** Lo que cambia un bloqueo o su historial sin pasar por la guarda del modelo (ADR 0012). */
 const SKIPS_GUARD = '/\b(save|update|create|delete|push|increment|decrement)Quietly\(|\bwithoutEvents\(|\b(Blocker|BlockerEvent)::(query\(\)|where\w*\()(?!.*->(find\w*|first\w*|sole)\().*->(update|upsert|increment|decrement|touch|updateOrInsert)\(|\btable\(\s*[\'"]blocker/';
@@ -134,6 +170,13 @@ test('T6: una forma de saltarse la guarda se reconoce', function (string $code, 
     ['Blocker::query()->findOrFail($id)->update([]);', false],
     ['$blocker->update([]);', false],
 ]);
+
+test('C2: solo hay una forma de saber si dos textos se leen igual', function () {
+    // La de las contraseñas es otra regla: compara una con el nombre y el correo de su dueño.
+    $others = array_diff_key(projectFiles('app/*.php'), array_flip(['app/Domain/Writing/Text.php', 'app/Domain/Access/PasswordPolicy.php']));
+
+    expect(linesMatching('/\bNormalizer\b|\\\\p\{(DI|Cf)\}/', $others))->toBe([]);
+});
 
 test('C2: las vistas no contienen código PHP', function () {
     expect(linesMatching('/<\?(php|=)|@php\b/', projectFiles('resources/views/*.php')))->toBe([]);

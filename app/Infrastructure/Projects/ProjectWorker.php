@@ -48,10 +48,13 @@ final class ProjectWorker
         return $this->permissions->allows($person, $project, $permission) ? $project : throw $this->denied();
     }
 
-    /** Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin ese permiso, y si lo tiene, no es de este. */
+    /**
+     * Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin ese permiso, y si lo tiene, no es
+     * de este. Se toma para que no desaparezca antes de guardar, y mientras tanto se le puede cambiar el nombre.
+     */
     public function feature(Person $person, Project $project, int $id, ProjectPermission $permission): Feature
     {
-        $feature = Feature::query()->where('organization_id', $project->organization_id)->findOrFail($id);
+        $feature = Feature::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);
 
         if ($feature->project_id !== $project->id) {
             $this->project($person, $feature->project_id, $permission);
@@ -62,10 +65,10 @@ final class ProjectWorker
         return $feature;
     }
 
-    /** El área que se sugiere, si se sugiere alguna. La de otra organización no existe en esta: 404. */
+    /** El área que se sugiere, si se sugiere alguna, tomada igual que la feature. La de otra organización no existe en esta: 404. */
     public function area(Project $project, ?int $id): ?Area
     {
-        return $id === null ? null : Area::query()->where('organization_id', $project->organization_id)->findOrFail($id);
+        return $id === null ? null : Area::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);
     }
 
     private function denied(): AuthorizationException

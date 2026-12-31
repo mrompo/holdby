@@ -4,11 +4,16 @@ use App\Application\Organizations\AccountDeactivated;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\DeactivatePerson;
 use App\Application\Organizations\LeadsProjects;
+use App\Application\Projects\AddMember;
+use App\Application\Projects\CannotBeAdded;
 use App\Application\Projects\UpdateProject;
 use App\Domain\Projects\ProjectRole;
+use App\Domain\Projects\RepeatedPerson;
 use App\Domain\Projects\Team;
+use App\Domain\Projects\TooManyMembers;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Projects\Project;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -207,3 +212,90 @@ test('CA-144: al desactivar se mira qué lidera con su fila ya tomada', function
     expect(rowHeldDuring($leo, 'from "projects"', deactivating($admin, $leo)))->toBeTrue()
         ->and($leo->fresh()->deactivated_at)->not->toBeNull();
 });
+
+function adding(Person $actor, Project $project, Person $person): Closure
+{
+    return fn () => app(AddMember::class)->handle($actor, $project->id, $person->id);
+}
+
+test('RF-01: añadir a un miembro a la vez que se desactiva su cuenta', function (string $first) {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo] = [member($organization), member($organization)];
+    $project = project($admin, $ana);
+    [$add, $deactivate] = [adding($ana, $project, $leo), deactivating($admin, $leo)];
+
+    if ($first === 'la desactivación') {
+        oneAfterTheOther($deactivate, $add, CannotBeAdded::class);
+    } else {
+        // Desactivar no se rechaza: espera, y después la saca.
+        oneAfterTheOther($add, $deactivate);
+    }
+
+    expect(rolesOf($project))->toBe([$ana->id => 'leader'])
+        ->and($leo->fresh()->deactivated_at)->not->toBeNull();
+})->with(['la desactivación', 'añadirla']);
+
+test('RF-01: dos personas añaden a la vez y el proyecto no pasa de 980 miembros', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo, $mar, $paz] = [member($organization), member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana, $leo);
+    fillWithMembers($organization, $project, 979);
+
+    oneAfterTheOther(adding($ana, $project, $mar), adding($leo, $project, $paz), TooManyMembers::class);
+
+    $roles = rolesOf($project);
+    expect(count(array_keys($roles, 'member')))->toBe(980)
+        ->and($roles)->toHaveKey($mar->id)->not->toHaveKey($paz->id);
+});
+
+test('RF-01: dos personas añaden a la misma a la vez y entra una sola vez', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo, $mar] = [member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana, $leo);
+
+    oneAfterTheOther(adding($ana, $project, $mar), adding($leo, $project, $mar), RepeatedPerson::class);
+
+    expect(rolesOf($project))->toBe([$ana->id => 'leader', $leo->id => 'deputy', $mar->id => 'member']);
+});
+
+test('RF-01: quien deja de liderar a la vez ya no añade a nadie', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo, $mar] = [member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana);
+
+    oneAfterTheOther(
+        updating($admin, $project, new Team($ana->id, null, []), new Team($leo->id, null, [])),
+        adding($ana, $project, $mar),
+        AuthorizationException::class,
+    );
+
+    expect(rolesOf($project))->toBe([$ana->id => 'member', $leo->id => 'leader']);
+});
+
+test('RF-01: guardar el proyecto a la vez que el líder añade a alguien no lo quita', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo, $mar] = [member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana);
+
+    oneAfterTheOther(
+        adding($ana, $project, $mar),
+        updating($admin, $project, new Team($ana->id, null, []), new Team($ana->id, $leo->id, [])),
+        ChangedMeanwhile::class,
+    );
+
+    expect(rolesOf($project))->toBe([$ana->id => 'leader', $mar->id => 'member']);
+});
+
+test('RF-01: al añadir, todo se lee y se escribe con las filas ya tomadas', function (string $sql) {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo] = [member($organization), member($organization)];
+    $project = project($admin, $ana);
+
+    // Se mira la fila de quien añade y la de quien entra: las dos deciden si se puede.
+    foreach ([$ana, $leo] as $person) {
+        DB::table('model_has_roles')->where('model_id', $leo->id)->delete();
+        expect(rowHeldDuring($person, $sql, adding($ana, $project, $leo)))->toBeTrue();
+    }
+})->with([
+    'el proyecto' => 'from "projects"', 'los permisos y el equipo' => '"model_has_roles"', 'el rol nuevo' => 'insert into "model_has_roles"',
+]);

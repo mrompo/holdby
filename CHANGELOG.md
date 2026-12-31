@@ -8,7 +8,7 @@ El equipo de un proyecto ya puede contar qué está parado.
 
 ### Añadido
 
-- Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
+- Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo y que no se lea igual que otro del proyecto, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
 - Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden aprobar ni responder.
 - Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
 - El historial de cada bloqueo, con quién hizo qué y cuándo (RF-18). La base de datos no deja cambiarlo ni borrarlo.
@@ -28,6 +28,16 @@ Cada persona ve sus proyectos.
 
 - «Mis proyectos» enseña a cada persona los suyos, con su rol en cada uno, y dice qué hacer si no está en ninguno. Quien solo tiene uno llega a él directamente al entrar (RF-34).
 - La página de un proyecto, con su nombre, su equipo y el rol de cada persona, sin sus correos (RF-34). Solo la abre quien está en él, y el proyecto de otra organización no existe (RNF-02).
+- El líder de un proyecto y su suplente le añaden miembros desde su página (RF-01). Solo se puede añadir a quien tiene la cuenta activada, y de cada persona se ven su nombre y sus áreas; si dos se leen igual, también su correo, solo el de esas. El máximo de 980 miembros vale también aquí.
+
+### Cambiado
+
+- «Proyectos», «Áreas» y «Personas» están ahora en «Configuración», que solo tiene en el menú quien administra la organización (RF-34).
+- Guardar un proyecto con cientos de miembros tarda menos.
+
+### Corregido
+
+- En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
 
 ## [0.7.0] - 2026-12-31
 

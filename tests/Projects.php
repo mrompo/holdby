@@ -4,6 +4,7 @@
 
 use App\Application\Projects\CreateProject;
 use App\Domain\Projects\ProjectPermission;
+use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Projects\Project;
 use App\Infrastructure\Projects\ProjectPermissions;
@@ -73,4 +74,19 @@ function ownProjects(TestCase $test, Person $person): array
     return array_column(array_map(fn (Element $row): array => [
         trim((string) $row->querySelector('h2 a')?->textContent), trim((string) $row->querySelector('.hb-badge')?->textContent),
     ], iterator_to_array($rows, false)), 1, 0);
+}
+
+/** Llena el proyecto de miembros, sin pasar por la app. */
+function fillWithMembers(Organization $organization, Project $project, int $count): void
+{
+    $now = now();
+    $person = fn (int $i): array => [
+        'organization_id' => $organization->id, 'name' => "Persona {$i}", 'email' => "p{$i}@tienda.example", 'password' => 'x',
+        'activated_at' => $now, 'first_activated_at' => $now, 'created_at' => $now, 'updated_at' => $now,
+    ];
+    DB::table('people')->insert(array_map($person, range(1, $count)));
+    DB::statement(<<<'SQL'
+        INSERT INTO model_has_roles (project_id, role_id, model_type, model_id, organization_id)
+        SELECT ?, (SELECT id FROM roles WHERE name = 'member'), 'person', id, organization_id FROM people WHERE organization_id = ? AND name LIKE 'Persona %'
+        SQL, [$project->id, $organization->id]);
 }

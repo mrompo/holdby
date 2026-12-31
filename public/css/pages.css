@@ -23,6 +23,11 @@ body { margin: 0; }
 .page-tabs { position: fixed; right: var(--space-4); bottom: 22px; left: var(--space-4); z-index: 2; }
 .page--account { padding-bottom: 120px; }
 .page--account .hb-actionbar { bottom: 100px; }
+/* Al llevar el foco a un campo, la barra no lo tapa, ni al mensaje de debajo si está mal */
+@media (max-width: 759.98px) {
+    html:has(.page-tabs) { scroll-padding-bottom: 100px; }
+    .hb-field [aria-invalid="true"] { scroll-margin-bottom: 100px; }
+}
 @media (min-width: 760px) {
     .page-side { position: fixed; top: var(--space-4); bottom: var(--space-4); left: var(--space-4); z-index: 2; display: flex; }
     .page-side > .hb-sidenav { overflow-y: auto; }
@@ -34,6 +39,9 @@ body { margin: 0; }
     /* La marca ya está en el menú lateral */
     body:has(.page-side) .page-top .hb-brand { visibility: hidden; }
 }
+
+/* Lo que cuelga de «Configuración» */
+.page-subnav { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-4); }
 
 /* El logotipo ocupa lo que mide, también en la columna del menú */
 .hb-sidenav .hb-logo { align-self: flex-start; }
@@ -116,6 +124,8 @@ body { margin: 0; }
 .page-actions > :last-child { flex: 1; }
 .page-blockers { display: flex; flex-direction: column; gap: var(--space-3); }
 .page-features li { display: flex; flex-direction: column; gap: 2px; }
+/* El nombre de una feature, bajo un título fijo: entero está en su campo */
+.page-header-short .hb-header__subtitle { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* Un nombre de feature puede tener 512 caracteres: en la lista se ve su principio, y entero en el bloqueo */
 .hb-blocker { overflow-wrap: anywhere; }
 .hb-blocker__body, .hb-blocker__main { min-width: 0; }

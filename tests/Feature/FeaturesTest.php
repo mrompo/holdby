@@ -75,6 +75,33 @@ test('RF-03: dos features del mismo proyecto no se llaman igual', function () {
     expect(Feature::query()->where('project_id', $web->id)->count())->toBe(1);
 });
 
+test('RF-03: dos features que se leen igual tampoco se llaman distinto', function (string $name) {
+    $feature = feature($this->project);
+    $other = feature($this->project, 'Avisos');
+    $before = everythingBlocked();
+
+    $this->actingAs($this->ana)->post("/proyectos/{$this->project->id}/features", ['name' => $name])->assertSessionHasErrors(['name' => 'Ya hay una feature con ese nombre en este proyecto.']);
+    $this->post("/features/{$other->id}", featureChange($other, ['name' => $name]))->assertSessionHasErrors('name');
+    expect(everythingBlocked())->toEqual($before);
+
+    // La suya sí se puede escribir de otra forma, y se guarda tal como se escribe.
+    $this->post("/features/{$feature->id}", featureChange($feature, ['name' => $name]))->assertSessionHasNoErrors();
+    expect($feature->fresh()->name)->toBe($name);
+})->with([
+    'un espacio duro' => ["Pago con\u{00A0}tarjeta"],
+    'dos espacios' => ['Pago  con tarjeta'],
+    'algo que no se ve' => ["Pago con tar\u{200B}jeta"],
+    'mayúsculas' => ['PAGO CON TARJETA'],
+]);
+
+test('RF-03: un nombre con la tilde escrita aparte es el mismo', function () {
+    feature($this->project, 'Petición');
+
+    $this->actingAs($this->ana)->post("/proyectos/{$this->project->id}/features", ['name' => "Peticio\u{0301}n"])->assertSessionHasErrors('name');
+    $this->post("/proyectos/{$this->project->id}/features", ['name' => "Opcio\u{0301}n"])->assertSessionHasNoErrors();
+    expect(Feature::query()->latest('id')->firstOrFail()->name)->toBe('Opción');
+});
+
 test('RNF-04: el enlace de una feature solo admite https', function (string $link) {
     $feature = feature($this->project, taskUrl: 'https://tareas.example/7');
     $before = everythingBlocked();
@@ -120,12 +147,14 @@ test('RF-03: todos los errores de una feature se dicen de una vez', function (ar
 test('RF-03: no se corrige una feature sobre datos que ya no son los últimos', function () {
     $feature = feature($this->project);
     $change = featureChange($feature, ['name' => 'Mi versión']);
-    $feature->update(['name' => 'La de Leo', 'target_date' => '2027-01-20']);
+    $feature->update(['name' => 'La de Leo', 'target_date' => '2027-01-20', 'task_url' => 'https://tareas.example/leo']);
     $before = everythingBlocked();
 
     $page = $this->actingAs($this->ana)->post("/features/{$feature->id}", $change)->assertStatus(409)
         ->assertSee('Otra persona ha cambiado esta feature mientras lo hacías.')
-        ->assertSee('La de Leo')->assertSee('20 de enero de 2027')->assertSee('value="Mi versión"', false);
+        // Dentro de la tarjeta: el nombre sale también en otros sitios.
+        ->assertSeeInOrder(['Así está ahora', 'Nombre', 'La de Leo', 'Fecha objetivo', '20 de enero de 2027', 'Enlace', 'https://tareas.example/leo', 'Abajo tienes lo que habías escrito'])
+        ->assertSee('value="Mi versión"', false);
     expect(everythingBlocked())->toEqual($before);
 
     // Con lo que ahora se ve, ya se puede guardar.

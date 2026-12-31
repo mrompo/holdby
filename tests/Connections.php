@@ -56,9 +56,9 @@ function rowHeldDuring(Person $person, string $sql, Closure $action): ?bool
  * Dos acciones a la vez: la primera, en la otra conexión, se queda sin confirmar; la segunda tiene que
  * esperarla, y cuando la primera confirma, se repite.
  *
- * @param  class-string<Throwable>  $refusal  Con qué se rechaza la que llega después.
+ * @param  class-string<Throwable>|null  $refusal  Con qué se rechaza la que llega después, si se rechaza.
  */
-function oneAfterTheOther(Closure $first, Closure $second, string $refusal): void
+function oneAfterTheOther(Closure $first, Closure $second, ?string $refusal = null): void
 {
     $other = secondConnection();
     withoutWaiting(DB::connection());
@@ -73,5 +73,5 @@ function oneAfterTheOther(Closure $first, Closure $second, string $refusal): voi
 
     expect($second)->toThrow(QueryException::class, 'lock timeout');
     $other->commit();
-    expect($second)->toThrow($refusal);
+    $refusal === null ? $second() : expect($second)->toThrow($refusal);
 }

@@ -35,7 +35,7 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 
 - [x] Modificar en la especificación «RF-48: la portada dice qué falta», y corregir la portada y su prueba
 - [x] Ampliar en la especificación y en su prueba «RF-48: la portada no enseña bloqueos reales» con proyectos, features y bloqueos
-- [x] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar
+- [x] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar. **Salvedad:** casi todas se escribieron después del código, así que no se vieron fallar primero. Se comprobaron después, rompiendo el código
 - [x] Crear en `Domain` el bloqueo, los nueve estados del MVP y lo que exige para crearse
 - [x] Crear las features, su formulario y su lista en la página del proyecto
 - [x] Instalar Livewire y crear el formulario del bloqueo en tres pasos

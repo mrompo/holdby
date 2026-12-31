@@ -25,6 +25,10 @@ test('CA-73: de una feature solo hace falta el nombre', function () {
         ->and((new FeatureDetails('Pago', taskUrl: ' https://tareas.example/1 '))->taskUrl)->toBe('https://tareas.example/1');
 });
 
+test('RNF-04: el enlace de una feature se guarda como se escribió, aunque lleve la tilde aparte', function () {
+    expect((new FeatureDetails('Pago', taskUrl: "https://tareas.example/Si\u{0301} "))->taskUrl)->toBe("https://tareas.example/Si\u{0301}");
+});
+
 test('RF-03: el nombre de una feature no puede faltar ni pasar del máximo', function (string $name, array $problems) {
     expect(featureProblems($name))->toBe($problems);
 })->with([

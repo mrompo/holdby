@@ -455,6 +455,27 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **Queda para la fase 3:** «Mis proyectos» dice «Todavía no estás en ningún proyecto» también a quien ya está en uno. Lo señaló la revisión y se aplaza a propósito: esa fase la llena.
 
+## Proyectos y roles, fase 3
+
+**Encargo:** que cada persona vea sus proyectos y el equipo de cada uno, y que el líder y su suplente añadan miembros (RF-34, RF-01, RNF-02). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Comprobar el máximo de 980 miembros también en la acción de añadir | El máximo está en `Team`, y lo usan las dos pantallas y los datos de ejemplo | Con dos comprobaciones, la siguiente forma de añadir a alguien se la habría saltado |
+| Enseñar el equipo con la misma vista que ve quien administra | La misma vista, sin decir quién está «Sin activar» | La especificación no deja que lo vea quien añade, y un miembro tampoco lo necesita |
+| Explicar por qué no se puede añadir a una persona | «No se puede añadir a esa persona», sin el motivo | Decir que está sin activar es enseñar justo lo que se oculta |
+| Un menú de cuatro entradas también en el móvil | Dos: «Mis proyectos» y «Configuración» | Con cuatro no cabían los nombres |
+| Dar por buena la prueba de que un miembro no añade a nadie | Una petición más, sin datos | Con el permiso equivocado en el controlador todo seguía en verde: lo tapaba el caso de uso |
+| Dar por bueno que el foco vuelva al campo con el error | Una prueba que mira además si se ve | En el recorrido, la barra del móvil tapaba el campo y su mensaje |
+
+**La skill `revisar`** no encontró nada que bloquee, pero sí tres roturas que ninguna prueba detectaba: abrir la página con otro permiso, señalar un campo que ya no está con el proyecto lleno y ofrecer a las personas sin orden. Vio además que quien administra HoldBy acababa en «Sin permiso» si había pedido un proyecto antes de entrar, y que «Configuración» decía que solo ella cambia los miembros. Todo se corrigió. Los hallazgos se confirmaron con pruebas que fallaban, sin un segundo agente.
+
+**Una revisión con otro agente** no vio nada que bloquee. La especificación no decía a dónde llega quien administra HoldBy si había pedido un proyecto, el submenú de «Configuración» no tenía nombre para un lector de pantalla, y dos casos de uso no anunciaban que un equipo puede pasar del máximo. Los tres se corrigieron, y se repartieron mejor los commits. Propuso además que ninguna página prohibida que se pida antes de entrar acabe en «Sin permiso»: se aplaza, porque ya pasaba con «Áreas».
+
+**El owner decidió** que, al añadir, dos personas que se leen igual enseñen su correo, que la especificación prohibía. Se compara solo entre quienes se ofrecen: contar también a las demás delataría a quien está sin activar.
+
+**Comprobado:** 62 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
+
 ## Crear bloqueos, fase 1
 
 **Encargo:** crear features y bloqueos, que quedan por aprobar con su historial (RF-03, RF-05, RF-18). Hecho con Claude Code, con un agente coordinador.
@@ -474,6 +495,18 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Límite reconocido:** casi todo el código se escribió antes que sus pruebas, así que no se vieron fallar primero, como pide la norma. Sí las de lo que encontró la revisión. Se comprobaron después, rompiendo el código.
 
 **Comprobado:** 76 roturas del código. Al principio nueve no se detectaban. Cuatro eran huecos de las pruebas y ya tienen la suya: cuenta desactivada o contraseña cambiada durante el envío, historial de otro bloqueo y feature leída sin tomar su fila. En otras cuatro, una segunda barrera da el mismo resultado: tres filtros de organización y la comprobación del permiso al empezar cada petición. La última era un estilo que sobraba.
+
+**Una segunda revisión,** de otro agente, no encontró nada que bloqueara, y sí seis fallos menores que las pruebas no veían. Se corrigieron con su prueba primero:
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Leer el área y la feature sin tomar su fila | Tomarlas con `for key share` | Si desaparecían a la vez, un error 500 en lugar de un 404 |
+| Comparar los nombres de las features solo sin mayúsculas | Guardar también cómo se lee el nombre, y comparar eso | Se admitían dos «Pago con tarjeta», una con dos espacios. No se cambia lo escrito: quitar lo que no se ve rompería algunos emojis |
+| El índice único sobre esa columna, sin más | Sobre una expresión | PostgreSQL la trataba como una clave, y renombrar una feature esperaba a quien creaba un bloqueo en ella. Lo vio una prueba que ya existía |
+| Dejar «Sí» con la tilde aparte como un texto distinto | Unir cada letra a su tilde al guardar, salvo en los enlaces | En un enlace podría llevar a otro sitio |
+| Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
+| Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: cuentan como invisibles |
+| Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
 
 ## Crear bloqueos, fase 2
 

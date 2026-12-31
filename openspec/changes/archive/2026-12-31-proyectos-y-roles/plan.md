@@ -13,7 +13,7 @@
 - **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
 - **Quien deja de suplir queda como miembro,** igual que quien deja de liderar: nadie pierde el acceso sin querer. Decidido por el owner el 31 de diciembre de 2026. Está solo en `Team::changedTo()`.
 - **Guardar el formulario del proyecto comprueba que el equipo no ha cambiado desde que se abrió,** porque ahora lo cambian dos personas y el administrador quitaría sin saberlo a quien se acaba de añadir.
-- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
+- **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca sus proyectos ni quién está sin activar. Su correo, solo si dos de las personas que se ofrecen se leen igual, para no añadir a quien no era: el líder no puede quitarla después. Decidido por el owner el 31 de diciembre de 2026.
 
 ## Documentación
 
@@ -47,12 +47,12 @@
 
 ## Fase 3: cada persona ve sus proyectos
 
-- [ ] Escribir las pruebas de RF-34, RNF-02 y de añadir miembros (RF-01), y verlas fallar
+- [x] Escribir las pruebas de RF-34, RNF-02 y de añadir miembros (RF-01), y verlas fallar
 - [x] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro
-- [ ] Añadir cada pantalla nueva a la prueba «CA-47: ninguna pantalla de proyectos enseña nada de otra organización», y verla fallar sin su filtro
-- [ ] Completar «Mis proyectos» y crear la página del proyecto, con su nombre, su equipo y el rol de cada persona
-- [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto, y no perderlos al guardar un formulario antiguo
-- [ ] Aplicar también al añadir miembros el máximo de 980, que hoy solo comprueba el formulario del administrador: si se pasa, no se podría cambiar el proyecto sin quitar a alguien
-- [ ] Enseñar «Configuración» en el menú solo a quien administra
-- [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Añadir cada pantalla nueva a la prueba «CA-47: ninguna pantalla de proyectos enseña nada de otra organización», y verla fallar sin su filtro
+- [x] Completar «Mis proyectos» y crear la página del proyecto, con su nombre, su equipo y el rol de cada persona
+- [x] Dejar que el líder y su suplente añadan miembros desde la página del proyecto, y no perderlos al guardar un formulario antiguo
+- [x] Aplicar también al añadir miembros el máximo de 980, que hoy solo comprueba el formulario del administrador: si se pasa, no se podría cambiar el proyecto sin quitar a alguien
+- [x] Enseñar «Configuración» en el menú solo a quien administra
+- [x] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones

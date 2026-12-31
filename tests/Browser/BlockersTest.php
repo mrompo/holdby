@@ -155,6 +155,30 @@ test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea 
     expect(Blocker::query()->count())->toBe(0)->and(Feature::query()->count())->toBe(1);
 });
 
+test('RF-05: el foco no se le quita a quien ya está escribiendo en otro campo', function () {
+    feature($this->project);
+    $page = visit($this->url);
+    $page->script('window.Livewire.dispatch("focus-field", { id: "stopped" })');
+    $page->assertScript('document.activeElement.id', 'stopped');
+
+    // Llega la respuesta, y antes de mover el foco la persona ya ha entrado en otro.
+    $moved = $page->script(<<<'JS'
+    new Promise((resolve) => {
+        window.Livewire.dispatch('focus-field', { id: 'stopped' });
+        document.getElementById('consequence').focus();
+        setTimeout(() => resolve(document.activeElement.id), 300);
+    })
+    JS);
+    expect($moved)->toBe('consequence');
+});
+
+test('RF-03: con el nombre más largo, el formulario de una feature se ve sin bajar en un móvil', function (string $name) {
+    $feature = feature($this->project, $name);
+
+    visit("/features/{$feature->id}", NARROW)->assertSee('Corregir la feature')->assertScript(FITS)
+        ->assertScript('document.getElementById("name").getBoundingClientRect().bottom < window.innerHeight');
+})->with(['ideogramas' => str_repeat('漢', 512), 'sin espacios' => str_repeat('W', 512)]);
+
 test('CA-78: un bloqueo se corrige solo con el teclado, también en un móvil', function () {
     $blocker = blocker($this->ana, feature($this->project));
     $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertScript(FITS);

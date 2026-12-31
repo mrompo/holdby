@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Projects\Team;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Projects\Project;
 use Illuminate\Support\Arr;
@@ -38,6 +39,7 @@ final class OrganizationData
         'organizations.*.areas.*.array' => self::OBJECT.'name, people.',
         'organizations.*.projects.*.array' => self::OBJECT.'name, leader, deputy, members.',
         'min' => '«:attribute» no puede estar vacía.',
+        'organizations.*.projects.*.members.max' => '«:attribute» tiene más de :max personas.',
         'max' => '«:attribute» pasa de :max caracteres.',
         'email' => '«:attribute» no es un correo.',
         'regex' => '«:attribute» no puede llevar saltos de línea ni otros caracteres de control.',
@@ -118,7 +120,7 @@ final class OrganizationData
             'organizations.*.projects.*.name' => $name(Project::NAME_MAX_LENGTH),
             'organizations.*.projects.*.leader' => $email,
             'organizations.*.projects.*.deputy' => ['bail', 'nullable', 'string', 'max:254', 'email'],
-            'organizations.*.projects.*.members' => ['list'],
+            'organizations.*.projects.*.members' => ['bail', 'list', 'max:'.Team::MAX_MEMBERS],
             'organizations.*.projects.*.members.*' => $email,
         ];
     }

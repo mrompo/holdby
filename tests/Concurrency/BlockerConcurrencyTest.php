@@ -14,6 +14,7 @@ use App\Domain\Features\FeatureDetails;
 use App\Domain\Projects\Team;
 use App\Infrastructure\Blockers\Blocker;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -124,6 +125,41 @@ test('RF-03: al corregir una feature, lo que hay se lee con su fila ya tomada', 
     expect($held)->toBeTrue()->and($this->feature->fresh()->name)->toBe('Avisos');
 });
 
+test('RF-05: si el área o la feature desaparecen a la vez que se envía, no se encuentran', function (string $table) {
+    $area = area($this->organization, 'Legal');
+    $id = $table === 'areas' ? $area->id : $this->feature->id;
+
+    oneAfterTheOther(
+        fn () => DB::table($table)->where('id', $id)->delete(),
+        fn () => blocker($this->ana, $this->feature, ['suggestedAreaId' => $area->id]),
+        ModelNotFoundException::class,
+    );
+    expect(Blocker::query()->count())->toBe(0);
+})->with(['areas', 'features']);
+
+test('RF-05: el área y la feature no desaparecen entre que se comprueban y se guarda el bloqueo', function (string $table) {
+    $area = area($this->organization, 'Legal');
+    $id = $table === 'areas' ? $area->id : $this->feature->id;
+    $second = secondConnection();
+    withoutWaiting($second);
+    $held = null;
+    DB::listen(function ($query) use (&$held, $second, $table, $id): void {
+        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, "from \"{$table}\"")) {
+            return;
+        }
+
+        try {
+            $second->table($table)->where('id', $id)->delete();
+            $held = false;
+        } catch (QueryException $exception) {
+            $held = str_contains($exception->getMessage(), 'lock timeout');
+        }
+    });
+    blocker($this->ana, $this->feature, ['suggestedAreaId' => $area->id]);
+
+    expect($held)->toBeTrue();
+})->with(['areas', 'features']);
+
 test('CA-79: dos personas corrigen a la vez el mismo bloqueo y la segunda no pisa a la primera', function () {
     $blocker = blocker($this->ana, $this->feature);
 
@@ -185,3 +221,26 @@ test('CA-146: el permiso para corregir se mira con la fila de la persona ya toma
 
     expect(rowHeldDuring($this->ana, $sql, fn () => correct($this->ana, $blocker, ['decision' => 'Otra'])))->toBeTrue();
 })->with(['"model_has_roles"', 'update "blockers"', 'insert into "blocker_events"']);
+
+test('RF-08: el área y la feature elegidas no desaparecen entre que se comprueban y se guarda la corrección', function (string $table) {
+    $blocker = blocker($this->ana, $this->feature);
+    $chosen = ['areas' => area($this->organization, 'Legal')->id, 'features' => feature($this->project, 'Otra')->id];
+    $second = secondConnection();
+    withoutWaiting($second);
+    $held = null;
+    DB::listen(function ($query) use (&$held, $second, $table, $chosen): void {
+        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, "from \"{$table}\"") || ! in_array($chosen[$table], $query->bindings, true)) {
+            return;
+        }
+
+        try {
+            $second->table($table)->where('id', $chosen[$table])->delete();
+            $held = false;
+        } catch (QueryException $exception) {
+            $held = str_contains($exception->getMessage(), 'lock timeout');
+        }
+    });
+    correct($this->ana, $blocker, ['featureId' => $chosen['features'], 'suggestedAreaId' => $chosen['areas']]);
+
+    expect($held)->toBeTrue()->and($blocker->refresh()->feature_id)->toBe($chosen['features']);
+})->with(['areas', 'features']);

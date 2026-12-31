@@ -92,6 +92,12 @@ test('RF-08: al pasar a texto libre y volver, las opciones se quitan y se ponen'
     expect($this->blocker->options()->pluck('text')->all())->toBe(['Todas', 'Solo dos marcas'])->and($this->blocker->refresh()->answer_type)->toBe(AnswerType::Options);
 });
 
+test('RF-08: escribir la tilde aparte no cuenta como un cambio', function () {
+    correct($this->ana, $this->blocker, ['decision' => '¿Sí o no?']);
+
+    expect(fn () => correct($this->ana, $this->blocker, ['decision' => "¿Si\u{0301} o no?"]))->toThrow(NothingToCorrect::class);
+});
+
 test('RF-08: sin cambiar nada no se guarda nada, tampoco si está devuelto', function (BlockerStatus $status) {
     putInStatus($this->blocker, $status);
     $before = everythingBlocked();

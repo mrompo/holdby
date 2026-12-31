@@ -2,12 +2,17 @@
 
 // Cada persona ve sus proyectos y el equipo de cada uno (RF-34, RNF-02).
 
+use App\Domain\Projects\ProjectPermission;
+use App\Domain\Projects\ProjectRole;
 use App\Infrastructure\Access\Person;
+use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 
 beforeEach(function () {
     $this->travelTo('2026-12-31 10:00:00 UTC');
@@ -64,6 +69,79 @@ test('CA-44: sin proyectos se explica qué ocurre', function () {
         ->assertDontSee('App de reservas');
 });
 
+test('CA-70: el administrador llega como los demás, con «Configuración» en el menú', function () {
+    [$organization, $one] = orgAdmin(admin: ['email' => 'una@tienda.example']);
+    member($organization, ['email' => 'ninguno@tienda.example'], admin: true);
+    member($organization, ['email' => 'ana@tienda.example']);
+    $project = project($one, $one);
+    // El menú se enseña dos veces: al lado en el ordenador y abajo en el móvil.
+    $arrive = function (string $email): array {
+        $landing = (string) signIn($this, ['email' => $email])->headers->get('Location');
+        $page = HTMLDocument::createFromString((string) $this->get($landing)->assertOk()->getContent(), LIBXML_NOERROR);
+        $count = fn (string $selector): int => $page->querySelectorAll($selector.' a[href="'.route('settings').'"]')->length;
+        $this->post('/salir');
+
+        return [$landing, $count('.hb-sidenav'), $count('.hb-tabbar'), $count('main'), str_contains((string) $page->body?->textContent, 'Configuración')];
+    };
+
+    expect($arrive('una@tienda.example'))->toBe([route('projects.show', $project->id), 1, 1, 0, true])
+        ->and($arrive('ninguno@tienda.example'))->toBe([route('projects'), 1, 1, 1, true])
+        ->and($arrive('ana@tienda.example'))->toBe([route('projects'), 0, 0, 0, false]);
+});
+
+test('CA-70: «Configuración» reúne lo que se administra, y solo la abre quien administra', function () {
+    [$organization, $admin] = orgAdmin();
+    $leader = member($organization);
+    project($admin, $leader);
+
+    $page = $this->actingAs($admin)->get('/configuracion')->assertOk()->assertSee('<title>Configuración · HoldBy</title>', false);
+    $links = HTMLDocument::createFromString((string) $page->getContent(), LIBXML_NOERROR)->querySelectorAll('main h2 a');
+    expect(array_map(fn (Element $link): string => $link->getAttribute('href'), iterator_to_array($links, false)))
+        ->toBe([route('projects.manage'), route('areas'), route('people')]);
+
+    asPerson($this, $leader)->get('/configuracion')->assertForbidden();
+    asPerson($this, holdByAdmin())->get('/configuracion')->assertForbidden();
+});
+
+test('CA-70: el menú dice qué cuelga de «Configuración»', function () {
+    [, $admin] = orgAdmin();
+
+    $page = HTMLDocument::createFromString((string) $this->actingAs($admin)->get('/proyectos')->assertOk()->getContent(), LIBXML_NOERROR);
+    $links = $page->querySelectorAll('.hb-sidenav [role=group][aria-label="Configuración"] a');
+
+    expect(array_map(fn (Element $link): string => trim((string) $link->textContent), iterator_to_array($links, false)))
+        ->toBe(['Proyectos', 'Áreas', 'Personas']);
+});
+
+test('CA-70: el menú señala dónde se está', function (string $uri, string $side, string $tab) {
+    [, $admin] = orgAdmin();
+    $project = project($admin, $admin);
+    $feature = feature($project);
+    $uri = strtr($uri, ['{project}' => $project->id, '{person}' => $admin->id, '{feature}' => $feature->id, '{blocker}' => blocker($admin, $feature)->id]);
+
+    $page = HTMLDocument::createFromString((string) $this->actingAs($admin)->get($uri)->assertOk()->getContent(), LIBXML_NOERROR);
+    $current = fn (string $menu): array => array_map(
+        fn (Element $link): string => trim((string) $link->textContent),
+        iterator_to_array($page->querySelectorAll("{$menu} a[aria-current]"), false),
+    );
+
+    expect([$current('.hb-sidenav'), $current('.hb-tabbar')])->toBe([[$side], [$tab]]);
+})->with([
+    ['/proyectos', 'Mis proyectos', 'Mis proyectos'],
+    ['/proyectos/{project}', 'Mis proyectos', 'Mis proyectos'],
+    ['/proyectos/{project}/features/nueva', 'Mis proyectos', 'Mis proyectos'],
+    ['/features/{feature}', 'Mis proyectos', 'Mis proyectos'],
+    ['/proyectos/{project}/bloqueos/nuevo', 'Mis proyectos', 'Mis proyectos'],
+    ['/bloqueos/{blocker}', 'Mis proyectos', 'Mis proyectos'],
+    ['/bloqueos/{blocker}/corregir', 'Mis proyectos', 'Mis proyectos'],
+    ['/configuracion', 'Configuración', 'Configuración'],
+    ['/configuracion/proyectos', 'Proyectos', 'Configuración'],
+    ['/configuracion/proyectos/{project}', 'Proyectos', 'Configuración'],
+    ['/areas', 'Áreas', 'Configuración'],
+    ['/personas', 'Personas', 'Configuración'],
+    ['/personas/{person}', 'Personas', 'Configuración'],
+]);
+
 test('CA-71: el equipo de un proyecto se ve desde dentro', function () {
     [$organization, $admin] = orgAdmin();
     [$ana, $leo, $mar, $paz] = array_map(
@@ -104,6 +182,17 @@ test('CA-47: un proyecto propio sin rol se rechaza', function (string $who) {
     $this->actingAs($who === 'quien administra' ? $admin : $leo)->get("/proyectos/{$project->id}")
         ->assertForbidden()->assertDontSee('App de reservas');
 })->with(['una persona', 'quien administra']);
+
+test('RF-34: la página de un proyecto se abre con el permiso de ver el panel', function () {
+    [$organization, $admin] = orgAdmin();
+    $leo = member($organization);
+    $project = project($admin, $admin, members: [$leo]);
+    $this->actingAs($leo)->get("/proyectos/{$project->id}")->assertOk();
+
+    Role::findByName(ProjectRole::Member->value)->revokePermissionTo(ProjectPermission::ViewDashboard->value);
+
+    asPerson($this, $leo)->get("/proyectos/{$project->id}")->assertForbidden();
+});
 
 test('CA-52: quien administra HoldBy no abre la página de un proyecto', function () {
     [, $admin] = orgAdmin();
