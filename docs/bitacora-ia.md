@@ -505,4 +505,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | El índice único sobre esa columna, sin más | Sobre una expresión | PostgreSQL la trataba como una clave, y renombrar una feature esperaba a quien creaba un bloqueo en ella. Lo vio una prueba que ya existía |
 | Dejar «Sí» con la tilde aparte como un texto distinto | Unir cada letra a su tilde al guardar, salvo en los enlaces | En un enlace podría llevar a otro sitio |
 | Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
+| Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: cuentan como invisibles |
 | Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |

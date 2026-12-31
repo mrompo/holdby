@@ -42,12 +42,16 @@ final class Text
         return preg_replace('/\A(?:'.self::EDGE.')++|(?<!'.self::EDGE.')(?:'.self::EDGE.')++\z/u', '', $text) ?? $text;
     }
 
-    /** Para saber si dos textos se leen igual: sin mayúsculas, sin lo que no se ve y con un solo espacio entre palabras. */
+    /**
+     * Para saber si dos textos se leen igual: sin mayúsculas, sin lo que no se ve y con un solo espacio entre palabras.
+     * Quien compare textos en la app usa esta forma y no otra propia. Lo que no se ve se quita antes de unir las tildes:
+     * puede estar entre una letra y la suya.
+     */
     public static function readAs(string $written): string
     {
-        $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], self::clean($written)) ?? $written;
+        $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], $written) ?? $written;
 
-        return mb_strtolower($seen);
+        return mb_strtolower(self::clean($seen));
     }
 
     /** El primer motivo por el que un texto no vale, o nada si vale. */

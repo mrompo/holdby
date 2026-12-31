@@ -171,6 +171,13 @@ test('T6: una forma de saltarse la guarda se reconoce', function (string $code, 
     ['$blocker->update([]);', false],
 ]);
 
+test('C2: solo hay una forma de saber si dos textos se leen igual', function () {
+    // La de las contraseñas es otra regla: compara una con el nombre y el correo de su dueño.
+    $others = array_diff_key(projectFiles('app/*.php'), array_flip(['app/Domain/Writing/Text.php', 'app/Domain/Access/PasswordPolicy.php']));
+
+    expect(linesMatching('/\bNormalizer\b|\\\\p\{(DI|Cf)\}/', $others))->toBe([]);
+});
+
 test('C2: las vistas no contienen código PHP', function () {
     expect(linesMatching('/<\?(php|=)|@php\b/', projectFiles('resources/views/*.php')))->toBe([]);
 });
