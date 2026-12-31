@@ -53,8 +53,8 @@ final class CorrectBlocker
                 ));
 
                 if ($blocker->version !== $seenVersion) {
-                    // Si ya dice lo mismo no hay nada que pisar: es la misma corrección, enviada otra vez.
-                    if ($changes === [] && $blocker->status === $status) {
+                    // Si lo último es suyo y ya dice esto, es la misma corrección, enviada otra vez: no hay nada que pisar.
+                    if ($changes === [] && $blocker->status === $status && $this->history->last($blocker)?->isCorrectionBy($person)) {
                         return;
                     }
 

@@ -1,10 +1,12 @@
 {{-- Solo llamadas sencillas en «wire:», y ningún guion ni estilo escrito aquí: así vale con una política de contenido estricta.
-     El formulario de un bloqueo (RF-05). Al cambiar de paso, el foco va a su título; con un error, al campo. --}}
+     El formulario para crear un bloqueo (RF-05) o corregirlo (RF-08). Al cambiar de paso, el foco va a su título; con un error, al campo. --}}
 <div class="page-steps" data-blocker-form>
     {{-- Lo que no sale bien al hablar con el servidor lo escribe blocker-form.js, en español y sin perder lo escrito. --}}
     <div role="alert" data-form-failure data-login="{{ route('login') }}" wire:ignore></div>
 
-    @if ($errors->isNotEmpty())
+    @if ($errors->has('unchanged'))
+        <x-hb.notice type="error">{{ $errors->first('unchanged') }}</x-hb.notice>
+    @elseif ($errors->isNotEmpty())
         <x-hb.notice type="error">{{ $creatingFeature && $errors->has('newFeature.*') ? 'La feature no se ha creado.' : ($step === 3 ? 'No se ha enviado.' : 'Falta algo.') }} Revisa lo señalado.</x-hb.notice>
     @endif
 
@@ -112,7 +114,7 @@
                     <div><dt>Fecha sugerida</dt><dd>{{ $deadline === null ? 'Ninguna' : \App\Http\LocalTime::day($deadline) }}</dd></div>
                     <div><dd><x-hb.button wire:click="back(2)">Cambiar qué hace falta</x-hb.button></dd></div>
                 </x-hb.facts>
-                <p>Al enviarlo queda por aprobar. Lo verá el equipo del proyecto, y nadie más hasta que se apruebe.</p>
+                <p>Al enviarlo queda por aprobar. {{ $blockerId === null ? 'Lo verá el equipo del proyecto' : 'El equipo del proyecto verá qué has cambiado' }}, y nadie más hasta que se apruebe.</p>
             @endif
 
             {{-- Mientras se envía, Livewire ya desactiva los botones del formulario: repetirlo aquí los dejaría así tras un fallo. --}}

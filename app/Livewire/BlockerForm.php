@@ -4,22 +4,32 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
+use App\Application\Blockers\NothingToCorrect;
 use App\Application\Features\CreateFeature;
+use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\NameTaken;
+use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
 use App\Domain\Blockers\BlockerProblem;
 use App\Domain\Blockers\BlockerRejected;
 use App\Domain\Blockers\NewBlocker;
 use App\Domain\Projects\ProjectPermission;
+use App\Http\Blockers\BlockerAccess;
+use App\Http\Blockers\BlockerChanged;
 use App\Http\Features\FeatureForm;
 use App\Http\Organizations\OrganizationInput;
 use App\Http\Organizations\OwnOrganization;
 use App\Http\Projects\ProjectAccess;
 use App\Http\WrittenDate;
 use App\Infrastructure\Access\Area;
+use App\Infrastructure\Blockers\Blocker;
+use App\Infrastructure\Blockers\BlockerHistory;
+use App\Infrastructure\Blockers\BlockerOption;
 use App\Infrastructure\Features\Feature;
+use App\Infrastructure\Projects\Project;
 use App\Infrastructure\Projects\ProjectPermissions;
 use App\Infrastructure\Time\Clock;
 use DateTimeImmutable;
@@ -31,10 +41,10 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * El formulario de un bloqueo, en tres pasos que conservan lo escrito (RF-05).
+ * El formulario para crear un bloqueo o corregirlo, en tres pasos que conservan lo escrito (RF-05, RF-08).
  *
- * Su estado viaja al navegador y vuelve, y se puede cambiar por el camino: solo lleva lo que ha escrito la
- * propia persona, y de lo que vuelve no se fía. El permiso se mira en cada petición, y otra vez al guardar.
+ * Su estado viaja al navegador y vuelve, y se puede cambiar por el camino: solo lleva lo que esa persona
+ * escribe o, al corregir, ya puede leer, y de lo que vuelve no se fía. El permiso se mira en cada petición, y otra vez al guardar.
  */
 final class BlockerForm extends Component
 {
@@ -52,6 +62,14 @@ final class BlockerForm extends Component
 
     #[Locked]
     public int $projectId;
+
+    /** El que se corrige. Sin él, se crea uno. */
+    #[Locked]
+    public ?int $blockerId = null;
+
+    /** La versión que se leyó al abrirlo: si al guardar ya no es la última, no se pisa la de otra persona. */
+    #[Locked]
+    public int $version = 0;
 
     /** El mismo en todos los envíos de este formulario: así el segundo no crea otro bloqueo. */
     #[Locked]
@@ -85,16 +103,25 @@ final class BlockerForm extends Component
     /** @var array<array-key, mixed> */
     public array $newFeature = self::NO_FEATURE;
 
-    public function mount(int $projectId): void
+    /** Solo durante la petición: no viaja al navegador. */
+    private Project $project;
+
+    public function mount(BlockerAccess $access, int $projectId, ?int $blockerId = null): void
     {
         $this->projectId = $projectId;
         $this->submissionId = (string) Str::uuid();
+
+        if ($blockerId !== null) {
+            $this->open($access->toCorrect(request(), (string) $blockerId));
+        }
     }
 
     /** En cada petición, antes de hacer nada: quien ha salido del proyecto con el formulario abierto no sigue. */
-    public function booted(ProjectAccess $access): void
+    public function booted(ProjectAccess $projects, BlockerAccess $blockers): void
     {
-        $access->project(request(), (string) $this->projectId, ProjectPermission::CreateBlockers);
+        $this->project = $this->blockerId === null
+            ? $projects->project(request(), (string) $this->projectId, ProjectPermission::CreateBlockers)
+            : $blockers->toCorrect(request(), (string) $this->blockerId)->project;
     }
 
     public function next(Clock $clock): void
@@ -180,47 +207,82 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    public function submit(CreateBlocker $create, Clock $clock): void
+    public function submit(CreateBlocker $create, CorrectBlocker $correct, Clock $clock): void
     {
         $this->resetErrorBag();
         $errors = $this->problems($clock, $blocker);
 
         if ($blocker !== null) {
             try {
-                $created = $create->handle(OwnOrganization::actor(request()), $this->projectId, $this->submissionId, $blocker);
+                $this->blockerId === null ? $this->create($create, $blocker) : $this->correct($correct, $this->blockerId, $blocker);
+
+                return;
             } catch (BlockerRejected $rejected) {
                 $errors = self::messages($rejected);
+            } catch (NothingToCorrect) {
+                $errors = ['unchanged' => 'No has cambiado nada, así que no hay nada que enviar.'];
             }
         }
 
-        if (! isset($created)) {
-            // Con algo mal en un paso anterior, se vuelve al primero que lo tenga: el día ha podido cambiar.
-            $this->step = min([self::LAST_STEP, ...array_map($this->stepOf(...), array_keys($errors))]);
-            $this->showErrors($errors);
+        // Con algo mal en un paso anterior, se vuelve al primero que lo tenga: el día ha podido cambiar.
+        $this->step = min([self::LAST_STEP, ...array_map($this->stepOf(...), array_keys($errors))]);
+        $this->showErrors($errors);
+    }
 
-            return;
-        }
+    public function render(ProjectPermissions $permissions): View
+    {
+        return view('livewire.blocker-form', [
+            'features' => Feature::query()
+                ->where('organization_id', $this->project->organization_id)
+                ->where('project_id', $this->project->id)
+                ->orderBy('name')->pluck('name', 'id')->all(),
+            'areas' => Area::query()->where('organization_id', $this->project->organization_id)->orderBy('name')->pluck('name', 'id')->all(),
+            'canCreateFeatures' => $permissions->allows(OwnOrganization::actor(request()), $this->project, ProjectPermission::CreateFeatures),
+            'answerOptions' => $this->answerOptions(),
+            'deadline' => $this->step === self::LAST_STEP ? $this->deadline() : null,
+        ]);
+    }
 
+    private function create(CreateBlocker $create, NewBlocker $written): void
+    {
+        $created = $create->handle(OwnOrganization::actor(request()), $this->projectId, $this->submissionId, $written);
         session()->flash('status', $created->wasRecentlyCreated
             ? 'El bloqueo se ha enviado y queda por aprobar.'
             : 'Este bloqueo ya se había enviado, y no se ha creado otro. Comprueba que pone lo que querías.');
         $this->redirectRoute('blockers.show', $created->id);
     }
 
-    public function render(ProjectPermissions $permissions, ProjectAccess $access): View
+    private function correct(CorrectBlocker $correct, int $blockerId, NewBlocker $written): void
     {
-        $project = $access->project(request(), (string) $this->projectId, ProjectPermission::CreateBlockers);
+        try {
+            $correct->handle(OwnOrganization::actor(request()), $blockerId, $this->version, $written);
+        } catch (ChangedMeanwhile|ActionRejected) {
+            $now = app(BlockerAccess::class)->toCorrect(request(), (string) $blockerId);
 
-        return view('livewire.blocker-form', [
-            'features' => Feature::query()
-                ->where('organization_id', $project->organization_id)
-                ->where('project_id', $project->id)
-                ->orderBy('name')->pluck('name', 'id')->all(),
-            'areas' => Area::query()->where('organization_id', $project->organization_id)->orderBy('name')->pluck('name', 'id')->all(),
-            'canCreateFeatures' => $permissions->allows(OwnOrganization::actor(request()), $project, ProjectPermission::CreateFeatures),
-            'answerOptions' => $this->answerOptions(),
-            'deadline' => $this->step === self::LAST_STEP ? $this->deadline() : null,
-        ]);
+            throw BlockerChanged::meanwhile(OwnOrganization::actor(request()), $now, app(BlockerHistory::class)->last($now));
+        }
+
+        session()->flash('status', 'La corrección se ha guardado y el bloqueo queda por aprobar.');
+        $this->redirectRoute('blockers.show', $blockerId);
+    }
+
+    /** Rellena el formulario con lo que pone ahora el bloqueo. */
+    private function open(Blocker $blocker): void
+    {
+        $options = $blocker->options->map(fn (BlockerOption $option): array => ['text' => $option->text, 'recommended' => $option->is_recommended])->all();
+
+        $this->blockerId = $blocker->id;
+        $this->version = $blocker->version;
+        $this->projectId = $blocker->project_id;
+        $this->featureId = (string) $blocker->feature_id;
+        $this->stopped = $blocker->stopped;
+        $this->consequence = $blocker->consequence;
+        $this->decision = $blocker->decision;
+        $this->context = $blocker->context;
+        $this->answerType = $blocker->answer_type->value;
+        $this->options = $options === [] ? $this->options : $options;
+        $this->suggestedAreaId = (string) $blocker->suggested_area_id;
+        $this->suggestedDeadline = (string) $blocker->suggested_deadline?->format('Y-m-d');
     }
 
     /**
@@ -296,7 +358,11 @@ final class BlockerForm extends Component
     private function stepOf(string $field): int
     {
         // «options.0» es de las opciones.
-        return in_array(Str::before($field, '.'), self::STEPS[1], true) ? 1 : 2;
+        return match (true) {
+            $field === 'unchanged' => self::LAST_STEP,
+            in_array(Str::before($field, '.'), self::STEPS[1], true) => 1,
+            default => 2,
+        };
     }
 
     private function goTo(int $step): void

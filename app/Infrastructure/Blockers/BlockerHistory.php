@@ -28,6 +28,12 @@ final class BlockerHistory
         ]);
     }
 
+    /** Lo último que se le ha hecho. */
+    public function last(Blocker $blocker): ?BlockerEvent
+    {
+        return $this->of($blocker)->last();
+    }
+
     /** @return Collection<int, BlockerEvent> Por orden de apunte, con quien hizo cada cosa. */
     public function of(Blocker $blocker): Collection
     {

@@ -474,3 +474,20 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Límite reconocido:** casi todo el código se escribió antes que sus pruebas, así que no se vieron fallar primero, como pide la norma. Sí las de lo que encontró la revisión. Se comprobaron después, rompiendo el código.
 
 **Comprobado:** 76 roturas del código. Al principio nueve no se detectaban. Cuatro eran huecos de las pruebas y ya tienen la suya: cuenta desactivada o contraseña cambiada durante el envío, historial de otro bloqueo y feature leída sin tomar su fila. En otras cuatro, una segunda barrera da el mismo resultado: tres filtros de organización y la comprobación del permiso al empezar cada petición. La última era un estilo que sobraba.
+
+## Crear bloqueos, fase 2
+
+**Encargo:** corregir un bloqueo por aprobar o devuelto, con lo que ha cambiado en su historial (RF-08). Hecho con Claude Code, con un agente coordinador. Esta vez, las pruebas primero.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Comparar las opciones con `==` | Comparar lo que dicen, con `===` | PHP compara los textos numéricos como números: cambiar «10» por «10.0» no habría constado. Se escribió la prueba y se vio fallar |
+| Una prueba de CA-79 que parecía preparar el cambio de la otra persona, pero no lo ejecutaba | Corregida, y ahora mira el mensaje entero | Se vio porque respondía 200 y no 409. Escrita después del código, se habría podido dar por buena quitando lo que fallaba |
+| Llamar `permission()` a la regla del dominio que dice qué permiso hace falta | `requires()` | La norma que vigila la librería de permisos la confundía con ella. Se cambió el nombre y no la norma |
+| Dar por probado que el permiso se mira en cada paso | Una prueba más | Lo encontró una rotura: solo se probaba al enviar |
+| Dar por guardada una corrección si el bloqueo ya decía lo mismo | Solo si lo último lo hizo la misma persona | Lo encontró la revisión: a la segunda de dos personas que cambian lo mismo se le decía que su corrección se había guardado, y en el historial no estaba |
+| Un 409 que nombraba siempre a quien se adelantó | Si es la misma persona, se le dice que ya había guardado otra | Lo encontró la revisión: tras un corte de red, Ana leía «Ana lo ha corregido mientras lo hacías tú» |
+
+**Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
+
+**Comprobado:** 48 roturas del código. Al principio tres no se detectaban. Una era un hueco y ya tiene su prueba. En las otras dos, el filtro de organización del proyecto da el mismo resultado que el del bloqueo.

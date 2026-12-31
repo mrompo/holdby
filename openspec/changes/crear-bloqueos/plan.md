@@ -12,6 +12,10 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 - **La sugerencia se guarda aparte del área y del plazo definitivos,** para que nada la confunda con lo que decidió el líder.
 - **El formulario usa Livewire,** que se instala aquí: tres pasos que conservan lo escrito y una feature que se crea sin salir son la primera pantalla que lo necesita (ADR 0002).
 - **El historial nace aquí,** en la misma transacción que cada cambio, porque ya hace falta para ver qué se ha corregido. Un disparador de la base de datos impide editarlo y borrarlo: quitar permisos no basta si la app es dueña de sus tablas. Cada evento lleva su organización desde que se escribe, porque después no se puede añadir. Límite conocido: el usuario dueño de las tablas, que hoy es el propio de la app (`holdby` en `compose.yaml` y `.env.example`), podría desactivar el disparador.
+- **Cuenta como texto todo lo que lee quien responde:** la feature, qué está parado, qué hay que decidir, el contexto, la consecuencia y las opciones, con la recomendada. Lo sugerido no: es para quien aprueba.
+- **Lo que ha cambiado va en la fila de su evento,** con lo que ponía antes y lo que pone después, en lugar de en otra tabla: así lo protege el mismo disparador y no puede faltar. La feature y el área constan por su nombre de entonces.
+- **Repetir una corrección propia que ya se guardó no da un 409.** Pasa si se corta la red y se envía otra vez: lo último es suyo, el bloqueo ya dice eso y no se pisa nada. Si lo último es de otra persona, sí lo da, aunque ponga lo mismo.
+- **El motivo de un 409 llega en texto y lo enseña el guion del formulario,** sin volver a pintarlo: lo escrito sigue en sus campos.
 - **La app no juzga si el contexto es suficiente,** solo que esté. Lo juzga el líder, que puede devolverlo.
 
 ## Documentación
@@ -44,9 +48,9 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 
 ## Fase 2: se corrigen
 
-- [ ] Escribir las pruebas de RF-08 y verlas fallar
-- [ ] Corregir según el estado y quién lo intenta, y guardar qué ha cambiado en la misma transacción
-- [ ] Rechazar una corrección hecha sobre una versión anterior, sin perder lo escrito
-- [ ] Enseñar los cambios en el detalle del bloqueo
+- [x] Escribir las pruebas de RF-08 y verlas fallar
+- [x] Corregir según el estado y quién lo intenta, y guardar qué ha cambiado en la misma transacción
+- [x] Rechazar una corrección hecha sobre una versión anterior, sin perder lo escrito
+- [x] Enseñar los cambios en el detalle del bloqueo
 - [ ] Actualizar README, portada, `CHANGELOG.md` y bitácora, y archivar este cambio
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones

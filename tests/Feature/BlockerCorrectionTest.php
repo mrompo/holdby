@@ -108,6 +108,18 @@ test('RF-08: repetir una corrección que ya se guardó no la apunta otra vez ni 
     expect(everythingBlocked())->toEqual($before);
 });
 
+test('CA-79: la misma corrección, hecha por dos personas, no se le da por guardada a la segunda', function (array $data) {
+    correct($this->leader, $this->blocker, ['decision' => 'Otra'], seen: 1);
+    correct($this->leader, $this->blocker, $data, seen: 2);
+    $before = everythingBlocked();
+
+    expect(fn () => correct($this->ana, $this->blocker, $data, seen: 1))->toThrow(ChangedMeanwhile::class)
+        ->and(everythingBlocked())->toEqual($before);
+})->with([
+    'las dos cambian lo mismo' => [['decision' => 'La misma']],
+    'la primera lo deja como estaba y la segunda no cambia nada' => [[]],
+]);
+
 test('CA-79: una corrección sobre una versión anterior no pisa la última', function () {
     correct($this->leader, $this->blocker, ['decision' => 'La de Leo'], seen: 1);
     $before = everythingBlocked();

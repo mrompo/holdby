@@ -151,6 +151,40 @@ test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea 
     $page = upToSummary(visit($this->url));
     DB::table('model_has_roles')->where('model_id', $this->ana->id)->delete();
 
-    $page->press('Enviar')->assertSee('Ya no tienes permiso para crear bloqueos en este proyecto.')->assertSee('La pantalla de pago');
+    $page->press('Enviar')->assertSee('Ya no tienes permiso para crear ni corregir bloqueos en este proyecto.')->assertSee('La pantalla de pago');
     expect(Blocker::query()->count())->toBe(0)->and(Feature::query()->count())->toBe(1);
+});
+
+test('CA-78: un bloqueo se corrige solo con el teclado, también en un móvil', function () {
+    $blocker = blocker($this->ana, feature($this->project));
+    $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertScript(FITS);
+    $page->keys('a:has-text("Corregir")', 'Enter')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'La pantalla de pago')->assertScript(FITS);
+    $page->keys('#stopped', ['End', '!', 'Enter'])->assertSee('Paso 2 de 3')->assertValue('#decision', '¿Qué tarjetas se admiten?')->assertValue('#option-0', 'Todas')->assertScript(FITS);
+    $page->keys('#option-1', ['End', '!', 'Enter'])->assertSee('Paso 3 de 3')->assertScript(FITS)->keys(NEXT, 'Enter')
+        ->assertSee('La corrección se ha guardado')->assertSee('Ana lo corrigió')->assertSee('Antes:')->assertScript(FITS)->assertNoJavaScriptErrors();
+
+    expect($blocker->refresh()->stopped)->toBe('La pantalla de pago!')->and($blocker->options()->pluck('text')->all())->toBe(['Todas', 'Solo dos marcas!']);
+});
+
+test('CA-79: si alguien se adelanta, se explica en la página y no se pierde lo escrito', function (bool $strict) {
+    config(['livewire.csp_safe' => $strict]);
+    $nico = member($this->organization, ['name' => 'Nico']);
+    $project = project($this->admin, $nico, members: [$this->ana], name: 'Web');
+    $blocker = blocker($this->ana, feature($project));
+    $page = visit("/bloqueos/{$blocker->id}/corregir", NARROW)->fill('#stopped', 'Lo que ha escrito Ana')->press('Siguiente')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3');
+    correct($nico, $blocker, ['decision' => 'La de Nico']);
+
+    $page->press('Enviar')->assertSee('Nico lo ha corregido')->assertSee('Lo que ha escrito Ana')->assertScript(FITS)
+        // Insistir tampoco pisa nada.
+        ->press('Enviar')->assertSee('Nico lo ha corregido')
+        // Y sigue al volver atrás para copiarlo.
+        ->press('Atrás')->assertSee('Paso 2 de 3')->press('Atrás')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'Lo que ha escrito Ana');
+    expect($blocker->refresh()->stopped)->toBe('La pantalla de pago')->and($blocker->decision)->toBe('La de Nico');
+})->with(['tal como está' => false, 'con la política estricta' => true]);
+
+test('RF-08: los textos larguísimos de una corrección caben en un móvil', function () {
+    $blocker = blocker($this->ana, feature($this->project));
+    correct($this->ana, $blocker, ['stopped' => str_repeat('Larguísimo', 12), 'context' => str_repeat('Larguísimo', 200)]);
+
+    visit("/bloqueos/{$blocker->id}", NARROW)->assertSee('Después:')->assertScript(FITS);
 });

@@ -87,6 +87,12 @@ function blockerForm(Person $person, Project $project): Testable
     return Livewire::actingAs($person)->test(BlockerForm::class, ['projectId' => $project->id]);
 }
 
+/** El formulario para corregirlo, abierto por esa persona. */
+function correctionForm(Person $person, Blocker $blocker): Testable
+{
+    return Livewire::actingAs($person)->test(BlockerForm::class, ['projectId' => $blocker->project_id, 'blockerId' => $blocker->id]);
+}
+
 /** El formulario con un bloqueo de respuesta libre completo, salvo lo que se diga. */
 function filledBlockerForm(Person $person, Feature $feature, array $data = []): Testable
 {

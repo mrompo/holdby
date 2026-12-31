@@ -7,6 +7,9 @@
     @if (session('status'))
         <x-hb.notice>{{ session('status') }}</x-hb.notice>
     @endif
+    @if (session('problem'))
+        <x-hb.notice type="error">{{ session('problem') }}</x-hb.notice>
+    @endif
 
     <x-hb.card class="page-record" aria-labelledby="context-title">
         <p><x-hb.badge variant="stopped">{{ $blocker->status->label() }}</x-hb.badge></p>
@@ -38,6 +41,9 @@
                 @endif
             </div>
         </x-hb.facts>
+        @if ($canCorrect)
+            <p><x-hb.button :href="route('blockers.edit', $blocker->id)">Corregir</x-hb.button></p>
+        @endif
     </x-hb.card>
 
     <x-hb.card class="page-record" aria-labelledby="suggestions-title">
@@ -53,7 +59,20 @@
         <h2 class="hb-heading" id="history-title">Historial</h2>
         <ol class="page-history">
             @foreach ($history as $entry)
-                <li>{{ $entry['what'] }} <span class="hb-muted">el {{ $entry['when'] }}</span></li>
+                <li>
+                    {{ $entry->what }} <span class="hb-muted">el {{ $entry->when }}</span>
+                    @if ($entry->changes !== [])
+                        <x-hb.facts class="page-inset page-changes">
+                            @foreach ($entry->changes as $change)
+                                <div>
+                                    <dt>{{ $change['label'] }}</dt>
+                                    <dd class="page-text"><span class="hb-muted">Antes:</span>{{ $change['before'] }}</dd>
+                                    <dd class="page-text"><span class="hb-muted">Después:</span>{{ $change['after'] }}</dd>
+                                </div>
+                            @endforeach
+                        </x-hb.facts>
+                    @endif
+                </li>
             @endforeach
         </ol>
     </x-hb.card>

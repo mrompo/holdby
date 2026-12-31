@@ -9,14 +9,15 @@ El equipo de un proyecto ya puede contar qué está parado.
 ### Añadido
 
 - Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
-- Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden corregir, aprobar ni responder.
+- Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden aprobar ni responder.
+- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
 - El historial de cada bloqueo, con quién hizo qué y cuándo (RF-18). La base de datos no deja cambiarlo ni borrarlo.
 - La página de un proyecto enseña sus bloqueos por aprobar, el más antiguo primero, y sus features.
 
 ### Cambiado
 
-- La portada dice que ya se pueden crear bloqueos y qué falta todavía (RF-48).
-- Al actualizar se aplica una migración, que solo añade tablas.
+- La portada dice que ya se pueden crear y corregir bloqueos y qué falta todavía (RF-48).
+- Al actualizar se aplican dos migraciones, que solo añaden tablas y una columna.
 - Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
 
 ## [0.8.0] - 2026-12-31

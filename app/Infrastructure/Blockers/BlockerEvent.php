@@ -40,6 +40,11 @@ final class BlockerEvent extends Model
         return $this->belongsTo(Person::class);
     }
 
+    public function isCorrectionBy(Person $person): bool
+    {
+        return $this->action === BlockerAction::Correct && $this->actor_id === $person->id;
+    }
+
     /** @return list<BlockerChange> Lo que cambió, si fue una corrección. */
     public function corrections(): array
     {

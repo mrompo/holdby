@@ -48,7 +48,7 @@ final class ProjectWorker
         return $this->permissions->allows($person, $project, $permission) ? $project : throw $this->denied();
     }
 
-    /** Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin rol, y si lo tiene, no es de este. */
+    /** Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin ese permiso, y si lo tiene, no es de este. */
     public function feature(Person $person, Project $project, int $id, ProjectPermission $permission): Feature
     {
         $feature = Feature::query()->where('organization_id', $project->organization_id)->findOrFail($id);

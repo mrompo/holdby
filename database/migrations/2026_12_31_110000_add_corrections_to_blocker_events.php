@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 // Una corrección dice qué ha cambiado, en la misma fila que su evento: no puede faltar ni cambiarse después.
-// Solo añade: la versión anterior puede seguir en marcha mientras se despliega esta.
+// Solo añade: la versión anterior sigue creando bloqueos mientras se despliega esta. Lo que no puede es abrir
+// uno que ya se haya corregido con la nueva, porque no conoce esa acción; se arregla al acabar el despliegue.
 return new class extends Migration
 {
     public function up(): void
