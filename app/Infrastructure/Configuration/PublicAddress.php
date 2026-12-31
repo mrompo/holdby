@@ -37,8 +37,8 @@ final class PublicAddress
             return false;
         }
 
-        // Con un punto final el nombre es otro: el navegador no lo pone.
-        return ! str_ends_with($name, '.');
+        // Con un punto final el nombre es otro: el navegador no lo pone. Y en el puerto 0 no escucha nadie.
+        return ! str_ends_with($name, '.') && parse_url($url, PHP_URL_PORT) !== 0;
     }
 
     /** Su nombre, sin mayúsculas: el navegador lo pide así. */

@@ -8,4 +8,4 @@ test('RNF-16: vale una dirección completa', function (string $url) {
 
 test('RNF-16: una dirección pública sin su nombre o sin http se rechaza y se dice cuál es', function (string $wrong) {
     expect(fn () => PublicAddress::ensureValid($wrong))->toThrow(RuntimeException::class, "APP_URL no admite «{$wrong}»");
-})->with(['holdby.example', 'holdby.example:8000', '//holdby.example', 'https://', 'ftp://holdby.example', 'https://año.example', 'https://holdby.example.', 'https://holdby.example.:8443', 'HTTPS://holdby.example', 'https://hold_by.example', 'https://192.168.1', 'https://300.1.1.1', 'https://holdby.1']);
+})->with(['holdby.example', 'holdby.example:8000', '//holdby.example', 'https://', 'ftp://holdby.example', 'https://año.example', 'https://holdby.example.', 'https://holdby.example.:8443', 'HTTPS://holdby.example', 'https://hold_by.example', 'https://192.168.1', 'https://300.1.1.1', 'https://holdby.1', 'https://holdby.example:0']);
