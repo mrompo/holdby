@@ -7,7 +7,6 @@ namespace App\Livewire;
 use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
 use App\Application\Blockers\FindSentBlocker;
-use App\Application\Blockers\FindSentCorrection;
 use App\Application\Blockers\NothingToCorrect;
 use App\Application\Features\CreateFeature;
 use App\Application\Organizations\ChangedMeanwhile;
@@ -214,18 +213,15 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, FindSentCorrection $corrected, Clock $clock): void
+    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, BlockerAccess $access, Clock $clock): void
     {
         $this->resetErrorBag();
         $errors = $this->problems($clock->today(), $blocker);
 
-        if ($blocker === null && $this->blockerId !== null) {
-            // Si ya guardó una corrección y la respuesta se perdió, la fecha se mira con el día en que la guardó.
-            $saved = $corrected->handle(OwnOrganization::actor(request()), $this->blockerId, $this->version);
-
-            if ($saved !== null) {
-                $this->problems($clock->dayOf($saved->occurred_at), $blocker);
-            }
+        if ($blocker === null && $this->blockerId !== null && $access->toCorrect(request(), (string) $this->blockerId)->version !== $this->version) {
+            // Ya no está como se leyó, así que no se va a guardar nada: solo queda decir si es lo que ya se guardó o si ha
+            // cambiado. Para eso no importa que la fecha haya pasado mientras tanto.
+            $this->problems(new DateTimeImmutable('@0'), $blocker);
         }
 
         if ($blocker !== null) {

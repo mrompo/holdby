@@ -558,7 +558,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Comprobar solo la forma de una fecha en el historial | También que exista | Lo encontró la revisión: con «2027-99-99» en la base, la página del bloqueo no se abría |
 | Escribir en el ADR que ya hay una sola forma de comparar textos | Decir cuáles faltan y qué no detecta la prueba | Lo encontró la revisión: las áreas y los proyectos aún se comparan solo sin mayúsculas |
 | Cargar todo el historial para mirar el último evento | Leer solo ese | Crece con cada corrección |
-| Mirar la fecha sugerida con el día de hoy al repetir una corrección ya guardada | Con el día en que se guardó | Pasada la medianoche decía que la fecha no valía, aunque ya estaba guardada. Al crear ya se había corregido |
+| Mirar la fecha sugerida al repetir una corrección ya guardada | No se mira si el bloqueo ya no está como se leyó, porque entonces no se guarda nada | Pasada la medianoche decía que la fecha no valía, aunque ya estaba guardada. El primer arreglo la miraba con el día en que se guardó, y pedía un caso de uso más |
 
 **Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
 

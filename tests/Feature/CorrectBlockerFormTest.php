@@ -218,7 +218,7 @@ test('RF-08: con la fecha ya pasada, no se da por guardado lo que no se guardó'
     'si nadie lo ha corregido' => [fn () => null, fn ($form) => $form->call('submit')->assertHasErrors('suggestedDeadline')->assertNoRedirect()],
     'si lo mismo lo guardó otra persona' => [
         fn ($test) => correct($test->leader, $test->blocker, ['suggestedDeadline' => new DateTimeImmutable('2027-01-01')]),
-        fn ($form) => $form->call('submit')->assertHasErrors('suggestedDeadline')->assertNoRedirect(),
+        fn ($form) => $form->call('submit')->assertStatus(409),
     ],
     'si después se ha escrito otra cosa' => [
         fn ($test, $form) => $form->call('submit')->assertHasNoErrors(),
