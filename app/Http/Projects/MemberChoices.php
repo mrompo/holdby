@@ -53,9 +53,10 @@ final class MemberChoices
      */
     private static function asRead(string $label): string
     {
-        $text = Normalizer::normalize($label) ?: $label;
-        // Los caracteres de relleno y el braille en blanco se ven como un espacio.
-        $text = preg_replace(['/[\x{115F}\x{1160}\x{3164}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $text) ?? $text;
+        // Estos tres dejan un hueco, como un espacio. Los demás de relleno, como U+3164, no se pintan.
+        $text = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $label) ?? $label;
+        // Al final: algo invisible entre una letra y su tilde impediría unirlas.
+        $text = Normalizer::normalize($text) ?: $text;
 
         return mb_strtolower(trim($text));
     }
