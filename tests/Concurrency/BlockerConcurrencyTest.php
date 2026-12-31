@@ -251,3 +251,27 @@ test('RF-08: el área y la feature elegidas no desaparecen entre que se comprueb
 
     expect($held)->toBeTrue()->and($blocker->refresh()->feature_id)->toBe($chosen['features']);
 })->with(['areas', 'features']);
+
+test('CA-78: cambiar de feature o de área consta aunque sus nombres se intercambien a la vez', function (string $table) {
+    $old = ['areas' => area($this->organization, 'Uno')->id, 'features' => feature($this->project, 'Uno')->id];
+    $new = ['areas' => area($this->organization, 'Dos')->id, 'features' => feature($this->project, 'Dos')->id];
+    $blocker = blocker($this->ana, $this->feature, ['featureId' => $old['features'], 'suggestedAreaId' => $old['areas']]);
+    $second = secondConnection();
+    withoutWaiting($second);
+    $swapped = false;
+    // En cuanto se lee la elegida: «Dos» pasa a «Tres», y la de antes, a «Dos».
+    DB::listen(function ($query) use (&$swapped, $second, $table, $old, $new): void {
+        if ($swapped || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, "from \"{$table}\"") || ! in_array($new[$table], $query->bindings, true)) {
+            return;
+        }
+
+        $swapped = true;
+        foreach ([[$new[$table], 'Tres'], [$old[$table], 'Dos']] as [$id, $name]) {
+            $second->table($table)->where('id', $id)->update(['name' => $name] + ($table === 'features' ? ['read_as' => mb_strtolower($name)] : []));
+        }
+    });
+    correct($this->ana, $blocker, [$table === 'features' ? 'featureId' : 'suggestedAreaId' => $new[$table]] + ['featureId' => $old['features'], 'suggestedAreaId' => $old['areas']]);
+
+    $change = json_decode((string) DB::table('blocker_events')->where('action', 'corrected')->sole()->what_changed, true)[0];
+    expect($swapped)->toBeTrue()->and($change['before'])->toBe('Dos')->and($change['after'])->toBe('Tres');
+})->with(['areas', 'features']);

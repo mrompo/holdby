@@ -11,10 +11,12 @@ use App\Domain\Blockers\BlockerChange;
 use App\Domain\Blockers\BlockerProblem;
 use App\Domain\Blockers\BlockerRejected;
 use App\Domain\Blockers\NewBlocker;
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerHistory;
 use App\Infrastructure\Database\UniqueIndex;
+use App\Infrastructure\Features\Feature;
 use App\Infrastructure\Projects\ProjectWorker;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -45,12 +47,13 @@ final class CorrectBlocker
                 $feature = $this->worker->feature($person, $project, $written->featureId, $permission);
                 $area = $this->worker->area($project, $written->suggestedAreaId);
 
-                $before = $blocker->content();
-                // Si sigue en la misma feature o área, su nombre no cuenta como un cambio aunque se corrija a la vez.
-                $changes = $before->changesTo($written->content(
-                    $feature->id === $blocker->feature_id ? $before->feature : $feature->name,
-                    $area?->id === $blocker->suggested_area_id ? $before->suggestedArea : $area?->name,
-                ));
+                // Los nombres de antes y de después se leen a la vez: si se corrigieran entre medias, dos features distintas
+                // podrían parecer la misma, o la misma, dos.
+                $features = Feature::query()->where('organization_id', $project->organization_id)->findMany([$blocker->feature_id, $feature->id]);
+                $areas = Area::query()->where('organization_id', $project->organization_id)->findMany([$blocker->suggested_area_id, $area?->id]);
+                $blocker->setRelation('feature', $features->findOrFail($blocker->feature_id))->setRelation('suggestedArea', $areas->find($blocker->suggested_area_id));
+
+                $changes = $blocker->content()->changesTo($written->content($features->findOrFail($feature->id)->name, $areas->find($area?->id)?->name));
 
                 if ($blocker->version !== $seenVersion) {
                     // Si lo último es suyo y ya dice esto, es la misma corrección, enviada otra vez: no hay nada que pisar.
