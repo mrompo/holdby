@@ -15,7 +15,7 @@
     @can('administer-organization')
         <x-slot:side>
             <x-hb.side-nav :user="auth()->user()->name">
-                <x-hb.side-nav.link :href="route('projects')" icon="board" :current="request()->routeIs('projects', 'projects.show')">Mis proyectos</x-hb.side-nav.link>
+                <x-hb.side-nav.link :href="route('projects')" icon="board" :current="request()->routeIs('projects', 'projects.show', 'projects.members.*')">Mis proyectos</x-hb.side-nav.link>
                 <x-hb.side-nav.link :href="route('settings')" icon="filter" :current="request()->routeIs('settings')">Configuración</x-hb.side-nav.link>
                 <div class="page-subnav" role="group" aria-label="Configuración">
                     <x-hb.side-nav.link :href="route('projects.manage')" icon="list" :current="request()->routeIs('projects.manage*')">Proyectos</x-hb.side-nav.link>
@@ -26,7 +26,7 @@
         </x-slot>
         <x-slot:tabs>
             <x-hb.tab-bar>
-                <x-hb.tab-bar.link :href="route('projects')" icon="board" :current="request()->routeIs('projects', 'projects.show')">Mis proyectos</x-hb.tab-bar.link>
+                <x-hb.tab-bar.link :href="route('projects')" icon="board" :current="request()->routeIs('projects', 'projects.show', 'projects.members.*')">Mis proyectos</x-hb.tab-bar.link>
                 <x-hb.tab-bar.link :href="route('settings')" icon="filter" :current="request()->routeIs('settings', 'projects.manage*', 'areas*', 'people*')">Configuración</x-hb.tab-bar.link>
             </x-hb.tab-bar>
         </x-slot>

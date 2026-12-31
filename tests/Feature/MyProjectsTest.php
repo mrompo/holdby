@@ -135,6 +135,19 @@ test('CA-70: el menú señala dónde se está', function (string $uri, string $s
     ['/personas/{person}', 'Personas', 'Configuración'],
 ]);
 
+test('CA-70: el menú señala «Mis proyectos» también si no se ha podido añadir a alguien', function () {
+    [, $admin] = orgAdmin();
+    $project = project($admin, $admin);
+
+    $response = $this->actingAs($admin)->post("/proyectos/{$project->id}/miembros", ['person' => (string) $admin->id])->assertConflict();
+    $page = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
+
+    foreach (['.hb-sidenav', '.hb-tabbar'] as $menu) {
+        $current = iterator_to_array($page->querySelectorAll("{$menu} a[aria-current=page]"), false);
+        expect(array_map(fn (Element $link): string => trim((string) $link->textContent), $current))->toBe(['Mis proyectos']);
+    }
+});
+
 test('CA-71: el equipo de un proyecto se ve desde dentro', function () {
     [$organization, $admin] = orgAdmin();
     [$ana, $leo, $mar, $paz] = array_map(
