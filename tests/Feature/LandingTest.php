@@ -5,6 +5,7 @@
 
 use Dom\Element;
 use Dom\HTMLDocument;
+use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -151,4 +152,40 @@ test('CA-174: la portada no pide el modo claro, y solo ella carga sus estilos', 
         ->and($landing->querySelectorAll('link[href*="/css/portada.css"]'))->toHaveCount(1)
         ->and($landing->querySelectorAll('script[src*="/js/portada.js"]'))->toHaveCount(1)
         ->and($login)->not->toContain('portada.css')->not->toContain('portada.js');
+});
+
+test('RNF-11: una visita sin cuenta a la portada no guarda sesión', function () {
+    config(['session.driver' => 'database']);
+    app('session')->forgetDrivers();
+
+    foreach (range(1, 5) as $visit) {
+        expect($this->get('/')->assertOk()->assertSee('Entrar')->headers->getCookies())->toBe([]);
+    }
+
+    expect(DB::table('sessions')->count())->toBe(0);
+});
+
+test('RNF-11: la portada sigue reconociendo a quien ha entrado', function () {
+    person();
+    $browser = device($this);
+    $browser('POST', '/entrar/password', credentials())->assertRedirect('/proyectos');
+
+    $browser('GET', '/')->assertOk()->assertSee('Abrir HoldBy');
+
+    $browser('GET', '/proyectos')->assertOk();
+    expect(DB::table('sessions')->count())->toBe(1);
+});
+
+test('RNF-11: después de la portada se puede entrar', function () {
+    person();
+    // Con la protección de los formularios puesta, que en las pruebas Laravel apaga.
+    $this->app->detectEnvironment(fn (): string => 'local');
+    $browser = device($this);
+    $browser('GET', '/')->assertOk();
+
+    $form = landingDocument((string) $browser('GET', '/entrar')->getContent());
+    $token = $form->querySelector('[name="_token"]')->getAttribute('value');
+
+    $browser('POST', '/entrar/password', ['_token' => $token, ...credentials()])->assertRedirect('/proyectos');
+    $browser('GET', '/proyectos')->assertOk();
 });

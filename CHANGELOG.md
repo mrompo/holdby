@@ -15,6 +15,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 ### Corregido
 
 - El navegador solo ejecuta en HoldBy lo que es de HoldBy, no deja mostrarlo dentro de otra web y no cuenta a otras de qué página se viene. Las respuestas ya no dicen la versión de PHP (RNF-16). Para desarrollar hay que reconstruir la imagen con `docker compose up --build`.
+- Abrir la portada sin haber entrado ya no guarda una sesión ni deja cookies (RNF-11).
 
 ## [0.6.1] - 2026-12-31
 
