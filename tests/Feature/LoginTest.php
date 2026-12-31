@@ -131,6 +131,26 @@ test('CA-39: al salir hay que volver a entrar', function () {
     $browser('GET', '/proyectos')->assertRedirect('/entrar');
 });
 
+test('RF-33: al salir no queda nada de la sesión', function () {
+    $this->actingAs(person())->withSession(['borrador' => 'Texto a medias']);
+    $this->get('/proyectos')->assertOk();
+    [$id, $token] = [session()->getId(), session()->token()];
+
+    $this->post('/salir')->assertRedirect('/entrar')->assertSessionMissing('borrador');
+
+    expect(session()->getId())->not->toBe($id)
+        ->and(session()->token())->toBeString()->not->toBeEmpty()->not->toBe($token);
+});
+
+test('RF-33: la cookie de la sesión no la lee la página ni la envían otras', function () {
+    $cookie = $this->get('/entrar')->getCookie(config('session.cookie'));
+
+    expect($cookie->isHttpOnly())->toBeTrue()
+        ->and($cookie->getSameSite())->toBe('lax')
+        // Con https, solo viaja por https.
+        ->and($this->get('https://localhost/entrar')->getCookie(config('session.cookie'))->isSecure())->toBeTrue();
+});
+
 test('RF-33: salir solo cierra ese equipo', function () {
     person();
     $here = device($this);

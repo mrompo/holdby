@@ -410,3 +410,24 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 
 **CodeRabbit,** en el pull request, encontró un suplente `"0"` que se cargaba como si no hubiera, las pruebas leyendo la configuración en caché, una lectura de `permissions` que la prueba del sitio único no veía y pruebas sin la hora fijada. Los cuatro se corrigieron.
+
+## Correcciones de la revisión de conjunto
+
+**Encargo:** corregir lo que encontró una revisión de todo lo publicado: huecos en las pruebas, el control de claves, las páginas de error y documentos atrasados. Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Tres `not->toContain` con varias palabras, escritos por la IA en la portada | Una comprobación por palabra, y una prueba que prohíbe la forma | En Pest esa forma solo falla si están todas. Al añadir la prueba apareció una cuarta, en la activación |
+| Permitir en el control de claves cualquier mensaje tras `:?` | Solo la variable, con `:?` vacío como mucho | El mensaje también puede llevar la clave. Se cerró además el mismo hueco en las claves dentro de una dirección |
+| Comprobar las reglas de gitleaks con las expresiones regulares de PHP | Un guion que pasa el gitleaks de verdad, también en la integración continua | Otro motor podría decir que sí donde gitleaks dice que no |
+| Llevar el logotipo a las páginas de error tal como estaba | El componente ya no mira quién ha entrado si se le da la dirección | Lo miraba siempre, así que la página de «ha caído la base de datos» habría preguntado a la base de datos |
+| Una prueba para `regenerateToken()` al salir | Descartada | `invalidate()` ya vacía el testigo y Laravel crea otro: quitarlo no cambia nada que se pueda ver |
+| Corregir el comentario de `tokens.css` | Sin tocar | El archivo viene del sistema de diseño y no se edita aquí: hay que corregirlo allí |
+
+**La skill `revisar`** encontró huecos en lo recién escrito, reproducidos uno a uno. La prueba de aislamiento no abría las páginas con identificadores ajenos ni veía una tilde en JSON; la de la página de fallo pasaba aunque consultara un modelo; la de los formularios aceptaba un `@csrf` comentado; faltaba la cookie solo por https; y el control de claves dejaba pasar una pegada a la variable tras unas comillas. Todos se corrigieron viendo fallar antes cada caso.
+
+**Comprobado:** 42 roturas del código y de las pruebas, todas detectadas menos la de `regenerateToken()`, que no cambia nada, y 41 líneas en el control de claves.
+
+**CodeRabbit,** en el pull request, encontró que el logotipo de la página de mantenimiento seguía llevando a la portada, que las pruebas de las páginas de error no miraban el texto del aviso, que la de aislamiento se saltaba lo ajeno enseñado con un 403, que las de los formularios y las listas negadas se confundían con algunos textos y que una clave entre comillas como valor por defecto se colaba si la variable tenía un nombre corto. Todo era cierto y se corrigió. En la segunda vuelta vio tres casos más: una clave que empieza por un símbolo, un formulario entero dentro de `@verbatim` y que el guion del control daba por bueno un caso cortado a medias. En la tercera, ocho más, todos menores: una clave entre comillas tras una variable en una dirección; en la prueba de aislamiento, las direcciones con una parte opcional, el contenido de las páginas de HoldBy y la hora sin fijar, que tampoco lo estaba en las de error; y en la de los formularios, un botón de fuera, un `@csrf` dentro de un área de texto y un `data-method`.
+
+**Una revisión con otro agente** no vio fallos en el código, pero sí seis roturas que ninguna prueba detectaba: proyectos reales en la portada, suplentes o cuentas desactivadas de otra organización, una página abierta a todos entre las excluidas del recorrido, y las páginas 403 y 419 sin logotipo. Se usaron sus pruebas, tras ver que cada una falla con su rotura.

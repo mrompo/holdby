@@ -130,3 +130,9 @@ test('RF-02: al actualizar desde la 0.6.0 las cuentas y las áreas siguen igual 
     expect(everythingAdministered())->toEqual($before)
         ->and(permissionsIn($person, project($admin, $person)))->toContain('add_members');
 });
+
+// Las pruebas vacían la base de datos: con otra, borrarían la de desarrollo.
+test('C5: las pruebas usan PostgreSQL y la base holdby_test', function () {
+    expect(DB::connection()->getDriverName())->toBe('pgsql')
+        ->and(DB::scalar('select current_database()'))->toBe('holdby_test');
+});

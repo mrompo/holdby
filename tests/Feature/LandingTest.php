@@ -7,6 +7,7 @@ use Dom\Element;
 use Dom\HTMLDocument;
 
 require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
 
 function landingDocument(string $html): HTMLDocument
 {
@@ -26,14 +27,18 @@ test('RF-48: la portada no enseña bloqueos reales', function () {
     [$organization, $admin] = orgAdmin('Organización Poniente', ['name' => 'Olga Ejemplo']);
     $person = member($organization, ['name' => 'Ruy Ejemplo', 'email' => 'ruy@poniente.example']);
     area($organization, 'Atención al cliente', $person, $admin);
+    project($admin, $person, name: 'Reformas de Poniente');
 
     foreach ([null, $person] as $visitor) {
         $visitor === null ?: asPerson($this, $visitor);
 
         $page = (string) $this->get('/')->assertOk()->getContent();
 
-        expect($page)->not->toContain('Poniente', 'Atención al cliente', 'Olga', 'olga', 'Ruy', 'ruy@')
-            ->toContain('App de reservas', 'Qué tarjetas se admiten');
+        expect($page)->toContain('App de reservas', 'Qué tarjetas se admiten');
+
+        foreach (['Poniente', 'Atención al cliente', 'Olga', 'olga', 'Ruy', 'ruy@', $admin->email] as $real) {
+            expect($page)->not->toContain($real);
+        }
     }
 });
 
@@ -58,7 +63,7 @@ test('RF-48: con la sesión abierta no se ofrece entrar', function (Closure $vis
             ->and(array_values($open)[0]->getAttribute('href'))->toBe(route($landing));
     }
 
-    expect(landingActions($page))->not->toContain('Entrar', 'Entrar en HoldBy')
+    expect(landingActions($page))->not->toContain('Entrar')->not->toContain('Entrar en HoldBy')
         ->and($page->body->textContent)->not->toContain('¿No tienes cuenta?');
 })->with([
     'alguien de una organización' => [fn () => person(), 'projects'],
@@ -145,5 +150,5 @@ test('CA-174: la portada no pide el modo claro, y solo ella carga sus estilos', 
     expect($landing->documentElement->hasAttribute('data-theme'))->toBeFalse()
         ->and($landing->querySelectorAll('link[href*="/css/portada.css"]'))->toHaveCount(1)
         ->and($landing->querySelectorAll('script[src*="/js/portada.js"]'))->toHaveCount(1)
-        ->and($login)->not->toContain('portada.css', 'portada.js');
+        ->and($login)->not->toContain('portada.css')->not->toContain('portada.js');
 });

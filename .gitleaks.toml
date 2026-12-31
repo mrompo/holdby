@@ -18,19 +18,31 @@ regex = '''(?m)(?:^\s*(?:-\s+)?["']?(?:[A-Z][A-Z0-9_]*_)?(?:PASSWORD|SECRET|TOKE
 secretGroup = 1
 keywords = ["password", "secret", "token"]
 [[rules.allowlists]]
-description = "La base de datos con la que se prueba la imagen, y los valores que vienen de otra variable"
-regexes = ['''^solo-para-esta-prueba$''', '''^\$\{.*\}$''', '''^\$[A-Za-z_][A-Za-z0-9_]*$''']
+description = "La base de datos con la que se prueba la imagen, y los valores que son solo otra variable"
+# Entre llaves, solo el nombre: un valor por defecto, un mensaje o un texto alrededor pueden llevar la clave.
+regexes = ['''^solo-para-esta-prueba$''', '''^\$\{[A-Za-z_][A-Za-z0-9_]*(:?[-?])?\}$''', '''^\$[A-Za-z_][A-Za-z0-9_]*$''']
+
+# La regla anterior se queda en la primera comilla y no mira dentro de «${…}».
+[[rules]]
+id = "clave-junto-a-variable"
+description = "Clave escrita detrás de una variable o como su valor por defecto"
+regex = '''(?:(?:PASSWORD|SECRET|TOKEN)["']?\s*[=:]\s*["']?\$(?:\{[^\s}]*\}|\{[A-Za-z_][A-Za-z0-9_]*:?[-=+?]|[A-Za-z_][A-Za-z0-9_]*)["']+|\$\{(?:[A-Z][A-Z0-9_]*_)?(?:PASSWORD|SECRET|TOKEN):?[-=+?]["']?)([^\s"'<(}$,;|&)][^\s"'<(}]{7,})'''
+secretGroup = 1
+keywords = ["password", "secret", "token"]
 
 [[rules]]
 id = "clave-en-url"
 description = "Contraseña dentro de una dirección"
-regex = '''[a-z][a-z0-9+.-]*://[^\s:/@"']*:([^\s:/@"'$<{][^\s:/@"']{5,})@[^\s/:"']*'''
+regex = '''[a-z][a-z0-9+.-]*://[^\s:/@"']*:(\$\{[^\s}]*\}[^\s/@"']*|\$[A-Za-z_][A-Za-z0-9_]*[^\sA-Za-z0-9_/@"'][^\s/@"']*|(?:\$\{[^\s}]*\}|\$[A-Za-z_][A-Za-z0-9_]*)[^\s/@"',<>]*["'][^\s/@"',<>]+["']?[^\s/@"',<>]*|[^\s:/@"'$<{][^\s:/@"']{5,})@[^\s/:"']*'''
 secretGroup = 1
 keywords = ["://"]
 [[rules.allowlists]]
 description = "Base de datos local de Docker, que no se publica"
 regexTarget = "match"
 regexes = ['''://holdby:holdby@db$''']
+[[rules.allowlists]]
+description = "Una contraseña que es solo otra variable"
+regexes = ['''^\$\{[A-Za-z_][A-Za-z0-9_]*(:?[-?])?\}$''']
 
 # La lista de contraseñas más usadas no lleva claves. Al revisar un commit, gitleaks lee las líneas sin el
 # nombre del archivo, así que la excepción es una regla y la línea exacta de esa lista

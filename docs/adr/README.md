@@ -11,7 +11,7 @@ Un ADR explica por qué se eligió algo que costaría deshacer. Acompaña a la d
 | [0005](0005-php-85-y-pest.md) | PHP 8.5 y Pest 5, dentro de Docker | aceptada |
 | [0006](0006-despliegue.md) | Dónde y cómo se despliega | propuesta |
 | [0007](0007-normas-por-zona.md) | Normas por zona, y en forma de prueba cuando se puede | aceptada |
-| [0008](0008-especificaciones-con-openspec.md) | Requisitos en Notion y comportamiento en OpenSpec | propuesta |
+| [0008](0008-especificaciones-con-openspec.md) | Requisitos en Notion y comportamiento en OpenSpec | aceptada |
 | [0009](0009-versiones-y-commits.md) | Commits atómicos y versiones calculadas | aceptada |
 | [0010](0010-roles-y-permisos.md) | Roles y permisos por proyecto con laravel-permission | aceptada |
 | [0011](0011-maquina-de-estados.md) | El dominio decide los estados y laravel-model-states los guarda | descartada |

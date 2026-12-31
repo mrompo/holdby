@@ -7,8 +7,10 @@ paths:
 
 ## Se comprueban solas
 
-- El nombre empieza por el criterio que comprueba: `CA-03: …`, `RNF-06: …`, `T9: …` o `C2: …`.
+- El nombre empieza por el criterio que comprueba: `CA-03: …`, `RF-06: …`, `RNF-06: …`, `T9: …` o `C2: …`.
 - Usan PostgreSQL y siempre la base `holdby_test`.
+- Lo que no debe aparecer se comprueba de uno en uno: `not->toContain('a', 'b')` solo falla si están los dos.
+- Ninguna página con cuenta enseña nada de otra organización, ni se abre con un identificador suyo. Una página nueva entra sola en la prueba; una tabla nueva con `organization_id` necesita sus datos en `organizationWithEverything()`.
 
 ## Hay que mirarlas
 

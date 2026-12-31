@@ -191,6 +191,19 @@ test('CA-57: solo administra quien es administrador', function (string $method, 
     ['POST', '/organizaciones'],
 ]);
 
+test('CA-57: el menú de administrar solo lo ve quien administra', function () {
+    [$organization, $admin] = orgAdmin();
+    $links = ['href="'.route('areas').'"', 'href="'.route('people').'"'];
+
+    $this->actingAs($admin)->get('/proyectos')->assertOk()->assertSeeInOrder($links, false);
+
+    $page = asPerson($this, member($organization))->get('/proyectos')->assertOk();
+
+    foreach ($links as $link) {
+        $page->assertDontSee($link, false);
+    }
+});
+
 test('CA-52: quien administra HoldBy no gestiona lo de dentro', function (string $method, string $uri) {
     [$organization, $person] = orgAdmin();
     $area = area($organization, 'Legal', $person);

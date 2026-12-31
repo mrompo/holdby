@@ -3,6 +3,7 @@
 # gitleaks va en Docker, con la versión fijada.
 # Uso: scripts/gitleaks.sh staged   lo que va a entrar en el commit
 #      scripts/gitleaks.sh history  todo el historial
+#      scripts/gitleaks.sh text     lo que llega por la entrada estándar
 set -eu
 
 image=ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
@@ -68,8 +69,11 @@ case "${1:-}" in
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
             "$image" git --no-banner --redact --verbose
         ;;
+    text)
+        scan --log-level=error
+        ;;
     *)
-        echo "Uso: $0 staged|history" >&2
+        echo "Uso: $0 staged|history|text" >&2
         exit 64
         ;;
 esac
