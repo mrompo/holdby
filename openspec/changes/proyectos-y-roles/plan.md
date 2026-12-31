@@ -11,6 +11,7 @@
 - **El proyecto se indica a la librería en un único punto,** antes de comprobar cualquier permiso. Si se olvida, se rechaza: nunca se usan los permisos del proyecto anterior.
 - **Elegir líder, suplente o miembro comprueba la cuenta con la fila tomada,** en la misma transacción, para que no se asigne a quien se está desactivando. Desactivar toma esa misma fila antes de mirar los proyectos de la persona, y la mantiene hasta guardar. Las pruebas de estos casos usan dos conexiones a la base de datos.
 - **El líder y su suplente tienen el permiso de añadir miembros,** y ninguno el de quitarlos: el suplente tiene todos los permisos del proyecto (CA-45) y se pregunta por el permiso, no por el rol (ADR 0010). Añadir solo da el rol fijo de miembro, así que no reparte permisos.
+- **Quien deja de suplir queda como miembro,** igual que quien deja de liderar: nadie pierde el acceso sin querer. Decidido por el owner el 31 de diciembre de 2026. Está solo en `Team::changedTo()`.
 - **Guardar el formulario del proyecto comprueba que el equipo no ha cambiado desde que se abrió,** porque ahora lo cambian dos personas y el administrador quitaría sin saberlo a quien se acaba de añadir.
 - **Quien añade ve de cada persona su nombre y sus áreas,** que es lo mismo que se verá al elegir a quién preguntar. Nunca su correo, sus proyectos ni quién está sin activar.
 
@@ -37,19 +38,21 @@
 
 ## Fase 2: el administrador crea proyectos
 
-- [ ] Escribir las pruebas de RF-01 y verlas fallar
-- [ ] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
-- [ ] Guardar de una vez los cambios de nombre y de roles
-- [ ] Pedir otro líder antes de desactivar a quien lidera, y sacar de sus proyectos a quien se desactiva
-- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
-- [ ] Pasar formato, análisis y pruebas
+- [x] Escribir las pruebas de RF-01 y verlas fallar
+- [x] Crear la lista de proyectos y su formulario, con líder, suplente y miembros
+- [x] Guardar de una vez los cambios de nombre y de roles
+- [x] Pedir otro líder antes de desactivar a quien lidera, y sacar de sus proyectos a quien se desactiva
+- [x] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [x] Pasar formato, análisis y pruebas
 
 ## Fase 3: cada persona ve sus proyectos
 
 - [ ] Escribir las pruebas de RF-34, RNF-02 y de añadir miembros (RF-01), y verlas fallar
 - [x] Añadir proyectos y roles a los datos de ejemplo, con alguien que lidera uno y es miembro de otro
+- [ ] Añadir cada pantalla nueva a la prueba «CA-47: ninguna pantalla de proyectos enseña nada de otra organización», y verla fallar sin su filtro
 - [ ] Completar «Mis proyectos» y crear la página del proyecto, con su nombre, su equipo y el rol de cada persona
 - [ ] Dejar que el líder y su suplente añadan miembros desde la página del proyecto, y no perderlos al guardar un formulario antiguo
+- [ ] Aplicar también al añadir miembros el máximo de 980, que hoy solo comprueba el formulario del administrador: si se pasa, no se podría cambiar el proyecto sin quitar a alguien
 - [ ] Enseñar «Configuración» en el menú solo a quien administra
 - [ ] Actualizar README, `CHANGELOG.md` y bitácora, y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones

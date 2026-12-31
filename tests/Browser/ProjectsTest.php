@@ -1,0 +1,66 @@
+<?php
+
+// Las pantallas de proyectos en un navegador de verdad: el teclado y el móvil (RF-01).
+
+use App\Infrastructure\Projects\Project;
+
+require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
+
+const NARROW = ['viewport' => ['width' => 360, 'height' => 740]];
+
+/** Nada se sale por la derecha, y cada rótulo de la barra cabe en su sitio. */
+const FITS = <<<'JS'
+    (() => {
+        const width = document.documentElement.clientWidth;
+        const outside = [...document.querySelectorAll('main *, .page-tabs *')].filter((element) => {
+            const box = element.getBoundingClientRect();
+
+            return box.width > 0 && (box.right > width + 1 || box.left < -1) && element.closest('.hb-sr') === null;
+        });
+
+        return width === 360 && document.documentElement.scrollWidth <= width && outside.length === 0;
+    })()
+    JS;
+
+test('RF-01: un proyecto se crea solo con el teclado', function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    $leo = member($organization, ['name' => 'Leo']);
+    $this->actingAs($admin);
+    $page = visit('/configuracion/proyectos', NARROW);
+
+    // Vacío: vuelve con el foco en el primer campo que falta.
+    $page->keys('#name', 'Enter')->assertSee('Escribe el nombre del proyecto.')
+        ->assertScript('document.activeElement.id', 'name');
+    // Nombre; el primero de la lista, que es Ada, lidera; sin suplente; y Leo, la segunda casilla.
+    $page->keys('#name', ['W', 'e', 'b', 'Tab'])->assertScript('document.activeElement.id', 'leader');
+    $page->keys('#leader', ['ArrowDown', 'Tab'])->assertScript('document.activeElement.id', 'deputy');
+    $page->keys('#deputy', 'Tab')->assertScript('document.activeElement.name', 'members[]');
+    $page->keys('input[name="members[]"] >> nth=0', 'Tab');
+    $page->keys('input[name="members[]"] >> nth=1', ['Space', 'Tab', 'Enter'])->assertSee('El proyecto se ha creado.');
+
+    expect(rolesOf(Project::query()->sole()))->toBe([$admin->id => 'leader', $leo->id => 'member']);
+});
+
+test('RF-01: si el error está en los miembros, el foco va a su primera casilla', function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
+    $this->actingAs($admin);
+
+    visit('/configuracion/proyectos')->fill('#name', 'Web')->select('#leader', (string) $admin->id)->check('input[name="members[]"]')->press('Crear proyecto')
+        ->assertSee('Quien lo lidera o lo suple no se marca también como miembro.')
+        ->assertScript('document.activeElement.name', 'members[]');
+});
+
+test('RF-01: las pantallas de proyectos caben en un móvil, también con nombres larguísimos', function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$organization, $admin] = orgAdmin();
+    $long = member($organization, ['name' => str_repeat('Larguísimo', 10)], activated: false);
+    $project = project($admin, $long, $admin, name: str_repeat('Proyecto', 31));
+    $this->actingAs($admin);
+
+    foreach (['/configuracion/proyectos', "/configuracion/proyectos/{$project->id}", "/personas/{$long->id}"] as $url) {
+        visit($url, NARROW)->assertScript(FITS)->assertNoJavaScriptErrors();
+    }
+});

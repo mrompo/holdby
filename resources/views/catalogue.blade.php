@@ -28,6 +28,7 @@
         <x-hb.field name="email" type="email" label="Correo" hint="El que usas en tu organización." />
         <x-hb.field name="password" type="password" label="Contraseña" error="Escribe tu contraseña." />
         <p><x-hb.badge>Sin variante</x-hb.badge> <x-hb.badge variant="accent">accent</x-hb.badge> <x-hb.badge variant="stopped">stopped</x-hb.badge> <x-hb.badge variant="today">today</x-hb.badge> <x-hb.badge variant="unresolved">unresolved</x-hb.badge> <x-hb.badge variant="planb">planb</x-hb.badge> <x-hb.badge variant="done">done</x-hb.badge></p>
+        <x-hb.select name="person" label="Persona" empty="Elige a una persona" :options="[1 => 'Leo', 2 => 'Vera']" hint="Un desplegable empieza sin nada elegido." />
         <x-hb.check-group legend="Áreas" name="example" :options="[1 => 'Legal', 2 => 'Diseño']" :checked="[1]" />
     </section>
 

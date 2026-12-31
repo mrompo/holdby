@@ -6,10 +6,12 @@ use App\Http\Controllers\CorrectAdminEmailController;
 use App\Http\Controllers\CreateAreaController;
 use App\Http\Controllers\CreateOrganizationController;
 use App\Http\Controllers\CreatePersonController;
+use App\Http\Controllers\CreateProjectController;
 use App\Http\Controllers\DeactivatePersonController;
 use App\Http\Controllers\ListAreasController;
 use App\Http\Controllers\ListOrganizationsController;
 use App\Http\Controllers\ListPeopleController;
+use App\Http\Controllers\ListProjectsController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ReactivatePersonController;
@@ -21,8 +23,10 @@ use App\Http\Controllers\SetAdministratorController;
 use App\Http\Controllers\SetPersonAreasController;
 use App\Http\Controllers\ShowActivationController;
 use App\Http\Controllers\ShowPersonController;
+use App\Http\Controllers\ShowProjectController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\UpdatePersonController;
+use App\Http\Controllers\UpdateProjectController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -67,6 +71,13 @@ Route::middleware('can:administer-organization')->group(function (): void {
         Route::post('/enlace', RegeneratePersonLinkController::class)->name('people.link');
         Route::post('/desactivar', DeactivatePersonController::class)->name('people.deactivate');
         Route::post('/activar', ReactivatePersonController::class)->name('people.reactivate');
+    });
+    // Aparte de «/proyectos», que es de cada persona: administrar no da permisos en ninguno (RF-02).
+    Route::get('/configuracion/proyectos', ListProjectsController::class)->name('projects.manage');
+    Route::post('/configuracion/proyectos', CreateProjectController::class)->name('projects.manage.store');
+    Route::prefix('/configuracion/proyectos/{project}')->where(['project' => '[0-9]{1,18}'])->group(function (): void {
+        Route::get('/', ShowProjectController::class)->name('projects.manage.show');
+        Route::post('/', UpdateProjectController::class)->name('projects.manage.update');
     });
 });
 

@@ -170,7 +170,7 @@ test('CA-58: ninguna página enseña nada de otra organización', function () {
 
     expect($problems)->toBe([])
         // Las páginas tenían algo que enseñar.
-        ->and($shown)->toContain('Administra Norte', 'Miembro Norte', 'pendiente@norte.example', 'Área Norte');
+        ->and($shown)->toContain('Administra Norte', 'Miembro Norte', 'pendiente@norte.example', 'Área Norte', 'Proyecto Norte');
 });
 
 test('CA-58: una página nueva queda cubierta sin tocar la prueba', function () {

@@ -44,6 +44,18 @@ function rolesOf(Project $project): array
         ->all();
 }
 
+/** Todo lo que se puede cambiar al administrar una organización, con sus proyectos y sus equipos. */
+function everythingWithProjects(): array
+{
+    return [
+        ...everythingAdministered(),
+        ...array_map(
+            fn (array $table): array => DB::table($table[0])->orderByRaw($table[1])->get()->map(fn (object $row) => (array) $row)->all(),
+            [['projects', 'id'], ['model_has_roles', 'project_id, model_id']],
+        ),
+    ];
+}
+
 function projectsMigration(): Migration
 {
     return require database_path('migrations/2026_12_31_000000_create_projects_and_permissions.php');

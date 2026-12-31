@@ -101,14 +101,14 @@ test('C2: los permisos de un proyecto se comprueban en un único sitio', functio
         '\\b(can|cannot|canany)\\(.*ProjectPermission::|\\b(allows|denies|authorize)\\(\\s*\\[?\\s*ProjectPermission::',
         '\\bcan:(view_dashboard|create_blockers|create_features|propose_delays|decide_delays|approve_blockers|return_blockers|discard_blockers|cancel_blockers|review_answers|close_features|reopen_features|add_members)\\b',
         '[\'"](role|permission|role_or_permission):',
-        '\\bmodel_has_(roles|permissions)\\b|\\brole_has_permissions\\b',
     ]);
-    // Solo quien escribe el equipo usa la relación, para añadir a alguien.
-    $relations = array_diff_key($files, array_flip(['app/Infrastructure/Projects/ProjectTeam.php']));
+    $tables = '\\bmodel_has_(roles|permissions)\\b|\\brole_has_permissions\\b';
+    // Solo quien lee y escribe el equipo usa la relación y su tabla. Tampoco él comprueba permisos.
+    $others = array_diff_key($files, array_flip(['app/Infrastructure/Projects/ProjectTeam.php']));
 
     expect($files)->not->toBeEmpty()
         ->and(linesMatching("/{$calls}/", $files))->toBe([])
-        ->and(linesMatching('/->(roles|permissions)\\(\\)/', $relations))->toBe([]);
+        ->and(linesMatching("/->(roles|permissions)\\(\\)|{$tables}/", $others))->toBe([]);
 });
 
 test('C2: las vistas no contienen código PHP', function () {
@@ -133,7 +133,7 @@ test('C10: las pantallas usan los componentes en lugar de repetir su HTML', func
         fn (string $path): bool => ! str_starts_with($path, 'resources/views/components/hb/'),
         ARRAY_FILTER_USE_KEY,
     );
-    $pieces = 'icon|button|card|field|input|header|actionbar|topbar|sidenav|tabbar|badge|logo|tile|board|options|status|key|wordmark';
+    $pieces = 'icon|button|card|field|input|select|header|actionbar|topbar|sidenav|tabbar|badge|logo|tile|board|options|status|key|wordmark';
 
     expect($screens)->not->toBeEmpty()
         ->and(linesMatching("/\bhb-({$pieces})(?![a-z])/", $screens))->toBe([]);
