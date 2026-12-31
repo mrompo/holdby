@@ -27,13 +27,13 @@
 
 ## Fase 1: cada rol tiene sus permisos
 
-- [ ] Escribir las pruebas de RF-02 y verlas fallar
-- [ ] Instalar `spatie/laravel-permission` con equipos activados antes de crear sus tablas
-- [ ] Crear los proyectos, la lista fija de permisos y los tres roles iniciales
-- [ ] Crear el caso de uso que crea un proyecto con su líder
-- [ ] Impedir en la base de datos dos líderes, dos suplentes o dos roles de la misma persona
-- [ ] Anotar la evolución del ADR 0010
-- [ ] Pasar formato, análisis y pruebas
+- [x] Escribir las pruebas de RF-02 y verlas fallar
+- [x] Instalar `spatie/laravel-permission` con equipos activados antes de crear sus tablas
+- [x] Crear los proyectos, la lista fija de permisos y los tres roles iniciales
+- [x] Crear el caso de uso que crea un proyecto con su líder
+- [x] Impedir en la base de datos dos líderes, dos suplentes o dos roles de la misma persona
+- [x] Anotar la evolución del ADR 0010
+- [x] Pasar formato, análisis y pruebas
 
 ## Fase 2: el administrador crea proyectos
 

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
 
 // PostgreSQL deshace también los cambios de estructura al terminar la prueba.
 function areasMigration(): Migration
@@ -20,6 +21,7 @@ function administrationMigration(): Migration
 }
 
 test('RF-04: al migrar, quien ya tenía contraseña queda activado', function () {
+    projectsMigration()->down();
     areasMigration()->down();
     administrationMigration()->down();
     $created = '2026-01-15 10:00:00+00';
@@ -43,6 +45,7 @@ test('RF-04: al migrar, quien ya tenía contraseña queda activado', function ()
 
 test('RF-37: la migración no se deshace si se perderían las cuentas de HoldBy', function () {
     holdByAdmin();
+    projectsMigration()->down();
     areasMigration()->down();
 
     expect(fn () => administrationMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
@@ -54,6 +57,7 @@ test('RF-04: la migración no se deshace si se perdería el registro de enlaces'
     // Sin ninguna cuenta de HoldBy: quien da el enlace es de la organización.
     [, $person] = organizationWithAdmin(activated: true);
     linkFor($person, $person);
+    projectsMigration()->down();
     areasMigration()->down();
 
     expect(fn () => administrationMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
@@ -69,6 +73,7 @@ test('RF-01: la migración de las áreas no se deshace si se perderían áreas o
         ])->save(),
         'una cuenta reactivada' => member($organization, activated: false)->forceFill(['reactivated_at' => now()])->save(),
     };
+    projectsMigration()->down();
 
     expect(fn () => areasMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
         ->and(Schema::hasTable('area_person'))->toBeTrue()
@@ -77,6 +82,7 @@ test('RF-01: la migración de las áreas no se deshace si se perderían áreas o
 
 // La 0.3.0 está publicada: sus datos tienen que seguir como estaban.
 test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro siguen igual', function () {
+    projectsMigration()->down();
     areasMigration()->down();
     [, $admin] = orgAdmin();
     [, $pending] = organizationWithAdmin('Tienda Sur');
@@ -86,6 +92,7 @@ test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro
     $before = $rows();
 
     areasMigration()->up();
+    projectsMigration()->up();
 
     // Las columnas que ya existían, con lo que tenían.
     $after = $rows();
@@ -98,4 +105,28 @@ test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro
         ->and($admin->fresh()->activated_at)->not->toBeNull()
         ->and($pending->fresh()->reactivated_at)->toBeNull();
     $this->get($link)->assertOk();
+});
+
+test('RF-02: la migración de los proyectos no se deshace si se perdería alguno', function () {
+    [$organization, $admin] = orgAdmin();
+    project($admin, member($organization));
+
+    expect(fn () => projectsMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
+        ->and(Schema::hasTable('model_has_roles'))->toBeTrue()
+        ->and(DB::table('projects')->count())->toBe(1);
+});
+
+// La 0.6.0 está publicada: sus datos tienen que seguir como estaban y admitir proyectos.
+test('RF-02: al actualizar desde la 0.6.0 las cuentas y las áreas siguen igual y admiten proyectos', function () {
+    projectsMigration()->down();
+    [$organization, $admin] = orgAdmin();
+    $person = member($organization);
+    area($organization, 'Legal', $person);
+    linkFor(member($organization, activated: false), $admin);
+    $before = everythingAdministered();
+
+    projectsMigration()->up();
+
+    expect(everythingAdministered())->toEqual($before)
+        ->and(permissionsIn($person, project($admin, $person)))->toContain('add_members');
 });

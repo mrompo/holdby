@@ -73,6 +73,43 @@ test('C2: las rutas no consultan la base de datos ni envían correos', function 
     expect(linesMatching('/\b(DB|Mail|Notification)::/', projectFiles('routes/*.php')))->toBe([]);
 });
 
+// Comprobado en otro sitio, la librería respondería con el proyecto que hubiera quedado, o con ninguno.
+test('C2: los permisos de un proyecto se comprueban en un único sitio', function () {
+    $files = array_diff_key(
+        projectFiles('app/*.php') + projectFiles('routes/*.php') + projectFiles('resources/views/*.php'),
+        array_flip(['app/Infrastructure/Projects/ProjectPermissions.php', 'app/Domain/Projects/ProjectPermission.php']),
+    );
+    $calls = implode('|', [
+        'setPermissionsTeamId',
+        '\\b(has|check)(Any|All)?(Direct)?PermissionTo\\(',
+        '\\bhas(Any|All)?(Direct)?Permissions?\\(',
+        '\\bhas(Any|All|Exact)?Roles?\\(',
+        // Leer sus roles o permisos tampoco vale: sin proyecto indicado salen vacíos, sin avisar.
+        '\\bget(Role|Permission)Names\\(|\\bget(All|Direct)Permissions\\(|\\bgetPermissionsViaRoles\\(',
+        '->roles\\b(?!\\()|->permissions->(contains|pluck|where|first|isEmpty|isNotEmpty|count|map|filter)\\b',
+        '::(role|permission|withoutRole|withoutPermission)\\(',
+        '@(has)?(any|all|exact)?(role|permission)s?\\b',
+        // Cargar la relación por su nombre, o filtrar por ella, es leerla igual.
+        '\\b(with|load|loadMissing|whereHas|orWhereHas|whereDoesntHave|withCount|getRelation|getRelationValue)\\(\\s*\\[?\\s*[\'"](roles|permissions)\\b',
+        '->(role|permission|withoutRole|withoutPermission)\\(',
+        // Dar o quitar por la librería.
+        '\\b(assign|sync|remove)Roles?\\(|\\b(give|revoke|sync)Permissions?(To)?\\(',
+        // Un permiso de proyecto preguntado a las puertas de Laravel o en el middleware responde siempre que no.
+        '[\'"](view_dashboard|create_blockers|create_features|propose_delays|decide_delays|approve_blockers|return_blockers|discard_blockers|cancel_blockers|review_answers|close_features|reopen_features|add_members)[\'"]',
+        // En las puertas el permiso va primero; en el sitio único, «allows» lo recibe el último.
+        '\\b(can|cannot|canany)\\(.*ProjectPermission::|\\b(allows|denies|authorize)\\(\\s*\\[?\\s*ProjectPermission::',
+        '\\bcan:(view_dashboard|create_blockers|create_features|propose_delays|decide_delays|approve_blockers|return_blockers|discard_blockers|cancel_blockers|review_answers|close_features|reopen_features|add_members)\\b',
+        '[\'"](role|permission|role_or_permission):',
+        '\\bmodel_has_(roles|permissions)\\b|\\brole_has_permissions\\b',
+    ]);
+    // Solo quien escribe el equipo usa la relación, para añadir a alguien.
+    $relations = array_diff_key($files, array_flip(['app/Infrastructure/Projects/ProjectTeam.php']));
+
+    expect($files)->not->toBeEmpty()
+        ->and(linesMatching("/{$calls}/", $files))->toBe([])
+        ->and(linesMatching('/->(roles|permissions)\\(\\)/', $relations))->toBe([]);
+});
+
 test('C2: las vistas no contienen código PHP', function () {
     expect(linesMatching('/<\?(php|=)|@php\b/', projectFiles('resources/views/*.php')))->toBe([]);
 });

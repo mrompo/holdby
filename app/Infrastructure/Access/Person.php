@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Carbon;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Quien usa HoldBy con su cuenta.
@@ -32,6 +33,9 @@ final class Person extends User
 {
     /** @use HasFactory<PersonFactory> */
     use HasFactory;
+
+    // Sus roles son de cada proyecto: se comprueban con ProjectPermissions (ADR 0010).
+    use HasRoles;
 
     protected $table = 'people';
 

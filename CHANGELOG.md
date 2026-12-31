@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+### Añadido
+
+- Para desarrollar, todavía sin pantallas: los proyectos, con su líder, su suplente y sus miembros, y los permisos de cada rol en cada proyecto, comprobados en el servidor y protegidos en la base de datos (RF-02). Al actualizar se aplica una migración, que no cambia ningún dato.
+
 ## [0.6.0] - 2026-12-30
 
 La portada explica qué es HoldBy y deja probarlo.
