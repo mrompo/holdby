@@ -168,8 +168,9 @@ test('RF-01: solo se añade a quien tiene la cuenta activada en la organización
     } else {
         // Las dos primeras, con las mismas palabras: no se dice quién está sin activar.
         $message = in_array($who, ['sin activar', 'desactivada'], true) ? NOT_ADDED : 'Esa persona ya está en el proyecto.';
-        $response->assertRedirect($url);
-        $this->get($url)->assertSee('id="person-error">'.$message, false)->assertSee('No se ha guardado.');
+        // La página no las ofrece: solo se llega si algo ha cambiado mientras tanto.
+        $response->assertConflict()->assertSee('id="person-error">'.$message, false)->assertSee('No se ha guardado.');
+        expect(candidates($response))->toBe([$admin->id => 'Vera Ejemplo (sin área)']);
     }
     expect(everythingWithProjects())->toBe($before);
 })->with(['sin activar', 'desactivada', 'quien lo lidera', 'quien lo suple', 'un miembro', 'de otra organización']);
@@ -216,6 +217,23 @@ test('CA-47: no se añade a nadie al proyecto de otra organización, que no exis
     expect(everythingWithProjects())->toBe($before);
 });
 
+test('RF-01: si dos personas añaden a la misma, la segunda recibe un 409 con el equipo como ha quedado', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo, $mar, $paz] = array_map(fn (string $name): Person => member($organization, ['name' => $name]), ['Ana', 'Leo', 'Mar', 'Paz']);
+    $project = project($admin, $ana, $leo);
+    $url = "/proyectos/{$project->id}";
+    $this->actingAs($ana)->post("{$url}/miembros", ['person' => (string) $mar->id])->assertRedirect($url);
+    $before = everythingWithProjects();
+
+    $page = asPerson($this, $leo)->post("{$url}/miembros", ['person' => (string) $mar->id])->assertConflict()
+        ->assertSee('<title>App de reservas · HoldBy</title>', false)->assertSee('Tu rol: Suplente')
+        ->assertSeeInOrder(['Miembros', 'Mar', 'Esa persona ya está en el proyecto.']);
+
+    // Se puede elegir a otra ahí mismo.
+    expect(array_keys(candidates($page)))->toEqualCanonicalizing([$admin->id, $paz->id])
+        ->and(everythingWithProjects())->toBe($before);
+});
+
 test('RF-01: lo que no se puede leer al añadir se rechaza sin romper la página', function (array $data) {
     [$organization, $admin] = orgAdmin();
     member($organization);
@@ -245,15 +263,15 @@ test('RF-01: el líder no añade al miembro 981', function () {
     expect(count(array_keys(rolesOf($project), 'member')))->toBe(980);
     $before = everythingWithProjects();
 
-    $this->post("{$url}/miembros", ['person' => (string) $paz->id])->assertRedirect($url)
-        ->assertSessionHasErrors(['person' => 'No cabe nadie más: un proyecto tiene 980 miembros como máximo.'], null, 'member');
+    // Ya no hay ningún campo que señalar: el aviso dice qué pasa.
+    $this->post("{$url}/miembros", ['person' => (string) $paz->id])->assertConflict()
+        ->assertSeeInOrder(['role="alert"', 'No cabe nadie más: un proyecto tiene 980 miembros como máximo.', 'Equipo'], false)
+        ->assertDontSee('Revisa el campo señalado');
 
     expect(everythingWithProjects())->toBe($before);
     // Ya no se ofrece a nadie, y quien administra lo puede seguir cambiando.
     $page = $this->get($url)->assertSee('No cabe nadie más: un proyecto tiene 980 miembros como máximo.');
     expect(candidates($page))->toBe([]);
-    // Ya no hay ningún campo que señalar: el aviso dice qué pasa.
-    $this->followingRedirects()->post("{$url}/miembros", ['person' => (string) $paz->id])->assertOk()->assertDontSee('Revisa el campo señalado');
     $roles = rolesOf($project);
     $members = array_map(strval(...), array_keys($roles, 'member'));
     asPerson($this, $admin)->post("/configuracion/proyectos/{$project->id}", [
