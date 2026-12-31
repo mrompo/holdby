@@ -523,3 +523,4 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | --- | --- | --- |
 | Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
 | Comprobar la fecha sugerida al repetir un envío ya guardado | Llevar al bloqueo que ya existe | Si la respuesta se perdía y se repetía pasada la medianoche, decía que la fecha no valía |
+| U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |

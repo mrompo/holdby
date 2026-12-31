@@ -74,7 +74,7 @@ test('CA-75: con una respuesta libre, las opciones no cuentan ni se guardan', fu
 test('CA-76: un texto vacío o solo con espacios es lo mismo que nada', function (string $field, string $blank) {
     expect(blockerProblems([$field => $blank]))->toBe([$field => BlockerProblem::MissingText]);
 })->with(['stopped', 'decision', 'context', 'consequence'])
-    ->with(['nada' => '', 'espacios' => " \t\n ", 'espacios duros' => "\u{00A0}\u{3000}", 'lo que no se ve' => "\u{200B}\u{2060}\u{2800}"]);
+    ->with(['nada' => '', 'espacios' => " \t\n ", 'espacios duros' => "\u{00A0}\u{3000}", 'lo que no se ve' => "\u{200B}\u{2060}\u{2800}", 'una nota sin cabeza, que tampoco' => "\u{FE0F}\u{1D159}\u{FE0F}"]);
 
 test('CA-76: se dice de una vez todo lo que falta', function () {
     expect(blockerProblems(['featureId' => null, 'stopped' => '', 'decision' => '', 'context' => '', 'consequence' => '', 'answerType' => null, 'options' => []]))->toBe([
