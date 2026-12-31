@@ -7,6 +7,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 ### Añadido
 
 - Los proxies de los que se fía la app, con `TRUSTED_PROXIES` y `CLIENT_IP_HEADER` (RNF-16, RNF-05). Detrás de un proxy, la app sabe que va por HTTPS y el límite de intentos cuenta por persona. Son opcionales; sin ellas no se fía de ninguno.
+- Cómo avisar en privado de un fallo de seguridad ([SECURITY.md](SECURITY.md)) y cómo se revisa cada cambio, en el README.
 
 ### Cambiado
 

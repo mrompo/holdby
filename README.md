@@ -161,7 +161,17 @@ Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas de navegado
 
 ## Trabajo con IA
 
-El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md). CodeRabbit revisa los cambios y una persona decide: así funciona el [flujo de trabajo](docs/flujo-de-trabajo.md).
+El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md).
+
+### Cómo se revisa cada cambio
+
+Cada cambio llega en un pull request. Lo comprueban cuatro controles automáticos y lo revisa CodeRabbit; si un control falla, GitHub no deja fusionarlo. Después, una persona lo lee y decide: ninguna IA fusiona.
+
+El proyecto tiene una sola persona responsable y GitHub no deja aprobar un pull request propio, así que no verás aprobaciones: la revisión está en los hilos de cada pull request y en la bitácora. Los pasos están en el [flujo de trabajo](docs/flujo-de-trabajo.md).
+
+## Seguridad
+
+Si encuentras un fallo de seguridad, no abras una incidencia pública: [así se avisa en privado](SECURITY.md).
 
 ## Licencia
 

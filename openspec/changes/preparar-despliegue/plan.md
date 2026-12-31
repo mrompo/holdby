@@ -80,7 +80,7 @@ El README explicará la revisión así:
 
 ## Fase 1: protecciones, sin proveedor
 
-- [ ] Escribir las pruebas de RNF-16, RNF-05, RNF-10 y RNF-11, y verlas fallar
+- [x] Escribir las pruebas de RNF-16, RNF-05, RNF-10 y RNF-11, y verlas fallar
 - [x] Añadir los proxies de confianza y la cabecera de la dirección, vacíos por defecto
 - [x] Poner nombre propio a la cookie y enviarla solo por HTTPS cuando la dirección pública lo sea
 - [x] Añadir las cabeceras de seguridad a todas las respuestas, también a las de error y a los archivos
@@ -88,9 +88,9 @@ El README explicará la revisión así:
 - [x] Quitar la versión de PHP de las respuestas y comprobarlo en `scripts/test-image.sh`
 - [x] Abrir la portada sin guardar sesión
 - [x] Registrar los fallos de la web, la cola y las tareas, con la versión y sin datos personales
-- [ ] Escribir `SECURITY.md`, la explicación de la revisión en el README y los límites en el ADR 0013
-- [ ] Actualizar `.env.example`, README, el ADR 0002 y `CHANGELOG.md`
-- [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+- [x] Escribir `SECURITY.md`, la explicación de la revisión en el README y los límites en el ADR 0013
+- [x] Actualizar `.env.example`, README, el ADR 0002 y `CHANGELOG.md`
+- [x] Pasar formato, análisis, pruebas y validación de especificaciones
 
 ## Fase 2: el enlace de activación sin secreto en la dirección
 
@@ -99,6 +99,10 @@ El README explicará la revisión así:
 - [ ] Comprobar que los escenarios actuales de RF-04 siguen pasando, sobre todo CA-60 y CA-66
 - [ ] Actualizar el README, el ADR 0014 y `CHANGELOG.md`
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones
+
+## Antes de fusionar las fases 1 y 2
+
+- [ ] El owner activa en GitHub el aviso privado de vulnerabilidades: `SECURITY.md` ya manda usarlo
 
 ## Antes de la fase 3
 
@@ -109,7 +113,7 @@ Lo hace el owner, porque necesita cuentas, pagos o claves:
 - [ ] Crear el proyecto en la región europea y activar las copias diarias
 - [ ] Poner las variables de producción en el proveedor, con una `APP_KEY` nueva, y guardar esa clave aparte
 - [ ] Crear en GitHub el entorno `produccion`, limitado a `main`, con la clave del proveedor
-- [ ] Activar en GitHub el aviso privado de vulnerabilidades y las actualizaciones de seguridad de Dependabot
+- [ ] Activar en GitHub las actualizaciones de seguridad de Dependabot
 
 ## Fase 3: un cambio correcto llega solo a la dirección pública
 
