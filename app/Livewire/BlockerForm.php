@@ -228,6 +228,15 @@ final class BlockerForm extends Component
             }
         }
 
+        // Si ya se guardó y la respuesta se perdió, lo que ahora esté mal no importa: el día ha podido cambiar.
+        $created = $this->blockerId === null ? $create->sent(OwnOrganization::actor(request()), $this->submissionId) : null;
+
+        if ($created !== null) {
+            $this->goToCreated($created);
+
+            return;
+        }
+
         // Con algo mal en un paso anterior, se vuelve al primero que lo tenga: el día ha podido cambiar.
         $this->step = min([self::LAST_STEP, ...array_map($this->stepOf(...), array_keys($errors))]);
         $this->showErrors($errors);
@@ -250,7 +259,12 @@ final class BlockerForm extends Component
 
     private function create(CreateBlocker $create, NewBlocker $written): void
     {
-        $created = $create->handle(OwnOrganization::actor(request()), $this->projectId, $this->submissionId, $written);
+        $this->goToCreated($create->handle(OwnOrganization::actor(request()), $this->projectId, $this->submissionId, $written));
+    }
+
+    /** Lleva al bloqueo que ha creado este envío, ahora o antes. */
+    private function goToCreated(Blocker $created): void
+    {
         session()->flash('status', $created->wasRecentlyCreated
             ? 'El bloqueo se ha enviado y queda por aprobar.'
             : 'Este bloqueo ya se había enviado, y no se ha creado otro. Comprueba que pone lo que querías.');

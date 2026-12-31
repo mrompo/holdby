@@ -122,13 +122,15 @@ test('RNF-02: la base de datos no mezcla organizaciones ni proyectos', function 
 
 test('RF-05: la base de datos no guarda un bloqueo a medias', function (string $table, array $data, string $constraint) {
     blocker($this->ana, $this->feature);
-    rejected(fn () => DB::table($table)->update($data), $constraint);
+    // En una sola fila, para que no lo rechace otra regla. Las dos recomendadas, en cambio, necesitan las dos.
+    $rows = DB::table($table)->when($constraint !== 'blocker_options_one_recommended', fn ($query) => $query->where('id', DB::table($table)->min('id')));
+    rejected(fn () => $rows->update($data), $constraint);
 })->with([
     'un texto vacío' => ['blockers', ['context' => '  '], 'blockers_texts_check'],
     'un estado que no existe' => ['blockers', ['status' => 'otro'], 'blockers_status_check'],
     'otra forma de responder' => ['blockers', ['answer_type' => 'otra'], 'blockers_answer_type_check'],
     'un contador del texto por delante' => ['blockers', ['text_version' => 2], 'blockers_versions_check'],
-    'una sexta opción' => ['blocker_options', ['position' => 6], 'blocker_options_position'],
+    'una sexta opción' => ['blocker_options', ['position' => 6], 'blocker_options_position_check'],
     'dos recomendadas' => ['blocker_options', ['is_recommended' => true], 'blocker_options_one_recommended'],
     'una feature sin nombre' => ['features', ['name' => ' '], 'features_name_check'],
     'un enlace sin https' => ['features', ['task_url' => 'javascript:alert(1)'], 'features_task_url_check'],

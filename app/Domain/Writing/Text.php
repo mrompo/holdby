@@ -9,8 +9,8 @@ use Normalizer;
 /** La regla de los textos que escribe una persona: cómo se guardan y por qué se rechazan. */
 final class Text
 {
-    /** Todo espacios o cosas que no se ven: controles, formatos, caracteres de relleno y el braille en blanco. */
-    private const string UNSEEN = '/\A[\p{Z}\s\p{Cc}\p{Cf}\p{DI}\x{2800}]*+\z/u';
+    /** Todo espacios o cosas que no se ven: controles, formatos, caracteres de relleno, el braille en blanco y la nota sin cabeza. */
+    private const string UNSEEN = '/\A[\p{Z}\s\p{Cc}\p{Cf}\p{DI}\x{2800}\x{1D159}]*+\z/u';
 
     /**
      * Lo que se quita de los extremos: los espacios y lo que no se ve. Tiene que incluir todo lo que Laravel quita de
@@ -75,7 +75,7 @@ final class Text
      */
     private static function seenAs(string $written): string
     {
-        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
+        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}\x{1D159}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
 
         return self::clean($seen);
     }

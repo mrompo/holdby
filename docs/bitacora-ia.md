@@ -517,6 +517,17 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Una prueba de concurrencia sin área sugerida | Con área, y otra persona cambiándola a la vez | Bloquear el área entera no la hacía fallar |
 | Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
 
+**CodeRabbit,** en el pull request, encontró ocho fallos menores. Siete se corrigieron, cada uno con su prueba o su rotura:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
+| Comprobar la fecha sugerida al repetir un envío ya guardado | Llevar al bloqueo que ya existe | Si la respuesta se perdía y se repetía pasada la medianoche, decía que la fecha no valía |
+| U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |
+| Una prueba que cambiaba todas las opciones a la vez | Cambia una sola | La rechazaba otra regla de la base de datos, y sin el límite de cinco seguía en verde |
+| Buscar los cambios que se saltan la guarda en una línea | También con los argumentos partidos | Una consulta escrita en varias líneas se escapaba |
+| Probar la página del 409 solo con una feature | También con un bloqueo | Son dos consultas distintas |
+
 ## Crear bloqueos, fase 2
 
 **Encargo:** corregir un bloqueo por aprobar o devuelto, con lo que ha cambiado en su historial (RF-08). Hecho con Claude Code, con un agente coordinador. Esta vez, las pruebas primero.

@@ -224,7 +224,7 @@ test('RF-01: si dos personas añaden a la misma, la segunda recibe un 409 con el
     [$organization, $admin] = orgAdmin();
     [$ana, $leo, $mar, $paz] = array_map(fn (string $name): Person => member($organization, ['name' => $name]), ['Ana', 'Leo', 'Mar', 'Paz']);
     $project = project($admin, $ana, $leo);
-    feature($project, 'Pago con tarjeta');
+    blocker($ana, feature($project, 'Pago con tarjeta'));
     $url = "/proyectos/{$project->id}";
     $this->actingAs($ana)->post("{$url}/miembros", ['person' => (string) $mar->id])->assertRedirect($url);
     $before = everythingWithProjects();
@@ -233,7 +233,7 @@ test('RF-01: si dos personas añaden a la misma, la segunda recibe un 409 con el
         ->assertSee('<title>App de reservas · HoldBy</title>', false)->assertSee('Tu rol: Suplente')
         ->assertSeeInOrder(['Miembros', 'Mar', 'Esa persona ya está en el proyecto.'])
         // Con lo demás de la página: también sus features y sus bloqueos.
-        ->assertSee('Pago con tarjeta');
+        ->assertSee('La pantalla de pago')->assertSeeInOrder(['Features', 'Pago con tarjeta']);
 
     // Se puede elegir a otra ahí mismo.
     expect(array_keys(candidates($page)))->toEqualCanonicalizing([$admin->id, $paz->id])

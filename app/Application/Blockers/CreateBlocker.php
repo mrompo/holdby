@@ -14,6 +14,7 @@ use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerHistory;
 use App\Infrastructure\Database\UniqueIndex;
 use App\Infrastructure\Projects\ProjectWorker;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -59,11 +60,17 @@ final class CreateBlocker
                 throw $exception;
             }
 
-            return Blocker::query()
-                ->where('organization_id', $actor->organization_id)
-                ->where('created_by_id', $actor->id)
-                ->where('submission_id', $submissionId)
-                ->firstOrFail();
+            return $this->sent($actor, $submissionId) ?? throw (new ModelNotFoundException)->setModel(Blocker::class);
         }
+    }
+
+    /** El bloqueo que ya creó ese envío, si es de esa persona. */
+    public function sent(Person $actor, string $submissionId): ?Blocker
+    {
+        return Blocker::query()
+            ->where('organization_id', $actor->organization_id)
+            ->where('created_by_id', $actor->id)
+            ->where('submission_id', $submissionId)
+            ->first();
     }
 }

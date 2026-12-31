@@ -34,7 +34,7 @@ document.addEventListener('livewire:init', () => {
     // Dónde estaba la persona al pedir algo.
     let asked = null;
 
-    Livewire.interceptRequest(({ request, onSend, onError, onFailure, onRedirect }) => {
+    Livewire.interceptRequest(({ request, onSend, onResponse, onError, onFailure, onRedirect }) => {
         onSend(() => {
             // Cuando cambian todas las opciones, Livewire apunta como enviada la misma lista en la que se sigue
             // escribiendo, y al recibir la respuesta borra lo escrito entretanto. Con una copia, lo conserva.
@@ -43,6 +43,15 @@ document.addEventListener('livewire:init', () => {
             });
             asked = document.activeElement;
             show('');
+        });
+        onResponse(({ response }) => {
+            // Si la red se corta a mitad de la respuesta, Livewire no avisa y deja el formulario desactivado.
+            response.clone().text().catch(() => {
+                if (!request.isCancelled()) {
+                    request.cancel();
+                    show(MESSAGES.other);
+                }
+            });
         });
         onError(({ response, body, preventDefault }) => {
             preventDefault();

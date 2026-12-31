@@ -115,6 +115,7 @@ test('RF-05: si falla la red o algo del servidor, se dice en español y no se pi
     'sin red' => ['() => Promise.reject(new TypeError("Failed to fetch"))', 'No se ha podido conectar.'],
     'la página ha caducado' => ['async () => new Response("", { status: 419 })', 'La página ha caducado'],
     'un fallo' => ['async () => new Response("<h1>Server Error</h1>", { status: 500 })', 'Algo ha fallado'],
+    'un corte a mitad de la respuesta' => ['async () => new Response(new ReadableStream({ start(stream) { stream.enqueue(new TextEncoder().encode("{")); setTimeout(() => stream.error(new TypeError("network error")), 50); } }), { status: 200 })', 'Algo ha fallado'],
 ]);
 
 test('RF-05: al fallar el envío, el aviso se lee entero en un móvil y el foco va a él', function () {

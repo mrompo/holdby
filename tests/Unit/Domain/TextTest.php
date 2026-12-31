@@ -45,6 +45,7 @@ test('RF-05: dos textos que se leen igual cuentan como el mismo', function (stri
     'un relleno no separa dos palabras' => ['José Mar', "José\u{3164}Mar", false],
     'un relleno en un extremo' => ['a', "a \u{3164}", true],
     'un espacio antes de algo que no se ve' => ['a', "a \u{FE0F}", true],
+    'una nota sin cabeza, que no se ve' => ['Pago', "Pa\u{1D159}go", true],
     'un guion que no se ve' => ['José', "Jo\u{AD}sé", true],
     'algo que no se ve entre la letra y su tilde' => ['Sí', "Si\u{200B}\u{0301}", true],
     'sin espacio' => ['José Mar', 'JoséMar', false],
