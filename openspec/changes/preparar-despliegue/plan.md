@@ -46,6 +46,10 @@ De la entrada. Se vieron al revisar los pull requests 18 y 19, y pasan al ADR 00
 - **Los contadores ocupan sitio en la base de datos** hasta que se limpian, así que un ataque desde muchas direcciones la haría crecer. Se vigila el tamaño.
 - **Las personas de una misma oficina comparten dirección,** y por tanto los 30 fallos por minuto.
 
+Del enlace de activación. Pasa al ADR 0014:
+
+- **El secreto sí queda en el historial general del navegador** donde se abre, y una página no puede borrarlo. Quien use ese equipo podría abrirlo mientras el enlace valga; después de usarlo ya no sirve. Se limpian la barra y el botón de atrás.
+
 Del despliegue:
 
 - **Abrir la entrada sin cuenta sí guarda una sesión,** porque el formulario la necesita. Se borra al caducar.

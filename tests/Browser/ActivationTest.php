@@ -98,9 +98,13 @@ test('RF-04: sin JavaScript se activa pegando el enlace', function () {
 test('RF-04: el secreto desaparece de la barra de direcciones', function () {
     $link = linkFor(organizationWithAdmin()[1]);
 
-    $page = visit(address($link), WITH_SCRIPTS)->assertSee('Elige tu contraseña');
+    $page = visit('/entrar', WITH_SCRIPTS)->assertSee('Entrar')->navigate(address($link))->assertSee('Elige tu contraseña');
 
     expect($page->script(SEEN_ADDRESSES))->toContain('/activar')->not->toContain(secretOf($link));
+
+    $page->script('() => history.back()');
+    $page->assertDontSee('Elige tu contraseña');
+    expect($page->script(SEEN_ADDRESSES).$page->content())->toContain('/entrar')->not->toContain(secretOf($link));
 });
 
 // El navegador de las pruebas no guarda la página al salir de ella, como hacen otros: se imita su aviso.

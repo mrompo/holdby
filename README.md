@@ -91,7 +91,7 @@ Después, quien la administra organiza lo suyo desde «Áreas» y «Personas»:
 
 La lista de personas dice quién está «Sin activar» y desde cuándo, y quién dio su último enlace; la ficha de cada una tiene su registro completo. **Para recuperar una contraseña olvidada,** un administrador regenera el enlace de la persona. Al usarlo se cierran sus demás sesiones y se anulan los enlaces sin usar que dio, así que habrá que volver a dárselos a quien siga sin activar. Lo mismo ocurre al quitarle la administración o desactivar su cuenta. Cada enlace anulado queda en el registro, y la lista marca a quién hay que dar otro con «Enlace anulado».
 
-El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta, así que hazlo llegar solo a esa persona. Su secreto va detrás de `#`, la parte de la dirección que el navegador no envía: no queda en los registros del servidor ni del proveedor.
+El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta, así que hazlo llegar solo a esa persona. Su secreto va detrás de `#`, la parte de la dirección que el navegador no envía: no queda en los registros del servidor ni del proveedor. Sí queda en el historial del navegador donde se abre: en un equipo compartido, conviene usarlo enseguida, porque después ya no sirve.
 
 ## Entrar
 
