@@ -200,6 +200,9 @@ test('RF-33: un archivo privado mal formado dice qué falla y no carga nada', fu
     'proyecto de 256' => [function (array &$data): void {
         $data['organizations'][0]['projects'][1]['name'] = str_repeat('a', 256);
     }, '«organizations.0.projects.1.name» pasa de 255'],
+    'proyecto de 981 miembros' => [function (array &$data): void {
+        $data['organizations'][0]['projects'][1]['members'] = array_map(fn (int $i): string => "p{$i}@faro.example", range(1, 981));
+    }, '«organizations.0.projects.1.members» tiene más de 980 personas'],
     'nombre en dos líneas' => [function (array &$data): void {
         $data['organizations'][0]['name'] = "Academia\nFaro";
     }, '«organizations.0.name» no puede llevar saltos'],

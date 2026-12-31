@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivateAccountController;
+use App\Http\Controllers\AddMemberController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CorrectAdminEmailController;
 use App\Http\Controllers\CreateAreaController;
@@ -66,6 +67,7 @@ Route::middleware('can:administer-holdby')->group(function (): void {
 
 // Solo quien administra la organización, y solo la suya.
 Route::middleware('can:administer-organization')->group(function (): void {
+    Route::view('/configuracion', 'settings')->name('settings');
     Route::get('/areas', ListAreasController::class)->name('areas');
     Route::post('/areas', CreateAreaController::class)->name('areas.store');
     Route::post('/areas/{area}', RenameAreaController::class)->where('area', '[0-9]{1,18}')->name('areas.rename');
@@ -94,6 +96,7 @@ Route::middleware('can:have-projects')->group(function (): void {
     Route::get('/proyectos', ListOwnProjectsController::class)->name('projects');
     // Qué se puede hacer en cada uno lo dicen los permisos de quien lo abre en ese proyecto (RNF-02).
     Route::get('/proyectos/{project}', ShowOwnProjectController::class)->where('project', '[0-9]{1,18}')->name('projects.show');
+    Route::post('/proyectos/{project}/miembros', AddMemberController::class)->where('project', '[0-9]{1,18}')->name('projects.members.add');
     Route::prefix('/proyectos/{project}')->where(['project' => '[0-9]{1,18}'])->group(function (): void {
         Route::get('/bloqueos/nuevo', NewBlockerController::class)->name('blockers.new');
         Route::get('/features/nueva', NewFeatureController::class)->name('features.new');

@@ -27,6 +27,16 @@ Cada persona ve sus proyectos.
 
 - «Mis proyectos» enseña a cada persona los suyos, con su rol en cada uno, y dice qué hacer si no está en ninguno. Quien solo tiene uno llega a él directamente al entrar (RF-34).
 - La página de un proyecto, con su nombre, su equipo y el rol de cada persona, sin sus correos (RF-34). Solo la abre quien está en él, y el proyecto de otra organización no existe (RNF-02).
+- El líder de un proyecto y su suplente le añaden miembros desde su página (RF-01). Solo se puede añadir a quien tiene la cuenta activada, y de cada persona se ven su nombre y sus áreas; si dos se leen igual, también su correo, solo el de esas. El máximo de 980 miembros vale también aquí.
+
+### Cambiado
+
+- «Proyectos», «Áreas» y «Personas» están ahora en «Configuración», que solo tiene en el menú quien administra la organización (RF-34).
+- Guardar un proyecto con cientos de miembros tarda menos.
+
+### Corregido
+
+- En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
 
 ## [0.7.0] - 2026-12-31
 

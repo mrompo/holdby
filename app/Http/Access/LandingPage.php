@@ -31,7 +31,8 @@ final class LandingPage
 
         // Como la lee el enrutador: decodificada y sin barras de más.
         $path = trim(rawurldecode((string) parse_url($requested, PHP_URL_PATH)), '/');
-        $forbidden = $person->is_holdby_admin && $path === trim(route('projects', absolute: false), '/');
+        // «Mis proyectos» y la página de cada uno.
+        $forbidden = $person->is_holdby_admin && str_starts_with("{$path}/", trim(route('projects', absolute: false), '/').'/');
 
         return $forbidden ? self::for($person) : $requested;
     }

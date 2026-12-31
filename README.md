@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y dentro crea features y bloqueos, que quedan por aprobar. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden corregir, aprobar ni responder los bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y dentro crea features y bloqueos, que quedan por aprobar; quien lidera o suple un proyecto le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden corregir, aprobar ni responder los bloqueos.
 
 ## El problema
 
@@ -45,7 +45,7 @@ docker compose exec web php artisan db:seed
 
 La Organización Norte tiene las áreas Diseño (Vera) y Legal (Leo y Vera), y la Organización Sur, Producto (Nico).
 
-La Organización Norte tiene además dos proyectos: «App de reservas», que Leo lidera y Vera suple, y «Web de la marca», que lidera Vera y en el que Leo es miembro. Cada uno ve los dos en «Mis proyectos», y Leo los cambia en «Proyectos».
+La Organización Norte tiene además dos proyectos: «App de reservas», que Leo lidera y Vera suple, y «Web de la marca», que lidera Vera y en el que Leo es miembro. Cada uno ve los dos en «Mis proyectos», y Leo los cambia en «Configuración», en «Proyectos».
 
 La contraseña es pública: estos datos son solo para desarrollar. Solo se cargan con `APP_ENV` en `local` o `testing`; en cualquier otro entorno se niegan, también con `--force`.
 
@@ -88,7 +88,7 @@ El orden es: primero la organización; después, sus áreas y sus personas, y po
 3. Copia el mensaje con su enlace y házselo llegar: HoldBy no envía correos. Solo se enseña esa vez.
 4. Esa persona abre el enlace, elige su contraseña y entra.
 
-Después, quien la administra organiza lo suyo desde «Áreas», «Personas» y «Proyectos»:
+Después, quien la administra organiza lo suyo desde «Configuración», que reúne «Proyectos», «Áreas» y «Personas»:
 
 1. Crea las áreas. Sus nombres se pueden cambiar.
 2. Crea cada persona con su nombre y su correo, copia el mensaje con su enlace y házselo llegar.
@@ -103,11 +103,11 @@ El enlace de la primera activación vale 7 días y el de recuperación, 48 horas
 
 ## Entrar
 
-Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», con tu rol en cada uno, o directamente a tu proyecto si solo tienes uno. Quien administra una organización tiene además «Proyectos», «Áreas» y «Personas». Con la cuenta que administra HoldBy se llega a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», con tu rol en cada uno, o directamente a tu proyecto si solo tienes uno. Quien administra una organización llega igual que los demás y tiene además «Configuración» en el menú. Con la cuenta que administra HoldBy se llega a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
 
 Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de una cuenta, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
 
-La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta.
+La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta. **Quien lo lidera y quien lo suple añaden ahí a miembros,** eligiendo entre las personas de la organización con la cuenta activada, de las que ven su nombre y sus áreas, y también el correo si dos se leen igual. Quitar a alguien o cambiar su rol sigue siendo cosa de quien administra.
 
 ## Crear un bloqueo
 

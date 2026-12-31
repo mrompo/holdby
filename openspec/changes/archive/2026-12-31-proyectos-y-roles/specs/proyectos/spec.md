@@ -99,6 +99,12 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **THEN** el primero se crea y se puede cambiar después, y el segundo se rechaza diciendo cuál es el máximo
 - **AND** tampoco se guarda un cambio que lo deje con 981, como elegir líder a alguien de fuera cuando ya tiene 980: quien lideraba queda como miembro
 
+#### Scenario: RF-01: el líder no añade al miembro 981
+- **GIVEN** un proyecto con 979 miembros, y dos personas activadas de la organización que no están en él
+- **WHEN** su líder añade a una y después intenta añadir a la otra, o su suplente la añade a la vez
+- **THEN** la primera queda como miembro, y la segunda se rechaza diciendo cuál es el máximo
+- **AND** el administrador puede seguir cambiando el proyecto
+
 #### Scenario: RF-01: quien sale de un proyecto deja de verlo al momento
 - **GIVEN** un miembro que tiene abierta la página de su proyecto
 - **WHEN** el administrador lo quita del proyecto y él vuelve a abrirla
@@ -132,7 +138,17 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 #### Scenario: RF-01: al añadir solo se ven nombres y áreas
 - **GIVEN** un líder que no administra la organización
 - **WHEN** busca a quién añadir a su proyecto
-- **THEN** ve el nombre y las áreas de las personas activadas que no están en él, sin correos, sin sus otros proyectos y sin las que están sin activar o desactivadas
+- **THEN** ve el nombre y las áreas de las personas activadas que no están en él, sin correos salvo que dos se lean igual, sin sus otros proyectos y sin las que están sin activar o desactivadas
+
+#### Scenario: RF-01: al añadir, si dos personas se leen igual se ve también su correo
+- **GIVEN** el líder de un proyecto y varias personas a las que puede añadir, dos de ellas con el mismo nombre y las mismas áreas, aunque cambien las mayúsculas, los espacios o algo que no se ve
+- **WHEN** busca a quién añadir
+- **THEN** ve el correo de esas dos y el de nadie más, tampoco el de quien se llama igual pero tiene otras áreas; un miembro que no puede añadir no ve ninguno
+
+#### Scenario: RF-01: al añadir, el correo de una persona no delata a otra que no se ofrece
+- **GIVEN** el líder de un proyecto y una persona a la que puede añadir, con el mismo nombre y las mismas áreas que otra sin activar, desactivada, que ya está en el proyecto o de otra organización
+- **WHEN** busca a quién añadir
+- **THEN** ve a la primera sin su correo, igual que si la otra no existiera
 
 #### Scenario: RF-01: solo se añade a quien tiene la cuenta activada en la organización
 - **GIVEN** el líder de un proyecto
