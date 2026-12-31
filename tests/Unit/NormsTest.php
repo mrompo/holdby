@@ -150,15 +150,18 @@ test('C2: un permiso de proyecto preguntado por otro camino se reconoce', functi
 /** Lo que cambia un bloqueo o su historial sin pasar por la guarda del modelo (ADR 0012). */
 const SKIPS_GUARD = '/\b(save|update|create|delete|push|increment|decrement)Quietly\(|\bwithoutEvents\(|\b(Blocker|BlockerEvent)::(query\(\)|where\w*\()(?!.*->(find\w*|first\w*|sole)\().*->(update|upsert|increment|decrement|touch|updateOrInsert)\(|\btable\(\s*[\'"]blocker/';
 
-test('T6: ningún cambio de un bloqueo se salta la guarda de sus estados', function () {
-    // En una sola línea, para que una consulta partida en varias no se escape.
-    $files = array_map(fn (string $code): string => (string) preg_replace('/\s*\n\s*->/', '->', $code), projectFiles('app/*.php') + projectFiles('routes/*.php'));
+/** Cada instrucción en una sola línea, para que una consulta partida en varias no se escape. */
+function inOneLine(string $code): string
+{
+    return (string) preg_replace(['/\s*\n\s*->/', '/(?<![;{}\s])\s*\n\s*/'], ['->', ' '], $code);
+}
 
-    expect(linesMatching(SKIPS_GUARD, $files))->toBe([]);
+test('T6: ningún cambio de un bloqueo se salta la guarda de sus estados', function () {
+    expect(linesMatching(SKIPS_GUARD, array_map(inOneLine(...), projectFiles('app/*.php') + projectFiles('routes/*.php'))))->toBe([]);
 });
 
 test('T6: una forma de saltarse la guarda se reconoce', function (string $code, bool $skips) {
-    expect(preg_match(SKIPS_GUARD, $code) === 1)->toBe($skips);
+    expect(preg_match(SKIPS_GUARD, inOneLine($code)) === 1)->toBe($skips);
 })->with([
     ['$blocker->saveQuietly();', true],
     ['$blocker->updateQuietly([]);', true],
@@ -166,6 +169,10 @@ test('T6: una forma de saltarse la guarda se reconoce', function (string $code, 
     ["Blocker::query()->where('id', 1)->update(['status' => 'resolved']);", true],
     ["Blocker::where('id', 1)->update([]);", true],
     ["DB::table('blockers')->where('id', 1)->update([]);", true],
+    'partida en varias líneas' => ["Blocker::query()\n    ->where('id', 1)\n    ->update([]);", true],
+    'con los argumentos partidos' => ["Blocker::query()\n    ->where(\n        'id', 1,\n    )\n    ->update([\n        'status' => 'resolved',\n    ]);", true],
+    'con los argumentos partidos, por el modelo' => ["Blocker::query()\n    ->where(\n        'id', 1,\n    )\n    ->firstOrFail()\n    ->update([]);", false],
+    'dos instrucciones seguidas' => ["Blocker::query()->get();\n\$area->update([]);", false],
     ["Blocker::query()->where('id', 1)->get();", false],
     ['Blocker::query()->findOrFail($id)->update([]);', false],
     ['$blocker->update([]);', false],
