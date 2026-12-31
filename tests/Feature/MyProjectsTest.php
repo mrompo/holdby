@@ -2,10 +2,13 @@
 
 // Cada persona ve sus proyectos y el equipo de cada uno (RF-34, RNF-02).
 
+use App\Domain\Projects\ProjectPermission;
+use App\Domain\Projects\ProjectRole;
 use App\Infrastructure\Access\Person;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -172,6 +175,17 @@ test('CA-47: un proyecto propio sin rol se rechaza', function (string $who) {
     $this->actingAs($who === 'quien administra' ? $admin : $leo)->get("/proyectos/{$project->id}")
         ->assertForbidden()->assertDontSee('App de reservas');
 })->with(['una persona', 'quien administra']);
+
+test('RF-34: la página de un proyecto se abre con el permiso de ver el panel', function () {
+    [$organization, $admin] = orgAdmin();
+    $leo = member($organization);
+    $project = project($admin, $admin, members: [$leo]);
+    $this->actingAs($leo)->get("/proyectos/{$project->id}")->assertOk();
+
+    Role::findByName(ProjectRole::Member->value)->revokePermissionTo(ProjectPermission::ViewDashboard->value);
+
+    asPerson($this, $leo)->get("/proyectos/{$project->id}")->assertForbidden();
+});
 
 test('CA-52: quien administra HoldBy no abre la página de un proyecto', function () {
     [, $admin] = orgAdmin();
