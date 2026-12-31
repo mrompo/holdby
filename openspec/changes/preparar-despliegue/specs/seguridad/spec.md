@@ -5,7 +5,7 @@ Protege a quien usa HoldBy en internet: la app sabe quién llama y por dónde, y
 ## ADDED Requirements
 
 ### Requirement: RNF-16: Protección en internet
-La app SHALL creer lo que un proxy dice de una visita solo si es uno de los configurados. Sin ninguno configurado, no cree a nadie, y con uno mal escrito no arranca. Sus respuestas impiden que otra web la muestre dentro de la suya y que el navegador ejecute código que no sea de HoldBy. Ninguna respuesta dice qué versión de PHP usa.
+La app SHALL creer lo que un proxy dice de una visita solo si es uno de los configurados. Sin ninguno configurado, no cree a nadie, y con uno mal escrito no arranca. Solo se abre con el nombre de su dirección pública, salvo la comprobación del sistema, y no arranca si esa dirección no está completa. Sus respuestas impiden que otra web la muestre dentro de la suya y que el navegador ejecute código que no sea de HoldBy. Ninguna respuesta dice qué versión de PHP usa.
 
 #### Scenario: RNF-16: detrás del proxy de confianza, la app sabe que va por HTTPS
 - **GIVEN** la app detrás de un proxy configurado, que recibe la visita por HTTPS
@@ -26,6 +26,21 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **GIVEN** una instalación con un proxy configurado que no es una dirección ni un rango, como `*`
 - **WHEN** arranca
 - **THEN** se detiene y dice qué valor no vale
+
+#### Scenario: RNF-16: con un nombre que no es el de HoldBy no se abre nada
+- **GIVEN** una instalación con su dirección pública
+- **WHEN** llega una petición que pide otro nombre
+- **THEN** responde con un error en español, y ninguna dirección de la página ni redirección lleva al otro nombre
+
+#### Scenario: RNF-16: con una dirección pública mal escrita la app no arranca y dice cuál es
+- **GIVEN** una instalación cuya dirección pública no está completa, como `holdby.example`
+- **WHEN** arranca
+- **THEN** se detiene y dice qué valor no vale
+
+#### Scenario: RNF-16: la comprobación del sistema responde con cualquier nombre
+- **GIVEN** la misma instalación
+- **WHEN** quien la aloja pide `/health` por su dirección interna
+- **THEN** responde como siempre
 
 #### Scenario: RNF-05: detrás del proxy, los fallos de una persona no frenan a las demás
 - **GIVEN** dos personas con direcciones distintas que llegan por el mismo proxy de confianza

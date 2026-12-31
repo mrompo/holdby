@@ -15,6 +15,7 @@ HoldBy se prepara para publicarse en internet.
 
 ### Cambiado
 
+- HoldBy solo se abre con el nombre de `APP_URL` (RNF-16). Quien lo abriera con otro nombre o por su dirección IP verá un error que lleva al bueno. `/health` responde con cualquiera, y al desarrollar no se mira. Si `APP_URL` no es una dirección completa, no arranca.
 - La cookie de la sesión se llama siempre `holdby-session`, y con una `APP_URL` que empieza por `https` solo viaja por HTTPS (RNF-16). Quien tuviera otro `APP_NAME` tendrá que volver a entrar.
 - **Los enlaces de activación dados antes de actualizar dejan de abrirse:** la página dice que se pida otro, y hay que regenerarlos. Mientras no caduquen, siguen valiendo si se pegan en `/activar`. El secreto del enlace va ahora detrás de `#`, que el navegador no envía, y así no queda en los registros del servidor (RF-04). Se abre igual que antes; sin JavaScript, la página pide pegar el enlace.
 

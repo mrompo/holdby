@@ -20,3 +20,10 @@ test('RNF-16: con un proxy mal escrito la app no arranca y dice cuál es', funct
     expect($result->failed())->toBeTrue()
         ->and($result->output().$result->errorOutput())->toContain('TRUSTED_PROXIES no admite «*»');
 });
+
+test('RNF-16: con una dirección pública mal escrita la app no arranca y dice cuál es', function () {
+    $result = Process::path(base_path())->env(['APP_URL' => 'holdby.example'])->run(['php', 'artisan', 'about']);
+
+    expect($result->failed())->toBeTrue()
+        ->and($result->output().$result->errorOutput())->toContain('APP_URL no admite «holdby.example»');
+});

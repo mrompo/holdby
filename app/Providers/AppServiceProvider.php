@@ -10,6 +10,7 @@ use App\Http\Access\LoginMethod;
 use App\Http\Access\LoginMethods;
 use App\Http\Access\PasswordLoginMethod;
 use App\Infrastructure\Access\Person;
+use App\Infrastructure\Configuration\PublicAddress;
 use App\Infrastructure\Configuration\RequiredVariables;
 use App\Infrastructure\Configuration\TrustedProxiesList;
 use App\Infrastructure\Logging\FailureLog;
@@ -71,6 +72,7 @@ final class AppServiceProvider extends ServiceProvider
         $missing = config('holdby.missing_variables');
 
         RequiredVariables::ensureNoneMissing($missing);
+        PublicAddress::ensureValid(config()->string('app.url'));
         /** @var list<string> $proxies */
         $proxies = config('holdby.trusted_proxies');
         TrustedProxiesList::ensureValid($proxies);

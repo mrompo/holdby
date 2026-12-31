@@ -6,6 +6,7 @@ use App\Http\Middleware\AuthenticateSession;
 use App\Http\Middleware\ProtectActivationLink;
 use App\Http\Middleware\ProtectBrowser;
 use App\Http\Middleware\RequireAccount;
+use App\Http\Middleware\RequireOwnHost;
 use App\Http\Middleware\StartSession;
 use App\Http\Middleware\TrustConfiguredProxies;
 use App\Infrastructure\Logging\ConsoleFailures;
@@ -29,7 +30,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(ProtectBrowser::class);
+        $middleware->prepend([ProtectBrowser::class, RequireOwnHost::class]);
         $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
         // Todo cerrado por defecto: las páginas públicas son las de su lista (ADR 0014).
         $middleware->web(
