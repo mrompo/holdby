@@ -40,4 +40,29 @@ final class PublicAddress
         // Con un punto final el nombre es otro: el navegador no lo pone.
         return ! str_ends_with($name, '.');
     }
+
+    /** Su nombre, sin mayúsculas: el navegador lo pide así. */
+    public static function name(): string
+    {
+        return strtolower((string) parse_url(self::url(), PHP_URL_HOST));
+    }
+
+    /** El nombre y, si lo lleva, el puerto. */
+    public static function nameAndPort(): string
+    {
+        $port = parse_url(self::url(), PHP_URL_PORT);
+
+        return self::name().(is_int($port) ? ':'.$port : '');
+    }
+
+    /** Sin lo que vaya detrás del nombre y el puerto. */
+    public static function origin(): string
+    {
+        return parse_url(self::url(), PHP_URL_SCHEME).'://'.self::nameAndPort();
+    }
+
+    private static function url(): string
+    {
+        return config()->string('app.url');
+    }
 }

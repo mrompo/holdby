@@ -4,6 +4,7 @@
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
@@ -46,12 +47,48 @@ test('RNF-16: una petición mal escrita con el nombre bueno no dice que la direc
     openAs('holdby.example', '/%ff')->assertStatus(400)->assertSee('o la petición no está bien escrita');
 });
 
+// La página se abre desde otra dirección y pide sus estilos a la buena: sin permiso, solo se vería un logotipo enorme.
+test('RNF-16: la página del nombre ajeno puede pedir sus estilos e iconos a la dirección buena', function (string $url, string $origin) {
+    config(['app.url' => $url]);
+
+    openAs('mala.example', '/entrar')->assertStatus(400)
+        ->assertSee("href=\"{$origin}/css/holdby.css", false)->assertSee("href=\"{$origin}\"", false);
+    $policy = openAs('mala.example', '/entrar')->headers->get('Content-Security-Policy');
+
+    expect($policy)->toMatch("#; style-src 'self' 'nonce-\w+' {$origin};#")->toContain("; img-src 'self' data: {$origin};");
+    // En las demás páginas no hace falta.
+    expect(openAs(parse_url($origin, PHP_URL_HOST), '/entrar')->headers->get('Content-Security-Policy'))->not->toContain($origin);
+})->with([
+    'sin puerto' => ['https://holdby.example', 'https://holdby.example'],
+    'con puerto' => ['https://holdby.example:8443', 'https://holdby.example:8443'],
+    'con una ruta' => ['http://holdby.example/ruta', 'http://holdby.example'],
+]);
+
+test('RNF-16: da igual que la dirección pública lleve mayúsculas en el nombre', function () {
+    config(['app.url' => 'https://HoldBy.example']);
+
+    openAs('holdby.example', '/entrar')->assertOk();
+});
+
 // Quien aloja la app la llama por su dirección interna.
 test('RNF-16: la comprobación del sistema responde con cualquier nombre', function (string $host) {
     $response = openAs($host, '/health');
 
     expect($response->json('version'))->toBe(config('holdby.version'));
 })->with(['10.0.0.7:8000', 'comprobador.example']);
+
+test('RNF-16: la comprobación del sistema tampoco escribe el nombre ajeno', function (Closure $open, int $status) {
+    $open()->assertStatus($status)->assertDontSee('mala')->assertSee('https://holdby.example/css/holdby.css', false);
+})->with([
+    'pedida de otra forma' => [fn () => openAs('mala.example', '/health', 'POST'), 405],
+    'en mantenimiento' => [function () {
+        // En memoria: con el archivo de siempre, la app que se esté usando también entraría en mantenimiento.
+        config(['app.maintenance' => ['driver' => 'cache', 'store' => 'array']]);
+        Artisan::call('down');
+
+        return openAs('mala.example', '/health');
+    }, 503],
+]);
 
 test('RNF-16: al desarrollar vale cualquier nombre', function () {
     $this->app->detectEnvironment(fn (): string => 'local');

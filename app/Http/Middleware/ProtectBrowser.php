@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Infrastructure\Configuration\PublicAddress;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -44,7 +45,7 @@ final class ProtectBrowser
 
         // La página de fallos de Laravel lleva sus guiones dentro. Solo sale al desarrollar.
         if (! (config()->boolean('app.debug') && $response->getStatusCode() === 500)) {
-            $response->headers->set('Content-Security-Policy', self::contentPolicy($nonce));
+            $response->headers->set('Content-Security-Policy', self::contentPolicy($nonce, $request->attributes->getBoolean(RequireOwnHost::FOREIGN)));
         }
 
         if ($secure) {
@@ -54,14 +55,19 @@ final class ProtectBrowser
         return $response;
     }
 
-    /** Solo lo que sirve la propia app. Los dibujos de los iconos van dentro de la hoja de estilos («data:»). */
-    private static function contentPolicy(string $nonce): string
+    /**
+     * Solo lo que sirve la propia app. Los dibujos de los iconos van dentro de la hoja de estilos («data:»). Si se ha
+     * abierto con otro nombre, la página de error pide sus estilos e iconos a la dirección pública.
+     */
+    private static function contentPolicy(string $nonce, bool $isForeign): string
     {
+        $public = $isForeign ? ' '.PublicAddress::origin() : '';
+
         return implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}'",
-            "style-src 'self' 'nonce-{$nonce}'",
-            "img-src 'self' data:",
+            "style-src 'self' 'nonce-{$nonce}'{$public}",
+            "img-src 'self' data:{$public}",
             "object-src 'none'",
             "base-uri 'none'",
             "form-action 'self'",
