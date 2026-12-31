@@ -62,6 +62,11 @@ docker compose run --rm --no-deps \
 
 Cada organización lleva `name` y `people` (`name`, `email` y, en quien la administra, `admin`) y, si las tiene, `areas` (`name` y los correos en `people`) y `projects` (`name`, `leader`, `deputy` y `members`, con correos). El archivo se comprueba entero antes de escribir: si no existe o algo está mal, dice qué es y no carga nada.
 
+Al repetir la carga, dos cosas pasan sin aviso:
+
+- **Una organización que ya existe se reconoce por el correo de cualquiera de sus personas o, si no, por su nombre.** Si el archivo coincide con otra que ya habías cargado o creado en la app, sus personas se añaden a esa. No repitas correos ni nombres entre organizaciones distintas.
+- **Las áreas y los proyectos solo se crean si la organización no tiene ninguno.** Los que añadas después al archivo no se cargan: créalos en la app o empieza con una base de datos vacía.
+
 ## La primera cuenta
 
 Al instalar HoldBy no hay ninguna cuenta. La que administra HoldBy se crea desde la consola del servidor:
