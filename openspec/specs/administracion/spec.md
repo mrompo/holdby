@@ -35,7 +35,7 @@ La app SHALL dejar que quien administra HoldBy cree organizaciones, cada una con
 - **THEN** se rechaza junto a su campo y nada cambia
 
 #### Scenario: RF-36: quien administra HoldBy pidió «Mis proyectos» antes de entrar y llega a las organizaciones
-- **GIVEN** alguien que administra HoldBy, sin entrar, que abre «Mis proyectos»
+- **GIVEN** alguien que administra HoldBy, sin entrar, que abre «Mis proyectos» o la página de un proyecto
 - **WHEN** entra
 - **THEN** llega a la lista de organizaciones
 

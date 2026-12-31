@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 
 // PostgreSQL deshace también los cambios de estructura al terminar la prueba.
 function areasMigration(): Migration
@@ -21,6 +22,8 @@ function administrationMigration(): Migration
 }
 
 test('RF-04: al migrar, quien ya tenía contraseña queda activado', function () {
+    correctionsMigration()->down();
+    blockersMigration()->down();
     projectsMigration()->down();
     areasMigration()->down();
     administrationMigration()->down();
@@ -45,6 +48,8 @@ test('RF-04: al migrar, quien ya tenía contraseña queda activado', function ()
 
 test('RF-37: la migración no se deshace si se perderían las cuentas de HoldBy', function () {
     holdByAdmin();
+    correctionsMigration()->down();
+    blockersMigration()->down();
     projectsMigration()->down();
     areasMigration()->down();
 
@@ -57,6 +62,8 @@ test('RF-04: la migración no se deshace si se perdería el registro de enlaces'
     // Sin ninguna cuenta de HoldBy: quien da el enlace es de la organización.
     [, $person] = organizationWithAdmin(activated: true);
     linkFor($person, $person);
+    correctionsMigration()->down();
+    blockersMigration()->down();
     projectsMigration()->down();
     areasMigration()->down();
 
@@ -73,6 +80,8 @@ test('RF-01: la migración de las áreas no se deshace si se perderían áreas o
         ])->save(),
         'una cuenta reactivada' => member($organization, activated: false)->forceFill(['reactivated_at' => now()])->save(),
     };
+    correctionsMigration()->down();
+    blockersMigration()->down();
     projectsMigration()->down();
 
     expect(fn () => areasMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
@@ -82,6 +91,8 @@ test('RF-01: la migración de las áreas no se deshace si se perderían áreas o
 
 // La 0.3.0 está publicada: sus datos tienen que seguir como estaban.
 test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro siguen igual', function () {
+    correctionsMigration()->down();
+    blockersMigration()->down();
     projectsMigration()->down();
     areasMigration()->down();
     [, $admin] = orgAdmin();
@@ -93,6 +104,8 @@ test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro
 
     areasMigration()->up();
     projectsMigration()->up();
+    blockersMigration()->up();
+    correctionsMigration()->up();
 
     // Las columnas que ya existían, con lo que tenían.
     $after = $rows();
@@ -111,6 +124,9 @@ test('RF-02: la migración de los proyectos no se deshace si se perdería alguno
     [$organization, $admin] = orgAdmin();
     project($admin, member($organization));
 
+    correctionsMigration()->down();
+    blockersMigration()->down();
+
     expect(fn () => projectsMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
         ->and(Schema::hasTable('model_has_roles'))->toBeTrue()
         ->and(DB::table('projects')->count())->toBe(1);
@@ -118,6 +134,8 @@ test('RF-02: la migración de los proyectos no se deshace si se perdería alguno
 
 // La 0.6.0 está publicada: sus datos tienen que seguir como estaban y admitir proyectos.
 test('RF-02: al actualizar desde la 0.6.0 las cuentas y las áreas siguen igual y admiten proyectos', function () {
+    correctionsMigration()->down();
+    blockersMigration()->down();
     projectsMigration()->down();
     [$organization, $admin] = orgAdmin();
     $person = member($organization);
@@ -126,9 +144,36 @@ test('RF-02: al actualizar desde la 0.6.0 las cuentas y las áreas siguen igual 
     $before = everythingAdministered();
 
     projectsMigration()->up();
+    blockersMigration()->up();
+    correctionsMigration()->up();
 
     expect(everythingAdministered())->toEqual($before)
         ->and(permissionsIn($person, project($admin, $person)))->toContain('add_members');
+});
+
+test('RF-03: la migración de los bloqueos no se deshace si se perdería alguna feature', function () {
+    [, $admin] = orgAdmin();
+    feature(project($admin, $admin));
+
+    expect(fn () => blockersMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')
+        ->and(DB::table('features')->count())->toBe(1)
+        ->and(Schema::hasTable('blocker_events'))->toBeTrue();
+});
+
+// La anterior guarda proyectos: tienen que seguir como estaban y admitir bloqueos.
+test('RF-05: al actualizar, los proyectos y sus equipos siguen igual y admiten bloqueos', function () {
+    correctionsMigration()->down();
+    blockersMigration()->down();
+    [$organization, $admin] = orgAdmin();
+    $ana = member($organization);
+    $project = project($admin, $admin, members: [$ana]);
+    $before = everythingWithProjects();
+
+    blockersMigration()->up();
+    correctionsMigration()->up();
+
+    expect(everythingWithProjects())->toEqual($before)
+        ->and(blocker($ana, feature($project))->status->label())->toBe('Por aprobar');
 });
 
 // Las pruebas vacían la base de datos: con otra, borrarían la de desarrollo.

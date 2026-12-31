@@ -3,12 +3,14 @@
 // La portada (RF-48): lo que se comprueba en la página que sale del servidor. Lo que hace el ejemplo y cómo se
 // ve se prueba en un navegador, en tests/Browser.
 
+use App\Domain\Blockers\AnswerOption;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 
 function landingDocument(string $html): HTMLDocument
 {
@@ -28,7 +30,11 @@ test('RF-48: la portada no enseña bloqueos reales', function () {
     [$organization, $admin] = orgAdmin('Organización Poniente', ['name' => 'Olga Ejemplo']);
     $person = member($organization, ['name' => 'Ruy Ejemplo', 'email' => 'ruy@poniente.example']);
     area($organization, 'Atención al cliente', $person, $admin);
-    project($admin, $person, name: 'Reformas de Poniente');
+    $feature = feature(project($admin, $person, name: 'Reformas de Poniente'), 'Cambio de cristales', taskUrl: 'https://tareas.example/88');
+    blocker($person, $feature, [
+        'stopped' => 'El presupuesto del ventanal', 'decision' => '¿Doble o triple?', 'context' => 'El triple tarda un mes.',
+        'consequence' => 'La obra se detiene.', 'options' => [new AnswerOption('Doble vidrio', true), new AnswerOption('Triple vidrio', false)],
+    ]);
 
     foreach ([null, $person] as $visitor) {
         $visitor === null ?: asPerson($this, $visitor);
@@ -37,7 +43,7 @@ test('RF-48: la portada no enseña bloqueos reales', function () {
 
         expect($page)->toContain('App de reservas', 'Qué tarjetas se admiten');
 
-        foreach (['Poniente', 'Atención al cliente', 'Olga', 'olga', 'Ruy', 'ruy@', $admin->email] as $real) {
+        foreach (['Poniente', 'Atención al cliente', 'Olga', 'olga', 'Ruy', 'ruy@', $admin->email, 'cristales', 'tareas.example', 'ventanal', 'Doble', 'Triple', 'triple', 'La obra se detiene'] as $real) {
             expect($page)->not->toContain($real);
         }
     }
@@ -45,7 +51,7 @@ test('RF-48: la portada no enseña bloqueos reales', function () {
 
 test('RF-48: la portada dice qué falta', function () {
     $this->get('/')->assertOk()
-        ->assertSee('En construcción: ya se puede entrar, pero todavía no se pueden crear bloqueos.')
+        ->assertSee('En construcción: ya se pueden crear y corregir bloqueos, pero todavía no se pueden aprobar ni responder.')
         ->assertSee('¿No tienes cuenta? Pídesela a quien administra tu organización.');
 });
 

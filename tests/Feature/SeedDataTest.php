@@ -11,6 +11,7 @@ use App\Infrastructure\Projects\Project;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
 
 require_once __DIR__.'/../Projects.php';
 
@@ -199,6 +200,9 @@ test('RF-33: un archivo privado mal formado dice qué falla y no carga nada', fu
     'proyecto de 256' => [function (array &$data): void {
         $data['organizations'][0]['projects'][1]['name'] = str_repeat('a', 256);
     }, '«organizations.0.projects.1.name» pasa de 255'],
+    'proyecto de 981 miembros' => [function (array &$data): void {
+        $data['organizations'][0]['projects'][1]['members'] = array_map(fn (int $i): string => "p{$i}@faro.example", range(1, 981));
+    }, '«organizations.0.projects.1.members» tiene más de 980 personas'],
     'nombre en dos líneas' => [function (array &$data): void {
         $data['organizations'][0]['name'] = "Academia\nFaro";
     }, '«organizations.0.name» no puede llevar saltos'],
@@ -269,5 +273,21 @@ test('RF-01: al cargar proyectos se deja fuera a quien está desactivada, y no p
 
 // La caché guarda la ruta del archivo privado de quien la creó, y la base de datos de desarrollo.
 test('RF-33: las pruebas no leen la configuración en caché', function () {
-    expect(app()->getCachedConfigPath())->not->toBe(app()->bootstrapPath('cache/config.php'));
+    expect(app()->getCachedConfigPath())->not->toBe(app()->bootstrapPath('cache/config.php'))
+        ->and(app()->configurationIsCached())->toBeFalse()
+        // Lo que heredan los procesos que lanzan otras pruebas.
+        ->and(getenv('APP_CONFIG_CACHE'))->toBe('bootstrap/cache/testing-config.php');
 });
+
+// Vacían la base de datos al empezar: con otra, se perderían los datos de desarrollo.
+test('RF-33: las pruebas se niegan a empezar en otra base de datos o con la configuración en caché', function (string $wrong, string $message) {
+    match ($wrong) {
+        'otra base' => config(['database.connections.pgsql.database' => 'holdby']),
+        'en caché' => app()->instance('config_loaded_from_cache', true),
+    };
+
+    expect(fn () => TestCase::ensureTestDatabase(app()))->toThrow(RuntimeException::class, $message);
+})->with([
+    'otra base' => ['otra base', 'no en «holdby»'],
+    'configuración en caché' => ['en caché', 'configuración en caché'],
+]);

@@ -10,20 +10,24 @@
         </x-hb.top-bar>
     </x-slot:top>
 
-    {{-- Quien administra una organización se mueve entre sus pantallas: al lado en el ordenador y abajo en el móvil. --}}
+    {{-- Quien administra una organización se mueve entre sus pantallas: al lado en el ordenador y abajo en el móvil.
+         En el móvil solo caben bien dos: lo que se administra se abre desde «Configuración». --}}
     @can('administer-organization')
         <x-slot:side>
             <x-hb.side-nav :user="auth()->user()->name">
-                <x-hb.side-nav.link :href="route('projects')" icon="board" :current="request()->routeIs('projects')">Proyectos</x-hb.side-nav.link>
-                <x-hb.side-nav.link :href="route('areas')" icon="layers" :current="request()->routeIs('areas*')">Áreas</x-hb.side-nav.link>
-                <x-hb.side-nav.link :href="route('people')" icon="person" :current="request()->routeIs('people*')">Personas</x-hb.side-nav.link>
+                <x-hb.side-nav.link :href="route('projects')" icon="board" :current="request()->routeIs('projects', 'projects.show', 'projects.members.*', 'features.*', 'blockers.*')">Mis proyectos</x-hb.side-nav.link>
+                <x-hb.side-nav.link :href="route('settings')" icon="filter" :current="request()->routeIs('settings')">Configuración</x-hb.side-nav.link>
+                <div class="page-subnav" role="group" aria-label="Configuración">
+                    <x-hb.side-nav.link :href="route('projects.manage')" icon="list" :current="request()->routeIs('projects.manage*')">Proyectos</x-hb.side-nav.link>
+                    <x-hb.side-nav.link :href="route('areas')" icon="layers" :current="request()->routeIs('areas*')">Áreas</x-hb.side-nav.link>
+                    <x-hb.side-nav.link :href="route('people')" icon="person" :current="request()->routeIs('people*')">Personas</x-hb.side-nav.link>
+                </div>
             </x-hb.side-nav>
         </x-slot>
         <x-slot:tabs>
             <x-hb.tab-bar>
-                <x-hb.tab-bar.link :href="route('projects')" icon="board" :current="request()->routeIs('projects')">Proyectos</x-hb.tab-bar.link>
-                <x-hb.tab-bar.link :href="route('areas')" icon="layers" :current="request()->routeIs('areas*')">Áreas</x-hb.tab-bar.link>
-                <x-hb.tab-bar.link :href="route('people')" icon="person" :current="request()->routeIs('people*')">Personas</x-hb.tab-bar.link>
+                <x-hb.tab-bar.link :href="route('projects')" icon="board" :current="request()->routeIs('projects', 'projects.show', 'projects.members.*', 'features.*', 'blockers.*')">Mis proyectos</x-hb.tab-bar.link>
+                <x-hb.tab-bar.link :href="route('settings')" icon="filter" :current="request()->routeIs('settings', 'projects.manage*', 'areas*', 'people*')">Configuración</x-hb.tab-bar.link>
             </x-hb.tab-bar>
         </x-slot>
     @endcan

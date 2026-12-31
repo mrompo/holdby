@@ -4,10 +4,13 @@ use App\Application\Organizations\AccountDeactivated;
 use App\Application\Organizations\NameTaken;
 use App\Application\Projects\CreateProject;
 use App\Application\Projects\LeaderRequired;
+use App\Application\Projects\NameRequired;
 use App\Application\Projects\NameTooLong;
-use App\Application\Projects\RepeatedPerson;
+use App\Application\Projects\UpdateProject;
 use App\Domain\Projects\ProjectPermission;
 use App\Domain\Projects\ProjectRole;
+use App\Domain\Projects\RepeatedPerson;
+use App\Domain\Projects\Team;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Projects\Project;
 use App\Infrastructure\Projects\ProjectPermissions;
@@ -131,6 +134,23 @@ test('RF-02: administrar la organización no da permisos en sus proyectos', func
     expect(permissionsIn($admin, $project))->toBe([])
         ->and(permissionsIn(holdByAdmin(), $project))->toBe([]);
 });
+
+// Al desactivarla sale de sus proyectos. Esto es por si algo le dejara o le devolviera un rol.
+test('CA-144: una cuenta desactivada no tiene permisos, aunque conserve un rol', function (ProjectRole $role) {
+    [$organization, $admin] = orgAdmin();
+    $leo = member($organization);
+    $project = project($admin, $admin);
+    if ($role === ProjectRole::Leader) {
+        DB::table('model_has_roles')->where('project_id', $project->id)->delete();
+    }
+    app(ProjectTeam::class)->give($project, $leo, $role);
+    expect(permissionsIn($leo, $project))->not->toBe([]);
+
+    $leo->forceFill(['activated_at' => null, 'password' => null, 'deactivated_at' => now()])->save();
+
+    expect(permissionsIn($leo->fresh(), $project))->toBe([])
+        ->and(rolesOf($project)[$leo->id])->toBe($role->value);
+})->with(ProjectRole::cases());
 
 test('RF-02: si no se indica el proyecto a la librería, se rechaza', function () {
     [$organization, $admin] = orgAdmin();
@@ -367,6 +387,16 @@ test('RF-02: la base de datos solo da roles a personas', function () {
     expect(fn () => DB::transaction(fn () => DB::table('model_has_roles')->insert($row)))
         ->toThrow(QueryException::class, 'model_has_roles_model_type_check');
 });
+
+test('RF-01: el nombre de un proyecto nunca queda vacío, venga de donde venga', function (string $name) {
+    [, $admin] = orgAdmin();
+    $project = project($admin, $admin);
+    $team = new Team($admin->id, null, []);
+
+    expect(fn () => project($admin, $admin, name: $name))->toThrow(NameRequired::class)
+        ->and(fn () => app(UpdateProject::class)->handle($admin, $project->id, $project->name, $team, $name, $admin->id, null, []))->toThrow(NameRequired::class)
+        ->and(Project::query()->pluck('name')->all())->toBe(['App de reservas']);
+})->with(['vacío' => '', 'con espacios' => '   ', 'con otros espacios' => " \t\n\u{00A0} "]);
 
 test('RF-01: el nombre de un proyecto tiene 255 caracteres como máximo', function () {
     [$organization, $admin] = orgAdmin();

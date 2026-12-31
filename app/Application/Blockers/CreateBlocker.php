@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\Blockers;
+
+use App\Domain\Blockers\BlockerAction;
+use App\Domain\Blockers\BlockerProblem;
+use App\Domain\Blockers\BlockerRejected;
+use App\Domain\Blockers\NewBlocker;
+use App\Domain\Projects\ProjectPermission;
+use App\Infrastructure\Access\Person;
+use App\Infrastructure\Blockers\Blocker;
+use App\Infrastructure\Blockers\BlockerHistory;
+use App\Infrastructure\Database\UniqueIndex;
+use App\Infrastructure\Projects\ProjectWorker;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
+/** Crea un bloqueo, que queda por aprobar, con sus opciones y el primer evento de su historial (RF-05, RF-18). */
+final class CreateBlocker
+{
+    public function __construct(
+        private readonly ProjectWorker $worker,
+        private readonly BlockerHistory $history,
+        private readonly FindSentBlocker $sent,
+    ) {}
+
+    /**
+     * @param  string  $submissionId  El identificador del formulario. Si ya se envió, devuelve el bloqueo que creó.
+     *
+     * @throws BlockerRejected
+     */
+    public function handle(Person $actor, int $projectId, string $submissionId, NewBlocker $blocker): Blocker
+    {
+        try {
+            return DB::transaction(function () use ($actor, $projectId, $submissionId, $blocker): Blocker {
+                $person = $this->worker->lock($actor);
+                $project = $this->worker->project($person, $projectId, ProjectPermission::CreateBlockers);
+                $this->worker->feature($person, $project, $blocker->featureId, ProjectPermission::CreateBlockers);
+                $this->worker->area($project, $blocker->suggestedAreaId);
+
+                $created = Blocker::query()->create([
+                    ...Blocker::columns($blocker),
+                    'organization_id' => $project->organization_id,
+                    'project_id' => $project->id,
+                    'created_by_id' => $person->id,
+                    'submission_id' => $submissionId,
+                    'status' => BlockerAction::Create->destination(),
+                ]);
+                $created->replaceOptions($blocker->options);
+                $this->history->record($created, $person, BlockerAction::Create);
+
+                return $created;
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            // PostgreSQL ve iguales algunas letras que PHP distingue, como «İ» e «i».
+            if (UniqueIndex::broke($exception, 'blocker_options_text_unique')) {
+                throw new BlockerRejected(['options' => BlockerProblem::RepeatedOptions]);
+            }
+
+            if (! UniqueIndex::broke($exception, 'blockers_submission_id_unique')) {
+                throw $exception;
+            }
+
+            return $this->sent->handle($actor, $submissionId) ?? throw (new ModelNotFoundException)->setModel(Blocker::class);
+        }
+    }
+}

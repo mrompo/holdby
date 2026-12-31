@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas y sus personas, que activan su cuenta con un enlace. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear proyectos ni bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y dentro crea features y bloqueos, que quedan por aprobar y se pueden corregir; quien lidera o suple un proyecto le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden aprobar ni responder los bloqueos.
 
 ## El problema
 
@@ -45,7 +45,7 @@ docker compose exec web php artisan db:seed
 
 La Organización Norte tiene las áreas Diseño (Vera) y Legal (Leo y Vera), y la Organización Sur, Producto (Nico).
 
-La Organización Norte tiene además dos proyectos: «App de reservas», que Leo lidera y Vera suple, y «Web de la marca», que lidera Vera y en el que Leo es miembro. Todavía no hay pantallas que los enseñen.
+La Organización Norte tiene además dos proyectos: «App de reservas», que Leo lidera y Vera suple, y «Web de la marca», que lidera Vera y en el que Leo es miembro. Cada uno ve los dos en «Mis proyectos», y Leo los cambia en «Configuración», en «Proyectos».
 
 La contraseña es pública: estos datos son solo para desarrollar. Solo se cargan con `APP_ENV` en `local` o `testing`; en cualquier otro entorno se niegan, también con `--force`.
 
@@ -62,6 +62,11 @@ docker compose run --rm --no-deps \
 
 Cada organización lleva `name` y `people` (`name`, `email` y, en quien la administra, `admin`) y, si las tiene, `areas` (`name` y los correos en `people`) y `projects` (`name`, `leader`, `deputy` y `members`, con correos). El archivo se comprueba entero antes de escribir: si no existe o algo está mal, dice qué es y no carga nada.
 
+Al repetir la carga, dos cosas pasan sin aviso:
+
+- **Una organización que ya existe se reconoce por el correo de cualquiera de sus personas o, si no, por su nombre.** Si el archivo coincide con otra que ya habías cargado o creado en la app, sus personas se añaden a esa. No repitas correos ni nombres entre organizaciones distintas.
+- **Las áreas y los proyectos solo se crean si la organización no tiene ninguno.** Los que añadas después al archivo no se cargan: créalos en la app o empieza con una base de datos vacía.
+
 ## La primera cuenta
 
 Al instalar HoldBy no hay ninguna cuenta. La que administra HoldBy se crea desde la consola del servidor:
@@ -76,18 +81,21 @@ La contraseña tiene 12 caracteres como mínimo, sin contar los espacios de sus 
 
 ## Organizaciones
 
-El orden es: primero la organización y, después, sus áreas y sus personas.
+El orden es: primero la organización; después, sus áreas y sus personas, y por último sus proyectos.
 
 1. Entra con la cuenta que administra HoldBy. Llegarás a la lista de organizaciones.
 2. Crea la organización con el nombre y el correo de quien la administrará.
 3. Copia el mensaje con su enlace y házselo llegar: HoldBy no envía correos. Solo se enseña esa vez.
 4. Esa persona abre el enlace, elige su contraseña y entra. Si su navegador no tiene JavaScript, la página le pide que pegue el enlace.
 
-Después, quien la administra organiza lo suyo desde «Áreas» y «Personas»:
+Después, quien la administra organiza lo suyo desde «Configuración», que reúne «Proyectos», «Áreas» y «Personas»:
 
 1. Crea las áreas. Sus nombres se pueden cambiar.
 2. Crea cada persona con su nombre y su correo, copia el mensaje con su enlace y házselo llegar.
 3. En la ficha de cada persona, márcale sus áreas, dale o quítale la administración, regenera su enlace o desactiva y vuelve a activar su cuenta. Desde que el primer administrador activa su cuenta, la organización nunca se queda sin uno activado.
+4. Crea los proyectos con su nombre, quien lo lidera y, si hacen falta, quien lo suple y sus miembros. Se puede elegir a quien aún no ha activado su cuenta.
+
+Al abrir un proyecto se cambian su nombre y su equipo, todo a la vez. Siempre tiene líder: al elegir a otra persona, quien lo lideraba queda como miembro, y lo mismo pasa con quien lo suplía. Para sacar a alguien se desmarca. Caben 980 miembros como máximo. Si otra persona cambió el proyecto mientras tanto, no se guarda nada y se ve cómo está ahora, con tus cambios encima para revisarlos. **La cuenta de quien lidera un proyecto no se puede desactivar** hasta que lo lidere otra persona; al desactivar una cuenta, sale de todos sus proyectos.
 
 La lista de personas dice quién está «Sin activar» y desde cuándo, y quién dio su último enlace; la ficha de cada una tiene su registro completo. **Para recuperar una contraseña olvidada,** un administrador regenera el enlace de la persona. Al usarlo se cierran sus demás sesiones y se anulan los enlaces sin usar que dio, así que habrá que volver a dárselos a quien siga sin activar. Lo mismo ocurre al quitarle la administración o desactivar su cuenta. Cada enlace anulado queda en el registro, y la lista marca a quién hay que dar otro con «Enlace anulado».
 
@@ -95,9 +103,22 @@ El enlace de la primera activación vale 7 días y el de recuperación, 48 horas
 
 ## Entrar
 
-Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no enseña los proyectos (quien administra una organización tiene además «Áreas» y «Personas»); con la cuenta que administra HoldBy, a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», con tu rol en cada uno, o directamente a tu proyecto si solo tienes uno. Quien administra una organización llega igual que los demás y tiene además «Configuración» en el menú. Con la cuenta que administra HoldBy se llega a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
 
 Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de una cuenta, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
+
+La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta. **Quien lo lidera y quien lo suple añaden ahí a miembros,** eligiendo entre las personas de la organización con la cuenta activada, de las que ven su nombre y sus áreas, y también el correo si dos se leen igual. Quitar a alguien o cambiar su rol sigue siendo cosa de quien administra.
+
+## Crear y corregir un bloqueo
+
+En la página de tu proyecto, debajo del equipo, están sus bloqueos por aprobar y sus features. Cualquiera del equipo puede crear los dos.
+
+1. **Una feature** es el trabajo que queda parado. Solo necesita un nombre, de 512 caracteres como máximo y distinto de los demás del proyecto. La fecha objetivo y el enlace a tu herramienta de tareas, que empieza por `https://`, son opcionales. Después se puede corregir; si otra persona la cambió mientras tanto, no se guarda nada y ves cómo está ahora junto a lo que habías escrito.
+2. **«Crear un bloqueo»** tiene tres pasos: qué está parado, qué hace falta y un resumen antes de enviar. Se responde eligiendo entre dos y cinco opciones o con texto libre. Puedes volver atrás sin perder nada, y crear una feature sin salir. Necesita JavaScript.
+3. **Al enviarlo queda «Por aprobar».** Lo ve el equipo del proyecto, con su historial, y nadie más. El área y la fecha que sugieras son solo eso: no eligen a nadie ni empiezan ningún plazo. HoldBy no envía ningún correo.
+4. **«Corregir»,** en la página del bloqueo, le sale a quien lo creó, al líder y a su suplente mientras está por aprobar o devuelto. Vuelve a quedar por aprobar, y el historial enseña al equipo quién lo cambió, cuándo y qué ponía antes. Si otra persona lo cambia mientras tanto, no se guarda nada: HoldBy lo explica y deja en la pantalla lo que habías escrito, para copiarlo.
+
+No escribas contraseñas, claves ni datos personales: una parte se hará pública para toda la organización cuando se apruebe.
 
 ## Variables
 
@@ -144,7 +165,7 @@ docker compose exec web composer analyse
 docker compose exec web composer format:check
 ```
 
-Las de `tests/Browser` abren las páginas en un Chromium sin pantalla: la portada, con teclado, en el móvil, sin JavaScript y en los dos modos, las protecciones del navegador y la activación de una cuenta. Si ya tenías la imagen de antes, reconstrúyela con `docker compose up --build`: sin eso fallan las pruebas o ni siquiera arranca.
+Las de `tests/Browser` usan un Chromium sin pantalla: en la portada, el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos; en los proyectos, el teclado y el móvil; en los bloqueos, además, los fallos de la red y la sesión cerrada; y aparte, las protecciones del navegador y la activación de una cuenta. Si ya habías arrancado la app antes de que existieran, reconstruye la imagen con `docker compose up --build`: sin eso, ni siquiera arranca.
 
 Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída. Si algo falla, no se puede fusionar: [este pull request](https://github.com/mrompo/holdby/pull/9) lleva un fallo a propósito y quedó bloqueado.
 
@@ -161,7 +182,7 @@ Qué ha entrado en cada versión está en el [registro de cambios](CHANGELOG.md)
 
 ## Stack y arquitectura
 
-Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas de navegador usan Playwright. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
+Laravel 13, Livewire 4, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas de navegador usan Playwright. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
 
 ## Trabajo con IA
 

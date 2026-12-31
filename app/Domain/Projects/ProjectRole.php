@@ -13,4 +13,14 @@ enum ProjectRole: string
     case Leader = 'leader';
     case Deputy = 'deputy';
     case Member = 'member';
+
+    /** Cómo se llama en las pantallas. */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Leader => 'Líder',
+            self::Deputy => 'Suplente',
+            self::Member => 'Miembro',
+        };
+    }
 }

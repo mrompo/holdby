@@ -396,7 +396,7 @@ test('RF-36: quien administra HoldBy pidió «Mis proyectos» antes de entrar y 
     $this->get($uri)->assertRedirect('/entrar');
 
     signIn($this)->assertRedirect('/organizaciones');
-})->with(['/proyectos', '/proyectos?pagina=2', '/proyectos/', '/%70royectos']);
+})->with(['/proyectos', '/proyectos?pagina=2', '/proyectos/', '/%70royectos', '/proyectos/1', '/%70royectos/1/']);
 
 test('RF-36: un nombre de más de 100 caracteres se rechaza', function () {
     [$organization] = organizationWithAdmin('Tienda Norte');

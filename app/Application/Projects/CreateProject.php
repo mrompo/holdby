@@ -6,7 +6,9 @@ namespace App\Application\Projects;
 
 use App\Application\Organizations\AccountDeactivated;
 use App\Application\Organizations\NameTaken;
-use App\Domain\Projects\ProjectRole;
+use App\Domain\Projects\RepeatedPerson;
+use App\Domain\Projects\Team;
+use App\Domain\Projects\TooManyMembers;
 use App\Infrastructure\Access\OrganizationAdmins;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Database\UniqueIndex;
@@ -25,9 +27,11 @@ final class CreateProject
      *
      * @throws AccountDeactivated
      * @throws LeaderRequired
+     * @throws NameRequired
      * @throws NameTaken
      * @throws NameTooLong
      * @throws RepeatedPerson
+     * @throws TooManyMembers
      */
     public function handle(Person $actor, string $name, ?int $leaderId, ?int $deputyId, array $memberIds): Project
     {
@@ -35,27 +39,17 @@ final class CreateProject
             return DB::transaction(function () use ($actor, $name, $leaderId, $deputyId, $memberIds): Project {
                 // Toma las filas de las personas: no se asigna a quien se está desactivando.
                 [$admin, $people] = $this->admins->lock($actor);
+                $team = new Team($leaderId ?? throw new LeaderRequired, $deputyId, $memberIds);
+                $project = Project::query()->create([
+                    'organization_id' => $admin->organization_id,
+                    'name' => (new ProjectName($name))->value,
+                ]);
 
-                if ($leaderId === null) {
-                    throw new LeaderRequired;
-                }
-
-                if (mb_strlen($name) > Project::NAME_MAX_LENGTH) {
-                    throw new NameTooLong;
-                }
-
-                $project = Project::query()->create(['organization_id' => $admin->organization_id, 'name' => $name]);
-                $assignments = [
-                    [$leaderId, ProjectRole::Leader],
-                    ...($deputyId === null ? [] : [[$deputyId, ProjectRole::Deputy]]),
-                    ...array_map(fn (int $id): array => [$id, ProjectRole::Member], array_values(array_unique($memberIds))),
-                ];
-
-                foreach ($assignments as [$personId, $role]) {
+                foreach ($team->assignments() as $personId => $role) {
                     $person = $people->get($personId);
 
                     if ($person->deactivated_at !== null) {
-                        throw new AccountDeactivated;
+                        throw new AccountDeactivated($personId);
                     }
 
                     $this->team->give($project, $person, $role);
@@ -64,11 +58,7 @@ final class CreateProject
                 return $project;
             });
         } catch (UniqueConstraintViolationException $exception) {
-            throw match (true) {
-                UniqueIndex::broke($exception, 'projects_name_unique') => new NameTaken,
-                UniqueIndex::broke($exception, 'model_has_roles_one_role_per_person') => new RepeatedPerson,
-                default => $exception,
-            };
+            throw UniqueIndex::broke($exception, 'projects_name_unique') ? new NameTaken : $exception;
         }
     }
 }

@@ -10,7 +10,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 - **El correo se guarda en la cola en la misma transacción que el cambio** (ADR 0004). Si falla el guardado no sale, y si falla el envío no se pierde la aprobación.
 - **Cada correo lleva una clave única** con el evento del historial que lo provoca, el tipo de aviso y el destinatario, para que un reintento no lo duplique. Cada cambio es un evento nuevo, así que dos cambios seguidos avisan dos veces aunque el texto sea el mismo. Enviarlo otra vez a mano crea un aviso nuevo. «Un solo correo» quiere decir que se registra una vez: si el proceso cae justo después de enviarlo, puede llegar repetido, como ya acepta el ADR 0004.
 - **Se intenta cinco veces en una hora, más o menos,** cada vez más espaciadas, en lugar de sin límite: después lo sabe el líder, que puede hacer algo.
-- **Cada acción nueva guarda su evento en el historial** (`crear-bloqueos`), que además da la clave de los correos.
+- **Cada acción nueva guarda su evento en el historial** (`crear-bloqueos`), que además da la clave de los correos. Cada una sube la versión del bloqueo, como al corregir, y el evento guarda a cuál llega: así se sabe qué ha cambiado desde la que leyó el líder (CA-82).
 - **Antes de enviar se vuelve a mirar el bloqueo y la cuenta,** porque un reintento puede llegar una hora después. Un correo que pide hacer algo no sale si ya no hay nada que hacer, y ninguno sale a una cuenta desactivada.
 - **«Por aprobar» va arriba en la página de inicio** de quien puede aprobar, porque lo que está por aprobar no sale en el tablero y el primer correo se puede perder.
 - **El correo no lleva el contexto,** porque puede reenviarse y acabar fuera de la organización.

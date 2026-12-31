@@ -4,7 +4,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.7.0] - 2026-12-31
+## [0.11.0] - 2026-12-31
 
 HoldBy se prepara para publicarse en internet.
 
@@ -25,6 +25,71 @@ HoldBy se prepara para publicarse en internet.
 - El navegador solo ejecuta en HoldBy lo que es de HoldBy, no deja mostrarlo dentro de otra web y no cuenta a otras de qué página se viene. Las respuestas ya no dicen la versión de PHP (RNF-16). Para desarrollar hay que reconstruir la imagen con `docker compose up --build`.
 - Abrir la portada sin haber entrado ya no guarda una sesión ni deja cookies (RNF-11).
 - El registro de los fallos ya no lleva correos, valores de las consultas ni lo que se envió, y dice en qué página, trabajo o tarea fue y en qué versión (RNF-10). La salida de un comando que falla, como las migraciones, tampoco enseña los valores.
+
+## [0.10.0] - 2026-12-31
+
+Un bloqueo se puede corregir sin perder lo que decía antes.
+
+### Añadido
+
+- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si solo cambian espacios o algo que no se ve, lo dice. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
+
+### Cambiado
+
+- La portada dice que los bloqueos ya se pueden corregir y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que añade dos columnas al historial.
+
+## [0.9.0] - 2026-12-31
+
+El equipo de un proyecto ya puede contar qué está parado.
+
+### Añadido
+
+- Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo y que no se lea igual que otro del proyecto, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
+- Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden corregir, aprobar ni responder.
+- El historial de cada bloqueo, con quién hizo qué y cuándo (RF-18). La base de datos no deja cambiarlo ni borrarlo.
+- La página de un proyecto enseña sus bloqueos por aprobar, el más antiguo primero, y sus features.
+
+### Cambiado
+
+- La portada dice que ya se pueden crear bloqueos y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que solo añade tablas.
+- Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
+
+## [0.8.0] - 2026-12-31
+
+Cada persona ve sus proyectos.
+
+### Añadido
+
+- «Mis proyectos» enseña a cada persona los suyos, con su rol en cada uno, y dice qué hacer si no está en ninguno. Quien solo tiene uno llega a él directamente al entrar, si no había pedido otra página (RF-34).
+- La página de un proyecto, con su nombre, su equipo y el rol de cada persona, sin sus correos (RF-34). Solo la abre quien está en él, y el proyecto de otra organización no existe (RNF-02).
+- El líder de un proyecto y su suplente le añaden miembros desde su página (RF-01). Solo se puede añadir a quien tiene la cuenta activada, y de cada persona se ven su nombre y sus áreas; si dos se leen igual, también su correo, solo el de esas. El máximo de 980 miembros vale también aquí.
+
+### Cambiado
+
+- «Proyectos», «Áreas» y «Personas» están ahora en «Configuración», que solo tiene en el menú quien administra la organización (RF-34).
+- Guardar un proyecto con cientos de miembros tarda menos.
+
+### Corregido
+
+- En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
+- En el móvil, los desplegables de personas enseñan entera la elegida, en lugar de cortarla.
+
+## [0.7.0] - 2026-12-31
+
+El administrador de una organización ya puede crear sus proyectos.
+
+### Añadido
+
+- Los proyectos de una organización: crearlos con quien los lidera, quien los suple y sus miembros, y cambiar después su nombre, de 255 caracteres como máximo, y su equipo, de 980 miembros como máximo (RF-01). Un proyecto siempre tiene líder. Al cambiar de líder o de suplente, quien lo era queda como miembro.
+- Si dos personas cambian un proyecto a la vez, la segunda no pisa a la primera: ve cómo está ahora, con sus cambios encima para revisarlos (RF-01).
+
+### Cambiado
+
+- Quien lidera un proyecto no se puede desactivar hasta que lo lidere otra persona, y desactivar una cuenta la saca de sus proyectos (RF-01, RF-46).
+- En el menú de quien administra, «Proyectos» son los de la organización. «Mis proyectos» será para los suyos, pero todavía no los enseña.
+- Para desarrollar: las pruebas se niegan a empezar con la configuración en caché o en una base de datos que no sea la de pruebas.
 
 ## [0.6.1] - 2026-12-31
 
@@ -206,7 +271,11 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.7.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.11.0...main
+[0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/mrompo/holdby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/mrompo/holdby/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/mrompo/holdby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mrompo/holdby/compare/v0.5.0...v0.6.0

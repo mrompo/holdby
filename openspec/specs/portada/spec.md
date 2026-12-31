@@ -40,9 +40,9 @@ La app SHALL explicar en la portada qué hace HoldBy, cómo funciona y qué no s
 - **THEN** cada uno la ve en su modo, y en los dos el texto llega a un contraste de 4,5:1
 
 #### Scenario: RF-48: la portada no enseña bloqueos reales
-- **GIVEN** una organización con áreas y personas, con nombres que no salen en el ejemplo
+- **GIVEN** una organización con áreas, personas, proyectos, features y bloqueos, con nombres que no salen en el ejemplo
 - **WHEN** alguien abre la portada, haya entrado o no
-- **THEN** no recibe ningún área ni persona de la organización, salvo el nombre de quien ha entrado: el tablero que ve es el de ejemplo
+- **THEN** no recibe ningún área, persona, proyecto, feature ni bloqueo de la organización, salvo el nombre de quien ha entrado: el tablero que ve es el de ejemplo
 
 #### Scenario: RF-48: el ejemplo se puede repetir
 - **GIVEN** el ejemplo ya respondido
@@ -55,7 +55,7 @@ La app SHALL explicar en la portada qué hace HoldBy, cómo funciona y qué no s
 - **THEN** la tarjeta y la tecla cambian sin animación
 
 #### Scenario: RF-48: la portada dice qué falta
-- **GIVEN** una versión en la que todavía no se pueden crear bloqueos
+- **GIVEN** una versión en la que ya se crean bloqueos, pero todavía no se aprueban ni se responden
 - **WHEN** se abre la portada
 - **THEN** dice que está en construcción, qué se puede hacer ya y a quién pedir una cuenta
 

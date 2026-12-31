@@ -15,6 +15,11 @@ final class ProjectPermissions
 {
     public function allows(Person $person, Project $project, ProjectPermission $permission): bool
     {
+        // Al desactivarla sale de sus proyectos. Si algo le dejara un rol, aquí tampoco valdría.
+        if ($person->deactivated_at !== null) {
+            return false;
+        }
+
         try {
             setPermissionsTeamId($project->id);
             $this->forgetLoadedRoles($person);

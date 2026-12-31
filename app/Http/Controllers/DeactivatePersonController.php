@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Application\Organizations\DeactivatePerson;
 use App\Application\Organizations\LastAdministrator;
+use App\Application\Organizations\LeadsProjects;
 use App\Http\Organizations\OwnOrganization;
 use App\Http\Organizations\PersonRejections;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,8 @@ final class DeactivatePersonController
             $deactivate->handle(OwnOrganization::actor($request), $id);
         } catch (LastAdministrator) {
             throw PersonRejections::lastAdministrator('account', 'account', $back);
+        } catch (LeadsProjects $exception) {
+            throw PersonRejections::leadsProjects($exception->projects, $back);
         }
 
         // Quien se desactiva a sí misma sale en su siguiente petición, que es esta redirección.

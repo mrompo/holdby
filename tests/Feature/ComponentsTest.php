@@ -209,6 +209,24 @@ test('C10: un campo conserva la descripción de fuera aunque su id sea 0', funct
         ->assertSee('aria-describedby="0 email-hint"', false);
 });
 
+test('C10: un desplegable empieza sin nada elegido y une la ayuda y el error a su campo', function () {
+    $view = fn (string $selected, string $error): string => (string) $this->blade(
+        '<x-hb.select name="leader" label="Líder" empty="Elige a una persona" :options="[7 => \'Leo\', 8 => \'Vera\']" :selected="$selected" hint="Solo uno." :error="$error" />',
+        ['selected' => $selected, 'error' => $error],
+    );
+
+    expect($view('', ''))->toContain('<label class="hb-field__label" for="leader">Líder</label>', 'aria-describedby="leader-hint"', 'id="leader-hint">Solo uno.', '<option value="">Elige a una persona</option>')
+        ->not->toContain('selected')->not->toContain('aria-invalid')
+        ->and($view('8', 'Elige a otra.'))->toContain('<option value="8" selected>Vera</option>', 'aria-invalid="true"', 'aria-describedby="leader-hint leader-error"', 'id="leader-error">Elige a otra.');
+});
+
+test('C10: la ayuda de un grupo de casillas va unida a él, junto al error', function () {
+    $this->blade('<x-hb.check-group legend="Miembros" name="members" :options="[1 => \'Leo\']" hint="Los que quieras." error="No vale." />')
+        ->assertSee('aria-describedby="members-hint members-error"', false)
+        ->assertSee('id="members-hint">Los que quieras.', false)
+        ->assertSee('id="members-error">No vale.', false);
+});
+
 test('C14: el catálogo enseña todos los componentes y todos los iconos', function () {
     $shown = [];
     View::composer('components.hb.*', function (Illuminate\Contracts\View\View $view) use (&$shown): void {
@@ -234,4 +252,27 @@ test('C14: el catálogo no existe en producción', function () {
     $this->app->detectEnvironment(fn (): string => 'production');
 
     $this->get('/componentes')->assertNotFound();
+});
+
+test('C10: un texto de varias líneas se etiqueta y avisa como un campo', function () {
+    $this->blade('<x-hb.textarea name="context" label="Contexto" hint="Lo justo" error="Falta escribir esto." :value="$text" maxlength="9" />', ['text' => '</textarea><script>alert(1)</script>'])
+        ->assertSee('<label class="hb-field__label" for="context">Contexto</label>', false)
+        ->assertSee('id="context"', false)->assertSee('name="context"', false)->assertSee('maxlength="9"', false)
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('aria-describedby="context-hint context-error"', false)
+        ->assertSee('id="context-hint">Lo justo', false)->assertSee('id="context-error">Falta escribir esto.', false)
+        ->assertDontSee('<script>', false);
+    $this->blade('<x-hb.textarea name="context" label="Contexto" />')->assertDontSee('aria-invalid', false)->assertDontSee('aria-describedby', false);
+});
+
+test('C10: un bloqueo en una lista enlaza a su página y se enseña como texto', function () {
+    $this->blade('<x-hb.blocker href="/bloqueos/7" :title="$text" place="Pago" wait="Lo creó Leo" />', ['text' => '<b>La pantalla</b>'])
+        ->assertSee('href="/bloqueos/7"', false)->assertSee('<b>La pantalla</b>')->assertSee('Pago')->assertSee('Lo creó Leo');
+});
+
+test('C10: un grupo de controles dice su nombre, su ayuda y su error', function () {
+    $this->blade('<x-hb.field-group id="answer" label="¿Cómo se responde?" hint="Elige una" error="Falta elegir">Dentro</x-hb.field-group>')
+        ->assertSee('role="group"', false)->assertSee('aria-labelledby="answer-label"', false)->assertSee('aria-describedby="answer-hint answer-error"', false)
+        ->assertSee('id="answer-label">¿Cómo se responde?', false)->assertSee('id="answer-hint">Elige una', false)->assertSee('id="answer-error">Falta elegir', false)->assertSee('Dentro');
+    $this->blade('<x-hb.field-group id="answer" label="Respuesta">Dentro</x-hb.field-group>')->assertDontSee('aria-describedby', false);
 });

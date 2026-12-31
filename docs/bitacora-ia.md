@@ -432,6 +432,135 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **Una revisión con otro agente** no vio fallos en el código, pero sí seis roturas que ninguna prueba detectaba: proyectos reales en la portada, suplentes o cuentas desactivadas de otra organización, una página abierta a todos entre las excluidas del recorrido, y las páginas 403 y 419 sin logotipo. Se usaron sus pruebas, tras ver que cada una falla con su rotura.
 
+## Proyectos y roles, fase 2
+
+**Encargo:** que el administrador cree sus proyectos y cambie su nombre y su equipo (RF-01, CA-144). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Que quien deja de suplir saliera del proyecto, porque la especificación no lo decía | Se preguntó, y queda como miembro. Se añadió su escenario | El owner lo decidió: nadie pierde el acceso sin querer, igual que quien deja de liderar |
+| Llamar `roles()` a lo que dice quién tiene cada rol en un equipo | `assignments()` | La prueba del único sitio lo marcaba. Se cambió el nombre y no la norma |
+| Responder a un formulario antiguo con la página genérica «Ha cambiado mientras tanto», como en las áreas | El mismo formulario, con los cambios puestos sobre lo que hay ahora | La especificación pide conservar lo que se había cambiado y ver a quien ha entrado |
+| Dejar solo en el controlador la comprobación de que el proyecto es de la organización | Una prueba más, directa al caso de uso | Al quitar ese filtro del caso de uso, ninguna prueba fallaba: el controlador lo tapaba |
+| Al juntar los cambios de dos administradores, un formulario con la misma persona de líder y de suplente | Uno que siempre se puede guardar, con su prueba | Lo encontró la revisión: pedía revisar y guardar algo que después se rechazaba |
+| Confiar en que la lista de miembros llega entera | Un tope de 980 miembros, el mismo al crear y al cambiar | Lo encontró la revisión: con 600 miembros, PHP recortaba la lista sin avisar y guardar sin tocar nada sacaba a 206. El primer arreglo solo rechazaba el formulario, y dejaba crear proyectos que después no se podían ni renombrar |
+| Probar el aislamiento solo pidiendo por su identificador el proyecto ajeno | Una prueba más: con datos en dos organizaciones, ninguna pantalla enseña nada de la otra | Una lista sin filtro enseña lo ajeno sin que nadie lo pida |
+| Dar por buenas las pruebas de dos acciones a la vez, que repiten la segunda entera | Dos pruebas más, que miran si la fila está tomada justo al leer o al escribir | Otra revisión tomó las filas fuera de la transacción y todo seguía en verde, aunque por HTTP quedaban líderes desactivados |
+
+**Comprobado:** 70 roturas del código, una a una. Las que al principio no se detectaban tienen ahora su prueba.
+
+**Una segunda revisión** encontró que el tope de 980 miembros se había programado sin escribirlo en la especificación, y cuatro roturas más sin detectar. Dos eran del mismo hueco de antes: las pruebas miraban si la fila estaba tomada al escribir, pero no al leer.
+
+**CodeRabbit,** en el pull request, encontró que el registro de cambios daba a entender que «Mis proyectos» ya enseña los proyectos, que una variable heredada cambiaba la caché de las pruebas y que dos pruebas no miraban si existe el texto al que apunta `aria-describedby`.
+
+**Queda para la fase 3:** «Mis proyectos» dice «Todavía no estás en ningún proyecto» también a quien ya está en uno. Lo señaló la revisión y se aplaza a propósito: esa fase la llena.
+
+## Proyectos y roles, fase 3
+
+**Encargo:** que cada persona vea sus proyectos y el equipo de cada uno, y que el líder y su suplente añadan miembros (RF-34, RF-01, RNF-02). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Comprobar el máximo de 980 miembros también en la acción de añadir | El máximo está en `Team`, y lo usan las dos pantallas y los datos de ejemplo | Con dos comprobaciones, la siguiente forma de añadir a alguien se la habría saltado |
+| Enseñar el equipo con la misma vista que ve quien administra | La misma vista, sin decir quién está «Sin activar» | La especificación no deja que lo vea quien añade, y un miembro tampoco lo necesita |
+| Explicar por qué no se puede añadir a una persona | «No se puede añadir a esa persona», sin el motivo | Decir que está sin activar es enseñar justo lo que se oculta |
+| Un menú de cuatro entradas también en el móvil | Dos: «Mis proyectos» y «Configuración» | Con cuatro no cabían los nombres |
+| Dar por buena la prueba de que un miembro no añade a nadie | Una petición más, sin datos | Con el permiso equivocado en el controlador todo seguía en verde: lo tapaba el caso de uso |
+| Dar por bueno que el foco vuelva al campo con el error | Una prueba que mira además si se ve | En el recorrido, la barra del móvil tapaba el campo y su mensaje |
+
+**La skill `revisar`** no encontró nada que bloquee, pero sí tres roturas que ninguna prueba detectaba: abrir la página con otro permiso, señalar un campo que ya no está con el proyecto lleno y ofrecer a las personas sin orden. Vio además que quien administra HoldBy acababa en «Sin permiso» si había pedido un proyecto antes de entrar, y que «Configuración» decía que solo ella cambia los miembros. Todo se corrigió. Los hallazgos se confirmaron con pruebas que fallaban, sin un segundo agente.
+
+**Una revisión con otro agente** no vio nada que bloquee. La especificación no decía a dónde llega quien administra HoldBy si había pedido un proyecto, el submenú de «Configuración» no tenía nombre para un lector de pantalla, y dos casos de uso no anunciaban que un equipo puede pasar del máximo. Los tres se corrigieron, y se repartieron mejor los commits. Propuso además que ninguna página prohibida que se pida antes de entrar acabe en «Sin permiso»: se aplaza, porque ya pasaba con «Áreas».
+
+**El owner decidió** que, al añadir, dos personas que se leen igual enseñen su correo, que la especificación prohibía. Se compara solo entre quienes se ofrecen: contar también a las demás delataría a quien está sin activar.
+
+**CodeRabbit,** en el pull request, encontró que quien añade a alguien a quien otra persona acaba de añadir era redirigido con un aviso, en lugar de recibir el 409 que pide la norma de back. También, que una tilde separada de su letra por algo invisible escapaba a la comparación, lo mismo que vio a la vez una revisión con otro agente. Los dos se corrigieron. Esa revisión vio además que en el móvil no se leía entera a la persona elegida, y después, que el menú no señalaba dónde se estaba en la página del 409 y que la especificación no lo recogía.
+
+**Comprobado:** 68 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
+
+## Crear bloqueos, fase 1
+
+**Encargo:** crear features y bloqueos, que quedan por aprobar con su historial (RF-03, RF-05, RF-18). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un máximo de 100 caracteres para el nombre de una feature, que la especificación no decía | 512 | Se preguntó y lo decidió el owner. También aprobó el enlace de 2048, la fecha objetivo pasada y el 409 al corregir a la vez |
+| Dejar abiertas todas las direcciones que publica Livewire | Solo dos | Las pruebas de páginas públicas lo marcaron: ocho direcciones respondían sin cuenta |
+| Desactivar «Siguiente» con `wire:loading` mientras se envía | Quitado: Livewire ya desactiva los botones del formulario | Los dos a la vez lo dejaban desactivado para siempre tras un fallo de red. Lo encontró la prueba en el navegador |
+| Avisar de «sesión cerrada» ante cualquier redirección | Solo si lleva a la entrada | Al enviarlo bien también se redirige, y el aviso impedía llegar al bloqueo |
+| Crear la función del historial con `CREATE FUNCTION` | `CREATE OR REPLACE` | `migrate:fresh` borra las tablas pero no las funciones, y la segunda vez fallaba |
+| Quitar solo los espacios de los extremos de un texto | Quitar también lo que no se ve | Lo encontró la revisión: una feature pegada con un carácter invisible daba siempre un 409 falso al corregirla, porque Laravel sí lo quitaba al volver |
+| Confiar en que PHP y PostgreSQL pasan a minúsculas igual | El rechazo de la base de datos se explica junto a las opciones | Lo encontró la revisión: «İ» e «i» daban un error 500 |
+| Leer sin más la fecha en el resumen | Si no se entiende, se rechaza al enviar | Lo encontró la revisión: cambiada a mano, daba un error 500 |
+| Dar otra clave a cada opción al añadir o quitar una | La misma, por su posición | Se creaba de nuevo el campo y se podía perder lo recién escrito |
+
+**Límite reconocido:** casi todo el código se escribió antes que sus pruebas, así que no se vieron fallar primero, como pide la norma. Sí las de lo que encontró la revisión. Se comprobaron después, rompiendo el código.
+
+**Comprobado:** 76 roturas del código. Al principio nueve no se detectaban. Cuatro eran huecos de las pruebas y ya tienen la suya: cuenta desactivada o contraseña cambiada durante el envío, historial de otro bloqueo y feature leída sin tomar su fila. En otras cuatro, una segunda barrera da el mismo resultado: tres filtros de organización y la comprobación del permiso al empezar cada petición. La última era un estilo que sobraba.
+
+**Una segunda revisión,** de otro agente, no encontró nada que bloqueara, y sí seis fallos menores que las pruebas no veían. Se corrigieron con su prueba primero:
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Leer el área y la feature sin tomar su fila | Tomarlas con `for key share` | Si desaparecían a la vez, un error 500 en lugar de un 404 |
+| Comparar los nombres de las features solo sin mayúsculas | Guardar también cómo se lee el nombre, y comparar eso | Se admitían dos «Pago con tarjeta», una con dos espacios. No se cambia lo escrito: quitar lo que no se ve rompería algunos emojis |
+| El índice único sobre esa columna, sin más | Sobre una expresión | PostgreSQL la trataba como una clave, y renombrar una feature esperaba a quien creaba un bloqueo en ella. Lo vio una prueba que ya existía |
+| Dejar «Sí» con la tilde aparte como un texto distinto | Unir cada letra a su tilde al guardar, salvo en los enlaces | En un enlace podría llevar a otro sitio |
+| Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
+| Un formulario que se puede usar antes de que cargue su JavaScript | Nace desactivado y dice que se está cargando | El recorrido fallaba a veces. No era la carga del equipo: con una red lenta, «Siguiente» lo enviaba el navegador por su cuenta y se perdía lo escrito |
+| Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: los que no se pintan cuentan como invisibles, y los tres que dejan un hueco, como un espacio |
+| Subir la página hasta el aviso de un fallo y dar por hecho que se lee | Se deja sitio para la cabecera, el foco va al aviso y una prueba mira si se ve | La cabecera fija lo tapaba. La prueba miraba que el texto existiera, y la captura era de la página entera |
+| Mirar si la persona ha cambiado de campo al llegar la respuesta | Mirar dónde estaba al pedirlo | Con la red lenta ya estaba escribiendo en otro campo, y el foco saltaba igual. Las pruebas no lo veían porque la respuesta llegaba enseguida: ahora tarda de verdad |
+| Dar por bueno el arreglo del foco para no perder texto al añadir una opción | Se copia lo enviado antes de esperar la respuesta | Al escribir en la prueba letra a letra, el campo volvía a su texto anterior. Livewire comparaba con la misma lista en la que se seguía escribiendo |
+| Dejar cambiar las opciones mientras se quita una | Las demás no se tocan hasta que llega la respuesta | Cambian de sitio con lo que tenían al pedirlo, y lo escrito entretanto se perdía |
+| Probar que el formulario no se usa sin JavaScript quitando el JavaScript | La prueba retrasa el archivo de verdad e intenta escribir | Sin él no se probaba que se activara después |
+| Una prueba de concurrencia sin área sugerida | Con área, y otra persona cambiándola a la vez | Bloquear el área entera no la hacía fallar |
+| Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
+
+**CodeRabbit,** en el pull request, encontró ocho fallos menores. Siete se corrigieron, cada uno con su prueba o su rotura:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
+| Comprobar la fecha sugerida al repetir un envío ya guardado | Llevar al bloqueo que ya existe | Si la respuesta se perdía y se repetía pasada la medianoche, decía que la fecha no valía |
+| U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |
+| Una prueba que cambiaba todas las opciones a la vez | Cambia una sola | La rechazaba otra regla de la base de datos, y sin el límite de cinco seguía en verde |
+| Buscar los cambios que se saltan la guarda en una línea | También con los argumentos partidos | Una consulta escrita en varias líneas se escapaba |
+| Probar la página del 409 solo con una feature | También con un bloqueo | Son dos consultas distintas |
+
+**Una revisión con otro agente** probó el formulario con la red lenta. Vio que el foco aún podía saltar, que lo tecleado aún podía caer en otra opción y que el registro de cambios no anunciaba la versión:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Apuntar dónde estaba la persona al enviar la petición | Al pedirla | La segunda espera a la primera, y al salir la persona ya estaba en otro campo |
+| El arreglo que propuso esa revisión, tal cual | Se mira también dónde está la persona al llegar la respuesta | Se quitaba el foco a quien volvía enseguida al mismo botón. Una prueba que ya existía falló 4 veces de 12; ahora, ninguna de 20 |
+| Llevar el foco a «Añadir otra opción» al quitar una | Al grupo de opciones, que se lee y no se puede pulsar | Quien sigue tecleando pulsaría el botón con el espacio |
+| Mover solo el foco | Quitar también el cursor del campo | Una tilde seguía cayendo en él y le devolvía el foco. Se vio al repetir el guion de la revisión |
+
+## Crear bloqueos, fase 2
+
+**Encargo:** corregir un bloqueo por aprobar o devuelto, con lo que ha cambiado en su historial (RF-08). Hecho con Claude Code, con un agente coordinador. Esta vez, las pruebas primero.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Comparar las opciones con `==` | Comparar lo que dicen, con `===` | PHP compara los textos numéricos como números: cambiar «10» por «10.0» no habría constado. Se escribió la prueba y se vio fallar |
+| Una prueba de CA-79 que parecía preparar el cambio de la otra persona, pero no lo ejecutaba | Corregida, y ahora mira el mensaje entero | Se vio porque respondía 200 y no 409. Escrita después del código, se habría podido dar por buena quitando lo que fallaba |
+| Llamar `permission()` a la regla del dominio que dice qué permiso hace falta | `requires()` | La norma que vigila la librería de permisos la confundía con ella. Se cambió el nombre y no la norma |
+| Dar por probado que el permiso se mira en cada paso | Una prueba más | Lo encontró una rotura: solo se probaba al enviar |
+| Dar por guardada una corrección si el bloqueo ya decía lo mismo | Solo si lo último lo hizo la misma persona | Lo encontró la revisión: a la segunda de dos personas que cambian lo mismo se le decía que su corrección se había guardado, y en el historial no estaba |
+| Un 409 que nombraba siempre a quien se adelantó | Si es la misma persona, se le dice que ya había guardado otra | Lo encontró la revisión: tras un corte de red, Ana leía «Ana lo ha corregido mientras lo hacías tú» |
+| Enseñar «Antes» y «Después» sin más | Si no se aprecia la diferencia, se dice | Con un espacio de más, los dos textos parecían iguales. Una mayúscula se aprecia, así que no se avisa |
+| Un historial sin la versión del bloqueo | Cada evento guarda a cuál llega | El historial no se puede cambiar: después de publicar ya no se podría completar |
+| Comprobar en la base de datos que la lista de cambios no esté vacía | Que cada cambio tenga sentido, mirando el tipo de cada cosa | Admitía `[1, "x"]`. La primera versión dejaba pasar una lista dentro de otra, porque PostgreSQL mira también dentro al filtrar: lo vio la prueba |
+| Dar por invisible todo lo que no se ve suelto | Los emojis se comparan enteros | Lo encontró la revisión: al cambiar la bandera de Inglaterra por la de Escocia, el historial decía que no se apreciaba |
+| Comprobar solo la forma de una fecha en el historial | También que exista | Lo encontró la revisión: con «2027-99-99» en la base, la página del bloqueo no se abría |
+| Escribir en el ADR que ya hay una sola forma de comparar textos | Decir cuáles faltan y qué no detecta la prueba | Lo encontró la revisión: las áreas y los proyectos aún se comparan solo sin mayúsculas |
+| Cargar todo el historial para mirar el último evento | Leer solo ese | Crece con cada corrección |
+
+**Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
+
+**Comprobado:** 54 roturas del código. Al principio tres no se detectaban. Una era un hueco y ya tiene su prueba. En las otras dos, el filtro de organización del proyecto da el mismo resultado que el del bloqueo.
+
 ## Preparar el primer despliegue, fases 1 y 2
 
 **Encargo:** que HoldBy pueda ponerse en internet con cualquier proveedor: proxies, protecciones del navegador, registro de fallos y el enlace de activación sin su secreto en la dirección. El alojamiento, el correo y el dominio siguen sin decidir. Hecho con Claude Code, con un agente coordinador.
