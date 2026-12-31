@@ -110,10 +110,10 @@ body { margin: 0; }
 .page-steps { display: flex; flex-direction: column; gap: var(--space-5); }
 .page-steps [data-form-failure] { font-weight: 600; color: var(--unresolved-ink); }
 .page-steps [data-form-failure]:empty { display: none; }
-/* El título del paso recibe el foco para que se lea, pero no se puede pulsar */
-#step-title:focus { outline: none; }
-/* La barra de arriba no tapa a donde llega el foco */
-.page-steps :is(input, select, textarea, button, h2) { scroll-margin-top: 96px; }
+/* El título del paso y el aviso de un fallo reciben el foco para que se lean, pero no se pueden pulsar */
+#step-title:focus, .page-steps [data-form-failure]:focus { outline: none; }
+/* La barra de arriba no tapa a donde llega el foco, ni el aviso de que algo ha fallado */
+.page-steps :is(input, select, textarea, button, h2, [data-form-failure]) { scroll-margin-top: 96px; }
 .hb-field-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .page-inset { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-item); }
 .page-option { display: flex; flex-direction: column; gap: var(--space-2); }

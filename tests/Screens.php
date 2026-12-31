@@ -17,3 +17,13 @@ const FITS = <<<'JS'
         return width === 360 && document.documentElement.scrollWidth <= width && outside.length === 0;
     })()
     JS;
+
+/** El aviso de que algo ha fallado se lee entero: no lo tapa la cabecera, que se queda fija arriba. */
+const READS_FAILURE = <<<'JS'
+    (() => {
+        const notice = document.querySelector('[data-form-failure]');
+        const box = notice.getBoundingClientRect();
+
+        return box.height > 0 && [0.1, 0.3, 0.5, 0.7, 0.9].every((part) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height * part) === notice);
+    })()
+    JS;

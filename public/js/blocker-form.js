@@ -22,6 +22,11 @@ document.addEventListener('livewire:init', () => {
         if (place !== null) {
             place.textContent = message;
             place.scrollIntoView({ block: 'nearest' });
+
+            // Mientras se envía, Livewire desactiva el botón y el foco se pierde. A quien sigue en un campo no se le quita.
+            if (message !== '' && (document.activeElement === document.body || document.activeElement?.disabled)) {
+                place.focus({ preventScroll: true });
+            }
         }
     };
 

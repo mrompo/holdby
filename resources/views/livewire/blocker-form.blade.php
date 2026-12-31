@@ -2,7 +2,7 @@
      El formulario de un bloqueo (RF-05). Al cambiar de paso, el foco va a su título; con un error, al campo. --}}
 <div class="page-steps" data-blocker-form>
     {{-- Lo que no sale bien al hablar con el servidor lo escribe blocker-form.js, en español y sin perder lo escrito. --}}
-    <div role="alert" data-form-failure data-login="{{ route('login') }}" wire:ignore></div>
+    <div role="alert" tabindex="-1" data-form-failure data-login="{{ route('login') }}" wire:ignore></div>
 
     @if ($errors->isNotEmpty())
         <x-hb.notice type="error">{{ $creatingFeature && $errors->has('newFeature.*') ? 'La feature no se ha creado.' : ($step === 3 ? 'No se ha enviado.' : 'Falta algo.') }} Revisa lo señalado.</x-hb.notice>
