@@ -37,11 +37,12 @@ final class CreateBlocker
             return DB::transaction(function () use ($actor, $projectId, $submissionId, $blocker): Blocker {
                 $person = $this->worker->lock($actor);
                 $project = $this->worker->project($person, $projectId, ProjectPermission::CreateBlockers);
+                // El área y la feature se toman para que no desaparezcan antes de guardar. Se les puede cambiar el nombre.
                 $feature = $this->feature($person, $project, $blocker->featureId);
 
                 if ($blocker->suggestedAreaId !== null) {
                     // La de otra organización no existe en esta: 404.
-                    Area::query()->where('organization_id', $project->organization_id)->findOrFail($blocker->suggestedAreaId);
+                    Area::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($blocker->suggestedAreaId);
                 }
 
                 $created = Blocker::query()->create([
@@ -94,7 +95,7 @@ final class CreateBlocker
     /** Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin rol, y si lo tiene, no es de este. */
     private function feature(Person $person, Project $project, int $id): Feature
     {
-        $feature = Feature::query()->where('organization_id', $project->organization_id)->findOrFail($id);
+        $feature = Feature::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);
 
         if ($feature->project_id !== $project->id) {
             $this->worker->project($person, $feature->project_id, ProjectPermission::CreateBlockers);
