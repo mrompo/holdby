@@ -25,22 +25,13 @@ final class BlockerChange
      */
     public function isUnseen(): bool
     {
-        return match ($this->field) {
-            BlockerField::Stopped, BlockerField::Decision, BlockerField::Context, BlockerField::Consequence, BlockerField::Options => self::seen($this->before) === self::seen($this->after),
-            BlockerField::Feature, BlockerField::SuggestedArea, BlockerField::SuggestedDeadline => false,
-        };
-    }
+        [$before, $after] = [$this->before, $this->after];
 
-    /**
-     * @param  string|list<AnswerOption>|null  $value
-     * @return string|list<array{string, bool}>|null
-     */
-    private static function seen(string|array|null $value): string|array|null
-    {
-        return match (true) {
-            is_array($value) => array_map(fn (AnswerOption $option): array => [Text::seenAs($option->text), $option->recommended], $value),
-            is_string($value) => Text::seenAs($value),
-            default => null,
+        return match ($this->field) {
+            BlockerField::Stopped, BlockerField::Decision, BlockerField::Context, BlockerField::Consequence => is_string($before) && is_string($after) && Text::looksLike($before, $after),
+            BlockerField::Options => is_array($before) && is_array($after) && count($before) === count($after)
+                && array_all($before, fn (AnswerOption $option, int $index): bool => $option->recommended === $after[$index]->recommended && Text::looksLike($option->text, $after[$index]->text)),
+            BlockerField::Feature, BlockerField::SuggestedArea, BlockerField::SuggestedDeadline => false,
         };
     }
 }

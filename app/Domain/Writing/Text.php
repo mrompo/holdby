@@ -52,10 +52,27 @@ final class Text
     }
 
     /**
+     * Si dos textos se ven iguales, aunque uno tenga otros espacios o algo que no se ve. Una mayúscula sí se ve, y
+     * también lo que cambia un emoji: lo que une a una familia o distingue dos banderas no se ve suelto.
+     */
+    public static function looksLike(string $one, string $other): bool
+    {
+        return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other);
+    }
+
+    /** @return list<string> Cada emoji entero, con todo lo que lo forma. */
+    private static function emojis(string $written): array
+    {
+        preg_match_all('/\X/u', $written, $found);
+
+        return array_values(preg_grep('/\p{Extended_Pictographic}/u', $found[0]) ?: []);
+    }
+
+    /**
      * Como se ve: sin lo que no se ve y con un solo espacio entre palabras. Lo que no se ve se quita antes de unir las
      * tildes: puede estar entre una letra y la suya.
      */
-    public static function seenAs(string $written): string
+    private static function seenAs(string $written): string
     {
         $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], $written) ?? $written;
 
