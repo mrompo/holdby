@@ -536,3 +536,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | El arreglo que propuso esa revisión, tal cual | Se mira también dónde está la persona al llegar la respuesta | Se quitaba el foco a quien volvía enseguida al mismo botón. Una prueba que ya existía falló 4 veces de 12; ahora, ninguna de 20 |
 | Llevar el foco a «Añadir otra opción» al quitar una | Al grupo de opciones, que se lee y no se puede pulsar | Quien sigue tecleando pulsaría el botón con el espacio |
 | Mover solo el foco | Quitar también el cursor del campo | Una tilde seguía cayendo en él y le devolvía el foco. Se vio al repetir el guion de la revisión |
+| Olvidar dónde estaba la persona tras mover el foco una vez | No se olvida hasta la respuesta siguiente | Con tres peticiones seguidas, dos salen juntas y su respuesta pide moverlo dos veces: la segunda se lo quitaba a quien escribía |
+| Dejar el foco en el grupo de opciones sin más | Allí el espacio no hace nada | Bajaba la página, y el grupo quedaba fuera de la pantalla |
