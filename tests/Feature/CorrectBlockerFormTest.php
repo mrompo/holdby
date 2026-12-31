@@ -146,12 +146,13 @@ test('RF-08: uno de respuesta libre se abre con dos opciones vacías, por si se 
     asPerson($this, $this->ana)->get($this->url)->assertSeeInOrder(['Cómo se responde', 'Antes:', 'Con texto libre', 'Después:', '1. Sí', '2. No']);
 });
 
-test('RF-08: sin cambiar nada se dice, y no se guarda', function () {
+test('RF-08: sin cambiar nada no se reenvía', function (BlockerStatus $status) {
+    putInStatus($this->blocker, $status);
     $before = everythingBlocked();
 
     correctionForm($this->ana, $this->blocker)->call('next')->call('next')->call('submit')->assertNoRedirect()->assertSee('No has cambiado nada')->assertSet('step', 3);
     expect(everythingBlocked())->toEqual($before);
-});
+})->with([BlockerStatus::PendingApproval, BlockerStatus::Returned]);
 
 test('RF-08: al corregir se comprueba lo mismo que al crear', function (string $field, mixed $value, string $error, int $step) {
     $before = everythingBlocked();
@@ -165,12 +166,14 @@ test('RF-08: al corregir se comprueba lo mismo que al crear', function (string $
     'una sola opción' => ['options', [['text' => 'Sí', 'recommended' => false]], 'options', 2],
 ]);
 
-test('RF-08: si la fecha sugerida ha pasado, se pide otra o ninguna al corregirlo', function () {
+test('RF-08: una fecha sugerida que ha pasado se cambia al corregir', function () {
     correct($this->ana, $this->blocker, ['suggestedDeadline' => new DateTimeImmutable('2027-01-11')]);
     $this->travelTo('2027-01-12 10:00:00 UTC');
+    $before = everythingBlocked();
 
-    correctionForm($this->ana, $this->blocker)->set('context', 'Otro')->call('submit')->assertHasErrors('suggestedDeadline')->assertSet('step', 2)
-        ->set('suggestedDeadline', '')->call('submit')->assertRedirect($this->url);
+    $form = correctionForm($this->ana, $this->blocker)->set('context', 'Otro')->call('submit')->assertHasErrors('suggestedDeadline')->assertSet('step', 2);
+    expect(everythingBlocked())->toEqual($before);
+    $form->set('suggestedDeadline', '')->call('submit')->assertRedirect($this->url);
     asPerson($this, $this->ana)->get($this->url)->assertSeeInOrder(['Fecha sugerida', 'Antes:', '11 de enero de 2027', 'Después:', 'Ninguna']);
 });
 
