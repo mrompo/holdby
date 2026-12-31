@@ -1,0 +1,28 @@
+{
+    "organizations": [
+        {
+            "name": "Organización Norte",
+            "people": [
+                { "name": "Leo", "email": "leo@norte.example", "admin": true },
+                { "name": "Vera", "email": "vera@norte.example" }
+            ],
+            "areas": [
+                { "name": "Diseño", "people": ["vera@norte.example"] },
+                { "name": "Legal", "people": ["leo@norte.example", "vera@norte.example"] }
+            ],
+            "projects": [
+                { "name": "App de reservas", "leader": "leo@norte.example", "deputy": "vera@norte.example" },
+                { "name": "Web de la marca", "leader": "vera@norte.example", "members": ["leo@norte.example"] }
+            ]
+        },
+        {
+            "name": "Organización Sur",
+            "people": [
+                { "name": "Nico", "email": "nico@sur.example", "admin": true }
+            ],
+            "areas": [
+                { "name": "Producto", "people": ["nico@sur.example"] }
+            ]
+        }
+    ]
+}

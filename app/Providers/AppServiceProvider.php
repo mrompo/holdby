@@ -11,6 +11,7 @@ use App\Http\Access\LoginMethods;
 use App\Http\Access\PasswordLoginMethod;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Configuration\RequiredVariables;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +31,9 @@ final class AppServiceProvider extends ServiceProvider
 
     public function boot(Application $app): void
     {
+        // Los roles guardan de qué tipo es quien los tiene: con un nombre corto, no depende del de la clase.
+        Relation::morphMap(['person' => Person::class]);
+
         Gate::define('administer-holdby', fn (Person $person): bool => $person->is_holdby_admin);
         // Ninguno de los dos niveles es del otro (ADR 0015).
         Gate::define('administer-organization', fn (Person $person): bool => $person->is_organization_admin);

@@ -30,7 +30,7 @@ Para pararlo, `docker compose down`. Si añades `--volumes`, también se borran 
 
 ## Datos de ejemplo
 
-Con la app en marcha, carga dos organizaciones inventadas, con sus áreas, y una cuenta que administra HoldBy. Se puede repetir sin duplicar nada:
+Con la app en marcha, carga dos organizaciones inventadas, con sus áreas y sus proyectos, y una cuenta que administra HoldBy. Se puede repetir sin duplicar nada:
 
 ```sh
 docker compose exec web php artisan db:seed
@@ -45,7 +45,22 @@ docker compose exec web php artisan db:seed
 
 La Organización Norte tiene las áreas Diseño (Vera) y Legal (Leo y Vera), y la Organización Sur, Producto (Nico).
 
+La Organización Norte tiene además dos proyectos: «App de reservas», que Leo lidera y Vera suple, y «Web de la marca», que lidera Vera y en el que Leo es miembro. Todavía no hay pantallas que los enseñen.
+
 La contraseña es pública: estos datos son solo para desarrollar. Solo se cargan con `APP_ENV` en `local` o `testing`; en cualquier otro entorno se niegan, también con `--force`.
+
+### Datos privados
+
+Para desarrollar con datos que no pueden estar en el repositorio, como los nombres de personas reales, `db:seed` carga además las organizaciones de un archivo que esté fuera de él, con el mismo formato que [los ejemplos](database/seeders/data/example.json). Sus cuentas entran con la misma contraseña.
+
+```sh
+docker compose run --rm --no-deps \
+    -v "/ruta/a/organizacion.json:/private/organization.json:ro" \
+    -e PRIVATE_DATA_FILE=/private/organization.json \
+    web php artisan db:seed
+```
+
+Cada organización lleva `name` y `people` (`name`, `email` y, en quien la administra, `admin`) y, si las tiene, `areas` (`name` y los correos en `people`) y `projects` (`name`, `leader`, `deputy` y `members`, con correos). El archivo se comprueba entero antes de escribir: si no existe o algo está mal, dice qué es y no carga nada.
 
 ## La primera cuenta
 
@@ -80,7 +95,7 @@ El enlace de la primera activación vale 7 días y el de recuperación, 48 horas
 
 ## Entrar
 
-Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no hay proyectos (quien administra una organización tiene además «Áreas» y «Personas»); con la cuenta que administra HoldBy, a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
+Con los datos de ejemplo cargados, abre <http://localhost:8000/entrar> o pulsa «Entrar» en la portada. Llegarás a «Mis proyectos», que de momento está vacía porque todavía no enseña los proyectos (quien administra una organización tiene además «Áreas» y «Personas»); con la cuenta que administra HoldBy, a las organizaciones. La sesión se cierra tras 10 horas sin usar HoldBy.
 
 Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de una cuenta, `/health` y el catálogo de componentes. La lista está en [`RequireAccount`](app/Http/Middleware/RequireAccount.php): una página nueva nace cerrada.
 
@@ -96,6 +111,8 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 | `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión con PostgreSQL |
 | `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
 | `MAIL_FROM_ADDRESS` | Remitente de los correos |
+
+`PRIVATE_DATA_FILE` es opcional y solo la usa la carga de [datos de ejemplo](#datos-de-ejemplo): la ruta de un archivo de datos privados, vista desde el contenedor. Vacía, no carga ninguno.
 
 `LOGIN_METHODS` es opcional: dice qué métodos de entrada están activados, separados por comas. Por defecto, `password` (correo y contraseña), que de momento es el único. La app no arranca si no activa ninguno o si activa uno que no existe.
 

@@ -11,6 +11,7 @@ Los públicos son los de `demo-de-ejemplo`.
 ## Decisiones
 
 - **Los datos de la entrega se leen de un archivo del servidor,** indicado en la configuración, con el mismo formato que los públicos. Una prueba comprueba el formato con datos inventados.
+- **Ese formato y su comprobación ya existen:** la carga de desarrollo (`db:seed`) los usa para los ejemplos y para el archivo que diga `PRIVATE_DATA_FILE`, solo en local y en pruebas. Se adelantó con la fase 1 de `proyectos-y-roles`. La demo tendrá que ampliarlo con lo que le falte, como los bloqueos.
 - **Las dos demos usan el mismo código** y solo cambian los datos, para no mantener dos recorridos.
 - **Las sesiones no guardan la dirección ni el navegador,** tampoco las de cuentas reales: la tabla de Laravel trae las dos columnas y nada las usa (RNF-11).
 - **Para volver a una demo, el navegador guarda una clave al azar** de al menos 128 bits, que solo vale para esa demo y caduca con ella.
