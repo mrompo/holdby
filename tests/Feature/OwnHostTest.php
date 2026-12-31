@@ -59,6 +59,8 @@ test('RNF-16: la página del nombre ajeno puede pedir sus estilos e iconos a la 
     $policy = openAs('mala.example', '/entrar')->headers->get('Content-Security-Policy');
 
     expect($policy)->toMatch("#; style-src 'self' 'nonce-\w+' {$origin};#")->toContain("; img-src 'self' data: {$origin};");
+    // Y nada más: ni guiones, ni formularios, ni peticiones.
+    expect(substr_count($policy, $origin))->toBe(2);
     // En las demás páginas no hace falta.
     expect(openAs(parse_url($origin, PHP_URL_HOST), '/entrar')->headers->get('Content-Security-Policy'))->not->toContain($origin);
 })->with([
@@ -88,6 +90,18 @@ test('RNF-10: el nombre ajeno queda apuntado, como mucho una vez por minuto', fu
     $log->shouldHaveReceived('error')->withArgs(fn (string $text, array $data): bool => str_contains($text, 'APP_URL')
         && $data['received'] === 'mala.example' && $data['expected'] === 'holdby.example')->once();
     $log->shouldHaveReceived('error')->withArgs(fn (string $text, array $data): bool => $data['received'] === 'un nombre imposible')->once();
+});
+
+// Sin permiso de escritura o con el disco lleno. Apuntarlo siempre dejaría que cualquiera llenara el registro.
+test('RNF-10: si no se puede guardar cuándo se apuntó el nombre ajeno, no se apunta y se responde igual', function () {
+    $file = tempnam(sys_get_temp_dir(), 'no-es-carpeta');
+    config(['cache.stores.file' => ['driver' => 'file', 'path' => $file.'/cache']]);
+    $log = Log::spy();
+
+    openAs('mala.example', '/entrar')->assertStatus(400)->assertSee('La dirección no es la de HoldBy');
+
+    $log->shouldNotHaveReceived('error');
+    unlink($file);
 });
 
 // Quien aloja la app la llama por su dirección interna.

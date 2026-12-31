@@ -58,11 +58,12 @@ final class RequireOwnHost
 
     /**
      * Si es el proxy quien cambia el nombre, no se abre ninguna página y «/health» dice que todo va bien. De vez en
-     * cuando, para que nadie llene el registro, y en un archivo, para que valga también sin base de datos.
+     * cuando, para que nadie llene el registro, y en un archivo, para que valga también sin base de datos. Si no se puede
+     * guardar cuándo se apuntó, no se apunta: sería cada vez.
      */
     private static function note(?string $received): void
     {
-        if (Cache::store('file')->add('foreign-host-noted', true, self::SECONDS_BETWEEN_NOTES)) {
+        if (rescue(fn (): bool => Cache::store('file')->add('foreign-host-noted', true, self::SECONDS_BETWEEN_NOTES), false, false)) {
             Log::error('Han pedido HoldBy con un nombre que no es el de APP_URL. Si es el tuyo, revisa APP_URL y que el proxy pase el Host.', [
                 'received' => $received === null ? 'un nombre imposible' : Str::limit($received, self::LONGEST_NOTED_NAME),
                 'expected' => PublicAddress::name(),
