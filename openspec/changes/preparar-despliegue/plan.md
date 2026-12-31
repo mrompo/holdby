@@ -1,6 +1,6 @@
 # Preparar el primer despliegue
 
-**Requisitos:** RF-04, RNF-05, RNF-10, RNF-11, RNF-14, RNF-16 y RNF-17. RNF-14 ya está en Notion. **RNF-16 (protección en internet) y RNF-17 (volver a la versión anterior) son una propuesta:** se crean en Notion al aprobar esta especificación. Los escenarios nuevos llevan el código de su requisito, así que no hacen falta criterios nuevos. Amplía RF-04, RNF-05, RNF-10 y RNF-11 sin cambiar lo que ya dicen.
+**Requisitos:** RF-04, RNF-05, RNF-10, RNF-11, RNF-14, RNF-16 y RNF-17. RNF-16 (protección en internet) y RNF-17 (volver a la versión anterior) son nuevos: el owner los aprobó con esta especificación. Los escenarios nuevos llevan el código de su requisito, así que no hacen falta criterios nuevos. Amplía RF-04, RNF-05, RNF-10 y RNF-11 sin cambiar lo que ya dicen.
 
 ## Qué estaba ya hecho o especificado
 
@@ -18,13 +18,13 @@
 
 ## Decisiones
 
-Las tres primeras las tiene que confirmar el owner antes de la fase que se indica.
+El alojamiento, el proveedor de correo y el dominio **están sin decidir**: el owner los deja para más adelante. Las fases 1 y 2 valen para cualquier proveedor; la 3 no empieza hasta elegirlo.
 
-- **Alojamiento, antes de la fase 3: Railway, plan Hobby, región de Ámsterdam,** en lugar de Render, porque cuesta unos 5 $ al mes en lugar de 27 $. Las fases 1 y 2 valen para cualquier proveedor.
-- **El secreto del enlace, antes de la fase 2: va detrás de `#` en la dirección.** El navegador no envía esa parte. Un guion propio la manda en el cuerpo de una petición y la borra de la barra. Se descarta dejarlo como está: Railway guarda siete días la ruta completa de cada petición, y el README ya pide no hacer eso. También se descarta elegir proveedor solo por esto. Si el owner prefiere aceptar el riesgo, se quitan la fase 2 y `specs/acceso`.
-- **Los fallos se miran en el registro del proveedor, antes de la fase 3,** en lugar de contratar un servicio como Sentry. Es una cuenta menos y ningún dato sale a otro sitio. A cambio, nadie recibe un aviso y el registro dura siete días en Railway Hobby.
+- **Alojamiento, sin decidir. Propuesta: Railway, plan Hobby, región de Ámsterdam,** en lugar de Render, porque cuesta unos 5 $ al mes en lugar de 27 $. Lo que este plan dice de Railway sirve para comparar y se revisa al elegir.
+- **El secreto del enlace va detrás de `#` en la dirección.** Aprobado: vale para cualquier proveedor. El navegador no envía esa parte. Un guion propio la manda en el cuerpo de una petición y la borra de la barra. Se descarta dejarlo como está: hay proveedores que guardan la ruta completa de cada petición, como Railway durante siete días, y el README ya pide no hacer eso. También se descarta elegir proveedor solo por esto.
+- **Los fallos se miran en el registro del proveedor,** en lugar de contratar un servicio como Sentry. Es una cuenta menos y ningún dato sale a otro sitio. A cambio, nadie recibe un aviso y el registro dura lo que guarde el proveedor: siete días en Railway Hobby.
 - **Los proxies de confianza se configuran con una variable opcional, vacía por defecto,** en lugar de confiar en cualquiera con `*`: así una instalación sin proxy no se cree cabeceras inventadas.
-- **La dirección de la visita sale de una sola cabecera, también configurable.** Railway documenta `X-Real-IP`. No se usa `X-Forwarded-For`, porque Railway no explica qué valor de su lista es fiable. Solo se lee si la petición llega de un proxy de confianza.
+- **La dirección de la visita sale de una sola cabecera, también configurable.** Por defecto, `X-Real-IP`, que es la que documenta Railway. No se usa la lista de `X-Forwarded-For`, porque cada proveedor la rellena a su manera y no siempre dice qué valor es fiable. Solo se lee si la petición llega de un proxy de confianza.
 - **La cookie y el aviso de «usa siempre HTTPS» dependen también de `APP_URL`.** Si empieza por `https`, se activan aunque el proxy no diga nada. Es más seguro que depender solo de una cabecera.
 - **La cookie se llama `holdby-session`,** sin el prefijo `__Host-`: los navegadores lo rechazan sin HTTPS y en local no se podría entrar.
 - **Las cabeceras las pone la app en todas sus respuestas,** en lugar del servidor web, para probarlas con Pest y que valgan en cualquier proveedor. El servidor solo añade `X-Content-Type-Options` a los archivos que sirve sin pasar por la app.
@@ -49,7 +49,7 @@ De la entrada. Se vieron al revisar los pull requests 18 y 19, y pasan al ADR 00
 Del despliegue:
 
 - **Abrir la entrada sin cuenta sí guarda una sesión,** porque el formulario la necesita. Se borra al caducar.
-- **Railway no publica las direcciones de sus proxies** ni garantiza por escrito que sustituya una `X-Real-IP` inventada. Se comprueba en la fase 4 y, si no se cumple, no se dan cuentas a personas reales.
+- **Si se elige Railway, no publica las direcciones de sus proxies** ni garantiza por escrito que sustituya una `X-Real-IP` inventada. Se comprueba en la fase 4 y, si no se cumple, no se dan cuentas a personas reales.
 - **Las copias son diarias:** se puede perder hasta un día de datos, salvo que se active la recuperación a un momento exacto.
 - **Restaurar una copia también recupera lo antiguo:** cuentas ya desactivadas, contraseñas cambiadas y enlaces ya usados. La guía dice qué revisar antes de abrir.
 
@@ -104,8 +104,8 @@ El README explicará la revisión así:
 
 Lo hace el owner, porque necesita cuentas, pagos o claves:
 
-- [ ] Confirmar el proveedor y crear la cuenta, con un límite de gasto
-- [ ] Comprar el dominio y apuntarlo al proveedor
+- [ ] Elegir el proveedor y crear la cuenta, con un límite de gasto
+- [ ] Elegir y comprar el dominio, y apuntarlo al proveedor
 - [ ] Crear el proyecto en la región europea y activar las copias diarias
 - [ ] Poner las variables de producción en el proveedor, con una `APP_KEY` nueva, y guardar esa clave aparte
 - [ ] Crear en GitHub el entorno `produccion`, limitado a `main`, con la clave del proveedor
@@ -129,6 +129,6 @@ Cada ensayo se anota en `docs/despliegue.md`, con su fecha, lo que tardó y el r
 - [ ] Restaurar una copia en una base de datos nueva, arrancar la app con ella y comprobar que se entra y que están los datos y el historial
 - [ ] Enviar direcciones inventadas desde fuera y comprobar que no saltan el límite de intentos ni frenan a otra persona
 - [ ] Activar una cuenta inventada y comprobar que su secreto no está en el registro del proveedor
-- [ ] Mirar el gasto de la primera semana y anotarlo en el ADR 0006
+- [ ] Mirar el gasto de la primera semana, si se paga por uso, y anotarlo en el ADR 0006
 - [ ] Actualizar la bitácora y archivar este cambio
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones
