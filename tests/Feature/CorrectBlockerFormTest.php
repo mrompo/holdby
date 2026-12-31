@@ -193,6 +193,43 @@ test('RF-08: una fecha sugerida que ha pasado se cambia al corregir', function (
     asPerson($this, $this->ana)->get($this->url)->assertSeeInOrder(['Fecha sugerida', 'Antes:', '11 de enero de 2027', 'Después:', 'Ninguna']);
 });
 
+test('RF-08: repetir al día siguiente una corrección que ya se guardó la da por guardada, aunque su fecha haya pasado', function () {
+    // La respuesta se perdió, y quien la envió lo intenta otra vez.
+    $this->travelTo('2026-12-31 22:30:00 UTC');
+    $form = correctionForm($this->ana, $this->blocker)->set('suggestedDeadline', '2027-01-01')->call('submit')->assertHasNoErrors();
+    $before = everythingBlocked();
+    expect($this->blocker->refresh()->version)->toBe(2);
+
+    $this->travelTo('2026-12-31 23:30:00 UTC');
+    $form->call('submit')->assertHasNoErrors()->assertRedirect($this->url);
+    expect(everythingBlocked())->toEqual($before);
+});
+
+test('RF-08: con la fecha ya pasada, no se da por guardado lo que no se guardó', function (Closure $meanwhile, Closure $check) {
+    $this->travelTo('2026-12-31 22:30:00 UTC');
+    $form = correctionForm($this->ana, $this->blocker)->set('suggestedDeadline', '2027-01-01');
+    $meanwhile($this, $form);
+    $before = everythingBlocked();
+
+    $this->travelTo('2026-12-31 23:30:00 UTC');
+    $check($form);
+    expect(everythingBlocked())->toEqual($before);
+})->with([
+    'si nadie lo ha corregido' => [fn () => null, fn ($form) => $form->call('submit')->assertHasErrors('suggestedDeadline')->assertNoRedirect()],
+    'si lo mismo lo guardó otra persona' => [
+        fn ($test) => correct($test->leader, $test->blocker, ['suggestedDeadline' => new DateTimeImmutable('2027-01-01')]),
+        fn ($form) => $form->call('submit')->assertHasErrors('suggestedDeadline')->assertNoRedirect(),
+    ],
+    'si después se ha escrito otra cosa' => [
+        fn ($test, $form) => $form->call('submit')->assertHasNoErrors(),
+        fn ($form) => $form->set('stopped', 'Otra cosa')->call('submit')->assertStatus(409),
+    ],
+    'si después se ha dejado algo vacío' => [
+        fn ($test, $form) => $form->call('submit')->assertHasNoErrors(),
+        fn ($form) => $form->set('stopped', '')->call('submit')->assertHasErrors(['stopped', 'suggestedDeadline'])->assertNoRedirect(),
+    ],
+]);
+
 test('RF-08: el bloqueo y la versión que se leyó no se cambian desde el navegador', function (string $property, mixed $value) {
     $form = correctionForm($this->ana, $this->blocker);
 

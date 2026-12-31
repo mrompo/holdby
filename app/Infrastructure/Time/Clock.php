@@ -17,6 +17,12 @@ final class Clock
     /** El día en la organización, que cambia a medianoche en su hora y no en la del servidor. */
     public function today(): CarbonImmutable
     {
-        return $this->now()->setTimezone(config()->string('holdby.timezone'))->startOfDay();
+        return $this->dayOf($this->now());
+    }
+
+    /** El día en la organización en que pasó algo. */
+    public function dayOf(CarbonImmutable $moment): CarbonImmutable
+    {
+        return $moment->setTimezone(config()->string('holdby.timezone'))->startOfDay();
     }
 }

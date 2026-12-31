@@ -7,6 +7,7 @@ namespace App\Livewire;
 use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
 use App\Application\Blockers\FindSentBlocker;
+use App\Application\Blockers\FindSentCorrection;
 use App\Application\Blockers\NothingToCorrect;
 use App\Application\Features\CreateFeature;
 use App\Application\Organizations\ChangedMeanwhile;
@@ -132,7 +133,7 @@ final class BlockerForm extends Component
     public function next(Clock $clock): void
     {
         $this->resetErrorBag();
-        $errors = array_filter($this->problems($clock), fn (string $field): bool => $this->stepOf($field) <= $this->step, ARRAY_FILTER_USE_KEY);
+        $errors = array_filter($this->problems($clock->today()), fn (string $field): bool => $this->stepOf($field) <= $this->step, ARRAY_FILTER_USE_KEY);
 
         if ($errors !== []) {
             $this->showErrors($errors);
@@ -213,10 +214,19 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, Clock $clock): void
+    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, FindSentCorrection $corrected, Clock $clock): void
     {
         $this->resetErrorBag();
-        $errors = $this->problems($clock, $blocker);
+        $errors = $this->problems($clock->today(), $blocker);
+
+        if ($blocker === null && $this->blockerId !== null) {
+            // Si ya guardó una corrección y la respuesta se perdió, la fecha se mira con el día en que la guardó.
+            $saved = $corrected->handle(OwnOrganization::actor(request()), $this->blockerId, $this->version);
+
+            if ($saved !== null) {
+                $this->problems($clock->dayOf($saved->occurred_at), $blocker);
+            }
+        }
 
         if ($blocker !== null) {
             try {
@@ -311,7 +321,7 @@ final class BlockerForm extends Component
      *
      * @return array<string, string>
      */
-    private function problems(Clock $clock, ?NewBlocker &$blocker = null): array
+    private function problems(DateTimeImmutable $today, ?NewBlocker &$blocker = null): array
     {
         $blocker = null;
         $errors = [];
@@ -337,7 +347,7 @@ final class BlockerForm extends Component
                 $this->answerOptions(),
                 $areaId,
                 $deadline,
-                $clock->today(),
+                $today,
             );
         } catch (BlockerRejected $rejected) {
             return [...$errors, ...self::messages($rejected)];
