@@ -46,4 +46,4 @@ Al añadir el primer proveedor externo: habrá que decidir si basta el correo o 
   - **Muchas entradas buenas a la vez con la misma cuenta.** De 20 simultáneas pasan 5: cada una reserva un intento mientras se comprueba, y las demás tienen que esperar. Una persona no entra 20 veces a la vez.
   - **No hay un tope total.** Quien use muchas direcciones de internet puede probar más. Un tope por cuenta dejaría que cualquiera bloqueara a otra persona. Lo compensan los 12 caracteres y rechazar las contraseñas más usadas.
   - **Los contadores ocupan sitio** en la base de datos hasta la limpieza de cada hora: un ataque desde muchas direcciones la haría crecer.
-  - **Quienes comparten dirección,** como en una oficina, comparten los 30 fallos por minuto.
+  - **Quienes comparten dirección,** como en una oficina, comparten los 30 fallos por minuto. En IPv6 cuenta la red (`/64`) y no la dirección: quien la tiene puede usar todas las suyas.

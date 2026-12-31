@@ -1,6 +1,6 @@
 # Preparar el primer despliegue
 
-**Requisitos:** RF-04, RNF-05, RNF-10, RNF-11, RNF-14, RNF-16 y RNF-17. RNF-16 (protección en internet) y RNF-17 (volver a la versión anterior) son nuevos: el owner los aprobó con esta especificación. Los escenarios nuevos llevan el código de su requisito, así que no hacen falta criterios nuevos. Amplía RF-04, RNF-05, RNF-10 y RNF-11 sin cambiar lo que ya dicen.
+**Requisitos:** RF-04, RNF-05, RNF-10, RNF-11, RNF-14, RNF-16 y RNF-17. RNF-16 (protección en internet) y RNF-17 (volver a la versión anterior) son nuevos: el owner los aprobó con esta especificación. Los escenarios nuevos llevan el código de su requisito, así que no hacen falta criterios nuevos. Amplía RF-04, RNF-10 y RNF-11 sin cambiar lo que ya dicen. RNF-05 solo cambia en IPv6: cuenta la red y no la dirección.
 
 ## Qué estaba ya hecho o especificado
 
@@ -45,7 +45,7 @@ De la entrada. Se vieron al revisar los pull requests 18 y 19, y pasan al ADR 00
 - **Muchas entradas correctas a la vez con la misma cuenta:** de 20 simultáneas pasan 5. Cada una reserva un intento mientras se comprueba. Las demás ven que tienen que esperar. Se acepta: una persona no entra 20 veces a la vez.
 - **No hay un tope total de intentos.** El límite es por dirección de internet, así que quien use muchas direcciones puede probar más. Un tope por cuenta dejaría que cualquiera bloquease a otra persona. Lo compensan la contraseña de 12 caracteres y el rechazo de las más usadas.
 - **Los contadores ocupan sitio en la base de datos** hasta que se limpian, así que un ataque desde muchas direcciones la haría crecer. Se vigila el tamaño.
-- **Las personas de una misma oficina comparten dirección,** y por tanto los 30 fallos por minuto.
+- **Las personas de una misma oficina comparten dirección,** y por tanto los 30 fallos por minuto. En IPv6 cuenta la red (`/64`).
 
 Del enlace de activación. Pasa al ADR 0014:
 
