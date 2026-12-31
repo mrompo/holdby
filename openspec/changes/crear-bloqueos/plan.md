@@ -29,18 +29,18 @@ De RF-05 falta que el bloqueo del líder no necesite aprobación (T2): va con ap
 
 ## Fase 1: se crean features y bloqueos
 
-- [ ] Modificar en la especificación «RF-48: la portada dice qué falta», y corregir la portada y su prueba
-- [ ] Ampliar en la especificación y en su prueba «RF-48: la portada no enseña bloqueos reales» con proyectos, features y bloqueos
-- [ ] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar
-- [ ] Crear en `Domain` el bloqueo, los nueve estados del MVP y lo que exige para crearse
-- [ ] Crear las features, su formulario y su lista en la página del proyecto
-- [ ] Instalar Livewire y crear el formulario del bloqueo en tres pasos
-- [ ] Enseñar los bloqueos por aprobar en la página del proyecto, y el detalle de cada uno
-- [ ] Impedir que el mismo envío cree dos bloqueos
-- [ ] Guardar un evento con cada cambio, e impedir que se edite o se borre
-- [ ] Anotar la evolución de los ADR 0002 y 0012
-- [ ] Revisar las pantallas con teclado, a 360 px, vacías y con error
-- [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
+- [x] Modificar en la especificación «RF-48: la portada dice qué falta», y corregir la portada y su prueba
+- [x] Ampliar en la especificación y en su prueba «RF-48: la portada no enseña bloqueos reales» con proyectos, features y bloqueos
+- [x] Escribir las pruebas de RF-03, RF-05, RNF-04 y RNF-11, y verlas fallar
+- [x] Crear en `Domain` el bloqueo, los nueve estados del MVP y lo que exige para crearse
+- [x] Crear las features, su formulario y su lista en la página del proyecto
+- [x] Instalar Livewire y crear el formulario del bloqueo en tres pasos
+- [x] Enseñar los bloqueos por aprobar en la página del proyecto, y el detalle de cada uno
+- [x] Impedir que el mismo envío cree dos bloqueos
+- [x] Guardar un evento con cada cambio, e impedir que se edite o se borre
+- [x] Anotar la evolución de los ADR 0002 y 0012
+- [x] Revisar las pantallas con teclado, a 360 px, vacías y con error
+- [x] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
 
 ## Fase 2: se corrigen
 

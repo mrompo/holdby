@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Writing;
+
+/** La regla de los textos que escribe una persona: cómo se guardan y por qué se rechazan. */
+final class Text
+{
+    /** Todo espacios o cosas que no se ven: controles, formatos, caracteres de relleno y el braille en blanco. */
+    private const string UNSEEN = '/\A[\p{Z}\s\p{Cc}\p{Cf}\p{DI}\x{2800}]*+\z/u';
+
+    /**
+     * Lo que se quita de los extremos: los espacios y lo que no se ve. Tiene que incluir todo lo que Laravel quita de
+     * los formularios, o lo guardado no coincidiría con lo que vuelve de uno. Se quedan los que acaban un emoji.
+     */
+    private const string EDGE = '(?![\x{FE00}-\x{FE0F}\x{E0021}-\x{E007F}])[\p{Z}\s\p{Cf}\p{DI}\x{2800}\x{1D159}]';
+
+    /** Sin lo que sobra en los extremos y con un solo tipo de salto de línea, que el navegador puede cambiar. */
+    public static function clean(string $written): string
+    {
+        $text = str_replace(["\r\n", "\r"], "\n", $written);
+
+        // Con un texto que no es UTF-8 no se puede mirar carácter a carácter: se deja como está y se rechaza.
+        return preg_replace('/\A(?:'.self::EDGE.')++|(?<!'.self::EDGE.')(?:'.self::EDGE.')++\z/u', '', $text) ?? $text;
+    }
+
+    /** Para saber si dos textos se leen igual: sin mayúsculas, sin lo que no se ve y con un solo espacio entre palabras. */
+    public static function readAs(string $written): string
+    {
+        $seen = preg_replace(['/[\p{Z}\s]+/u', '/[\p{Cf}\p{DI}]+/u'], [' ', ''], self::clean($written)) ?? $written;
+
+        return mb_strtolower($seen);
+    }
+
+    /** El primer motivo por el que un texto no vale, o nada si vale. */
+    public static function problem(string $written, int $maxLength, bool $multiline = false): ?TextProblem
+    {
+        if (! mb_check_encoding($written, 'UTF-8')) {
+            return TextProblem::Unusable;
+        }
+
+        $text = self::clean($written);
+
+        return match (true) {
+            preg_match(self::UNSEEN, $text) === 1 => TextProblem::Missing,
+            preg_match($multiline ? '/[^\P{Cc}\n\t]/u' : '/\p{Cc}/u', $text) === 1 => TextProblem::Unusable,
+            mb_strlen($text) > $maxLength => TextProblem::TooLong,
+            default => null,
+        };
+    }
+}

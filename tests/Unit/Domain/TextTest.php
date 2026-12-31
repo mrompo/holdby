@@ -1,0 +1,35 @@
+<?php
+
+// Cómo se guardan los textos que escribe una persona (RNF-04).
+
+use App\Domain\Writing\Text;
+use Illuminate\Support\Str;
+
+test('RNF-04: un texto se guarda sin lo que no se ve en sus extremos', function (string $written, string $kept) {
+    expect(Text::clean($written))->toBe($kept);
+})->with([
+    ["\u{200B} Avisos\u{FEFF}\n", 'Avisos'],
+    ["A\u{200B}visos", "A\u{200B}visos"],
+    'un corazón con su color' => ["Gracias \u{2764}\u{FE0F}", "Gracias \u{2764}\u{FE0F}"],
+    'una bandera regional' => ["\u{1F3F4}\u{E0067}\u{E0062}\u{E007F} ", "\u{1F3F4}\u{E0067}\u{E0062}\u{E007F}"],
+]);
+
+test('RNF-04: lo guardado no cambia al volver de un formulario, que Laravel recorta', function () {
+    // Cada carácter que quita Laravel, a los dos lados. Con uno que se quedara, corregir daría siempre un 409.
+    preg_match_all('/\\\\x\{([0-9A-F]+)\}/', Str::INVISIBLE_CHARACTERS, $found);
+    expect($found[1])->not->toBeEmpty();
+
+    foreach ($found[1] as $code) {
+        $unseen = mb_chr((int) hexdec($code));
+        expect(Text::clean("{$unseen}Avisos{$unseen}"))->toBe('Avisos', "U+{$code}");
+    }
+});
+
+test('RF-05: dos textos que se leen igual cuentan como el mismo', function (string $one, string $other, bool $same) {
+    expect(Text::readAs($one) === Text::readAs($other))->toBe($same);
+})->with([
+    ['Todas', " tO\u{200B}das\u{00A0}", true],
+    ['Solo dos', "solo \n dos", true],
+    ['Todas', 'Todos', false],
+    'no es UTF-8' => ["\xFF", 'a', false],
+]);

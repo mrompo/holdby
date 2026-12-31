@@ -1,0 +1,156 @@
+<?php
+
+// El formulario de un bloqueo y su página en un navegador de verdad: el teclado, el móvil y los fallos (RF-05).
+
+use App\Infrastructure\Blockers\Blocker;
+use App\Infrastructure\Features\Feature;
+use Illuminate\Support\Facades\DB;
+
+require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
+require_once __DIR__.'/../Screens.php';
+
+beforeEach(function () {
+    $this->travelTo('2026-12-31 10:00:00 UTC');
+    [$this->organization, $this->admin] = orgAdmin();
+    $this->ana = member($this->organization, ['name' => 'Ana']);
+    $this->project = project($this->admin, $this->ana);
+    $this->url = "/proyectos/{$this->project->id}/bloqueos/nuevo";
+    $this->actingAs($this->ana);
+});
+
+const NEXT = 'main button[type=submit]';
+
+/** Rellena los dos primeros pasos y deja el formulario en el resumen. */
+function upToSummary(mixed $page): mixed
+{
+    return $page->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'El pago se retrasa')->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->fill('#decision', '¿Qué tarjetas?')->fill('#context', 'Cada una cuesta distinto')->click('Con texto libre')->press('Siguiente')
+        ->assertSee('Paso 3 de 3');
+}
+
+test('RF-05: un bloqueo se crea solo con el teclado, con su feature', function () {
+    $focus = 'document.activeElement.id';
+    $page = visit($this->url, NARROW);
+
+    // Vacío: dice lo que falta y lleva al primero.
+    $page->keys('#stopped', 'Enter')->assertSee('Falta escribir esto.')->assertScript($focus, 'featureId');
+    // Una feature nueva, sin salir. «Intro» en su nombre la crea a ella, y no pasa de paso.
+    $page->keys('#featureId', 'Tab')->assertScript('document.activeElement.textContent.trim()', 'Crear una feature nueva');
+    $page->keys('button:has-text("Crear una feature nueva")', 'Enter')->assertSee('Crear y elegir')->assertScript($focus, 'newFeature-name');
+    $page->keys('#newFeature-name', ['W', 'e', 'b', 'Enter'])->assertDontSee('Crear y elegir')->assertScript($focus, 'featureId')
+        ->assertScript('document.querySelector("#featureId").selectedOptions[0].textContent.trim()', 'Web');
+    $page->keys('#stopped', ['P', 'a', 'g', 'o', 'Tab'])->assertScript($focus, 'consequence');
+    // En un texto de varias líneas, «Intro» es otra línea.
+    $page->keys('#consequence', ['A', 'Enter', 'B', 'Tab'])->assertScript('document.activeElement.matches("main button[type=submit]")')->keys(NEXT, 'Enter')->assertSee('Paso 2 de 3')->assertScript($focus, 'step-title');
+    $page->keys('#decision', ['C', 'Tab'])->keys('#context', ['D', 'Tab'])->assertScript($focus, 'answerType-options');
+    $page->keys('#answerType-options', 'Space')->assertSee('De dos a cinco')->assertScript($focus, 'answerType-options');
+    $page->keys('button:has-text("Añadir otra opción")', 'Enter')->assertScript($focus, 'option-2');
+    $page->keys('button:has-text("Quitar la opción 3")', 'Enter')->assertDontSee('Opción 3')->assertScript($focus, 'option-1');
+    $page->keys('#option-0', ['S', 'Tab'])->assertScript('document.activeElement.type', 'checkbox')->keys('main input[type=checkbox] >> nth=0', 'Space')->keys('#option-1', ['N', 'Enter'])->assertSee('Paso 3 de 3')->assertScript($focus, 'step-title');
+    $page->keys(NEXT, 'Enter')->assertSee('El bloqueo se ha enviado y queda por aprobar.')->assertNoJavaScriptErrors();
+
+    $blocker = Blocker::query()->sole();
+    expect($blocker->feature->name)->toBe('Web')->and($blocker->consequence)->toBe("A\nB")
+        ->and($blocker->options->map(fn ($option): array => [$option->text, $option->is_recommended])->all())->toBe([['S', true], ['N', false]]);
+});
+
+test('RF-05: pulsar «Enviar» dos veces seguidas crea un solo bloqueo', function () {
+    feature($this->project);
+    $page = upToSummary(visit($this->url));
+    $page->script('(() => { const send = document.querySelector("main button[type=submit]"); send.click(); send.click(); })()');
+    $page->assertSee('Historial');
+
+    expect(Blocker::query()->count())->toBe(1);
+});
+
+test('RF-05: las pantallas de bloqueos y features caben en un móvil, vacías, con errores y con textos larguísimos', function () {
+    $home = "/proyectos/{$this->project->id}";
+    $long = str_repeat('Larguísimo', 12);
+    visit($home, NARROW)->assertSee('No hay ningún bloqueo por aprobar.')->assertScript(FITS);
+    visit("{$home}/features/nueva", NARROW)->assertScript(FITS)->press('Crear feature')->assertSee('No se ha guardado')->assertScript('document.activeElement.id', 'name')->assertScript(FITS);
+    visit($this->url, NARROW)->assertScript(FITS)->press('Siguiente')->assertSee('Falta algo.')->assertScript(FITS)
+        ->press('Crear una feature nueva')->assertSee('Crear y elegir')->assertScript(FITS);
+
+    $feature = feature($this->project, mb_substr(str_repeat($long, 5), 0, 512), '2027-02-15', 'https://tareas.example/'.str_repeat('a', 300));
+    $page = visit($this->url, NARROW)->select('#featureId', (string) $feature->id)->fill('#stopped', mb_substr($long, 0, 120))->fill('#consequence', str_repeat($long, 5))->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->fill('#decision', $long)->fill('#context', $long)->click('Eligiendo una opción')->assertSee('Opción 1')->press('Siguiente')
+        ->assertSee('Falta algo.')->assertScript('document.activeElement.id', 'option-0')->assertScript(FITS);
+    $page->fill('#option-0', $long)->fill('#option-1', 'No')->press('Siguiente')->assertSee('Paso 3 de 3')->assertScript(FITS)
+        ->press('Enviar')->assertSee('Historial')->assertScript(FITS)->assertNoJavaScriptErrors();
+
+    foreach ([$home, "/features/{$feature->id}"] as $url) {
+        visit($url, NARROW)->assertScript(FITS)->assertNoJavaScriptErrors();
+    }
+});
+
+test('RNF-04: el código que se escribe en un bloqueo no se ejecuta en ningún paso', function () {
+    $code = '<img src=x onerror="window.broken = true"><script>window.broken = true</script>{{ 7*7 }}';
+    feature($this->project, 'Pago con tarjeta');
+    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', substr($code, 0, 41))->fill('#consequence', $code)->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->fill('#decision', $code)->fill('#context', $code)->click('Eligiendo una opción')->assertSee('Opción 1')
+        ->fill('#option-0', $code)->fill('#option-1', 'No')->press('Siguiente')->assertSee('Paso 3 de 3')
+        ->assertSee($code)->assertScript('window.broken === undefined')->press('Enviar')->assertSee('Historial')
+        ->assertSee($code)->assertScript('window.broken === undefined');
+
+    expect(Blocker::query()->sole()->context)->toBe($code);
+    visit("/proyectos/{$this->project->id}")->assertSee('Por aprobar')->assertScript('window.broken === undefined');
+});
+
+test('RF-05: si falla la red o algo del servidor, se dice en español y no se pierde lo escrito', function (string $answer, string $message) {
+    feature($this->project);
+    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa');
+    $page->script("(() => { window.kept = window.fetch; window.fetch = {$answer}; })()");
+    $page->press('Siguiente')->assertSee($message)->assertValue('#stopped', 'La pantalla de pago')->assertSee('Paso 1 de 3');
+    // Al volver la red, sigue donde estaba.
+    $page->script('(() => { window.fetch = window.kept; })()');
+    $page->press('Siguiente')->assertSee('Paso 2 de 3')->assertDontSee($message);
+})->with([
+    'sin red' => ['() => Promise.reject(new TypeError("Failed to fetch"))', 'No se ha podido conectar.'],
+    'la página ha caducado' => ['async () => new Response("", { status: 419 })', 'La página ha caducado'],
+    'un fallo' => ['async () => new Response("<h1>Server Error</h1>", { status: 500 })', 'Algo ha fallado'],
+]);
+
+test('RF-05: si la sesión se ha cerrado, se avisa antes de ir a la entrada y no se pierde lo escrito', function () {
+    feature($this->project);
+    $page = upToSummary(visit($this->url));
+    auth()->logout();
+    session()->invalidate();
+
+    $page->press('Enviar')->assertSee('no se ha guardado nada.')->assertSee('La pantalla de pago')->assertPathIs($this->url);
+    expect(Blocker::query()->count())->toBe(0);
+});
+
+test('RF-05: el formulario funciona con la versión de Livewire para políticas de contenido estrictas', function () {
+    config(['livewire.csp_safe' => true]);
+    feature($this->project);
+    $page = visit($this->url)->press('Crear una feature nueva')->assertSee('Crear y elegir')->press('Cancelar')->assertDontSee('Crear y elegir')
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->fill('#decision', 'Qué')->fill('#context', 'Esto')->click('Eligiendo una opción')->assertSee('Opción 1')
+        ->press('Añadir otra opción')->assertSee('Opción 3')->press('Quitar la opción 3')->assertDontSee('Opción 3')
+        ->fill('#option-0', 'Sí')->fill('#option-1', 'No')->press('Siguiente')->assertSee('Paso 3 de 3')
+        ->press('Cambiar qué está parado')->assertSee('Paso 1 de 3')->press('Siguiente')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3')
+        ->press('Enviar')->assertSee('Historial')->assertNoJavaScriptErrors();
+
+    expect(Blocker::query()->count())->toBe(1);
+});
+
+test('RF-05: al quitar una opción, las de después suben con lo que tenían escrito', function () {
+    feature($this->project);
+    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->click('Eligiendo una opción')->assertSee('Opción 1')->press('Añadir otra opción')->assertSee('Opción 3')
+        ->fill('#option-0', 'Una')->fill('#option-1', 'Dos')->fill('#option-2', 'Tres')->check('main input[type=checkbox] >> nth=2')
+        ->press('Quitar la opción 1')->assertDontSee('Opción 3')->assertValue('#option-0', 'Dos')->assertValue('#option-1', 'Tres');
+
+    $page->assertScript('[...document.querySelectorAll("main input[type=checkbox]")].map((box) => box.checked).join()', 'false,true');
+});
+
+test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea nada', function () {
+    feature($this->project);
+    $page = upToSummary(visit($this->url));
+    DB::table('model_has_roles')->where('model_id', $this->ana->id)->delete();
+
+    $page->press('Enviar')->assertSee('Ya no tienes permiso para crear bloqueos en este proyecto.')->assertSee('La pantalla de pago');
+    expect(Blocker::query()->count())->toBe(0)->and(Feature::query()->count())->toBe(1);
+});

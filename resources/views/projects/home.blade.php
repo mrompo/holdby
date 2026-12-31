@@ -4,8 +4,14 @@
 
     <p><x-hb.button icon="back" :href="route('projects')">Volver a mis proyectos</x-hb.button></p>
 
+    @if (session('status'))
+        <x-hb.notice>{{ session('status') }}</x-hb.notice>
+    @endif
+
     <x-hb.card class="page-record" aria-labelledby="team-title">
         <h2 class="hb-heading" id="team-title">Equipo</h2>
         @include('projects.team', ['members' => $members, 'showInactive' => false])
     </x-hb.card>
+
+    @include('projects.work')
 </x-account-page>

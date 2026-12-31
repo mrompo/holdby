@@ -2,6 +2,7 @@
 
 use App\Http\Access\LandingPage;
 use App\Http\Controllers\HealthController;
+use App\Http\LivewireRoutes;
 use App\Http\Middleware\AuthenticateSession;
 use App\Http\Middleware\ProtectActivationLink;
 use App\Http\Middleware\RequireAccount;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Fuera del grupo web: la sesión usa la base de datos y taparía el fallo que se quiere detectar.
         then: function (): void {
             Route::get('/health', HealthController::class)->name('health');
+            LivewireRoutes::keepOnlyUsed(app('router'), app('livewire'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

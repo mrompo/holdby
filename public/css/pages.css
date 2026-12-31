@@ -90,3 +90,31 @@ body { margin: 0; }
 .catalogue { display: flex; flex-direction: column; gap: var(--space-3); }
 .catalogue__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--space-4); }
 .catalogue__icons li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+/* Bloqueos: lo escrito conserva sus líneas, y nada de lo que se escriba ensancha la página */
+.page-text { white-space: pre-wrap; }
+.hb-facts, .page-answers, .page-steps { overflow-wrap: anywhere; }
+.hb-facts { align-self: stretch; }
+.hb-facts a { color: inherit; }
+.hb-facts a, .page-features a { display: inline-flex; align-items: center; min-height: 44px; }
+.hb-facts dd + dd { margin-top: var(--space-1); }
+.page-answers { display: flex; flex-direction: column; gap: var(--space-2); padding-left: var(--space-5); list-style: decimal; }
+.page-steps { display: flex; flex-direction: column; gap: var(--space-5); }
+.page-steps [data-form-failure] { font-weight: 600; color: var(--unresolved-ink); }
+.page-steps [data-form-failure]:empty { display: none; }
+/* El título del paso recibe el foco para que se lea, pero no se puede pulsar */
+#step-title:focus { outline: none; }
+/* La barra de arriba no tapa a donde llega el foco */
+.page-steps :is(input, select, textarea, button, h2) { scroll-margin-top: 96px; }
+.hb-field-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.page-inset { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-item); }
+.page-option { display: flex; flex-direction: column; gap: var(--space-2); }
+.page-option .hb-check { align-items: center; min-height: 44px; }
+.page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.page-actions > :last-child { flex: 1; }
+.page-blockers { display: flex; flex-direction: column; gap: var(--space-3); }
+.page-features li { display: flex; flex-direction: column; gap: 2px; }
+/* Un nombre de feature puede tener 512 caracteres: en la lista se ve su principio, y entero en el bloqueo */
+.hb-blocker { overflow-wrap: anywhere; }
+.hb-blocker__body, .hb-blocker__main { min-width: 0; }
+.hb-blocker__place { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

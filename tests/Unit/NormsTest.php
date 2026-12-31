@@ -111,6 +111,30 @@ test('C2: los permisos de un proyecto se comprueban en un único sitio', functio
         ->and(linesMatching("/->(roles|permissions)\\(\\)|{$tables}/", $others))->toBe([]);
 });
 
+/** Lo que cambia un bloqueo o su historial sin pasar por la guarda del modelo (ADR 0012). */
+const SKIPS_GUARD = '/\b(save|update|create|delete|push|increment|decrement)Quietly\(|\bwithoutEvents\(|\b(Blocker|BlockerEvent)::(query\(\)|where\w*\()(?!.*->(find\w*|first\w*|sole)\().*->(update|upsert|increment|decrement|touch|updateOrInsert)\(|\btable\(\s*[\'"]blocker/';
+
+test('T6: ningún cambio de un bloqueo se salta la guarda de sus estados', function () {
+    // En una sola línea, para que una consulta partida en varias no se escape.
+    $files = array_map(fn (string $code): string => (string) preg_replace('/\s*\n\s*->/', '->', $code), projectFiles('app/*.php') + projectFiles('routes/*.php'));
+
+    expect(linesMatching(SKIPS_GUARD, $files))->toBe([]);
+});
+
+test('T6: una forma de saltarse la guarda se reconoce', function (string $code, bool $skips) {
+    expect(preg_match(SKIPS_GUARD, $code) === 1)->toBe($skips);
+})->with([
+    ['$blocker->saveQuietly();', true],
+    ['$blocker->updateQuietly([]);', true],
+    ['Blocker::withoutEvents(fn () => $blocker->save());', true],
+    ["Blocker::query()->where('id', 1)->update(['status' => 'resolved']);", true],
+    ["Blocker::where('id', 1)->update([]);", true],
+    ["DB::table('blockers')->where('id', 1)->update([]);", true],
+    ["Blocker::query()->where('id', 1)->get();", false],
+    ['Blocker::query()->findOrFail($id)->update([]);', false],
+    ['$blocker->update([]);', false],
+]);
+
 test('C2: las vistas no contienen código PHP', function () {
     expect(linesMatching('/<\?(php|=)|@php\b/', projectFiles('resources/views/*.php')))->toBe([]);
 });

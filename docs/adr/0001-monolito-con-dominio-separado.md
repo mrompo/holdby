@@ -39,3 +39,4 @@ Si una regla de negocio necesita el framework para funcionar, o si otra aplicaci
 - **27 de diciembre de 2026.** La librería de estados se descarta tras probarla. Los estados son un `enum` de `Domain` y el modelo rechaza al guardar un cambio que no esté en su lista ([ADR 0012](0012-estados-con-enum-y-guarda.md)).
 - **29 de diciembre de 2026.** `Application` llega con la entrada (`SignIn`). `Domain` sigue sin existir: entrar no tiene reglas propias del negocio, y llegará con las de los bloqueos.
 - **31 de diciembre de 2026.** `Domain` ya existe, antes de lo previsto: llegó el 30 de diciembre con las reglas de las contraseñas y de los enlaces de activación, y después con los roles y permisos de los proyectos. Se le exige el 100 % de cobertura. Las de los bloqueos siguen pendientes.
+- **31 de diciembre de 2026.** Las reglas de los bloqueos y de las features ya están en `Domain`: qué hace falta para crearlos, los estados y a cuáles lleva cada acción.

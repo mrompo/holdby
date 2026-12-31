@@ -454,3 +454,23 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **CodeRabbit,** en el pull request, encontró que el registro de cambios daba a entender que «Mis proyectos» ya enseña los proyectos, que una variable heredada cambiaba la caché de las pruebas y que dos pruebas no miraban si existe el texto al que apunta `aria-describedby`.
 
 **Queda para la fase 3:** «Mis proyectos» dice «Todavía no estás en ningún proyecto» también a quien ya está en uno. Lo señaló la revisión y se aplaza a propósito: esa fase la llena.
+
+## Crear bloqueos, fase 1
+
+**Encargo:** crear features y bloqueos, que quedan por aprobar con su historial (RF-03, RF-05, RF-18). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un máximo de 100 caracteres para el nombre de una feature, que la especificación no decía | 512 | Se preguntó y lo decidió el owner. También aprobó el enlace de 2048, la fecha objetivo pasada y el 409 al corregir a la vez |
+| Dejar abiertas todas las direcciones que publica Livewire | Solo dos | Las pruebas de páginas públicas lo marcaron: ocho direcciones respondían sin cuenta |
+| Desactivar «Siguiente» con `wire:loading` mientras se envía | Quitado: Livewire ya desactiva los botones del formulario | Los dos a la vez lo dejaban desactivado para siempre tras un fallo de red. Lo encontró la prueba en el navegador |
+| Avisar de «sesión cerrada» ante cualquier redirección | Solo si lleva a la entrada | Al enviarlo bien también se redirige, y el aviso impedía llegar al bloqueo |
+| Crear la función del historial con `CREATE FUNCTION` | `CREATE OR REPLACE` | `migrate:fresh` borra las tablas pero no las funciones, y la segunda vez fallaba |
+| Quitar solo los espacios de los extremos de un texto | Quitar también lo que no se ve | Lo encontró la revisión: una feature pegada con un carácter invisible daba siempre un 409 falso al corregirla, porque Laravel sí lo quitaba al volver |
+| Confiar en que PHP y PostgreSQL pasan a minúsculas igual | El rechazo de la base de datos se explica junto a las opciones | Lo encontró la revisión: «İ» e «i» daban un error 500 |
+| Leer sin más la fecha en el resumen | Si no se entiende, se rechaza al enviar | Lo encontró la revisión: cambiada a mano, daba un error 500 |
+| Dar otra clave a cada opción al añadir o quitar una | La misma, por su posición | Se creaba de nuevo el campo y se podía perder lo recién escrito |
+
+**Límite reconocido:** casi todo el código se escribió antes que sus pruebas, así que no se vieron fallar primero, como pide la norma. Sí las de lo que encontró la revisión. Se comprobaron después, rompiendo el código.
+
+**Comprobado:** 76 roturas del código. Al principio nueve no se detectaban. Cuatro eran huecos de las pruebas y ya tienen la suya: cuenta desactivada o contraseña cambiada durante el envío, historial de otro bloqueo y feature leída sin tomar su fila. En otras cuatro, una segunda barrera da el mismo resultado: tres filtros de organización y la comprobación del permiso al empezar cada petición. La última era un estilo que sobraba.
