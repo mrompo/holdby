@@ -63,7 +63,7 @@ test('RNF-10: si falla un archivo de configuración, se dice cuál y por qué, s
     File::deleteDirectory($folder);
 
     expect($result->exitCode())->toBe(1)
-        ->and($result->errorOutput())->toContain('RuntimeException: Falta algo de [oculto]')->toContain("{$file}:1")
+        ->and($result->errorOutput())->toMatch('/^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] RuntimeException: Falta algo de \[oculto\]/m')->toContain("{$file}:1")
         ->and($result->output().$result->errorOutput())->toContain('El motivo está en el registro.')
         ->not->toContain('lia@norte.example')->not->toContain('facade');
 })->with(['antes que las demás' => 'aaa.php', 'después de las demás' => 'zzz.php']);

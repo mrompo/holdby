@@ -59,7 +59,7 @@ final class FailureLog
 
         // Si falla un archivo de configuración, aún no hay registro donde escribir: va a la salida de errores.
         if (Facade::getFacadeApplication() === null) {
-            error_log($message.' '.json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            error_log(date('[Y-m-d H:i:s] ').$message.' '.json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
             return;
         }
