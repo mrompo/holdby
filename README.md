@@ -116,7 +116,7 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 
 `LOGIN_METHODS` es opcional: dice qué métodos de entrada están activados, separados por comas. Por defecto, `password` (correo y contraseña), que de momento es el único. La app no arranca si no activa ninguno o si activa uno que no existe.
 
-`TRUSTED_PROXIES` y `CLIENT_IP_HEADER` son opcionales y solo hacen falta si HoldBy está detrás de un proxy, como en casi cualquier alojamiento. La primera dice de qué direcciones o rangos se fía, separados por comas; vacía, de ninguno. La segunda, en qué cabecera dicen desde qué dirección llega cada visita: por defecto, `X-Real-IP`. Sin ellas todas las visitas parecen venir de la misma dirección, y los fallos al entrar de una persona frenarían a las demás. El proxy tiene que sustituir esa cabecera si la visita la trae.
+`TRUSTED_PROXIES` y `CLIENT_IP_HEADER` son opcionales y solo hacen falta si HoldBy está detrás de un proxy, como en casi cualquier alojamiento. La primera dice de qué direcciones o rangos se fía, separados por comas; vacía, de ninguno. Si alguno no es una dirección ni un rango, como `*`, la app no arranca. La segunda, en qué cabecera dicen desde qué dirección llega cada visita: por defecto, `X-Real-IP`. Sin ellas todas las visitas parecen venir de la misma dirección, y los fallos al entrar de una persona frenarían a las demás. El proxy tiene que sustituir esa cabecera si la visita la trae.
 
 Si `APP_URL` empieza por `https`, las cookies solo viajan por HTTPS, la app escribe sus direcciones con HTTPS aunque el proxy no lo diga y el navegador recuerda durante un año que HoldBy no se abre sin él.
 

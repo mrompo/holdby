@@ -11,6 +11,7 @@ use App\Http\Access\LoginMethods;
 use App\Http\Access\PasswordLoginMethod;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Configuration\RequiredVariables;
+use App\Infrastructure\Configuration\TrustedProxiesList;
 use App\Infrastructure\Logging\FailureLog;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskStarting;
@@ -70,6 +71,9 @@ final class AppServiceProvider extends ServiceProvider
         $missing = config('holdby.missing_variables');
 
         RequiredVariables::ensureNoneMissing($missing);
+        /** @var list<string> $proxies */
+        $proxies = config('holdby.trusted_proxies');
+        TrustedProxiesList::ensureValid($proxies);
         $app->make(LoginMethods::class)->ensureValid();
     }
 }
