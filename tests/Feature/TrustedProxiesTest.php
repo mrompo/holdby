@@ -42,6 +42,7 @@ test('RNF-16: detrás del proxy de confianza, la app sabe que va por HTTPS', fun
 });
 
 test('RNF-16: a quien no es el proxy no se le cree', function () {
+    config(['app.url' => 'http://localhost']);
     $claims = [
         'X-Real-IP' => '192.0.2.1', 'X-Forwarded-For' => '192.0.2.1', 'Forwarded' => 'for=192.0.2.1;proto=https',
         'X-Forwarded-Proto' => 'https',

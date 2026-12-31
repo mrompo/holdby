@@ -13,7 +13,7 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **THEN** las direcciones que escribe la página empiezan por `https` y la cookie de sesión solo viaja por HTTPS
 
 #### Scenario: RNF-16: a quien no es el proxy no se le cree
-- **GIVEN** un proxy configurado y una petición que llega desde otra dirección
+- **GIVEN** una instalación cuya dirección pública empieza por `http`, un proxy configurado y una petición que llega desde otra dirección
 - **WHEN** la petición dice venir de una tercera dirección y por HTTPS
 - **THEN** la app usa la dirección desde la que llega de verdad y no la da por HTTPS
 
@@ -41,6 +41,16 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **GIVEN** una instalación cuya dirección pública empieza por `https`, y un proxy que no dice cómo llegó la visita
 - **WHEN** alguien abre la entrada
 - **THEN** la cookie de sesión solo viaja por HTTPS
+
+#### Scenario: RNF-16: con dirección HTTPS, la página lo pide todo por HTTPS aunque el proxy no diga nada
+- **GIVEN** una instalación cuya dirección pública empieza por `https`, y un proxy que no dice cómo llegó la visita
+- **WHEN** alguien abre la entrada
+- **THEN** los estilos y el formulario de la página usan direcciones `https`, y el navegador no los bloquea
+
+#### Scenario: RNF-16: con dirección HTTPS, tras entrar se vuelve por HTTPS a la página pedida
+- **GIVEN** la misma instalación y alguien sin entrar que ha pedido la página de proyectos
+- **WHEN** entra con su cuenta
+- **THEN** llega a la página de proyectos, en una dirección `https`
 
 #### Scenario: RNF-16: todas las páginas llevan las protecciones del navegador
 - **GIVEN** la portada, la entrada, una página con cuenta y una página de error
