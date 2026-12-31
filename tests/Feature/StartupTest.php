@@ -14,12 +14,12 @@ test('RNF-06: todas las variables obligatorias están en .env.example', function
     expect(file_get_contents(base_path('.env.example')))->toMatch("/^{$variable}=/m");
 })->with(RequiredVariables::NAMES);
 
-test('RNF-16: con un proxy mal escrito la app no arranca y dice cuál es', function () {
-    $result = Process::path(base_path())->env(['TRUSTED_PROXIES' => '10.0.0.0/8, *'])->run(['php', 'artisan', 'about']);
+test('RNF-16: con un proxy mal escrito la app no arranca y dice cuál es', function (string $wrong) {
+    $result = Process::path(base_path())->env(['TRUSTED_PROXIES' => "10.0.0.0/8, {$wrong}"])->run(['php', 'artisan', 'about']);
 
     expect($result->failed())->toBeTrue()
-        ->and($result->output().$result->errorOutput())->toContain('TRUSTED_PROXIES no admite «*»');
-});
+        ->and($result->output().$result->errorOutput())->toContain("TRUSTED_PROXIES no admite «{$wrong}»");
+})->with(['*', '0', '0.0.0.0/0']);
 
 // Arrancando de verdad: Laravel lee la dirección antes que nadie, y con algunas de estas fallaría él sin decir cuál es.
 test('RNF-16: con una dirección pública mal escrita la app no arranca y dice cuál es', function (string $url) {

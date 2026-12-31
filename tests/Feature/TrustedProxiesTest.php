@@ -71,6 +71,12 @@ test('RNF-16: los proxies y la cabecera de la dirección se configuran con varia
     expect(seenBy(arriving($this, PROXY, ['X-Visita' => '192.0.2.1'])))->toBe([PROXY, false]);
 });
 
+test('RNF-16: los espacios alrededor del nombre de la cabecera no cuentan', function (string $variable, string $header) {
+    config(['holdby.client_ip_header' => configurationWith('holdby', ['CLIENT_IP_HEADER' => $variable])['client_ip_header']]);
+
+    expect(seenBy(arriving($this, PROXY, [$header => '192.0.2.1'])))->toBe(['192.0.2.1', false]);
+})->with([[' X-Visita ', 'X-Visita'], [' ', 'X-Real-IP'], ['', 'X-Real-IP']]);
+
 test('RNF-16: del proxy de confianza solo se cree la dirección y el HTTPS', function (string $header, string $value) {
     Route::get('/donde', fn (Request $request): string => url('/entrar').' '.$request->root());
 

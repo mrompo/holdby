@@ -23,7 +23,7 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **THEN** la app usa la dirección desde la que llega de verdad
 
 #### Scenario: RNF-16: con un proxy mal escrito la app no arranca y dice cuál es
-- **GIVEN** una instalación con un proxy configurado que no es una dirección ni un rango, como `*`
+- **GIVEN** una instalación con un proxy configurado que no es una dirección ni un rango, como `*`, o que vale por todas, como `0.0.0.0/0`
 - **WHEN** arranca
 - **THEN** se detiene y dice qué valor no vale
 

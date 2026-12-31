@@ -15,5 +15,6 @@ test('RNF-16: lo que no es una dirección ni un rango se rechaza y se dice cuál
         ->toThrow(RuntimeException::class, "TRUSTED_PROXIES no admite «{$wrong}»");
 })->with([
     '*', '**', 'REMOTE_ADDR', 'private_ranges', 'proxy.example', '10.0.0', '10.0.0.0/33', '10.0.0.0/', '10.0.0.0/-1', '10.0.0.0/8/8',
+    '0', '0.0.0.0/0', '::/0', '10.0.0.0/00', '10.0.0.0/08',
     '10.0.0.0/255.0.0.0', '2001:db8::/129', '10.0.0.0 192.0.2.7',
 ]);

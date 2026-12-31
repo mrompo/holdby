@@ -36,6 +36,7 @@ final class TrustedProxiesList
 
         $bits = str_contains($address, ':') ? 128 : 32;
 
-        return $size === null || (ctype_digit($size) && (int) $size <= $bits);
+        // Un rango «/0» son todas las direcciones: sería fiarse de cualquiera.
+        return $size === null || (preg_match('/^[1-9]\d*$/', $size) === 1 && (int) $size <= $bits);
     }
 }
