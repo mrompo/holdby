@@ -11,6 +11,7 @@ use Tests\TestCase;
 
 require_once __DIR__.'/../Configuration.php';
 require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
 
 beforeEach(fn () => $this->freezeTime());
 
@@ -139,6 +140,17 @@ test('RNF-16: con dirección HTTPS, la página lo pide todo por HTTPS aunque el 
 
     expect($page)->toContain('action="https://holdby.example/entrar/password"')->toContain('href="https://holdby.example/css/')
         ->not->toContain('http://holdby.example');
+});
+
+test('RNF-16: con dirección HTTPS, un formulario que se actualiza sin recargarse también lo pide todo así', function () {
+    config(['app.url' => 'https://holdby.example']);
+    [, $ana] = orgAdmin();
+    $project = project($ana, $ana);
+
+    $page = (string) $this->actingAs($ana)->get("http://holdby.example/proyectos/{$project->id}/bloqueos/nuevo")->assertOk()->getContent();
+
+    // Sin servidor en la dirección, va al de la página.
+    expect($page)->toContain('/livewire')->toMatch('#data-update-uri="(https://holdby\.example)?/livewire-#')->not->toContain('http://holdby.example');
 });
 
 // Laravel apunta la página pedida tal como llegó, y el navegador no deja que un formulario acabe en otra sin HTTPS.

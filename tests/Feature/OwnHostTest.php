@@ -6,6 +6,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
@@ -40,6 +41,24 @@ test('RNF-16: con un nombre que no es el de HoldBy no se abre nada', function (s
     'un subdominio' => ['GET', '/entrar', 'mala.holdby.example'],
     'un nombre imposible' => ['GET', '/entrar', 'mala"><x'],
 ]);
+
+// Una por una, las de Livewire incluidas: también las que se añadan.
+test('RNF-16: ninguna ruta se abre con otro nombre, y todas llevan las protecciones', function () {
+    $opened = [];
+
+    foreach (Route::getRoutes()->getRoutes() as $route) {
+        $method = $route->methods()[0];
+        $uri = '/'.ltrim((string) preg_replace('/\{\w+\??\}/', '1', $route->uri()), '/');
+        openAs('mala.example', $uri, $method)->assertStatus($route->getName() === 'health' ? 503 : 400);
+
+        openAs('holdby.example', $uri, $method)
+            ->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Content-Security-Policy')->assertHeader('Strict-Transport-Security');
+        $opened[] = $route->getName();
+    }
+
+    expect($opened)->toContain('projects', 'features.show', 'blockers.show', 'livewire.script', 'default-livewire.update');
+});
 
 test('RNF-16: con su nombre se abre, con mayúsculas o con puerto', function (string $host) {
     openAs($host, '/entrar')->assertOk();
