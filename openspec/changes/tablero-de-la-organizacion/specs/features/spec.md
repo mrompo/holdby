@@ -28,6 +28,21 @@ La app SHALL dejar que quien puede crear bloqueos en un proyecto cree y corrija 
 - **WHEN** cada una intenta crear o corregir una feature directamente en el servidor
 - **THEN** la primera recibe un 403, la segunda un 404 y nada cambia
 
+#### Scenario: RNF-04: el nombre y el enlace de una feature tienen un máximo
+- **GIVEN** un miembro que crea o corrige una feature
+- **WHEN** pasa de 512 caracteres en el nombre o de 2048 en el enlace
+- **THEN** se rechaza, el error aparece junto al campo con el máximo, se conserva lo escrito y nada cambia
+
+#### Scenario: RF-03: la fecha objetivo puede haber pasado
+- **GIVEN** un miembro que crea o corrige una feature
+- **WHEN** escribe una fecha objetivo anterior a hoy
+- **THEN** se guarda; solo se rechaza lo que no es una fecha
+
+#### Scenario: RF-03: no se corrige una feature sobre datos que ya no son los últimos
+- **GIVEN** una feature abierta por dos personas
+- **WHEN** una la cambia y después la otra envía su corrección
+- **THEN** la segunda recibe un 409 que explica qué ha pasado y cómo está ahora, conserva lo que había escrito y la feature no cambia
+
 #### Scenario: CA-149: un cambio de nombre no publica nada sin permiso
 - **GIVEN** una feature con un bloqueo en el tablero
 - **WHEN** un miembro intenta cambiar su nombre, y después lo hace el líder
