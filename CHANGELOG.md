@@ -4,6 +4,10 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.6.1] - 2026-12-31
+
+Los errores se explican en español.
+
 ### Añadido
 
 - Para desarrollar, todavía sin pantallas: los proyectos, con su líder, su suplente y sus miembros, y los permisos de cada rol en cada proyecto, comprobados en el servidor y protegidos en la base de datos (RF-02). Al actualizar se aplica una migración, que no cambia ningún dato.
@@ -12,6 +16,8 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ### Corregido
 
+- Una dirección que no existe o que no se abre así, demasiadas peticiones seguidas, un fallo de HoldBy y el mantenimiento se explican en español y con el logotipo, también si la base de datos no responde (RNF-10). Antes salía la página de Laravel, en inglés.
+- Las páginas «Sin permiso» y «La página ha caducado» llevan también el logotipo.
 - Para desarrollar: el control que busca claves ya no deja pasar una escrita como valor por defecto de otra variable, ni dentro de una dirección.
 
 ## [0.6.0] - 2026-12-30
@@ -178,7 +184,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.6.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.6.1...main
+[0.6.1]: https://github.com/mrompo/holdby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mrompo/holdby/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mrompo/holdby/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mrompo/holdby/compare/v0.3.0...v0.4.0
