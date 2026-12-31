@@ -154,3 +154,20 @@ test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea 
     $page->press('Enviar')->assertSee('Ya no tienes permiso para crear bloqueos en este proyecto.')->assertSee('La pantalla de pago');
     expect(Blocker::query()->count())->toBe(0)->and(Feature::query()->count())->toBe(1);
 });
+
+test('RF-05: el foco no se le quita a quien ya está escribiendo en otro campo', function () {
+    feature($this->project);
+    $page = visit($this->url);
+    $page->script('window.Livewire.dispatch("focus-field", { id: "stopped" })');
+    $page->assertScript('document.activeElement.id', 'stopped');
+
+    // Llega la respuesta, y antes de mover el foco la persona ya ha entrado en otro.
+    $moved = $page->script(<<<'JS'
+    new Promise((resolve) => {
+        window.Livewire.dispatch('focus-field', { id: 'stopped' });
+        document.getElementById('consequence').focus();
+        setTimeout(() => resolve(document.activeElement.id), 300);
+    })
+    JS);
+    expect($moved)->toBe('consequence');
+});

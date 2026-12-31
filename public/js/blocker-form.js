@@ -38,7 +38,14 @@ document.addEventListener('livewire:init', () => {
     });
 
     Livewire.on('focus-field', ({ id }) => {
-        // Cuando ya está puesto lo que se acaba de recibir.
-        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.focus()));
+        const before = document.activeElement;
+
+        // Cuando ya está puesto lo que se acaba de recibir. Si entre tanto la persona ha entrado en otro campo, se
+        // queda en él: lo que está escribiendo iría a parar al que recibiera el foco.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (document.activeElement === before || document.activeElement === document.body) {
+                document.getElementById(id)?.focus();
+            }
+        }));
     });
 });
