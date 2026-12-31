@@ -27,6 +27,9 @@ final class FailureLog
     /** Más cortos no identifican a nadie, y quitarlos dejaría el texto ilegible. */
     private const int SHORTEST_HIDDEN_VALUE = 4;
 
+    /** En bytes. Un formulario de HoldBy ocupa mucho menos, y mirar dentro de algo mayor agotaría la memoria. */
+    private const int LARGEST_REQUEST = 256 * 1024;
+
     /** Los tipos de fallo de PostgreSQL cuya explicación no repite los valores de una fila: conexión, permisos… */
     private const array EXPLAINED_BY_DATABASE = ['08', '28', '40', '42', '53', '55', '57', '58', 'HY'];
 
@@ -78,7 +81,7 @@ final class FailureLog
 
         $page = $this->request()->method().' '.$route->uri();
 
-        if (! $route->named('*livewire.update')) {
+        if (! $route->named('*livewire.update') || $this->isTooLarge()) {
             return $page;
         }
 
@@ -123,11 +126,16 @@ final class FailureLog
     /** En una sola línea y sin lo que se ha enviado en la petición, sin correos y sin secretos de enlaces. */
     private function withoutData(string $text): string
     {
+        // Sin poder buscar en lo enviado, no se sabe si el mensaje lo lleva.
+        if ($this->isTooLarge()) {
+            return self::HIDDEN;
+        }
+
         $sent = array_filter(
             Arr::flatten(self::opened([$this->request()->all(), $this->request()->cookies->all()])),
             fn (mixed $value): bool => is_string($value) && mb_strlen($value) >= self::SHORTEST_HIDDEN_VALUE,
         );
-        $forms = array_merge(...array_map(self::forms(...), array_values($sent)));
+        $forms = array_merge(...array_map(self::forms(...), array_values(array_unique($sent))));
         // Los largos primero: uno corto puede ser parte de otro y dejaría el resto a la vista.
         usort($forms, fn (string $one, string $other): int => strlen($other) <=> strlen($one));
 
@@ -149,7 +157,10 @@ final class FailureLog
     {
         return array_map(function (mixed $value): mixed {
             if (is_string($value) && preg_match('/\A\s*[\[{]/', $value) === 1) {
-                return [$value, json_decode($value, true)];
+                $inside = json_decode($value, true);
+
+                // De un formulario de Livewire, lo escrito y no sus nombres internos.
+                return [$value, is_array($inside) && isset($inside['data'], $inside['memo']) ? $inside['data'] : $inside];
             }
 
             return is_array($value) ? self::opened($value) : $value;
@@ -184,6 +195,14 @@ final class FailureLog
     private static function place(string $file, int $line): string
     {
         return str_replace(base_path().'/', '', $file).':'.$line;
+    }
+
+    private function isTooLarge(): bool
+    {
+        $request = $this->request();
+
+        // Con archivos no se puede leer entera, y sin la cabecera no se sabe lo que ocupa: vale la mayor.
+        return max(strlen($request->getContent()), (int) $request->server('CONTENT_LENGTH')) > self::LARGEST_REQUEST;
     }
 
     private function request(): Request

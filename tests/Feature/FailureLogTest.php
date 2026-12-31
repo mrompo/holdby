@@ -319,6 +319,42 @@ test('RNF-10: un texto que empieza como un JSON y no lo es tampoco sale', functi
     expect(written($this->log))->toContain('No vale: [oculto].');
 });
 
+// Buscar en algo así agotaría la memoria, y el fallo no quedaría apuntado.
+test('RNF-10: con un envío enorme el fallo se apunta sin su mensaje', function (Closure $sent) {
+    Route::post('/rota', fn () => throw new RuntimeException('No vale: Ágata'))->name('prueba.livewire.update');
+    memory_reset_peak_usage();
+    $before = memory_get_usage();
+
+    $this->postJson('/rota', $sent())->assertStatus(500);
+
+    expect(written($this->log))->toContain('RuntimeException: [oculto]')->toContain('"page":"POST rota"')->not->toContain('Ágata')
+        ->and(memory_get_peak_usage() - $before)->toBeLessThan(60 * 1024 * 1024);
+})->with([
+    'en el estado de un formulario' => [fn (): array => ['components' => [['snapshot' => '['.str_repeat('[1],', 300_000).'"Ágata"]']]]],
+    'en una lista' => [fn (): array => ['lista' => [...array_fill(0, 130_000, 'abcd'), 'Ágata']]],
+]);
+
+test('RNF-10: con miles de valores se ocultan igual y sin agotar la memoria', function () {
+    Route::post('/rota', fn () => throw new RuntimeException('No vale: valor-14000'));
+    $values = array_map(fn (int $i): string => "valor-{$i}", range(1, 14_000));
+    $before = memory_get_usage();
+    memory_reset_peak_usage();
+
+    $this->postJson('/rota', ['estado' => json_encode($values)])->assertStatus(500);
+
+    expect(written($this->log))->toContain('No vale: [oculto]')->not->toContain('14000')
+        ->and(memory_get_peak_usage() - $before)->toBeLessThan(60 * 1024 * 1024);
+});
+
+test('RNF-10: los nombres internos de un formulario de Livewire sí salen', function () {
+    $state = openedForm($this);
+    View::composer('livewire.blocker-form', fn () => throw new RuntimeException('No se encuentra livewire.blocker-form'));
+
+    pressNext($this, $state)->assertStatus(500);
+
+    expect(written($this->log))->toContain('No se encuentra livewire.blocker-form');
+});
+
 test('RNF-10: se ocultan los valores de cuatro letras o más', function () {
     Route::post('/rota', fn () => throw new RuntimeException('Corto abc, largo wxyz'));
 
