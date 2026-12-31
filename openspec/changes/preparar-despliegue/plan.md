@@ -29,7 +29,7 @@ El alojamiento, el proveedor de correo y el dominio **están sin decidir**: el o
 - **HoldBy solo se abre con el nombre de `APP_URL`,** porque el de la petición lo escribe quien llama. Tiene tres excepciones: `/health`, que el proveedor pide por su dirección interna; al desarrollar; y los estilos, guiones e iconos, que no pasan por la app. Si `APP_URL` no tiene un nombre que se pueda leer, no arranca: no se abriría ninguna página y `/health` diría que todo va bien. Al elegir proveedor hay que comprobar que pasa el `Host`.
 - **La cookie se llama `holdby-session`,** sin el prefijo `__Host-`: los navegadores lo rechazan sin HTTPS y en local no se podría entrar.
 - **Las cabeceras las pone la app en todas sus respuestas,** en lugar del servidor web, para probarlas con Pest y que valgan en cualquier proveedor. El servidor solo añade `X-Content-Type-Options` a los archivos que sirve sin pasar por la app.
-- **La política de contenido solo admite lo propio:** nada de otros servidores, ni `unsafe-eval` ni `unsafe-inline`. Livewire, que se instala en `crear-bloqueos`, inserta un estilo en línea y evalúa expresiones. Se resuelve con un valor aleatorio por respuesta (`nonce`) y con su [modo compatible](https://livewire.laravel.com/docs/4.x/csp) (`csp_safe`), que no admite expresiones complejas en las vistas. El cambio que llegue segundo a `main` hace el ajuste.
+- **La política de contenido solo admite lo propio:** nada de otros servidores, ni `unsafe-eval` ni `unsafe-inline`. Livewire, que llegó con `crear-bloqueos`, inserta un estilo en línea y evalúa expresiones. Se resuelve con un valor aleatorio por respuesta (`nonce`) y con su [modo compatible](https://livewire.laravel.com/docs/4.x/csp) (`csp_safe`), que no admite expresiones complejas en las vistas.
 - **La portada solo abre la sesión si la visita trae la cookie,** en lugar de acortar la sesión de todos. Cuando `demo-publica` añada «Probar la demo», tendrá que ser un enlace a otra página, no un formulario en la portada.
 - **Se publica en GitHub Container Registry, con el commit como etiqueta,** la imagen que se ha probado en el mismo trabajo, en lugar de dejar que el proveedor construya otra. El repositorio es público, así que la imagen también: no lleva claves.
 - **El despliegue es un trabajo del mismo flujo y depende de las cuatro comprobaciones.** Usa un entorno de GitHub limitado a `main`, que guarda la clave del proveedor. Los despliegues van de uno en uno y no se cancelan a medias.
@@ -89,10 +89,10 @@ El README explicará la revisión así:
 - [x] Añadir los proxies de confianza y la cabecera de la dirección, vacíos por defecto
 - [x] Poner nombre propio a la cookie y enviarla solo por HTTPS cuando la dirección pública lo sea
 - [x] Añadir las cabeceras de seguridad a todas las respuestas, también a las de error y a los archivos
-- [ ] Al unir con `crear-bloqueos`, que trae Livewire. La app ya le da el valor de un solo uso, y no hace falta aflojar la política:
-  - [ ] Encender `livewire.csp_safe`. Sin él, el formulario de bloqueos no funciona con la política puesta
-  - [ ] Abrir las páginas de `tests/Browser/BlockersTest.php` con `['bypassCSP' => false]`: sin eso se saltan la política y siguen en verde aunque la pantalla no funcione
-  - [ ] Mirar dentro del estado de Livewire al ocultar lo enviado en `FailureLog`: llega como un texto JSON, y lo escrito en pasos anteriores no se reconocería. Con su prueba
+- [x] Al unir con `crear-bloqueos`, que trae Livewire. La app ya le da el valor de un solo uso, y no hace falta aflojar la política:
+  - [x] Encender `livewire.csp_safe`. Sin él, el formulario de bloqueos no funciona con la política puesta
+  - [x] Abrir las páginas de `tests/Browser/BlockersTest.php` con `['bypassCSP' => false]`: sin eso se saltan la política y siguen en verde aunque la pantalla no funcione
+  - [x] Mirar dentro del estado de Livewire al ocultar lo enviado en `FailureLog`: llega como un texto JSON, y lo escrito en pasos anteriores no se reconocería. Con su prueba
 - [x] Quitar la versión de PHP de las respuestas y comprobarlo en `scripts/test-image.sh`
 - [x] Abrir la portada sin guardar sesión
 - [x] Registrar los fallos de la web, la cola y las tareas, con la versión y sin datos personales

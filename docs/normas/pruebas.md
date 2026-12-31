@@ -22,5 +22,5 @@ paths:
 6. **Las reglas se prueban en `Unit`,** sin base de datos. Permisos, transacciones y correos, en `Feature`.
 7. **La hora se fija.** Sin esperas y sin depender del día en que se ejecuta.
 8. **Datos inventados,** creados con *factories*.
-9. **Lo que solo ocurre en el navegador, en `Browser`:** un guion propio, el teclado, un ancho de pantalla o el modo del equipo. Leer la hoja de estilos no demuestra cómo se ve.
+9. **Lo que solo ocurre en el navegador, en `Browser`:** un guion propio, el teclado, un ancho de pantalla o el modo del equipo. Leer la hoja de estilos no demuestra cómo se ve. Las páginas se abren con `PROTECTED_BROWSER` o `NARROW`: sin ellas, Pest se salta la política de contenido y una pantalla rota puede salir en verde.
 10. **Lo que dos peticiones hacen a la vez, en `Concurrency`:** con dos conexiones de verdad y sin la transacción por prueba, porque la segunda no vería nada. Con `lock_timeout`, una espera falla en lugar de colgarse.

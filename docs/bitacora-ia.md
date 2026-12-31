@@ -604,3 +604,11 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Comprobado:** 22 roturas más, todas detectadas.
 
 **La tercera vuelta** dio la rama por apta, con cuatro fallos menores ya corregidos. El más útil: si no se podía escribir en el disco, la página del nombre ajeno daba un 500 y el límite del aviso dejaba de funcionar. Otras 6 roturas, todas detectadas.
+
+**Al unir la rama con los bloqueos** chocaron siete archivos, casi todos por añadir en el mismo sitio. Las protecciones rompieron una cosa: el formulario de bloqueos se abría, pero ningún botón respondía, y 27 pruebas de navegador lo vieron. Se arregló con el modo compatible de Livewire, sin aflojar la política. Las demás pantallas nuevas funcionaron sin tocarlas.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Dejar las pruebas de proyectos y bloqueos como estaban, ya en verde | Se abren con la política puesta | Pest se la salta si no se le dice, y no avisaría de lo que el navegador bloquea |
+| Dar por bueno que el registro oculta lo enviado | Mira también dentro del estado de Livewire | Lo escrito en un paso anterior viaja en JSON, y salía entero |
+| Apuntar solo la ruta a la que llega un formulario de Livewire | También la página en la que está | Todos llegan a la misma, y el registro no decía cuál había fallado |
