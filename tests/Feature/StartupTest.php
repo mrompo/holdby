@@ -1,6 +1,7 @@
 <?php
 
 use App\Infrastructure\Configuration\RequiredVariables;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 test('RNF-06: la app no arranca si falta una variable', function (string $variable) {
@@ -48,3 +49,21 @@ test('RNF-06: una dirección pública con solo un espacio es como si faltara', f
 
     expect($result->failed())->toBeTrue()->and($result->errorOutput())->toContain('Faltan variables de entorno: APP_URL');
 });
+
+// Antes de leer la configuración, la app aún no sabe dónde escribir el registro.
+test('RNF-10: si falla un archivo de configuración, se dice cuál y por qué, sin datos', function (string $file) {
+    $folder = sys_get_temp_dir().'/configuracion-'.uniqid();
+    File::copyDirectory(config_path(), $folder);
+    File::put("{$folder}/{$file}", '<?php throw new RuntimeException("Falta algo de lia@norte.example");');
+    $start = 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->useConfigPath($argv[1]);'
+        .'exit($app->handleCommand(new Symfony\Component\Console\Input\ArgvInput(["artisan", "about"])));';
+
+    $result = Process::path(base_path())->env(['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'LOG_CHANNEL' => 'stderr'])
+        ->run(['php', '-r', $start, $folder]);
+    File::deleteDirectory($folder);
+
+    expect($result->exitCode())->toBe(1)
+        ->and($result->errorOutput())->toContain('RuntimeException: Falta algo de [oculto]')->toContain("{$file}:1")
+        ->and($result->output().$result->errorOutput())->toContain('El motivo está en el registro.')
+        ->not->toContain('lia@norte.example')->not->toContain('facade');
+})->with(['antes que las demás' => 'aaa.php', 'después de las demás' => 'zzz.php']);

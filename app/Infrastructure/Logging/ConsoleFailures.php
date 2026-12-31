@@ -19,7 +19,7 @@ final class ConsoleFailures extends Handler
     public function renderForConsole($output, Throwable $e): void
     {
         // Un comando mal escrito no lleva datos y hay que explicarlo. Si lleva dentro otro fallo, puede tenerlos.
-        if (config()->boolean('app.debug') || ($e instanceof ExceptionInterface && $e->getPrevious() === null)) {
+        if (config('app.debug') === true || ($e instanceof ExceptionInterface && $e->getPrevious() === null)) {
             parent::renderForConsole($output, $e);
 
             return;

@@ -8,6 +8,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Log;
 use PDOException;
 use Throwable;
@@ -45,7 +46,8 @@ final class FailureLog
             $causes[] = $this->describe($cause).' en '.self::place($cause->getFile(), $cause->getLine());
         }
 
-        Log::error($this->describe($failure), array_filter([
+        $message = $this->describe($failure);
+        $context = array_filter([
             // La ruta y no la dirección, que puede llevar datos.
             'page' => $route === null ? null : $this->request()->method().' '.$route->uri(),
             'job' => $this->job,
@@ -54,7 +56,16 @@ final class FailureLog
             'at' => self::place($failure->getFile(), $failure->getLine()),
             'causes' => $causes,
             'steps' => array_map(self::step(...), array_slice($failure->getTrace(), 0, self::MAX_STEPS)),
-        ]));
+        ]);
+
+        // Si falla un archivo de configuración, aún no hay registro donde escribir: va a la salida de errores.
+        if (Facade::getFacadeApplication() === null) {
+            error_log($message.' '.json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+            return;
+        }
+
+        Log::error($message, $context);
     }
 
     private function describe(Throwable $failure): string
