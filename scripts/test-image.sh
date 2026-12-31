@@ -58,6 +58,8 @@ curl -sS --max-time 10 -H 'Host: mala.example' http://localhost:8001/entrar | gr
     || { echo 'ERROR: la app se abre con un nombre que no es el suyo' >&2; exit 1; }
 curl -fsS --max-time 10 -H 'Host: 10.0.0.7' http://localhost:8001/health >/dev/null \
     || { echo 'ERROR: /health no responde con otro nombre, y quien aloja la app la llama así' >&2; exit 1; }
+curl -fsS --max-time 10 -H 'Host: mala.example' http://localhost:8001/css/holdby.css >/dev/null \
+    || { echo 'ERROR: los estilos no se sirven con otro nombre' >&2; exit 1; }
 compose exec -T web php artisan down >/dev/null
 check_error_page /entrar 503 'HoldBy no está disponible'
 compose exec -T web php artisan up >/dev/null

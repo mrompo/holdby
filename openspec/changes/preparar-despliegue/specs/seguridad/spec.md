@@ -42,6 +42,16 @@ La app SHALL creer lo que un proxy dice de una visita solo si es uno de los conf
 - **WHEN** quien la aloja pide `/health` por su dirección interna
 - **THEN** responde como siempre
 
+#### Scenario: RNF-16: al desarrollar vale cualquier nombre
+- **GIVEN** la app en un equipo de desarrollo
+- **WHEN** alguien la abre con un nombre que no es el de su dirección pública
+- **THEN** se abre
+
+#### Scenario: RNF-16: los estilos y los iconos se sirven con cualquier nombre
+- **GIVEN** una instalación con su dirección pública
+- **WHEN** alguien pide un estilo o un icono con otro nombre
+- **THEN** lo recibe: son iguales para todos y no pasan por la app
+
 #### Scenario: RNF-10: el nombre ajeno queda apuntado, como mucho una vez por minuto
 - **GIVEN** la misma instalación, detrás de un proxy que cambia el nombre que pidió la visita
 - **WHEN** alguien abre varias páginas
