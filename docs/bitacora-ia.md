@@ -507,6 +507,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
 | Un formulario que se puede usar antes de que cargue su JavaScript | Nace desactivado y dice que se está cargando | El recorrido fallaba a veces. No era la carga del equipo: con una red lenta, «Siguiente» lo enviaba el navegador por su cuenta y se perdía lo escrito |
 | Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: cuentan como invisibles |
+| Subir la página hasta el aviso de un fallo y dar por hecho que se lee | Se deja sitio para la cabecera, el foco va al aviso y una prueba mira si se ve | La cabecera fija lo tapaba. La prueba miraba que el texto existiera, y la captura era de la página entera |
 | Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
 
 ## Crear bloqueos, fase 2
