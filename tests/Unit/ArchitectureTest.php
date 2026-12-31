@@ -4,7 +4,10 @@
 
 arch('C2: el dominio solo depende de sí mismo y de PHP')
     ->expect('App\Domain')
-    ->toOnlyUse('App\Domain');
+    ->toOnlyUse('App\Domain')
+    // Es de PHP, de su extensión intl. Aquí lo pone una librería de Symfony que ya trae Laravel, y por eso la
+    // prueba no lo reconoce como propio.
+    ->ignoring('Normalizer');
 
 // Capa a capa y con toUse: «expect([a, b])->not->toBeUsedIn()» solo falla si se usan a y b a la vez.
 foreach (['App\Application', 'App\Infrastructure'] as $layer) {

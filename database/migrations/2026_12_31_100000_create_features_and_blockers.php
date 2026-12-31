@@ -39,13 +39,17 @@ return new class extends Migration
             $table->unsignedBigInteger('project_id');
             // Con 512 caracteres de cuatro bytes, su índice sigue cabiendo en lo que admite PostgreSQL (2704 bytes).
             $table->string('name', 512);
+            // El nombre como se lee, sin mayúsculas ni lo que no se ve: es lo que no se puede repetir.
+            $table->text('read_as');
             $table->date('target_date')->nullable();
             $table->text('task_url')->nullable();
             $table->timestampsTz();
             $table->unique(['organization_id', 'project_id', 'id'], 'features_organization_id_project_id_id_unique');
         });
         DB::statement('ALTER TABLE features ADD CONSTRAINT features_project_foreign FOREIGN KEY (organization_id, project_id) REFERENCES projects (organization_id, id) ON DELETE RESTRICT');
-        DB::statement('CREATE UNIQUE INDEX features_name_unique ON features (project_id, lower(name))');
+        // Con «lower», aunque ya esté en minúsculas: sobre la columna sola, PostgreSQL la trataría como una clave, y
+        // cambiar el nombre de una feature esperaría a quien crea a la vez un bloqueo en ella.
+        DB::statement('CREATE UNIQUE INDEX features_name_unique ON features (project_id, lower(read_as))');
         DB::statement("ALTER TABLE features ADD CONSTRAINT features_name_check CHECK (btrim(name) <> '')");
         DB::statement("ALTER TABLE features ADD CONSTRAINT features_task_url_check CHECK (task_url LIKE 'https://%')");
     }

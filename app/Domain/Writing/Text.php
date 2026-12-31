@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Writing;
 
+use Normalizer;
+
 /** La regla de los textos que escribe una persona: cómo se guardan y por qué se rechazan. */
 final class Text
 {
@@ -16,8 +18,23 @@ final class Text
      */
     private const string EDGE = '(?![\x{FE00}-\x{FE0F}\x{E0021}-\x{E007F}])[\p{Z}\s\p{Cf}\p{DI}\x{2800}\x{1D159}]';
 
-    /** Sin lo que sobra en los extremos y con un solo tipo de salto de línea, que el navegador puede cambiar. */
+    /**
+     * Como se guarda: sin lo que sobra en los extremos, con un solo tipo de salto de línea y con cada letra unida
+     * a su tilde, que al pegar puede llegar aparte. Así «Sí» es siempre el mismo texto.
+     */
     public static function clean(string $written): string
+    {
+        $text = self::trim($written);
+        $joined = Normalizer::normalize($text, Normalizer::FORM_C);
+
+        return $joined === false ? $text : $joined;
+    }
+
+    /**
+     * Sin lo que sobra en los extremos y con un solo tipo de salto de línea, que el navegador puede cambiar. Para un
+     * enlace, que no se puede escribir de otra forma sin arriesgarse a que lleve a otro sitio.
+     */
+    public static function trim(string $written): string
     {
         $text = str_replace(["\r\n", "\r"], "\n", $written);
 
@@ -28,7 +45,7 @@ final class Text
     /** Para saber si dos textos se leen igual: sin mayúsculas, sin lo que no se ve y con un solo espacio entre palabras. */
     public static function readAs(string $written): string
     {
-        $seen = preg_replace(['/[\p{Z}\s]+/u', '/[\p{Cf}\p{DI}]+/u'], [' ', ''], self::clean($written)) ?? $written;
+        $seen = preg_replace(['/[\p{Cf}\p{DI}]+/u', '/[\p{Z}\s\x{2800}]+/u'], ['', ' '], self::clean($written)) ?? $written;
 
         return mb_strtolower($seen);
     }

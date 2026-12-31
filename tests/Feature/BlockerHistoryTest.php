@@ -108,7 +108,7 @@ test('RNF-02: la base de datos no mezcla organizaciones ni proyectos', function 
     rejected(fn () => DB::table('blockers')->insert($row(['feature_id' => $otherProject->id])), 'blockers_feature_foreign');
     rejected(fn () => DB::table('blockers')->insert($row(['created_by_id' => $southAdmin->id])), 'blockers_created_by_foreign');
     rejected(fn () => DB::table('blockers')->insert($row(['suggested_area_id' => area($south, 'Legal')->id])), 'blockers_suggested_area_foreign');
-    rejected(fn () => DB::table('features')->insert(['organization_id' => $south->id, 'project_id' => $this->project->id, 'name' => 'Mezcla']), 'features_project_foreign');
+    rejected(fn () => DB::table('features')->insert(['organization_id' => $south->id, 'project_id' => $this->project->id, 'name' => 'Mezcla', 'read_as' => 'mezcla']), 'features_project_foreign');
     rejected(fn () => DB::table('blocker_options')->insert(['organization_id' => $south->id, 'blocker_id' => $blocker->id, 'position' => 3, 'text' => 'Mezcla']), 'blocker_options_blocker_foreign');
     $event = ['blocker_id' => $blocker->id, 'action' => 'created', 'occurred_at' => now()];
     rejected(fn () => DB::table('blocker_events')->insert([...$event, 'organization_id' => $south->id, 'actor_id' => $southAdmin->id]), 'blocker_events_blocker_foreign');

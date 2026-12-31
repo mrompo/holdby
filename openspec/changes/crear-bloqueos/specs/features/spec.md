@@ -22,6 +22,11 @@ La app SHALL dejar que quien puede crear bloqueos en un proyecto cree y corrija 
 - **WHEN** se intenta crear otra que se llama «pago con tarjeta», o cambiar el nombre de otra a ese
 - **THEN** se rechaza y nada cambia, aunque otro proyecto sí puede tener la suya
 
+#### Scenario: RF-03: dos features que se leen igual tampoco se llaman distinto
+- **GIVEN** un proyecto con la feature «Pago con tarjeta»
+- **WHEN** se intenta crear otra, o cambiar el nombre de otra, con ese nombre y dos espacios seguidos, un espacio duro, algo que no se ve o la tilde escrita aparte
+- **THEN** se rechaza como si fuera el mismo nombre y nada cambia
+
 #### Scenario: RNF-04: el enlace de una feature solo admite https
 - **GIVEN** un miembro que crea o corrige una feature
 - **WHEN** escribe un enlace que no empieza por «https://»

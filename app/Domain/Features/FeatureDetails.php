@@ -23,7 +23,7 @@ final class FeatureDetails
     /** @throws FeatureRejected */
     public function __construct(string $name, public readonly ?DateTimeImmutable $targetDate = null, ?string $taskUrl = null)
     {
-        $url = Text::clean($taskUrl ?? '');
+        $url = Text::trim($taskUrl ?? '');
         $problems = array_filter([
             'name' => match (Text::problem($name, self::NAME_MAX_LENGTH)) {
                 null => null,
