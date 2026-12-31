@@ -612,3 +612,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Dejar las pruebas de proyectos y bloqueos como estaban, ya en verde | Se abren con la política puesta | Pest se la salta si no se le dice, y no avisaría de lo que el navegador bloquea |
 | Dar por bueno que el registro oculta lo enviado | Mira también dentro del estado de Livewire | Lo escrito en un paso anterior viaja en JSON, y salía entero |
 | Apuntar solo la ruta a la que llega un formulario de Livewire | También la página en la que está | Todos llegan a la misma, y el registro no decía cuál había fallado |
+
+**La skill `revisar`,** sobre la unión y los cinco últimos commits, encontró seis cosas ciertas. La más seria la traía el arreglo del registro: al mirar dentro de un envío de casi 1 MB se agotaba la memoria, y el fallo no quedaba apuntado. Ahora, por encima de 256 KB, sale sin su mensaje. Las otras: los nombres internos de Livewire salían tapados, un archivo de configuración roto se apuntaba sin la hora, el README y dos ADR tenían una frase falsa cada uno y sobraba un argumento en una prueba. Se deja así que un valor corriente, como `options`, se tape también en el nombre de una tabla: distinguirlo complicaría lo que protege los datos.
+
+**Comprobado:** 13 roturas distintas. Tres no se detectaron a la primera: dos ya tienen su prueba, y la otra enseñó que un trozo sobraba y se quitó.
