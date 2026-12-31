@@ -340,6 +340,20 @@ test('RF-04: se puede pegar el enlace, el mensaje entero o solo el secreto', fun
     'en mayúsculas' => fn (string $link): string => strtoupper($link),
 ]);
 
+test('RF-04: un enlace antiguo dice que se pida otro', function () {
+    config(['session.driver' => 'database']);
+    $person = newcomer();
+    $secret = secretOf(linkFor($person));
+    $before = accountState($person);
+
+    $this->get("/activar/{$secret}")->assertNotFound()
+        ->assertSee('Este enlace es de los antiguos y ya no se abre. Pide otro a quien te lo envió.')
+        ->assertDontSee($secret);
+
+    assertStillInactive($person, $before);
+    expect(DB::table('sessions')->count())->toBe(0);
+});
+
 // El navegador no guarda lo pegado ni lo vuelve a poner al ir atrás.
 test('RF-04: el campo del enlace no se autocompleta', function () {
     $this->get('/activar')->assertOk()->assertSeeHtmlInOrder(['name="link"', 'autocomplete="off"']);
