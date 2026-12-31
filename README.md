@@ -128,6 +128,8 @@ HoldBy no usa todavía ningún servicio externo.
 
 Quien usa la app ve una página en español, sin detalles. El fallo queda en la salida del contenedor (`docker compose logs`), en una sola línea: cuándo, en qué página, trabajo de la cola o tarea, en qué versión, qué ha fallado y dónde. No lleva los valores de las consultas, ni correos, ni lo que se envió en la petición, tampoco en mayúsculas o codificado para una dirección o en JSON. Un límite: un valor cortado, cambiado de otra forma o que venga de una cabecera sí saldría si el mensaje del fallo lo cita. Un comando que falla, como las migraciones, solo dice que el motivo está en el registro; al desarrollar (`APP_DEBUG=true`) enseña el error entero.
 
+`LOG_CHANNEL` y `LOG_LEVEL` son opcionales: dónde se escribe el registro y desde qué gravedad. La imagen ya trae `LOG_CHANNEL=stderr`, la salida del contenedor. Si pones otro canal, o un `LOG_LEVEL` más alto que `error`, el motivo de un fallo no sale ahí, tampoco cuando la app no arranca.
+
 ## Componentes
 
 Las pantallas se montan con componentes propios. En <http://localhost:8000/componentes> se ven los componentes con sus variantes, salvo la página con menú lateral e inferior, que ve quien administra una organización. En producción el catálogo no existe.
