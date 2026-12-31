@@ -516,3 +516,9 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Probar que el formulario no se usa sin JavaScript quitando el JavaScript | La prueba retrasa el archivo de verdad e intenta escribir | Sin él no se probaba que se activara después |
 | Una prueba de concurrencia sin área sugerida | Con área, y otra persona cambiándola a la vez | Bloquear el área entera no la hacía fallar |
 | Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
+
+**CodeRabbit,** en el pull request, encontró ocho fallos menores. Siete se corrigieron, cada uno con su prueba o su rotura:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
