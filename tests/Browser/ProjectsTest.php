@@ -34,7 +34,7 @@ test('RF-01: si el error está en los miembros, el foco va a su primera casilla'
     [$organization, $admin] = orgAdmin(admin: ['name' => 'Ada']);
     $this->actingAs($admin);
 
-    visit('/configuracion/proyectos')->fill('#name', 'Web')->select('#leader', (string) $admin->id)->check('input[name="members[]"]')->press('Crear proyecto')
+    visit('/configuracion/proyectos', PROTECTED_BROWSER)->fill('#name', 'Web')->select('#leader', (string) $admin->id)->check('input[name="members[]"]')->press('Crear proyecto')
         ->assertSee('Quien lo lidera o lo suple no se marca también como miembro.')
         ->assertScript('document.activeElement.name', 'members[]');
 });
@@ -78,7 +78,7 @@ test('RF-01: la barra del móvil no tapa el campo que hay que corregir', functio
     $project = project($admin, $admin);
     $this->actingAs($admin);
 
-    visit("/proyectos/{$project->id}", ['viewport' => ['width' => 360, 'height' => $height]])
+    visit("/proyectos/{$project->id}", [...PROTECTED_BROWSER, 'viewport' => ['width' => 360, 'height' => $height]], PROTECTED_BROWSER)
         ->keys('details > summary', 'Enter')->keys('main form > button', 'Enter')->assertSee('Elige a quién añadir.')
         ->assertScript('document.activeElement.id', 'person')
         ->assertScript(<<<'JS'

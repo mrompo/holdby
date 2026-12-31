@@ -1,11 +1,13 @@
 <?php
 
-// Las protecciones del navegador puestas de verdad (RNF-16). Las demás pruebas de navegador se las saltan, porque
-// Pest abre las páginas sin aplicar la política de contenido.
+// Las protecciones del navegador puestas de verdad (RNF-16). Aquí se mira además que el navegador no avise de nada.
+
+use App\Infrastructure\Blockers\Blocker;
 
 require_once __DIR__.'/../SignsIn.php';
-
-const PROTECTED_BROWSER = ['bypassCSP' => false];
+require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
+require_once __DIR__.'/../Screens.php';
 
 /** Lo que ha bloqueado el navegador en esta página, también antes de preguntarlo. */
 const BLOCKED = <<<'JS'
@@ -36,6 +38,23 @@ test('RNF-16: las pantallas funcionan con las protecciones puestas', function ()
     $page->assertScript(BLOCKED, '')->assertNoJavaScriptErrors();
     // Los estilos y los dibujos también han llegado.
     $page->assertScript('getComputedStyle(document.querySelector(".hb-button--primary")).backgroundColor !== "rgba(0, 0, 0, 0)"');
+
+    // El formulario de un bloqueo se actualiza sin recargarse. Se recorren todos sus botones, y después se corrige.
+    $project = project($admin, $admin);
+    feature($project);
+    $page = visit("/proyectos/{$project->id}/bloqueos/nuevo", PROTECTED_BROWSER)
+        ->press('Crear una feature nueva')->assertSee('Crear y elegir')->press('Cancelar')->assertDontSee('Crear y elegir')
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
+        ->assertSee('Paso 2 de 3')->fill('#decision', 'Qué')->fill('#context', 'Esto')->click('Eligiendo una opción')->assertSee('Opción 1')
+        ->press('Añadir otra opción')->assertSee('Opción 3')->press('Quitar la opción 3')->assertDontSee('Opción 3')
+        ->fill('#option-0', 'Sí')->fill('#option-1', 'No')->press('Siguiente')->assertSee('Paso 3 de 3')
+        ->press('Cambiar qué está parado')->assertSee('Paso 1 de 3')->press('Siguiente')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3');
+    $page->assertScript(BLOCKED, '')->press('Enviar')->assertSee('Historial')->assertNoJavaScriptErrors();
+
+    $page = visit('/bloqueos/'.Blocker::query()->sole()->id.'/corregir', PROTECTED_BROWSER)->fill('#stopped', 'El pago')
+        ->press('Siguiente')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3');
+    $page->assertScript(BLOCKED, '')->press('Enviar')->assertSee('La corrección se ha guardado')->assertScript(BLOCKED, '')->assertNoJavaScriptErrors();
+    expect(Blocker::query()->sole()->stopped)->toBe('El pago');
 });
 
 test('RNF-16: el navegador bloquea lo que no es de HoldBy', function () {

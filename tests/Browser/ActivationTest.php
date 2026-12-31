@@ -10,10 +10,9 @@ use Illuminate\Support\Facades\Hash;
 use Pest\Browser\ServerManager;
 
 require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Screens.php';
 
-const WITH_SCRIPTS = ['bypassCSP' => false];
-
-const WITHOUT_SCRIPTS = ['bypassCSP' => false, 'javaScriptEnabled' => false];
+const WITHOUT_SCRIPTS = [...PROTECTED_BROWSER, 'javaScriptEnabled' => false];
 
 /** La barra de direcciones y todo lo que esta pestaña recuerda haber abierto. */
 const SEEN_ADDRESSES = '() => [location.href, ...navigation.entries().map((entry) => entry.url)].join(" ")';
@@ -59,12 +58,12 @@ test('RF-04: el secreto no aparece en ninguna dirección que se pide al servidor
     $all = implode("\n", $addresses->getArrayCopy());
     expect($all)->toContain('GET ')->toContain('/activar ')->toContain('POST ')->toContain('/proyectos')
         ->not->toContain(secretOf($link));
-})->with(['con JavaScript' => [WITH_SCRIPTS], 'sin JavaScript' => [WITHOUT_SCRIPTS]]);
+})->with(['con JavaScript' => [PROTECTED_BROWSER], 'sin JavaScript' => [WITHOUT_SCRIPTS]]);
 
 test('RF-04: al abrir el enlace no hay que pegar nada', function () {
     $person = organizationWithAdmin()[1];
 
-    $page = visit(address(linkFor($person)), WITH_SCRIPTS);
+    $page = visit(address(linkFor($person)), PROTECTED_BROWSER);
 
     $page->assertSee('Elige tu contraseña')->assertDontSee('Pega aquí el enlace')
         ->fill('password', 'una frase bien larga')->fill('password_confirmation', 'una frase bien larga')->press('Guardar y entrar')
@@ -74,7 +73,7 @@ test('RF-04: al abrir el enlace no hay que pegar nada', function () {
 
 test('RF-04: al abrir otro enlace en la misma pestaña tampoco hay que pegar nada', function () {
     $secret = secretOf(linkFor(organizationWithAdmin()[1]));
-    $page = visit('/activar', WITH_SCRIPTS)->assertSee('Pega aquí el enlace');
+    $page = visit('/activar', PROTECTED_BROWSER)->assertSee('Pega aquí el enlace');
 
     $page->script("() => { location.hash = '{$secret}'; }");
     $page->assertSee('Elige tu contraseña');
@@ -101,7 +100,7 @@ test('RF-04: sin JavaScript se activa pegando el enlace', function () {
 test('RF-04: el secreto desaparece de la barra de direcciones', function () {
     $link = linkFor(organizationWithAdmin()[1]);
 
-    $page = visit('/entrar', WITH_SCRIPTS)->assertSee('Entrar')->navigate(address($link))->assertSee('Elige tu contraseña');
+    $page = visit('/entrar', PROTECTED_BROWSER)->assertSee('Entrar')->navigate(address($link))->assertSee('Elige tu contraseña');
 
     expect($page->script(SEEN_ADDRESSES))->toContain('/activar')->not->toContain(secretOf($link));
 
@@ -114,7 +113,7 @@ test('RF-04: el secreto desaparece de la barra de direcciones', function () {
 // El navegador de las pruebas no guarda la página al salir de ella, como hacen otros: se imita su aviso.
 test('RF-04: si el navegador enseña la página tal como se dejó, se puede volver a pegar', function () {
     $secret = secretOf(linkFor(organizationWithAdmin()[1]));
-    $page = visit('/activar', WITH_SCRIPTS)->assertSee('Pega aquí el enlace');
+    $page = visit('/activar', PROTECTED_BROWSER)->assertSee('Pega aquí el enlace');
 
     $page->script("() => { HTMLFormElement.prototype.submit = () => {}; location.hash = '{$secret}'; }");
     $page->assertSee('Abriendo tu enlace')->assertDontSee('Pega aquí el enlace')->assertValue('link', $secret);
@@ -124,7 +123,7 @@ test('RF-04: si el navegador enseña la página tal como se dejó, se puede volv
 });
 
 test('RF-04: ir al contenido con el teclado no se toma por un enlace', function () {
-    $page = visit('/activar', WITH_SCRIPTS);
+    $page = visit('/activar', PROTECTED_BROWSER);
 
     $page->keys('.page-skip', 'Enter')->assertSee('Pega aquí el enlace')->assertDontSee('ya no vale');
     $page->assertScript('location.hash', '#contenido');
@@ -132,7 +131,7 @@ test('RF-04: ir al contenido con el teclado no se toma por un enlace', function 
 
 test('RF-04: de crear a la persona a recuperar su contraseña, con teclado y en un móvil', function (array $options) {
     [, $admin] = orgAdmin();
-    $scripts = $options === WITH_SCRIPTS;
+    $scripts = $options === PROTECTED_BROWSER;
     // Rellena los campos en orden y envía con Intro, sin usar el ratón.
     $write = function ($page, array $fields): void {
         foreach ($fields as $field => $value) {
@@ -174,4 +173,4 @@ test('RF-04: de crear a la persona a recuperar su contraseña, con teclado y en 
     $write($page, ['password' => 'otra frase bien larga', 'password_confirmation' => 'otra frase bien larga']);
     $page->assertPathIs('/proyectos');
     expect(Hash::check('otra frase bien larga', $person->fresh()->password))->toBeTrue();
-})->with(['con JavaScript' => [WITH_SCRIPTS], 'sin JavaScript' => [WITHOUT_SCRIPTS]]);
+})->with(['con JavaScript' => [PROTECTED_BROWSER], 'sin JavaScript' => [WITHOUT_SCRIPTS]]);

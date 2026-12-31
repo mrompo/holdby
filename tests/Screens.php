@@ -1,8 +1,11 @@
 <?php
 
-// Ayudas para probar las pantallas en un móvil.
+// Ayudas para probar las pantallas en un navegador, con sus protecciones y en un móvil.
 
-const NARROW = ['viewport' => ['width' => 360, 'height' => 740]];
+/** Con las protecciones puestas (RNF-16). Sin decirlo, Pest abre las páginas sin aplicar la política de contenido. */
+const PROTECTED_BROWSER = ['bypassCSP' => false];
+
+const NARROW = [...PROTECTED_BROWSER, 'viewport' => ['width' => 360, 'height' => 740]];
 
 /** Nada se sale por la derecha, y cada rótulo de la barra cabe en su sitio. */
 const FITS = <<<'JS'

@@ -64,7 +64,7 @@ test('RF-05: un bloqueo se crea solo con el teclado, con su feature', function (
 
 test('RF-05: pulsar «Enviar» dos veces seguidas crea un solo bloqueo', function () {
     feature($this->project);
-    $page = upToSummary(visit($this->url));
+    $page = upToSummary(visit($this->url, PROTECTED_BROWSER));
     $page->script('(() => { const send = document.querySelector("main button[type=submit]"); send.click(); send.click(); })()');
     $page->assertSee('Historial');
 
@@ -94,19 +94,19 @@ test('RF-05: las pantallas de bloqueos y features caben en un móvil, vacías, c
 test('RNF-04: el código que se escribe en un bloqueo no se ejecuta en ningún paso', function () {
     $code = '<img src=x onerror="window.broken = true"><script>window.broken = true</script>{{ 7*7 }}';
     feature($this->project, 'Pago con tarjeta');
-    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', substr($code, 0, 41))->fill('#consequence', $code)->press('Siguiente')
+    $page = visit($this->url, PROTECTED_BROWSER)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', substr($code, 0, 41))->fill('#consequence', $code)->press('Siguiente')
         ->assertSee('Paso 2 de 3')->fill('#decision', $code)->fill('#context', $code)->click('Eligiendo una opción')->assertSee('Opción 1')
         ->fill('#option-0', $code)->fill('#option-1', 'No')->press('Siguiente')->assertSee('Paso 3 de 3')
         ->assertSee($code)->assertScript('window.broken === undefined')->press('Enviar')->assertSee('Historial')
         ->assertSee($code)->assertScript('window.broken === undefined');
 
     expect(Blocker::query()->sole()->context)->toBe($code);
-    visit("/proyectos/{$this->project->id}")->assertSee('Por aprobar')->assertScript('window.broken === undefined');
+    visit("/proyectos/{$this->project->id}", PROTECTED_BROWSER)->assertSee('Por aprobar')->assertScript('window.broken === undefined');
 });
 
 test('RF-05: si falla la red o algo del servidor, se dice en español y no se pierde lo escrito', function (string $answer, string $message) {
     feature($this->project);
-    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa');
+    $page = visit($this->url, PROTECTED_BROWSER)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa');
     $page->script("(() => { window.kept = window.fetch; window.fetch = {$answer}; })()");
     $page->press('Siguiente')->assertSee($message)->assertValue('#stopped', 'La pantalla de pago')->assertSee('Paso 1 de 3');
     // Al volver la red, sigue donde estaba.
@@ -132,7 +132,7 @@ test('RF-05: al fallar el envío, el aviso se lee entero en un móvil y el foco 
 
 test('RF-05: al fallar el envío, el foco sigue en el campo de quien lo envió desde él', function () {
     feature($this->project);
-    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'El pago se retrasa');
+    $page = visit($this->url, PROTECTED_BROWSER)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'El pago se retrasa');
     $page->script('(() => { window.fetch = () => Promise.reject(new TypeError("Failed to fetch")); })()');
 
     $page->keys('#stopped', 'Enter')->assertSee('No se ha podido conectar.')->assertScript('document.activeElement.id', 'stopped');
@@ -140,7 +140,7 @@ test('RF-05: al fallar el envío, el foco sigue en el campo de quien lo envió d
 
 test('RF-05: si la sesión se ha cerrado, se avisa antes de ir a la entrada y no se pierde lo escrito', function () {
     feature($this->project);
-    $page = upToSummary(visit($this->url));
+    $page = upToSummary(visit($this->url, PROTECTED_BROWSER));
     auth()->logout();
     session()->invalidate();
 
@@ -148,22 +148,9 @@ test('RF-05: si la sesión se ha cerrado, se avisa antes de ir a la entrada y no
     expect(Blocker::query()->count())->toBe(0);
 });
 
-test('RF-05: el formulario funciona con la versión de Livewire para políticas de contenido estrictas', function () {
-    feature($this->project);
-    $page = visit($this->url)->press('Crear una feature nueva')->assertSee('Crear y elegir')->press('Cancelar')->assertDontSee('Crear y elegir')
-        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
-        ->assertSee('Paso 2 de 3')->fill('#decision', 'Qué')->fill('#context', 'Esto')->click('Eligiendo una opción')->assertSee('Opción 1')
-        ->press('Añadir otra opción')->assertSee('Opción 3')->press('Quitar la opción 3')->assertDontSee('Opción 3')
-        ->fill('#option-0', 'Sí')->fill('#option-1', 'No')->press('Siguiente')->assertSee('Paso 3 de 3')
-        ->press('Cambiar qué está parado')->assertSee('Paso 1 de 3')->press('Siguiente')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3')
-        ->press('Enviar')->assertSee('Historial')->assertNoJavaScriptErrors();
-
-    expect(Blocker::query()->count())->toBe(1);
-});
-
 test('RF-05: al quitar una opción, las de después suben con lo que tenían escrito', function () {
     feature($this->project);
-    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
+    $page = visit($this->url, PROTECTED_BROWSER)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')
         ->assertSee('Paso 2 de 3')->click('Eligiendo una opción')->assertSee('Opción 1')->press('Añadir otra opción')->assertSee('Opción 3')
         ->fill('#option-0', 'Una')->fill('#option-1', 'Dos')->fill('#option-2', 'Tres')->check('main input[type=checkbox] >> nth=2')
         ->press('Quitar la opción 1')->assertDontSee('Opción 3')->assertValue('#option-0', 'Dos')->assertValue('#option-1', 'Tres');
@@ -173,7 +160,7 @@ test('RF-05: al quitar una opción, las de después suben con lo que tenían esc
 
 test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea nada', function () {
     feature($this->project);
-    $page = upToSummary(visit($this->url));
+    $page = upToSummary(visit($this->url, PROTECTED_BROWSER));
     DB::table('model_has_roles')->where('model_id', $this->ana->id)->delete();
 
     $page->press('Enviar')->assertSee('Ya no tienes permiso para crear ni corregir bloqueos en este proyecto.')->assertSee('La pantalla de pago');
@@ -182,7 +169,7 @@ test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea 
 
 test('RF-05: el foco no se le quita a quien ya está escribiendo en otro campo', function () {
     feature($this->project);
-    $page = visit($this->url);
+    $page = visit($this->url, PROTECTED_BROWSER);
     $page->script('window.Livewire.dispatch("focus-field", { id: "stopped" })');
     $page->assertScript('document.activeElement.id', 'stopped');
 
@@ -217,7 +204,7 @@ test('RF-05: el formulario no se usa hasta que carga', function (bool $correctin
     $feature = feature($this->project);
     $url = $correcting ? '/bloqueos/'.blocker($this->ana, $feature)->id.'/corregir' : $this->url;
     // Desde otra página, que no lo carga: si no, el navegador ya tendría el guion de Livewire.
-    $page = visit("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
+    $page = visit("/proyectos/{$this->project->id}", PROTECTED_BROWSER)->assertSee('Por aprobar');
     $slow = new class
     {
         public function handle(Request $request, Closure $next): mixed
@@ -244,7 +231,7 @@ test('RF-05: el formulario no se usa hasta que carga', function (bool $correctin
 
 test('RF-05: con la red lenta no se pierde ni se descoloca lo escrito', function (Closure $prepare, string $button, string $field, string $arrived, array $values) {
     feature($this->project);
-    $page = slowly($prepare(visit($this->url)));
+    $page = slowly($prepare(visit($this->url, PROTECTED_BROWSER)));
 
     $page->press($button)->click($field)->keys($field, 'End')
         // Tarda más en escribirse que en llegar la respuesta.
@@ -262,7 +249,7 @@ test('RF-05: con la red lenta no se pierde ni se descoloca lo escrito', function
 
 test('RF-05: mientras se quita una opción con la red lenta, las demás no se pueden cambiar', function () {
     feature($this->project);
-    $page = slowly(withOptions(visit($this->url)))->press('Quitar la opción 1');
+    $page = slowly(withOptions(visit($this->url, PROTECTED_BROWSER)))->press('Quitar la opción 1');
 
     // Al llegar la respuesta suben de sitio con lo que tenían: lo que se cambiara ahora se perdería.
     $page->assertScript('[...document.querySelectorAll("[id^=option-]:is(input)")].map((field) => field.readOnly).join()', 'true,true,true')
@@ -273,7 +260,7 @@ test('RF-05: mientras se quita una opción con la red lenta, las demás no se pu
 
 test('RF-05: con dos peticiones seguidas y la red lenta, el foco sigue donde se escribe', function () {
     feature($this->project);
-    $page = slowly(withOptions(visit($this->url)), 900);
+    $page = slowly(withOptions(visit($this->url, PROTECTED_BROWSER)), 900);
 
     // La segunda no sale hasta que vuelve la primera, y entonces la persona ya está en otro campo.
     $page->press('Añadir otra opción')->press('Añadir otra opción')->click('#option-0')->keys('#option-0', 'End')
@@ -283,7 +270,7 @@ test('RF-05: con dos peticiones seguidas y la red lenta, el foco sigue donde se 
 
 test('RF-05: al quitar una opción con la red lenta, lo que se sigue tecleando no cae en otra', function (string $field) {
     feature($this->project);
-    $page = slowly(withOptions(visit($this->url)))->press('Quitar la opción 1')->click($field);
+    $page = slowly(withOptions(visit($this->url, PROTECTED_BROWSER)))->press('Quitar la opción 1')->click($field);
 
     // Tarda más en escribirse que en llegar la respuesta. El espacio pulsaría un botón que recibiera el foco, y la tilde
     // va a donde quedó el cursor, como lo que escribe el teclado de un móvil.
@@ -293,7 +280,7 @@ test('RF-05: al quitar una opción con la red lenta, lo que se sigue tecleando n
 
 test('RF-05: al quitar una opción con la red lenta, quien escribe fuera de ellas sigue en su campo', function () {
     feature($this->project);
-    $page = slowly(withOptions(visit($this->url)))->press('Quitar la opción 1')->click('#context');
+    $page = slowly(withOptions(visit($this->url, PROTECTED_BROWSER)))->press('Quitar la opción 1')->click('#context');
 
     $page->typeSlowly('#context', 'Se sigue escribiendo', 90)->assertDontSee('Opción 3')
         ->assertScript('document.activeElement.id', 'context')->assertValue('#context', 'Se sigue escribiendo');
@@ -301,7 +288,7 @@ test('RF-05: al quitar una opción con la red lenta, quien escribe fuera de ella
 
 test('RF-05: si Livewire deja de decir qué ha cambiado, el formulario sigue funcionando', function () {
     feature($this->project);
-    $page = visit($this->url);
+    $page = visit($this->url, PROTECTED_BROWSER);
     $page->script('void window.Livewire.interceptMessage(({ message }) => { delete message.updates; })');
 
     $page->press('Crear una feature nueva')->assertSee('Crear y elegir')->assertDontSee('No se ha podido conectar.');
@@ -309,7 +296,7 @@ test('RF-05: si Livewire deja de decir qué ha cambiado, el formulario sigue fun
 
 test('RF-05: si falla la red al quitar una opción, siguen todas y se pueden cambiar', function () {
     feature($this->project);
-    $page = withOptions(visit($this->url));
+    $page = withOptions(visit($this->url, PROTECTED_BROWSER));
     $page->script('(() => { window.fetch = () => Promise.reject(new TypeError("Failed to fetch")); })()');
 
     $page->press('Quitar la opción 1')->assertSee('No se ha podido conectar.')->fill('#option-2', 'Otra')->assertValue('#option-0', 'Una')->assertValue('#option-2', 'Otra')
@@ -318,7 +305,7 @@ test('RF-05: si falla la red al quitar una opción, siguen todas y se pueden cam
 
 test('RF-05: con la red lenta tampoco se pierde lo escrito al corregir', function () {
     $blocker = blocker($this->ana, feature($this->project));
-    $page = slowly(visit("/bloqueos/{$blocker->id}/corregir")->press('Siguiente')->assertSee('Paso 2 de 3')->fill('#option-0', 'Una')->fill('#option-1', 'Dos'));
+    $page = slowly(visit("/bloqueos/{$blocker->id}/corregir", PROTECTED_BROWSER)->press('Siguiente')->assertSee('Paso 2 de 3')->fill('#option-0', 'Una')->fill('#option-1', 'Dos'));
 
     $page->press('Añadir otra opción')->click('#option-0')->keys('#option-0', 'End')->typeSlowly('#option-0', ' y algo más', 90)->assertSee('Opción 3')
         ->assertScript('document.activeElement.id', 'option-0')->assertValue('#option-0', 'Una y algo más')
@@ -329,7 +316,7 @@ test('RF-05: con la red lenta tampoco se pierde lo escrito al corregir', functio
 
 test('RF-05: al volver con «Atrás» en el navegador, el formulario no enseña lo que ya no tiene', function () {
     feature($this->project);
-    $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa');
+    $page = visit($this->url, PROTECTED_BROWSER)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa');
     $page->navigate("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
     $page->back();
 
@@ -339,7 +326,7 @@ test('RF-05: al volver con «Atrás» en el navegador, el formulario no enseña 
 
 test('RF-08: al volver con «Atrás» en el navegador, la corrección enseña lo que pone el bloqueo', function () {
     $blocker = blocker($this->ana, feature($this->project));
-    $page = visit("/bloqueos/{$blocker->id}/corregir")->fill('#stopped', 'Lo que no se ha enviado');
+    $page = visit("/bloqueos/{$blocker->id}/corregir", PROTECTED_BROWSER)->fill('#stopped', 'Lo que no se ha enviado');
     $page->navigate("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
     $page->back();
 
