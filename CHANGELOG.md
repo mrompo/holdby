@@ -13,6 +13,10 @@ Cada persona ve sus proyectos.
 - «Mis proyectos» enseña a cada persona los suyos, con su rol en cada uno, y dice qué hacer si no está en ninguno. Quien solo tiene uno llega a él directamente al entrar (RF-34).
 - La página de un proyecto, con su nombre, su equipo y el rol de cada persona, sin sus correos (RF-34). Solo la abre quien está en él, y el proyecto de otra organización no existe (RNF-02).
 
+### Cambiado
+
+- Guardar un proyecto con cientos de miembros tarda menos.
+
 ## [0.7.0] - 2026-12-31
 
 El administrador de una organización ya puede crear sus proyectos.
