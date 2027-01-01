@@ -123,7 +123,9 @@ test('RF-05: al fallar el envío, el aviso se lee entero en un móvil y el foco 
     feature($this->project);
     // Un resumen más largo que la pantalla: al enviar, el aviso queda arriba y hay que subir hasta él.
     $page = visit($this->url, NARROW)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'El pago se retrasa')->press('Siguiente')
-        ->assertSee('Paso 2 de 3')->fill('#decision', '¿Qué tarjetas?')->fill('#context', str_repeat('Una frase larga. ', 60))->click('Con texto libre')->press('Siguiente')->assertSee('Paso 3 de 3');
+        ->assertSee('Paso 2 de 3')->fill('#decision', '¿Qué tarjetas?')->fill('#context', str_repeat('Una frase larga. ', 60))->click('Con texto libre')->press('Siguiente')->assertSee('Paso 3 de 3')
+        // El foco llega al título un poco después que el paso. Si se envía antes, se lo quita al aviso.
+        ->assertScript('document.activeElement.id', 'step-title');
     $page->script('(() => { window.fetch = () => Promise.reject(new TypeError("Failed to fetch")); })()');
 
     $page->keys(NEXT, 'Enter')->assertSee('No se ha podido conectar.')->assertScript(READS_FAILURE)
