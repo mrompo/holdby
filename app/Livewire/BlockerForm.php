@@ -115,6 +115,14 @@ final class BlockerForm extends Component
     #[Locked]
     public string $seenFeature = '';
 
+    /**
+     * Lo que la app puso al aprobar: lo que siga igual no lo ha elegido nadie, y cambia con lo sugerido.
+     *
+     * @var array{areaId: string, summary: string, deadline: string}
+     */
+    #[Locked]
+    public array $suggested = ['areaId' => '', 'summary' => '', 'deadline' => ''];
+
     /** @var array<array-key, mixed> */
     public array $newFeature = self::NO_FEATURE;
 
@@ -227,14 +235,10 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    /** Al pedir aprobarlo, lo sugerido aparece ya puesto. Lo que ya se hubiera elegido no se pierde. */
+    /** Al pedir aprobarlo, lo sugerido aparece ya puesto. */
     public function updatedApproveNow(): void
     {
-        if ($this->approveNow && [$this->areaId, $this->personId, $this->summary, $this->deadline] === ['', '', '', '']) {
-            $this->areaId = $this->suggestedAreaId;
-            $this->summary = $this->stopped;
-            $this->deadline = $this->suggestedDeadline;
-        }
+        $this->fillSuggested();
     }
 
     /** Después de un 409 al crearlo aprobado: el nombre nuevo de la feature cuenta como leído a partir de ahora. */
@@ -305,6 +309,9 @@ final class BlockerForm extends Component
         $person = OwnOrganization::actor(request());
         // Lo que se elige al aprobar enseña a las personas de un área: solo a quien puede.
         $canApprove = $this->blockerId === null && $this->step === self::LAST_STEP && $permissions->allows($person, $this->project, ProjectPermission::ApproveBlockers);
+
+        // Quien ya no puede se queda sin la casilla: si siguiera marcada, no podría ni quitarla ni enviarlo por aprobar.
+        $this->approveNow = $this->approveNow && ($canApprove || $this->step !== self::LAST_STEP);
 
         return view('livewire.blocker-form', [
             'features' => Feature::query()
@@ -470,10 +477,27 @@ final class BlockerForm extends Component
         if ($step === self::LAST_STEP && $this->step !== $step) {
             $this->seenFeature = $this->featureName();
             $this->renames = [];
+            $this->fillSuggested();
         }
 
         $this->step = $step;
         $this->focus('step-title');
+    }
+
+    /** Lo que ya se hubiera elegido no se pierde. Con una persona elegida, su área también cuenta como elegida. */
+    private function fillSuggested(): void
+    {
+        if (! $this->approveNow) {
+            return;
+        }
+
+        $now = ['areaId' => $this->personId === '' ? $this->suggestedAreaId : $this->areaId, 'summary' => $this->stopped, 'deadline' => $this->suggestedDeadline];
+
+        foreach ($now as $field => $value) {
+            if ($this->{$field} === $this->suggested[$field]) {
+                $this->{$field} = $this->suggested[$field] = $value;
+            }
+        }
     }
 
     /** @param array<string, string> $errors */

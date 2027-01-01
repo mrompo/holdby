@@ -4,12 +4,14 @@
 
 use App\Application\Blockers\CreateBlocker;
 use App\Application\Organizations\ChangedMeanwhile;
+use App\Application\Projects\UpdateProject;
 use App\Domain\Blockers\ApprovalRejected;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerStatus;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerEvent;
+use App\Infrastructure\Projects\ProjectTeam;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
@@ -93,7 +95,11 @@ test('T2: a un miembro que la marca a mano no se le enseña a nadie', function (
 });
 
 test('T2: un miembro no aprueba al crear', function (array $data) {
-    approvingNow($this, $this->ana)->set($data)->call('submit')->assertForbidden();
+    // Todo en la misma petición: al pintarse, la casilla de quien no puede se quita.
+    lastStep($this, $this->ana)->update(
+        calls: [['method' => 'submit', 'params' => [], 'path' => '']],
+        updates: ['approveNow' => true, 'areaId' => (string) $this->legal->id, 'personId' => (string) $this->marta->id, 'summary' => 'No se puede cobrar', 'deadline' => '2027-01-11', ...$data],
+    )->assertForbidden();
 
     expect(Blocker::query()->count())->toBe(0);
 })->with(['con todo' => [[]], 'sin resumen' => [['summary' => '']]]);
@@ -105,6 +111,18 @@ test('CA-90: quien deja de liderar con el bloqueo a medias no lo crea aprobado',
     $form->call('submit')->assertForbidden();
     expect(Blocker::query()->count())->toBe(0);
 });
+
+test('CA-90: quien deja de liderar con el bloqueo a medias aún puede enviarlo por aprobar', function (Closure $repaint) {
+    $form = approvingNow($this);
+    // Sigue en el proyecto, como miembro.
+    app(UpdateProject::class)->handle($this->admin, $this->project->id, $this->project->name, app(ProjectTeam::class)->of($this->project), $this->project->name, $this->marta->id, $this->deputy->id, [$this->ana->id, $this->leader->id]);
+
+    $repaint($form)->assertSet('step', 3)->assertDontSee(APPROVE_NOW)->assertSee('Al enviarlo queda por aprobar.')->call('submit')->assertHasNoErrors();
+    expect(Blocker::query()->sole()->status)->toBe(BlockerStatus::PendingApproval);
+})->with([
+    'al volver atrás' => [fn (Testable $form) => $form->call('back', 2)->call('next')],
+    'al cambiar algo' => [fn (Testable $form) => $form->set('summary', 'No se puede cobrar')],
+]);
 
 test('T2: al crear se comprueba lo mismo que al aprobar', function (Closure $data, string $field, string $problem) {
     $form = approvingNow($this)->set($data->call($this))->call('submit')->assertSet('step', 3)->assertHasErrors($field)->assertSee($problem)->assertSee('No se ha enviado.');
@@ -128,9 +146,22 @@ test('T2: al crear se comprueba lo mismo que al aprobar', function (Closure $dat
 ]);
 
 test('T2: con algo mal en un paso anterior se vuelve a él, y lo elegido para aprobarlo se conserva', function () {
-    approvingNow($this)->set('stopped', '')->call('submit')->assertSet('step', 1)->assertHasErrors('stopped')
-        ->set('stopped', 'Otra cosa')->call('next')->call('next')->assertSet('approveNow', true)->assertSet('personId', (string) $this->marta->id)->assertSet('summary', 'La pantalla de pago');
+    approvingNow($this)->set('summary', 'No se puede cobrar')->set('stopped', '')->call('submit')->assertSet('step', 1)->assertHasErrors('stopped')
+        ->set('stopped', 'Otra cosa')->call('next')->call('next')->assertSet('approveNow', true)->assertSet('personId', (string) $this->marta->id)->assertSet('summary', 'No se puede cobrar');
 });
+
+test('T2: si cambia lo sugerido, cambia lo que nadie ha tocado', function (bool $unchecked) {
+    $sales = area($this->organization, 'Ventas', $this->ana);
+    $form = lastStep($this, data: ['suggestedAreaId' => '', 'suggestedDeadline' => ''])->set('approveNow', true)->set('approveNow', ! $unchecked);
+    $suggest = fn (string $area, string $day, string $stopped) => $form->call('back', 1)->set('stopped', $stopped)->call('next')
+        ->set('suggestedAreaId', $area)->set('suggestedDeadline', $day)->call('next')->set('approveNow', true);
+
+    $suggest((string) $this->legal->id, '2027-01-11', 'El cobro')->assertSet('areaId', (string) $this->legal->id)->assertSet('deadline', '2027-01-11')->assertSet('summary', 'El cobro');
+    // Lo elegido ya no cambia: la persona es de esa área.
+    $form->set('personId', (string) $this->marta->id)->set('deadline', '2027-01-20')->set('summary', '');
+    $suggest((string) $sales->id, '2027-01-12', 'Otra cosa')->assertSet('areaId', (string) $this->legal->id)->assertSet('personId', (string) $this->marta->id)
+        ->assertSet('deadline', '2027-01-20')->assertSet('summary', '');
+})->with(['con la casilla marcada' => false, 'después de desmarcarla' => true]);
 
 test('RNF-02: no se crea aprobado para otra organización', function (string $field) {
     [$south] = orgAdmin('Tienda Sur');
@@ -201,7 +232,7 @@ test('RF-05: repetir el envío de uno que se creó aprobado lleva al mismo', fun
 
 test('T2: lo que se ha leído al crear no se cambia desde el navegador', function (string $property, mixed $value) {
     expect(fn () => lastStep($this)->set($property, $value))->toThrow(CannotUpdateLockedPropertyException::class);
-})->with([['seenFeature', 'Otra'], ['renames', []]]);
+})->with([['seenFeature', 'Otra'], ['renames', []], ['suggested', []]]);
 
 test('T2: crear aprobado se rechaza entero también sin pasar por la pantalla', function (Closure $attempt, string $refusal) {
     expect(fn () => $attempt->call($this))->toThrow($refusal)->and(Blocker::query()->count())->toBe(0);

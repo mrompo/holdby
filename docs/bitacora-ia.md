@@ -672,3 +672,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Guardar el motivo en el bloqueo | En el evento del historial | Si se devuelve dos veces, hay dos motivos |
 
 **Comprobado:** 62 roturas más. Dos no se detectaron a la primera y ya tienen su prueba: un motivo antiguo que seguía arriba después de corregir, y un cambio de nombre ya leído que volvía a salir.
+
+**Revisión:** un agente que no había visto el código encontró cinco cosas ciertas y ninguna grave, todas corregidas. Lo sugerido no siempre salía ya puesto. Quien dejaba de liderar a medias no podía ni enviarlo por aprobar. El aviso de quien corrige no decía que se lo habían devuelto. Un motivo que no valía se perdía si otra persona ya había decidido. Y un comentario decía que lo creado queda siempre por aprobar.

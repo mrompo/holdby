@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
-/** Crea un bloqueo, que queda por aprobar, con sus opciones y el primer evento de su historial (RF-05, RF-18). */
+/** Crea un bloqueo con sus opciones y su historial (RF-05, RF-18). Queda por aprobar o, si quien lo crea lo aprueba a la vez, esperando (RF-06). */
 final class CreateBlocker
 {
     public function __construct(

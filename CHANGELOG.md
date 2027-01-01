@@ -4,32 +4,21 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.13.0] - 2027-01-01
-
-Lo que está por aprobar se puede también devolver o descartar, y quien puede aprobar lo hace también al crear.
-
-### Añadido
-
-- Devolver un bloqueo, para que se corrija, o descartarlo para siempre: el líder y su suplente, con un motivo que ve el equipo (RF-07). Si cambia mientras tanto, no se hace nada sin ver antes qué ha cambiado.
-- «Aprobarlo ya», al crear un bloqueo: al líder y a su suplente les sale en el último paso, sin marcar (RF-06). El historial apunta las dos cosas.
-
-### Cambiado
-
-- Al actualizar se aplica una migración, que añade una columna al historial. No se puede deshacer si ya se ha devuelto o descartado algo.
-
 ## [0.12.0] - 2027-01-01
 
-Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avisa: se lo tiene que decir quien aprueba. Tampoco se puede todavía responder, cancelar ni cambiar la persona o la fecha.
+Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avisa: se lo tiene que decir quien aprueba. Tampoco se puede todavía responder, cancelar ni cambiar la persona o la fecha. Lo que está por aprobar se puede también devolver o descartar.
 
 ### Añadido
 
 - Aprobar un bloqueo: el líder y su suplente eligen el área, la persona, un resumen y una fecha límite, con lo sugerido ya puesto (RF-06). Queda «Esperando», y el equipo ve a quién, hasta cuándo y quién lo aprobó. Si cambia el bloqueo o el nombre de su feature mientras tanto, no se aprueba sin ver antes qué ha cambiado.
 - La página del proyecto enseña también los bloqueos que ya no están por aprobar, con su estado (RF-06).
+- Devolver un bloqueo, para que se corrija, o descartarlo para siempre: el líder y su suplente, con un motivo que ve el equipo (RF-07). Si cambia mientras tanto, no se hace nada sin ver antes qué ha cambiado.
+- «Aprobarlo ya», al crear un bloqueo: al líder y a su suplente les sale en el último paso, sin marcar (RF-06). El historial apunta las dos cosas.
 
 ### Cambiado
 
 - La portada dice que los bloqueos ya se pueden aprobar y qué falta todavía (RF-48).
-- Al actualizar se aplica una migración, que añade cuatro columnas a los bloqueos y a su historial. No se puede deshacer si ya se ha aprobado alguno.
+- Al actualizar se aplican dos migraciones, que añaden columnas a los bloqueos y a su historial. No se pueden deshacer si ya se ha aprobado, devuelto o descartado alguno.
 
 ## [0.11.0] - 2027-01-01
 
@@ -298,8 +287,7 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.13.0...main
-[0.13.0]: https://github.com/mrompo/holdby/compare/v0.12.0...v0.13.0
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.12.0...main
 [0.12.0]: https://github.com/mrompo/holdby/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0

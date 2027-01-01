@@ -33,6 +33,9 @@ final class BlockerChanged extends HttpException
             // Se cortó la red después de guardar, o tiene el formulario en dos pestañas.
             $last?->isCorrectionBy($person) === true => 'Ya habías guardado otra corrección después de abrir este formulario.',
             $last?->action === BlockerAction::Correct => "{$last->actor->name} lo ha corregido mientras lo hacías tú.",
+            $last?->action === BlockerAction::Return => $last->actor_id === $person->id
+                ? 'Lo has devuelto después de abrir este formulario.'
+                : "{$last->actor->name} lo ha devuelto mientras lo corregías.",
             default => 'Otra persona lo ha cambiado mientras lo hacías tú.',
         };
 

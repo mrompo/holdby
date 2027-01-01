@@ -154,6 +154,14 @@ test('RF-07: sin motivo no se devuelve ni se descarta', function (string $how, m
     'demasiado largo' => [str_repeat('a', 2001), 'Es demasiado largo: 2000 caracteres como máximo.'],
 ]);
 
+test('RF-07: si ya se ha decidido, un motivo que no vale tampoco se pierde', function (string $how) {
+    turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
+    $written = str_repeat('a', 2001);
+
+    asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '1', 'reason' => $written])->assertStatus(409)
+        ->assertSee("Está «Descartado» y ya no se puede {$how}.")->assertSee($written);
+})->with(array_keys(DECISIONS));
+
 test('RF-07: un miembro no devuelve ni descarta', function (string $how) {
     asPerson($this, $this->ana)->get($this->url)->assertOk()->assertDontSee("{$this->url}/{$how}");
     $this->get("{$this->url}/{$how}")->assertForbidden();
