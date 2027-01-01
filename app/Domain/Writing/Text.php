@@ -9,17 +9,17 @@ use Normalizer;
 /** La regla de los textos que escribe una persona: cómo se guardan y por qué se rechazan. */
 final class Text
 {
-    /** Todo espacios o cosas que no se ven: controles, formatos, caracteres de relleno, el braille en blanco y la nota sin cabeza. */
-    private const string UNSEEN = '/\A[\p{Z}\s\p{Cc}\p{Cf}\p{DI}\x{2800}\x{1D159}]*+\z/u';
+    /**
+     * Todo espacios o cosas que no se ven: controles, caracteres de relleno, el braille en blanco y la nota sin cabeza.
+     * No se usa «Cf», los de formato: cuenta también signos que se pintan, como los que en árabe van delante de un año.
+     */
+    private const string UNSEEN = '/\A[\p{Z}\s\p{Cc}\p{DI}\x{2800}\x{1D159}]*+\z/u';
 
     /**
      * Lo que se quita de los extremos: los espacios y lo que no se ve. Tiene que incluir todo lo que Laravel quita de
      * los formularios, o lo guardado no coincidiría con lo que vuelve de uno. Se quedan los que acaban un emoji.
      */
-    private const string EDGE = '(?![\x{FE00}-\x{FE0F}\x{E0021}-\x{E007F}])[\p{Z}\s\p{Cf}\p{DI}\x{2800}\x{1D159}]';
-
-    /** Signos árabes, siríacos y kaithi, controles de jeroglíficos y marcas de anotación: Unicode los cuenta con lo que no se ve, pero se pintan solos. */
-    private const string DRAWN = '(?![\x{0600}-\x{0605}\x{06DD}\x{070F}\x{0890}\x{0891}\x{08E2}\x{110BD}\x{110CD}\x{13430}-\x{1343F}\x{FFF9}-\x{FFFB}])';
+    private const string EDGE = '(?![\x{FE00}-\x{FE0F}\x{E0021}-\x{E007F}])[\p{Z}\s\p{DI}\x{2800}\x{1D159}]';
 
     /**
      * Como se guarda: sin lo que sobra en los extremos, con un solo tipo de salto de línea y con cada letra unida
@@ -47,11 +47,12 @@ final class Text
 
     /**
      * Para saber si dos textos se leen igual: como se ven y sin mayúsculas. Quien compare textos en la app usa esta
-     * forma y no otra propia.
+     * forma y no otra propia. Tampoco cuentan los signos de formato que sí se ven: así se compararon los nombres de las
+     * features ya guardadas. Un texto que solo lleva esos signos queda vacío, salvo que se pida contarlos.
      */
-    public static function readAs(string $written): string
+    public static function readAs(string $written, bool $withSigns = false): string
     {
-        return mb_strtolower(self::seenAs($written));
+        return mb_strtolower(self::seenAs($written, $withSigns ? '\p{DI}' : '\p{Cf}\p{DI}'));
     }
 
     /**
@@ -61,25 +62,26 @@ final class Text
      */
     public static function looksLike(string $one, string $other): bool
     {
-        return self::seenAs($one, self::DRAWN) === self::seenAs($other, self::DRAWN) && self::emojis($one) === self::emojis($other);
+        return self::seenAs($one, '\p{DI}') === self::seenAs($other, '\p{DI}') && self::emojis($one) === self::emojis($other);
     }
 
-    /** @return list<string> Cada emoji entero, con todo lo que lo forma. */
+    /** @return list<string> Cada emoji entero, con todo lo que lo forma: también las banderas de país y las teclas, como 1️⃣. */
     private static function emojis(string $written): array
     {
-        preg_match_all('/\X/u', $written, $found);
+        // Detrás de una bandera de país, PCRE separa lo que va pegado a ella.
+        preg_match_all('/\X[\p{M}\x{200C}\x{200D}\x{E0020}-\x{E007F}]*+/u', $written, $found);
 
-        return array_values(preg_grep('/\p{Extended_Pictographic}/u', $found[0]) ?: []);
+        return array_values(preg_grep('/\p{Extended_Pictographic}|\p{RI}|\x{20E3}/u', $found[0]) ?: []);
     }
 
     /**
      * Como se ve: sin lo que no se ve y con un solo espacio entre palabras. Lo que no se ve se quita antes de unir las
      * tildes: puede estar entre una letra y la suya. Tres caracteres de relleno dejan un hueco y cuentan como un espacio;
-     * los demás, como U+3164, no se pintan. Con `$except` se queda algo de lo que no se ve.
+     * los demás, como U+3164, no se pintan. `$unseen` son las propiedades de Unicode de lo que se quita.
      */
-    private static function seenAs(string $written, string $except = ''): string
+    private static function seenAs(string $written, string $unseen): string
     {
-        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/(?:'.$except.'[\p{Cf}\p{DI}\x{1D159}])+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
+        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/['.$unseen.'\x{1D159}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
 
         return self::clean($seen);
     }

@@ -660,3 +660,11 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Una prueba para cada bloqueo de filas | Dos quedan sin prueba propia: el de la organización y el del enlace al usarlo | Van junto al de las personas, que ya basta: quitando solo uno no cambia nada. Quitando los dos, las pruebas fallan |
 
 **Qué no notan:** lo que lea antes de tiempo la primera acción. Por eso cada acción que comprueba algo va de segunda en alguna prueba, detrás de otra que lo cambia.
+
+**Dos fallos en los textos,** que encontró la revisión: un signo que se ve se borraba al guardar si estaba en un extremo, y RF-18 no decía que juntar o separar palabras no se explica. Con ellos se corrigió también la frase del historial con teclas y banderas de país.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Tener en cuenta esos signos también al comparar nombres | Se guardan, pero «؁ Plan» y «Plan» siguen contando como el mismo nombre | Pedía una migración que recalculara cómo se lee cada nombre guardado. Sin ella se podrían crear dos features iguales. Lo que aprobó el owner era no perder lo que alguien escribe |
+| Dar por bueno cualquier texto con uno de esos signos | El nombre de una feature que solo lleva signos se sigue rechazando | Al compararlo queda vacío, y no se distinguiría de otro igual |
+| Reconocer las banderas de país con una línea | Hizo falta además unir lo que va detrás | PHP separa de la bandera el carácter que lleva pegado, y la frase seguía saliendo |

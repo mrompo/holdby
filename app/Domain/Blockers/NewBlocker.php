@@ -117,7 +117,9 @@ final class NewBlocker
 
         foreach ($options as $index => $option) {
             $problems["options.{$index}"] = self::textProblem($option->text, self::OPTION_MAX_LENGTH, BlockerProblem::TooLongOption);
-            $written[] = Text::readAs($option->text);
+            $read = Text::readAs($option->text);
+            // Una opción que solo lleva signos se compara por ellos.
+            $written[] = $read === '' ? Text::readAs($option->text, withSigns: true) : $read;
         }
 
         $written = array_filter($written, fn (string $text): bool => $text !== '');
