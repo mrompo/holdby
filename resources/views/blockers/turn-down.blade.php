@@ -39,7 +39,7 @@
                 <h2 class="hb-heading" id="reason-title">Por qué</h2>
                 <p>{{ $decision->consequence() }}</p>
                 <x-hb.textarea name="reason" label="Motivo" :value="$reason"
-                    hint="Lo verá todo el equipo del proyecto. Sin contraseñas, claves ni datos personales. Hasta {{ \App\Domain\Blockers\Reason::MAX_LENGTH }} caracteres." :error="$errors->first('reason')" />
+                    hint="Lo verá todo el equipo del proyecto. Sin contraseñas, claves ni datos personales. Hasta {{ \App\Domain\Blockers\Reason::MAX_LENGTH }} caracteres." :error="$errors->first('reason')" :autofocus="$errors->has('reason')" />
                 <x-hb.button type="submit" :variant="$decision === \App\Http\Blockers\TurnDown::Discard ? 'danger' : 'primary'" large block>{{ $decision->button() }}</x-hb.button>
             </form>
         </x-hb.card>

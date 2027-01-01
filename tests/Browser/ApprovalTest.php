@@ -122,7 +122,9 @@ test('RF-06: con nombres y textos larguísimos nada se sale en un móvil', funct
 test('T4: un bloqueo se devuelve solo con el teclado, en un móvil', function () {
     $page = visit("/bloqueos/{$this->blocker->id}", NARROW);
     tabTo($page, 'a[href$="/devolver"]')->keys(IN_FOCUS, 'Enter')->assertPathIs("/bloqueos/{$this->blocker->id}/devolver")->assertScript(FITS);
-    tabTo($page, '#reason')->keys(IN_FOCUS, ['F', 'a', 'l', 't', 'a']);
+    // Sin motivo: lo dice y lleva a él.
+    tabTo($page, 'main button[type=submit]')->keys(IN_FOCUS, 'Enter')->assertSee('Escribe el motivo.')->assertScript('document.activeElement.id', 'reason')->assertScript(FITS)
+        ->keys('#reason', ['F', 'a', 'l', 't', 'a']);
     tabTo($page, 'main button[type=submit]')->keys(IN_FOCUS, 'Enter')->assertSee('El bloqueo está devuelto.')->assertSee('Falta')->assertScript(FITS)->assertNoJavaScriptErrors();
 
     expect($this->blocker->refresh()->status)->toBe(BlockerStatus::Returned);

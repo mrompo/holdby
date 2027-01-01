@@ -119,7 +119,7 @@ test('RNF-10: si el evento no se puede guardar, no se devuelve ni se descarta', 
 
 test('T4: el líder lo devuelve desde su página, el equipo ve el motivo y quien lo creó lo corrige', function () {
     asPerson($this, $this->leader)->get($this->url)->assertOk()->assertSee("{$this->url}/devolver");
-    $this->get("{$this->url}/devolver")->assertOk()->assertSee('La pantalla de pago')->assertSee('¿Qué tarjetas se admiten?')->assertDontSee('no se puede deshacer');
+    $this->get("{$this->url}/devolver")->assertOk()->assertSee('La pantalla de pago')->assertSee('¿Qué tarjetas se admiten?')->assertDontSee('no se puede deshacer')->assertDontSee('autofocus');
     $this->followingRedirects()->post("{$this->url}/devolver", ['version' => '1', 'reason' => "Falta el precio.\r\nY la fecha."])->assertOk()
         ->assertSee('El bloqueo está devuelto. El equipo verá el motivo en el bloqueo.');
 
@@ -144,7 +144,7 @@ test('T5: antes de descartar se avisa de que es definitivo', function () {
 
 test('RF-07: sin motivo no se devuelve ni se descarta', function (string $how, mixed $reason, string $problem) {
     asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '1', 'reason' => $reason])->assertRedirect("{$this->url}/{$how}");
-    $page = $this->get("{$this->url}/{$how}")->assertSee($problem)->assertSee('aria-describedby="reason-hint reason-error"', false);
+    $page = $this->get("{$this->url}/{$how}")->assertSee($problem)->assertSee('autofocus')->assertSee('aria-describedby="reason-hint reason-error"', false);
     ! is_string($reason) || $reason === '' || $page->assertSee(trim($reason));
     expect($this->blocker->refresh()->status)->toBe(BlockerStatus::PendingApproval)->and(BlockerEvent::query()->count())->toBe(1);
 })->with(array_keys(DECISIONS))->with([
