@@ -639,3 +639,22 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Otra revisión con otro agente** dio la rama por apta, sin fallos. Vio que se podía volver a la búsqueda lenta de correos sin que ninguna prueba avisara. La nueva no mide tiempo, que cambia de un equipo a otro: limita los pasos que puede dar la búsqueda.
 
 **La segunda pasada de CodeRabbit** encontró un fallo menor: si lo enviado coincidía con un trozo del secreto de un enlace, el registro tapaba solo ese trozo. Proponía tapar el secreto antes de buscar lo enviado, pero entonces un mensaje pegado con el enlace dentro dejaba de reconocerse y salía el resto. Se tapa a la vez en los dos sitios, con una prueba para cada caso.
+
+## Aprobar bloqueos, fase 1
+
+**Encargo:** aprobar, devolver y descartar, todavía sin correos. Hecho con Claude Code, con un agente coordinador. Va en dos pull requests: primero, aprobar.
+
+**Antes de programar** salieron nueve dudas que la especificación no resolvía. El owner las contestó el 1 de enero de 2027, y las que usa cada pull request se escriben en la especificación antes que el código.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| No decir nada de los correos hasta que salgan | «HoldBy todavía no avisa a nadie: díselo tú», al aprobar y en lo que espera | Sin la frase, quien aprueba creería que la persona ya lo sabe |
+| Rechazar con un 409 todo lo que llegue después de la primera aprobación | La misma aprobación, de la misma persona, se da por buena | Un doble clic o un corte de red no es otra persona que se adelanta |
+| Tras un 409, solo el motivo, como al corregir | El formulario enseña qué ha cambiado y conserva lo elegido | CA-82 pide ver el texto nuevo antes de decidir |
+| Dar por leído lo último al volver a pintar el formulario | Solo cuando se ha pedido ver los cambios | Cambiar de área también lo vuelve a pintar, y se aprobaría algo sin leerlo |
+| Tomar solo la fila de quien aprueba | También la de la persona elegida, por orden de identificador | Se la podía desactivar o sacar del área entre la comprobación y el guardado |
+| Comprobar en `app/Application` que el registro no lleva datos personales | En la prueba de navegador, que pasa por la app entera | La primera versión apuntaba el fallo a mano y pasaba aunque se rompiera lo que protege |
+
+**Comprobado:** se ha roto el código a propósito de 51 maneras. Cuatro no se detectaron a la primera. Dos enseñaron huecos en las pruebas del texto que ha cambiado, ya tapados; otra, una consulta que repetía un método que ya existía y se quitó. La cuarta no cambia nada: el bloqueo de otra organización se rechaza también al buscar su proyecto.
+
+**Las capturas** enseñaron lo que las pruebas no veían: al mostrar lo que había cambiado seguía el error del intento anterior, «Falta escribir el resumen», con el resumen ya escrito. Corregido, con su prueba.

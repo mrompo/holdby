@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\Blockers;
 
 use App\Domain\Blockers\AnswerOption;
+use App\Domain\Blockers\Approval;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerChange;
 use App\Domain\Blockers\BlockerField;
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -24,21 +26,47 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $blocker_id
  * @property int $actor_id
  * @property BlockerAction $action
- * @property int $version La del bloqueo después de esto. Como la suya, sube al corregirlo.
+ * @property int $version La del bloqueo después de esto.
  * @property list<StoredChange>|null $what_changed
+ * @property int|null $area_id Como los tres siguientes, lo que se decidió al aprobarlo.
+ * @property int|null $assignee_id
+ * @property string|null $summary
+ * @property CarbonImmutable|null $deadline
  * @property CarbonImmutable $occurred_at
  * @property-read Person $actor
+ * @property-read Area|null $area
+ * @property-read Person|null $assignee
  */
 final class BlockerEvent extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['organization_id', 'blocker_id', 'actor_id', 'action', 'version', 'what_changed', 'occurred_at'];
+    protected $fillable = ['organization_id', 'blocker_id', 'actor_id', 'action', 'version', 'what_changed', 'area_id', 'assignee_id', 'summary', 'deadline', 'occurred_at'];
 
     /** @return BelongsTo<Person, $this> */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(Person::class);
+    }
+
+    /** @return BelongsTo<Area, $this> */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
+
+    /** @return BelongsTo<Person, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Person::class);
+    }
+
+    /** Si es justo esta aprobación de esta persona. */
+    public function isApprovalBy(Person $person, Approval $approval): bool
+    {
+        return $this->action === BlockerAction::Approve && $this->actor_id === $person->id
+            && [$this->area_id, $this->assignee_id, $this->summary, $this->deadline?->format('Y-m-d')]
+                === [$approval->areaId, $approval->personId, $approval->summary, $approval->deadline->format('Y-m-d')];
     }
 
     public function isCorrectionBy(Person $person): bool
@@ -92,6 +120,6 @@ final class BlockerEvent extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['action' => BlockerAction::class, 'what_changed' => 'array', 'occurred_at' => 'immutable_datetime'];
+        return ['action' => BlockerAction::class, 'what_changed' => 'array', 'deadline' => 'immutable_date', 'occurred_at' => 'immutable_datetime'];
     }
 }

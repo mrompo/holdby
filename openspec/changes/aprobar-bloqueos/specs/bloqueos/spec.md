@@ -38,6 +38,21 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** se intenta aprobar con la fecha de hoy o una anterior
 - **THEN** se rechaza, el error aparece junto a la fecha y sigue «Por aprobar»
 
+#### Scenario: RNF-04: un resumen demasiado largo se rechaza
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se intenta aprobar con un resumen de más de 200 caracteres o de varias líneas
+- **THEN** se rechaza, el error aparece junto al resumen, se conserva lo escrito y sigue «Por aprobar»
+
+#### Scenario: RF-06: dos personas del área que se llaman igual se distinguen por su correo
+- **GIVEN** un área con dos personas que se llaman igual y una tercera con otro nombre
+- **WHEN** el líder elige a quién preguntar
+- **THEN** ve el correo de las dos primeras y no el de la tercera; quien no puede aprobar no ve ninguno
+
+#### Scenario: RF-06: repetir el mismo envío cuenta como uno
+- **GIVEN** un bloqueo que el líder acaba de aprobar
+- **WHEN** su envío llega otra vez con los mismos datos, por un doble clic o porque se cortó la red
+- **THEN** se da por bueno: no se rechaza, no se apunta otro evento y no sale otro correo
+
 #### Scenario: T2: lo que crea el líder con todos los datos no necesita aprobación
 - **GIVEN** el líder o su suplente, que crea un bloqueo
 - **WHEN** lo envía con área, persona, resumen y fecha

@@ -2,12 +2,15 @@
 
 // Ayudas para las pruebas de las features y los bloqueos.
 
+use App\Application\Blockers\ApproveBlocker;
 use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
+use App\Domain\Blockers\Approval;
 use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Blockers\NewBlocker;
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Features\Feature;
@@ -28,6 +31,11 @@ function blockersMigration(): Migration
 function correctionsMigration(): Migration
 {
     return require database_path('migrations/2026_12_31_110000_add_corrections_to_blocker_events.php');
+}
+
+function approvalsMigration(): Migration
+{
+    return require database_path('migrations/2027_01_01_000000_add_approvals_to_blockers.php');
 }
 
 function feature(Project $project, string $name = 'Pago con tarjeta', ?string $targetDate = null, ?string $taskUrl = null): Feature
@@ -73,10 +81,39 @@ function correct(Person $person, Blocker $blocker, array $data, ?int $seen = nul
     app(CorrectBlocker::class)->handle($person, $blocker->id, $seen ?? $blocker->refresh()->version, newBlocker($blocker->feature, $data));
 }
 
-/** Lo que aún no se puede hacer desde la app: el estado se pone en la base de datos. */
+/** Una aprobación completa para preguntar a esa persona por esa área, salvo lo que se diga. */
+function newApproval(Area $area, Person $person, array $data = []): Approval
+{
+    return new Approval(...[
+        'areaId' => $area->id,
+        'personId' => $person->id,
+        'summary' => 'No se puede cobrar con tarjeta',
+        'deadline' => new DateTimeImmutable('2027-01-11'),
+        'today' => app(Clock::class)->today(),
+        ...$data,
+    ]);
+}
+
+/**
+ * Lo aprueba directamente, sin pasar por la pantalla.
+ *
+ * @param  int|null  $seen  La versión que se había leído; si no se dice, la última.
+ * @param  string|null  $seenFeature  El nombre de la feature que se había leído; si no se dice, el de ahora.
+ */
+function approve(Person $person, Blocker $blocker, Approval $approval, ?int $seen = null, ?string $seenFeature = null): void
+{
+    $blocker->refresh();
+    app(ApproveBlocker::class)->handle($person, $blocker->id, $seen ?? $blocker->version, $seenFeature ?? $blocker->feature->name, $approval);
+}
+
+/** El estado, puesto en la base de datos. Lo que espera necesita saber a quién: si no se ha dicho, a quien lo creó. */
 function putInStatus(Blocker $blocker, BlockerStatus $status): Blocker
 {
-    DB::table('blockers')->where('id', $blocker->id)->update(['status' => $status->value]);
+    DB::table('blockers')->where('id', $blocker->id)->update(['status' => $status->value]
+        + ($status === BlockerStatus::Waiting && $blocker->refresh()->assignee_id === null ? [
+            'area_id' => Area::query()->firstOrCreate(['organization_id' => $blocker->organization_id, 'name' => 'Área que responde'])->id,
+            'assignee_id' => $blocker->created_by_id, 'summary' => 'No se puede cobrar', 'deadline' => '2027-01-11',
+        ] : []));
 
     return $blocker->refresh();
 }

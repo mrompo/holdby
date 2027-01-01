@@ -39,6 +39,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property AnswerType $answer_type
  * @property int|null $suggested_area_id
  * @property CarbonImmutable|null $suggested_deadline
+ * @property int|null $area_id La que eligió quien lo aprobó.
+ * @property int|null $assignee_id A quién se espera.
+ * @property string|null $summary Qué está parado, contado para toda la organización.
+ * @property CarbonImmutable|null $deadline
  * @property int $version
  * @property int $text_version
  * @property CarbonImmutable $created_at
@@ -46,13 +50,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Feature $feature
  * @property-read Person $creator
  * @property-read Area|null $suggestedArea
+ * @property-read Area|null $area
+ * @property-read Person|null $assignee
  * @property-read Collection<int, BlockerOption> $options
  */
 final class Blocker extends Model
 {
     protected $fillable = [
         'organization_id', 'project_id', 'feature_id', 'created_by_id', 'submission_id', 'status', 'stopped', 'decision',
-        'context', 'consequence', 'answer_type', 'suggested_area_id', 'suggested_deadline',
+        'context', 'consequence', 'answer_type', 'suggested_area_id', 'suggested_deadline', 'area_id', 'assignee_id', 'summary', 'deadline',
     ];
 
     // Como en la base de datos, para que un objeto recién creado no los tenga vacíos.
@@ -80,6 +86,18 @@ final class Blocker extends Model
     public function suggestedArea(): BelongsTo
     {
         return $this->belongsTo(Area::class);
+    }
+
+    /** @return BelongsTo<Area, $this> */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
+
+    /** @return BelongsTo<Person, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Person::class);
     }
 
     /** @return HasMany<BlockerOption, $this> */
@@ -162,6 +180,7 @@ final class Blocker extends Model
             'status' => BlockerStatus::class,
             'answer_type' => AnswerType::class,
             'suggested_deadline' => 'immutable_date',
+            'deadline' => 'immutable_date',
             'created_at' => 'immutable_datetime',
         ];
     }

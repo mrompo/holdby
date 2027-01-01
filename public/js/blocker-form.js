@@ -1,4 +1,4 @@
-// El formulario de un bloqueo: lleva el foco a donde toca y explica en español lo que falla al hablar con el
+// Los formularios de un bloqueo, el de escribirlo y el de aprobarlo: lleva el foco a donde toca y explica en español lo que falla al hablar con el
 // servidor. Livewire lo haría en inglés o taparía la página. Lo escrito sigue siempre en su campo.
 document.addEventListener('livewire:initialized', () => {
     document.querySelector('[data-form-loading]')?.remove();
@@ -16,7 +16,7 @@ document.addEventListener('livewire:init', () => {
     const { Livewire } = window;
     const MESSAGES = {
         401: 'Tu sesión se ha cerrado y no se ha guardado nada. Copia lo que has escrito antes de volver a entrar.',
-        403: 'Ya no tienes permiso para crear ni corregir bloqueos en este proyecto. No se ha guardado nada.',
+        403: 'Ya no tienes permiso para hacer esto en este proyecto. No se ha guardado nada.',
         404: 'Algo de lo que has elegido ya no existe. No se ha guardado nada.',
         409: 'Ha cambiado mientras lo hacías y no se ha guardado nada. Lo que has escrito sigue aquí.',
         419: 'La página ha caducado y no se ha guardado nada. Copia lo que has escrito y vuelve a abrirla.',
@@ -76,6 +76,13 @@ document.addEventListener('livewire:init', () => {
             // Con un 409, el servidor explica en texto quién lo ha cambiado o en qué estado está.
             const reason = response.status === 409 && response.headers.get('Content-Type')?.startsWith('text/plain') ? body : '';
             show(reason || (MESSAGES[response.status] ?? MESSAGES.other));
+
+            // Quien aprueba sigue en la misma página: se le enseña qué ha cambiado, y lo elegido no se pierde.
+            const reviewing = document.querySelector('[data-shows-changes]');
+
+            if (response.status === 409 && reviewing !== null) {
+                setTimeout(() => Livewire.find(reviewing.getAttribute('wire:id')).call('showChanges'));
+            }
         });
         onFailure(() => show(MESSAGES.network));
         onRedirect(({ url, preventDefault }) => {

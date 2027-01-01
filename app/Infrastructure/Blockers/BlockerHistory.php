@@ -26,6 +26,8 @@ final class BlockerHistory
             'action' => $action,
             'version' => $blocker->version,
             'what_changed' => BlockerEvent::stored($changes),
+            // Después se podrá cambiar a quién se espera y hasta cuándo: aquí queda lo que se aprobó.
+            ...$action === BlockerAction::Approve ? $blocker->only(['area_id', 'assignee_id', 'summary', 'deadline']) : [],
             'occurred_at' => $this->clock->now(),
         ]);
     }
@@ -39,7 +41,7 @@ final class BlockerHistory
     /** @return Collection<int, BlockerEvent> Por orden de apunte, con quien hizo cada cosa. */
     public function of(Blocker $blocker): Collection
     {
-        return $this->events($blocker)->with('actor')->orderBy('id')->get();
+        return $this->events($blocker)->with(['actor', 'area', 'assignee'])->orderBy('id')->get();
     }
 
     /** @return Builder<BlockerEvent> */

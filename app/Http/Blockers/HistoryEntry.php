@@ -26,6 +26,7 @@ final class HistoryEntry
             match ($event->action) {
                 BlockerAction::Create => "{$name} lo creó y quedó por aprobar",
                 BlockerAction::Correct => "{$name} lo corrigió y quedó por aprobar",
+                BlockerAction::Approve => "{$name} lo aprobó y quedó esperando a {$event->assignee?->name}, de {$event->area?->name}, hasta el ".self::day($event),
             },
             LocalTime::dateTime($event->occurred_at),
             array_map(fn (BlockerChange $change): array => [
@@ -35,6 +36,11 @@ final class HistoryEntry
                 'unseen' => $change->isUnseen(),
             ], $event->corrections()),
         );
+    }
+
+    private static function day(BlockerEvent $event): string
+    {
+        return $event->deadline === null ? '' : LocalTime::day($event->deadline);
     }
 
     /** @param string|list<AnswerOption>|null $value */

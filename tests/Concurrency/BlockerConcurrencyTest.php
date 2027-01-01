@@ -208,7 +208,7 @@ test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', 
 
     expect($held)->toBeTrue()->and($blocker->refresh()->decision)->toBe('Otra');
 })->with([
-    'cambiarlo' => [fn (Builder $row) => $row->update(['status' => 'waiting'])],
+    'cambiarlo' => [fn (Builder $row) => $row->update(['status' => 'discarded'])],
     // Si dos personas pudieran tomarla a la vez para corregirlo, después se esperarían la una a la otra: un error 500 y no un 409.
     'tomarla para leerlo' => [fn (Builder $row) => $row->sharedLock()->first()],
 ]);

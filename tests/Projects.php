@@ -3,11 +3,13 @@
 // Ayudas para las pruebas de los proyectos.
 
 use App\Application\Projects\CreateProject;
+use App\Application\Projects\UpdateProject;
 use App\Domain\Projects\ProjectPermission;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Projects\Project;
 use App\Infrastructure\Projects\ProjectPermissions;
+use App\Infrastructure\Projects\ProjectTeam;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Database\Migrations\Migration;
@@ -24,6 +26,13 @@ function project(Person $admin, Person $leader, ?Person $deputy = null, array $m
         $deputy?->id,
         array_map(fn (Person $member): int => $member->id, $members),
     );
+}
+
+/** Pone a otra persona a liderarlo, como lo haría quien administra. Quien lo lideraba queda como miembro. */
+function changeLeader(Person $admin, Project $project, Person $to): void
+{
+    $now = app(ProjectTeam::class)->of($project);
+    app(UpdateProject::class)->handle($admin, $project->id, $project->name, $now, $project->name, $to->id, $now->deputyId, array_values(array_diff($now->memberIds, [$to->id])));
 }
 
 /** @return list<string> Los permisos que la app le reconoce en ese proyecto. */

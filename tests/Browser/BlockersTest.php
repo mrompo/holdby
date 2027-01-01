@@ -27,21 +27,6 @@ beforeEach(function () {
 
 const NEXT = 'main button[type=submit]';
 
-/** Lo que tiene el foco, o la página si aún no lo tiene nada: las teclas van ahí, como las de una persona. */
-const IN_FOCUS = ':focus, body:not(:has(:focus))';
-
-/** Llega a un control solo con el tabulador. */
-function tabTo(mixed $page, string $control): mixed
-{
-    $reached = 'document.activeElement.matches('.json_encode($control).')';
-
-    for ($presses = 0; $presses < 40 && $page->script($reached) !== true; $presses++) {
-        $page->keys(IN_FOCUS, 'Tab');
-    }
-
-    return $page->assertScript($reached);
-}
-
 /** Rellena los dos primeros pasos y deja el formulario en el resumen. */
 function upToSummary(mixed $page): mixed
 {
@@ -180,7 +165,7 @@ test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea 
     $page = upToSummary(visit($this->url, PROTECTED_BROWSER));
     DB::table('model_has_roles')->where('model_id', $this->ana->id)->delete();
 
-    $page->press('Enviar')->assertSee('Ya no tienes permiso para crear ni corregir bloqueos en este proyecto.')->assertSee('La pantalla de pago');
+    $page->press('Enviar')->assertSee('Ya no tienes permiso para hacer esto en este proyecto.')->assertSee('La pantalla de pago');
     expect(Blocker::query()->count())->toBe(0)->and(Feature::query()->count())->toBe(1);
 });
 

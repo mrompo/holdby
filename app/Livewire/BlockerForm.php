@@ -14,6 +14,7 @@ use App\Application\Organizations\NameTaken;
 use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
+use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerProblem;
 use App\Domain\Blockers\BlockerRejected;
 use App\Domain\Blockers\NewBlocker;
@@ -117,7 +118,7 @@ final class BlockerForm extends Component
         $this->loading = true;
 
         if ($blockerId !== null) {
-            $this->open($access->toCorrect(request(), (string) $blockerId));
+            $this->open($access->toDo(BlockerAction::Correct, request(), (string) $blockerId));
         }
     }
 
@@ -126,7 +127,7 @@ final class BlockerForm extends Component
     {
         $this->project = $this->blockerId === null
             ? $projects->project(request(), (string) $this->projectId, ProjectPermission::CreateBlockers)
-            : $blockers->toCorrect(request(), (string) $this->blockerId)->project;
+            : $blockers->toDo(BlockerAction::Correct, request(), (string) $this->blockerId)->project;
     }
 
     public function next(Clock $clock): void
@@ -222,7 +223,7 @@ final class BlockerForm extends Component
             // La fecha ha podido pasar mientras tanto, y solo importa si se va a guardar algo. Si el bloqueo ya no está como
             // se leyó, o si no se ha cambiado nada, solo queda decirlo.
             $this->problems(new DateTimeImmutable('0001-01-01'), $undated);
-            $now = $access->toCorrect(request(), (string) $this->blockerId);
+            $now = $access->toDo(BlockerAction::Correct, request(), (string) $this->blockerId);
             $blocker = $undated !== null && ($now->version !== $this->version || $now->says($undated)) ? $undated : null;
         }
 
@@ -286,7 +287,7 @@ final class BlockerForm extends Component
         try {
             $correct->handle(OwnOrganization::actor(request()), $blockerId, $this->version, $written);
         } catch (ChangedMeanwhile|ActionRejected) {
-            $now = app(BlockerAccess::class)->toCorrect(request(), (string) $blockerId);
+            $now = app(BlockerAccess::class)->toDo(BlockerAction::Correct, request(), (string) $blockerId);
 
             throw BlockerChanged::meanwhile(OwnOrganization::actor(request()), $now, app(BlockerHistory::class)->last($now));
         }

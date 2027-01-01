@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivateAccountController;
 use App\Http\Controllers\AddMemberController;
+use App\Http\Controllers\ApproveBlockerController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CorrectAdminEmailController;
 use App\Http\Controllers\CreateAreaController;
@@ -107,6 +108,7 @@ Route::middleware('can:have-projects')->group(function (): void {
     });
     Route::get('/bloqueos/{blocker}', ShowBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.show');
     Route::get('/bloqueos/{blocker}/corregir', EditBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.edit');
+    Route::get('/bloqueos/{blocker}/aprobar', ApproveBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.approve');
     Route::get('/features/{feature}', ShowFeatureController::class)->where('feature', '[0-9]{1,18}')->name('features.show');
     Route::post('/features/{feature}', UpdateFeatureController::class)->where('feature', '[0-9]{1,18}')->name('features.update');
 });

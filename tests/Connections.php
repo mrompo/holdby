@@ -30,18 +30,29 @@ function withoutWaiting(Connection ...$connections): void
  */
 function rowHeldDuring(Person $person, string $sql, Closure $action): ?bool
 {
+    // Como al desactivarla. Se cambia el nombre: PostgreSQL mira las restricciones antes de esperar la
+    // fila, y la clave ajena no lo impide.
+    return heldDuring(fn (Connection $second) => $second->table('people')->where('id', $person->id)->update(['name' => 'Otro nombre']), $sql, $action);
+}
+
+/**
+ * Si lo que intenta otra conexión justo cuando se ejecuta esa consulta tiene que esperar.
+ *
+ * @param  Closure(Connection): mixed  $attempt
+ * @return bool|null Nada si la consulta no se ha ejecutado.
+ */
+function heldDuring(Closure $attempt, string $sql, Closure $action): ?bool
+{
     $second = secondConnection();
     withoutWaiting($second);
     $held = null;
-    DB::listen(function ($query) use (&$held, $second, $person, $sql): void {
+    DB::listen(function ($query) use (&$held, $second, $attempt, $sql): void {
         if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, $sql)) {
             return;
         }
 
         try {
-            // Como al desactivarla. Se cambia el nombre: PostgreSQL mira las restricciones antes de esperar la
-            // fila, y la clave ajena no lo impide.
-            $second->table('people')->where('id', $person->id)->update(['name' => 'Otro nombre']);
+            $attempt($second);
             $held = false;
         } catch (QueryException $exception) {
             $held = str_contains($exception->getMessage(), 'lock timeout');

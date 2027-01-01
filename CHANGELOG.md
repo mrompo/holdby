@@ -4,6 +4,19 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.12.0] - 2027-01-01
+
+Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avisa: se lo tiene que decir quien aprueba. Tampoco se puede todavía responder, cancelar ni cambiar la persona o la fecha.
+
+### Añadido
+
+- Aprobar un bloqueo: el líder y su suplente eligen el área, la persona, un resumen y una fecha límite, con lo sugerido ya puesto (RF-06). Queda «Esperando», y el equipo ve a quién, hasta cuándo y quién lo aprobó. Si cambia el bloqueo o el nombre de su feature mientras tanto, no se aprueba sin ver antes qué ha cambiado.
+
+### Cambiado
+
+- La portada dice que los bloqueos ya se pueden aprobar y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que añade cuatro columnas a los bloqueos y a su historial. No se puede deshacer si ya se ha aprobado alguno.
+
 ## [0.11.0] - 2027-01-01
 
 HoldBy se prepara para publicarse en internet.
@@ -271,7 +284,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.11.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.12.0...main
+[0.12.0]: https://github.com/mrompo/holdby/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0

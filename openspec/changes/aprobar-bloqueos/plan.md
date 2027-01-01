@@ -2,6 +2,8 @@
 
 **Requisitos:** RF-06, RF-07, RF-09, RF-32, RF-34, RF-39 y RNF-10; CA-01, CA-02, CA-03, CA-15, CA-22 y CA-80 a CA-90. RF-32, RF-39 y los criterios desde el CA-80 son nuevos: se crean en Notion al aprobar esta especificación. Va después de `crear-bloqueos`.
 
+La fase 1 va en dos pull requests: aprobar un bloqueo ya creado y, encima, devolver, descartar y aprobar al crear.
+
 De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-organizacion`.
 
 ## Decisiones
@@ -21,6 +23,9 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 - **Cambiar la persona o la fecha compara una versión de la asignación,** que sube cada vez que cambian el área, la persona o la fecha. Comparar los valores daría por bueno un cambio de ida y vuelta, y usar el contador del texto invalidaría lo que la persona está escribiendo.
 - **El permiso depende del rol en ese momento,** no de quién era líder al crearlo: así un cambio de líder no deja nada sin dueño.
 - **Al aprobar, devolver y descartar se comprueba la versión que se ha leído,** como al corregir. Al aprobar entra también el nombre de la feature, porque se publicará.
+- **Hasta que salgan los correos, la app lo dice:** «HoldBy todavía no avisa a nadie: díselo tú», al aprobar y en lo que está «Esperando». Callarlo haría creer que la persona ya lo sabe. La fase 2 quita la frase.
+- **Si dos personas del área se llaman igual, quien aprueba ve su correo,** como al añadir miembros. Sin él, la pregunta podría llegar a la que no es.
+- **Repetir un envío que ya se guardó se da por bueno,** como al corregir, si es la última acción, de la misma persona y con los mismos datos. Un doble clic no es otra persona que se adelanta.
 
 ## Documentación
 
@@ -39,7 +44,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 
 - [ ] Escribir las pruebas de RF-06, RF-07 y RNF-10 sin los correos, y verlas fallar
 - [ ] Crear en `Domain` las acciones, con sus estados de origen y su destino
-- [ ] Crear el formulario de aprobar, con lo sugerido ya puesto y las personas sin activar a la vista
+- [x] Crear el formulario de aprobar, con lo sugerido ya puesto y las personas sin activar a la vista
 - [ ] Aprobar al crear, si lo hace el líder con todos los datos
 - [ ] Rechazar dos aprobaciones a la vez, y aprobar, devolver o descartar un texto que ha cambiado
 - [ ] Guardar el evento de cada acción en la misma transacción
@@ -52,6 +57,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 - [ ] Elegir el proveedor de correo y anotarlo en el ADR 0004
 - [ ] Escribir las pruebas de los correos de RF-06, RF-07 y RF-09, y verlas fallar
 - [ ] Crear la dirección de la petición, que pide entrar y solo dice que todavía no se puede responder desde HoldBy, con su prueba
+- [ ] Quitar «HoldBy todavía no avisa a nadie: díselo tú», que deja de ser cierto
 - [ ] Guardar cada correo en la misma transacción, con su clave única y sus reintentos
 - [ ] Comprobar al enviar que el correo sigue teniendo sentido y que la cuenta no está desactivada
 - [ ] Enseñar al líder el correo que no ha salido, con enviar otra vez y copiar el enlace
