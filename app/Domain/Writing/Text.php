@@ -21,7 +21,13 @@ final class Text
     /** Lo que hace leer de derecha a izquierda en cualquier texto, y las letras que se leen así. Con ellas, cualquier marca de dirección mueve algo. */
     private const string REVERSES = '/[\x{061C}\x{200F}\x{202B}\x{202E}\x{2067}\p{Hebrew}\p{Arabic}\p{Syriac}\p{Thaana}\p{Nko}]/u';
 
-    private const string DIRECTION = '[\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]';
+    private const string DIRECTION = '\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}';
+
+    /** Una letra que puede cambiar de forma según se una a la siguiente, como las árabes o las hindis. En la duda, cuenta. */
+    private const string JOINS = '/(?![\p{Latin}\p{Greek}\p{Cyrillic}\p{Hebrew}\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Common}])\p{L}/u';
+
+    /** Lo que impide o fuerza esa unión. */
+    private const string JOINERS = '\x{200C}\x{200D}';
 
     /**
      * Como se guarda: sin lo que sobra en los extremos, con un solo tipo de salto de línea y con cada letra unida
@@ -59,17 +65,19 @@ final class Text
     /**
      * Si dos textos se ven iguales, aunque uno tenga otros espacios o algo que no se ve. Una mayúscula sí se ve, y
      * también lo que cambia un emoji: lo que une a una familia o distingue dos banderas no se ve suelto. Y lo que hace
-     * leer un trozo de derecha a izquierda, que cambia las letras de sitio.
+     * leer un trozo de derecha a izquierda, que cambia las letras de sitio, o lo que cambia su forma porque las une.
      */
     public static function looksLike(string $one, string $other): bool
     {
-        return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other) && self::reversed($one) === self::reversed($other);
+        return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other) && self::marked($one) === self::marked($other);
     }
 
-    /** El texto como se ve y con sus marcas de dirección, si pueden cambiar algo de sitio. */
-    private static function reversed(string $written): ?string
+    /** El texto como se ve y con sus marcas de dirección o de unión, si pueden cambiar algo de sitio o de forma. */
+    private static function marked(string $written): ?string
     {
-        return preg_match(self::REVERSES, $written) === 1 ? self::seenAs($written, '(?!'.self::DIRECTION.')') : null;
+        $marks = (preg_match(self::REVERSES, $written) === 1 ? self::DIRECTION : '').(preg_match(self::JOINS, $written) === 1 ? self::JOINERS : '');
+
+        return $marks === '' ? null : self::seenAs($written, "(?![{$marks}])");
     }
 
     /** @return list<string> Cada emoji entero, con todo lo que lo forma. */
