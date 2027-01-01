@@ -336,6 +336,8 @@ test('RF-04: se puede pegar el enlace, el mensaje entero o solo el secreto', fun
 })->with([
     'el enlace' => fn (string $link): string => "https://holdby.example{$link}",
     'el mensaje, con los saltos de línea que quita el campo' => fn (string $link): string => "Abre este enlace para que elijas tu contraseña:https://holdby.example{$link}Vale hasta el 5 de enero de 2027",
+    'el mensaje de alguien cuyo nombre parece un secreto' => fn (string $link): string => 'Hola, '.str_repeat('a', 64).". Abre este enlace: https://holdby.example{$link}",
+    'un enlace antiguo con ese nombre delante' => fn (string $link): string => str_repeat('a', 64).' https://holdby.example/activar/'.secretOf($link),
     'el secreto con espacios' => fn (string $link): string => ' '.secretOf($link).' ',
     'en mayúsculas' => fn (string $link): string => strtoupper($link),
 ]);

@@ -13,9 +13,12 @@ final class PastedLink
     /** El secreto, o nada si lo enviado no lleva ninguno. Vale el enlace, el mensaje entero o solo el secreto. */
     public static function secret(#[SensitiveParameter] Request $request): ?string
     {
-        $found = preg_match('/(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/i', self::text($request), $match);
+        $text = self::text($request);
+        // El del enlace, actual o antiguo, antes que otro texto parecido: el mensaje lleva nombres delante.
+        $found = preg_match('~/activar[#/]([0-9a-f]{64})(?![0-9a-f])~i', $text, $match) === 1
+            || preg_match('/(?<![0-9a-f])([0-9a-f]{64})(?![0-9a-f])/i', $text, $match) === 1;
 
-        return $found === 1 ? strtolower($match[0]) : null;
+        return $found ? strtolower($match[1]) : null;
     }
 
     public static function isMissing(#[SensitiveParameter] Request $request): bool
