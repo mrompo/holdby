@@ -346,6 +346,19 @@ test('RNF-10: con miles de valores se ocultan igual y sin agotar la memoria', fu
         ->and(memory_get_peak_usage() - $before)->toBeLessThan(60 * 1024 * 1024);
 });
 
+// El nombre de un campo no se busca entre lo enviado, y en uno larguísimo buscar correos costaba muchos segundos.
+test('RNF-10: un mensaje enorme no sale, y uno largo sigue sin correos', function () {
+    Route::post('/rota', fn (Request $request) => throw new RuntimeException('No existe '.array_key_first($request->all())));
+    $send = fn (string $name) => $this->postJson('/rota', [$name => 'x'])->assertStatus(500);
+
+    $send(str_repeat('z', 40_000).' leo@norte.example');
+    expect(written($this->log))->toContain('RuntimeException: [oculto] {')->not->toContain('zzzz');
+
+    file_put_contents($this->log, '');
+    $send(str_repeat('z', 20_000).' leo@norte.example lia%40norte.example');
+    expect(written($this->log))->toContain('zzzz [oculto] [oculto] {')->not->toContain('norte');
+});
+
 test('RNF-10: los nombres internos de un formulario de Livewire sí salen', function () {
     $state = openedForm($this);
     View::composer('livewire.blocker-form', fn () => throw new RuntimeException('No se encuentra livewire.blocker-form'));

@@ -30,6 +30,9 @@ final class FailureLog
     /** En bytes. Un formulario de HoldBy ocupa mucho menos, y mirar dentro de algo mayor agotaría la memoria. */
     private const int LARGEST_REQUEST = 256 * 1024;
 
+    /** En bytes. Lo enviado se busca valor a valor, y en un mensaje mayor tardaría segundos. */
+    private const int LARGEST_MESSAGE = 32 * 1024;
+
     /** Los tipos de fallo de PostgreSQL cuya explicación no repite los valores de una fila: conexión, permisos… */
     private const array EXPLAINED_BY_DATABASE = ['08', '28', '40', '42', '53', '55', '57', '58', 'HY'];
 
@@ -127,7 +130,7 @@ final class FailureLog
     private function withoutData(string $text): string
     {
         // Sin poder buscar en lo enviado, no se sabe si el mensaje lo lleva.
-        if ($this->isTooLarge()) {
+        if ($this->isTooLarge() || strlen($text) > self::LARGEST_MESSAGE) {
             return self::HIDDEN;
         }
 
@@ -139,12 +142,15 @@ final class FailureLog
         // Los largos primero: uno corto puede ser parte de otro y dejaría el resto a la vista.
         usort($forms, fn (string $one, string $other): int => strlen($other) <=> strlen($one));
 
-        return (string) preg_replace(
+        // Palabra a palabra: buscar el correo entero de una vez tarda mucho más en una larguísima.
+        $withoutEmails = preg_replace_callback(
+            '/[^\s<>"\'(),;:=]+/',
             // La arroba, también como se escribe en una dirección.
-            ['/[^\s<>"\'(),;:=]+(?:@|%40)[^\s<>"\'(),;:=]+/i', '/[0-9a-f]{64}/i', '/[ \t]*[\r\n]+[ \t]*/'],
-            [self::HIDDEN, self::HIDDEN, ' '],
+            fn (array $word): string => preg_match('/.(?:@|%40)./i', $word[0]) === 1 ? self::HIDDEN : $word[0],
             str_ireplace($forms, self::HIDDEN, $text),
         );
+
+        return (string) preg_replace(['/[0-9a-f]{64}/i', '/[ \t]*[\r\n]+[ \t]*/'], [self::HIDDEN, ' '], (string) $withoutEmails);
     }
 
     /**
