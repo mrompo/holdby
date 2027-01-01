@@ -64,10 +64,10 @@ Del despliegue:
 
 - **ADR 0006:** pasa a aceptada, con el proveedor, el precio del día y cómo se despliega y se vuelve atrás.
 - **ADR 0013:** los límites conocidos de la entrada y los proxies de confianza.
-- **ADR 0014:** el secreto ya no va en la dirección, y deja de hacer falta tapar `/activar/…`.
+- **ADR 0014:** el secreto ya no va en la dirección. Tapar `/activar/…` en los registros del proveedor solo deja de hacer falta cuando los enlaces dados antes de actualizar hayan caducado o se hayan regenerado. Caducan a los 7 días si la cuenta nunca se activó y a las 48 horas si ya se activó. Regenerar uno anula el anterior.
 - **ADR 0002:** el modo compatible de Livewire y qué limita en las vistas.
 - **ADR 0004:** sin cambios. Se acepta en `aprobar-bloqueos`, con los primeros correos.
-- **README:** la dirección pública, cómo se despliega, las variables opcionales nuevas y cómo se revisa cada cambio. Dejan de ser ciertas «HoldBy no usa todavía ningún servicio externo» y la petición de no registrar `/activar/…`.
+- **README:** la dirección pública, cómo se despliega, las variables opcionales nuevas y cómo se revisa cada cambio. Dejan de ser ciertas «HoldBy no usa todavía ningún servicio externo» y la petición de no registrar `/activar/…`, esta con la condición del ADR 0014.
 - **`docs/despliegue.md`, nuevo:** desplegar, volver atrás, restaurar una copia y la fecha del último ensayo.
 - **`SECURITY.md`, nuevo:** cómo avisar en privado de un fallo de seguridad desde GitHub, qué versión se mantiene (la última) y qué no hacer, como probar con datos de otras personas. Sin correos ni plazos que una sola persona no pueda cumplir.
 - **`.env.example`:** los proxies de confianza y la cabecera de la dirección, opcionales. No entran en `RequiredVariables`: en local no hay proxy.
@@ -131,7 +131,7 @@ Lo hace el owner, porque necesita cuentas, pagos o claves:
 - [ ] Publicar la imagen probada, con el commit como etiqueta
 - [ ] Comprobar con el proveedor real que su clave de proyecto permite cambiar la imagen de cada servicio
 - [ ] Añadir el trabajo que despliega y comprueba, y el botón para volver a una versión publicada
-- [ ] Escribir `docs/despliegue.md` y actualizar el README, el ADR 0006 y `CHANGELOG.md`
+- [ ] Escribir `docs/despliegue.md`, que pida regenerar los enlaces de activación pendientes dados antes de actualizar, y actualizar el README, el ADR 0006 y `CHANGELOG.md`
 - [ ] Pasar formato, análisis, pruebas y validación de especificaciones
 
 ## Fase 4: ensayos en el proveedor real
