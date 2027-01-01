@@ -4,7 +4,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.11.0] - 2026-12-31
+## [0.11.0] - 2027-01-01
 
 HoldBy se prepara para publicarse en internet.
 
