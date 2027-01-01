@@ -129,7 +129,9 @@ test('RF-18: un cambio que puede no apreciarse se explica', function (BlockerFie
 // Unicode los cuenta entre los que no se ven, pero se pintan aunque estén solos.
 test('RF-18: un signo que se ve por sí solo no se da por invisible', function (string $sign) {
     expect((new BlockerChange(BlockerField::Context, 'El pago 1', "El pago {$sign}1"))->isUnseen())->toBeFalse()
-        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pa{$sign}go"))->isUnseen())->toBeFalse();
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pa{$sign}go"))->isUnseen())->toBeFalse()
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "{$sign} El pago"))->isUnseen())->toBeFalse()
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pago {$sign}\u{FE0F}"))->isUnseen())->toBeFalse();
 })->with([
     'U+0600' => "\u{0600}", 'U+0605' => "\u{0605}", 'U+06DD' => "\u{06DD}", 'U+070F' => "\u{070F}", 'U+0890' => "\u{0890}", 'U+0891' => "\u{0891}",
     'U+08E2' => "\u{08E2}", 'U+110BD' => "\u{110BD}", 'U+110CD' => "\u{110CD}", 'U+13430' => "\u{13430}", 'U+1343F' => "\u{1343F}", 'U+FFF9' => "\u{FFF9}", 'U+FFFB' => "\u{FFFB}",

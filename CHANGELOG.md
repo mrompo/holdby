@@ -9,6 +9,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 ### Corregido
 
 - El historial de un bloqueo ya no dice que solo cambia algo que no se ve cuando ese carácter es parte de una tecla, como 1️⃣, o de una bandera de país (RF-18).
+- Un signo que se ve ya no se pierde al guardar si está al principio o al final de un texto, como «؁» delante de un año en árabe (RNF-04). Lo que se borró antes no se recupera. Al comparar nombres de features, esos signos siguen sin contar.
 
 ## [0.11.1] - 2027-01-01
 

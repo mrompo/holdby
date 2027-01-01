@@ -96,6 +96,8 @@ test('RF-05: el número de opciones y lo que se repite en ellas', function (arra
     'cinco' => [fn () => writtenOptions('A', 'B', 'C', 'D', 'E'), []],
     'seis' => [fn () => writtenOptions('A', 'B', 'C', 'D', 'E', 'F'), ['options' => BlockerProblem::TooManyOptions]],
     'dos iguales' => [fn () => writtenOptions('Sí, claro', 'No', "sí,\u{00A0} CLARO "), ['options' => BlockerProblem::RepeatedOptions]],
+    'dos iguales, solo con un signo que se ve' => [fn () => writtenOptions("\u{06DD}", "\u{06DD} "), ['options' => BlockerProblem::RepeatedOptions]],
+    'dos signos distintos' => [fn () => writtenOptions("\u{06DD}", "\u{0601}"), []],
     'dos iguales, una con la tilde aparte' => [fn () => writtenOptions('Sí', "Si\u{0301}"), ['options' => BlockerProblem::RepeatedOptions]],
     'dos recomendadas' => [fn () => [new AnswerOption('A', true), new AnswerOption('B', true)], ['options' => BlockerProblem::SeveralRecommended]],
     'dos vacías' => [fn () => writtenOptions('', ' '), ['options.0' => BlockerProblem::MissingText, 'options.1' => BlockerProblem::MissingText]],

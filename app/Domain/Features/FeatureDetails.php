@@ -26,7 +26,8 @@ final class FeatureDetails
         $url = Text::trim($taskUrl ?? '');
         $problems = array_filter([
             'name' => match (Text::problem($name, self::NAME_MAX_LENGTH)) {
-                null => null,
+                // Dos nombres que al compararse quedan vacíos no se distinguirían.
+                null => Text::readAs($name) === '' ? FeatureProblem::MissingName : null,
                 TextProblem::Missing => FeatureProblem::MissingName,
                 TextProblem::TooLong => FeatureProblem::TooLongName,
                 TextProblem::Unusable => FeatureProblem::UnusableName,

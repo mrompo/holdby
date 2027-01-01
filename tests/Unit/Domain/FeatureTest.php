@@ -34,6 +34,8 @@ test('RF-03: el nombre de una feature no puede faltar ni pasar del máximo', fun
 })->with([
     'vacío' => ['', ['name' => FeatureProblem::MissingName]],
     'solo espacios' => [" \u{00A0} ", ['name' => FeatureProblem::MissingName]],
+    'solo un signo que no cuenta al comparar nombres' => [" \u{06DD}", ['name' => FeatureProblem::MissingName]],
+    'un signo que se ve en un extremo' => ["\u{0601} Plan", []],
     'con un salto de línea' => ["Pago\ncon tarjeta", ['name' => FeatureProblem::UnusableName]],
     'el máximo' => [str_repeat('ñ', FeatureDetails::NAME_MAX_LENGTH), []],
     'uno más' => [str_repeat('ñ', FeatureDetails::NAME_MAX_LENGTH + 1), ['name' => FeatureProblem::TooLongName]],
