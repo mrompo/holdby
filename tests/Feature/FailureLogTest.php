@@ -378,6 +378,19 @@ test('RNF-10: buscar correos en un texto largo no vuelve atrás letra a letra', 
     expect(written($this->log))->toContain('zzzz [oculto] {');
 });
 
+// Lo enviado puede coincidir con un trozo del secreto, y el secreto puede ir dentro de lo enviado.
+test('RNF-10: un secreto no sale a trozos, ni lo que se envió a su alrededor', function (string $sent, string $message) {
+    Route::post('/rota', fn () => throw new RuntimeException($message));
+
+    $this->post('/rota', ['enviado' => $sent])->assertStatus(500);
+
+    expect(written($this->log))->toContain('RuntimeException: No vale [oculto] {');
+})->with([
+    'un trozo del secreto' => ['cafe', 'No vale '.str_repeat('b', 30).'cafe'.str_repeat('d', 30)],
+    'el mensaje con el enlace' => ['Hola, Nuria: /activar#'.str_repeat('b', 64).' caduca el lunes', 'No vale Hola, Nuria: /activar#'.str_repeat('b', 64).' caduca el lunes'],
+    'un texto que empieza por el secreto, pegado a otra cifra' => [str_repeat('b', 64).' de Nuria', 'No vale a'.str_repeat('b', 64).' de Nuria'],
+]);
+
 test('RNF-10: los nombres internos de un formulario de Livewire sí salen', function () {
     $state = openedForm($this);
     View::composer('livewire.blocker-form', fn () => throw new RuntimeException('No se encuentra livewire.blocker-form'));

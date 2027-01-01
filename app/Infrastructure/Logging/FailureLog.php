@@ -138,7 +138,8 @@ final class FailureLog
             Arr::flatten(self::opened([$this->request()->all(), $this->request()->cookies->all()])),
             fn (mixed $value): bool => is_string($value) && mb_strlen($value) >= self::SHORTEST_HIDDEN_VALUE,
         );
-        $forms = array_merge(...array_map(self::forms(...), array_values(array_unique($sent))));
+        // Los secretos, antes y en los dos sitios: lo enviado puede ser un trozo de uno, o llevarlo dentro.
+        $forms = self::withoutSecrets(array_merge(...array_map(self::forms(...), array_values(array_unique($sent)))));
         // Los largos primero: uno corto puede ser parte de otro y dejaría el resto a la vista.
         usort($forms, fn (string $one, string $other): int => strlen($other) <=> strlen($one));
 
@@ -147,10 +148,21 @@ final class FailureLog
             '/[^\s<>"\'(),;:=]+/',
             // La arroba, también como se escribe en una dirección.
             fn (array $word): string => preg_match('/.(?:@|%40)./i', $word[0]) === 1 ? self::HIDDEN : $word[0],
-            str_ireplace($forms, self::HIDDEN, $text),
+            str_ireplace($forms, self::HIDDEN, self::withoutSecrets([$text])[0]),
         );
 
-        return (string) preg_replace(['/[0-9a-f]{64}/i', '/[ \t]*[\r\n]+[ \t]*/'], [self::HIDDEN, ' '], (string) $withoutEmails);
+        return (string) preg_replace('/[ \t]*[\r\n]+[ \t]*/', ' ', (string) $withoutEmails);
+    }
+
+    /**
+     * Sin secretos de enlaces, tampoco pegados a otras cifras.
+     *
+     * @param  list<string>  $texts
+     * @return list<string>
+     */
+    private static function withoutSecrets(array $texts): array
+    {
+        return array_map(fn (string $text): string => (string) preg_replace('/[0-9a-f]{64,}/i', self::HIDDEN, $text), $texts);
     }
 
     /**
