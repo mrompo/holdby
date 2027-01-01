@@ -64,12 +64,13 @@ final class Text
         return self::seenAs($one, self::DRAWN) === self::seenAs($other, self::DRAWN) && self::emojis($one) === self::emojis($other);
     }
 
-    /** @return list<string> Cada emoji entero, con todo lo que lo forma. */
+    /** @return list<string> Cada emoji entero, con todo lo que lo forma: también las banderas de país y las teclas, como 1️⃣. */
     private static function emojis(string $written): array
     {
-        preg_match_all('/\X/u', $written, $found);
+        // Detrás de una bandera de país, PCRE separa lo que va pegado a ella.
+        preg_match_all('/\X[\p{M}\x{200C}\x{200D}\x{E0020}-\x{E007F}]*+/u', $written, $found);
 
-        return array_values(preg_grep('/\p{Extended_Pictographic}/u', $found[0]) ?: []);
+        return array_values(preg_grep('/\p{Extended_Pictographic}|\p{RI}|\x{20E3}/u', $found[0]) ?: []);
     }
 
     /**
