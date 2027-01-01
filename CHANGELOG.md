@@ -4,7 +4,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.9.0] - 2026-12-31
+## [0.9.0] - 2027-01-01
 
 El equipo de un proyecto ya puede contar qué está parado.
 
@@ -21,7 +21,7 @@ El equipo de un proyecto ya puede contar qué está parado.
 - Al actualizar se aplica una migración, que solo añade tablas.
 - Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
 
-## [0.8.0] - 2026-12-31
+## [0.8.0] - 2027-01-01
 
 Cada persona ve sus proyectos.
 
@@ -41,7 +41,7 @@ Cada persona ve sus proyectos.
 - En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
 - En el móvil, los desplegables de personas enseñan entera la elegida, en lugar de cortarla.
 
-## [0.7.0] - 2026-12-31
+## [0.7.0] - 2027-01-01
 
 El administrador de una organización ya puede crear sus proyectos.
 
