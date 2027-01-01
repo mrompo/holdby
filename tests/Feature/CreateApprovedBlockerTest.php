@@ -64,7 +64,7 @@ test('T2: lo que crea el líder con todos los datos no necesita aprobación', fu
     expect([$blocker->status, $blocker->area_id, $blocker->assignee_id, $blocker->summary, $blocker->deadline?->format('Y-m-d'), $blocker->created_by_id])
         ->toBe([BlockerStatus::Waiting, $this->legal->id, $this->marta->id, 'La pantalla de pago', '2027-01-11', $this->{$who}->id]);
     asPerson($this, $this->ana)->get("/bloqueos/{$blocker->id}")
-        ->assertSeeInOrder(['Esperando', 'A quién se espera', 'Marta', 'Historial', 'lo creó y quedó por aprobar', 'lo aprobó y quedó esperando a Marta']);
+        ->assertSeeInOrder(['Esperando', 'A quién se espera', 'Marta', 'Historial', 'lo creó y quedó por aprobar', 'lo aprobó, con fecha límite del 11 de enero de 2027, y quedó esperando a Marta']);
 })->with(['el líder' => 'leader', 'su suplente' => 'deputy']);
 
 test('T2: al guardarlo se dice que está aprobado y que hay que avisar', function () {

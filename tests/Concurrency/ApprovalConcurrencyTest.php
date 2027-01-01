@@ -2,6 +2,7 @@
 
 // Lo que pasa cuando alguien cambia algo de un bloqueo a la vez que se aprueba (RF-06).
 
+use App\Application\Access\ActivateAccount;
 use App\Application\Features\UpdateFeature;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\DeactivatePerson;
@@ -92,7 +93,15 @@ test('CA-90: quien deja de liderar a la vez que aprueba no aprueba nada', functi
     expectStillPending($this);
 });
 
-// Las de arriba repiten la segunda acción entera, así que no ven si leyó lo que comprueba antes de tomar su fila.
+test('RF-04: lo que se aprueba con la sesión anterior mientras se recupera la cuenta no se guarda', function () {
+    $link = linkFor($this->leader, $this->admin);
+
+    oneAfterTheOther(fn () => app(ActivateAccount::class)->handle(secretOf($link), 'otra-contraseña-de-prueba'), ($this->approve)(), AuthorizationException::class);
+    expectStillPending($this);
+});
+
+// Las de arriba notan que quien llega después lea algo antes de esperar. Esta, que quien llega primero no tome lo que lee:
+// ahí, la otra persona llega cuando ya está todo escrito.
 test('RF-06: lo que se comprueba al aprobar se lee con su fila ya tomada, y no se suelta hasta guardar', function (Closure $attempt, string $sql) {
     expect(heldDuring(fn (Connection $second) => $attempt->call($this, $second), $sql, ($this->approve)()))->toBeTrue()
         ->and($this->blocker->refresh()->status)->toBe(BlockerStatus::Waiting);
@@ -119,6 +128,19 @@ test('RF-06: dos líderes que aprueban bloqueos distintos para la misma persona 
     $second->commit();
 
     expect([$this->blocker->refresh()->status, $other->refresh()->status])->toBe([BlockerStatus::Waiting, BlockerStatus::Waiting]);
+});
+
+// Con otro orden, dos peticiones podrían esperarse la una a la otra (ADR 0003).
+test('RF-06: las filas se toman en su orden: personas, bloqueo, feature y área', function () {
+    $taken = [];
+    DB::listen(function ($query) use (&$taken): void {
+        if (preg_match('/ from "(\w+)" .* for (share|key share|update|no key update)$/', $query->sql, $found) === 1) {
+            $taken[] = $found[1];
+        }
+    });
+    ($this->approve)()();
+
+    expect($taken)->toBe(['people', 'blockers', 'features', 'areas']);
 });
 
 // Desactivar y cambiar áreas toman a las personas por su identificador: en otro orden, las dos peticiones se esperarían.

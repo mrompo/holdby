@@ -83,7 +83,7 @@ test('CA-02: el líder o su suplente lo aprueban, y el equipo ve a quién se esp
     expect([$this->blocker->refresh()->status, $this->blocker->assignee_id])->toBe([BlockerStatus::Waiting, $this->marta->id]);
     asPerson($this, $this->ana)->get($this->url)->assertOk()->assertSeeInOrder([
         'Esperando', 'A quién se espera', 'Marta', 'Legal', '11 de enero de 2027', 'No se puede cobrar', NOT_NOTIFIED,
-        'Historial', "{$this->{$who}->name} lo aprobó y quedó esperando a Marta, de Legal, hasta el 11 de enero de 2027",
+        'Historial', "{$this->{$who}->name} lo aprobó, con fecha límite del 11 de enero de 2027, y quedó esperando a Marta, de Legal", 'el 31 de diciembre de 2026 a las 11:00',
     ])->assertDontSee("{$this->url}/aprobar")->assertDontSee('marta@tienda.example')->assertDontSee('Quien lo apruebe decidirá');
 })->with(['leader', 'deputy']);
 
@@ -222,6 +222,17 @@ test('CA-03: un miembro no puede aprobar', function () {
     expect(everythingBlocked())->toEqual($before);
 });
 
+test('CA-03: a quien no puede aprobar no se le dice si ya está decidido', function () {
+    approve($this->leader, $this->blocker, newApproval($this->legal, $this->marta));
+    [, $foreign] = orgAdmin('Tienda Sur');
+
+    foreach ([$this->ana, $this->marta, $this->admin] as $person) {
+        asPerson($this, $person)->get("{$this->url}/aprobar")->assertForbidden()->assertDontSee('Esperando');
+    }
+
+    asPerson($this, $foreign)->get("{$this->url}/aprobar")->assertNotFound();
+});
+
 test('CA-90: quien deja de liderar con el formulario abierto no sigue', function (string $action) {
     $form = filledApprovalForm($this);
     changeLeader($this->admin, $this->project, $this->marta);
@@ -337,7 +348,7 @@ test('CA-22: después de otra aprobación, el formulario enseña quién lo aprob
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));
 
     $form->call($action)->assertDontSee('Fecha límite');
-    expectReadInOrder($form, 'Está «Esperando» y ya no se puede aprobar.', 'Sara lo aprobó y quedó esperando a Marta', 'Ver el bloqueo');
+    expectReadInOrder($form, 'Está «Esperando» y ya no se puede aprobar.', 'Sara lo aprobó, con fecha límite del 11 de enero de 2027, y quedó esperando a Marta', 'Ver el bloqueo');
 })->with(['showChanges', '$refresh']);
 
 test('T3: solo se aprueba lo que está por aprobar', function (BlockerStatus $status) {

@@ -651,6 +651,16 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Explicar también un carácter que no se ve pegado a un emoji | La excepción se escribe en RF-18 | Ya pasaba antes: el emoji se compara entero, y así no se confunden dos banderas. CodeRabbit vio que la especificación no lo decía |
 | Añadir las pruebas con dos conexiones que faltan en áreas, personas, organizaciones y activación | Solo la norma, y la lista al owner | El encargo era avisar, no añadirlas aquí |
 
+**Después, el owner pidió las pruebas que faltaban.** Son para las 14 acciones de áreas, personas, organizaciones y cuentas, y para crear dos proyectos con el mismo nombre. No apareció ningún fallo en la app.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Hacer la primera acción entera y repetir la segunda, como en otras pruebas | Cada acción va en su proceso: la segunda espera a la primera y sigue con lo que ya había leído | De 8 roturas, 6 seguían en verde: la segunda esperaba al escribir y, al repetirla, veía ya el cambio |
+| Que la segunda llegue cuando la primera ya ha leído, y repetirla después | Lo mismo: dos procesos, también en las pruebas que ya había | Notaba que faltara un bloqueo, pero no que algo se leyera antes de tomarlo. En la app, eso pisaría el cambio de otra persona. Lo encontró la revisión |
+| Una prueba para cada bloqueo de filas | Dos quedan sin prueba propia: el de la organización y el del enlace al usarlo | Van junto al de las personas, que ya basta: quitando solo uno no cambia nada. Quitando los dos, las pruebas fallan |
+
+**Qué no notan:** lo que lea antes de tiempo la primera acción. Por eso cada acción que comprueba algo va de segunda en alguna prueba, detrás de otra que lo cambia.
+
 ## Aprobar bloqueos, fase 1
 
 **Encargo:** aprobar, devolver y descartar, todavía sin correos. Hecho con Claude Code, con un agente coordinador. Va en dos pull requests: primero, aprobar.
@@ -672,7 +682,9 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **La skill `revisar`** encontró seis cosas ciertas y ninguna grave. Tres eran del formulario, al coincidir con otra persona: elegir otra feature al corregir salía como si le hubieran cambiado el nombre, un nombre que cambiaba y volvía daba un rechazo sin explicar, y lo ya aprobado podía salir como «No se ha aprobado» si a lo enviado le faltaba algo o había cambiado el día. Las otras, de documentos: el README hablaba de una parte pública que aún no existe, faltaba apuntar lo decidido en la revisión de especificaciones, y esta bitácora decía de la prueba del registro más de lo que comprobaba. Corregidas, las del código con una prueba que fallaba antes.
 
-**Después se midió si las pruebas con dos conexiones fallan al quitar lo que protegen,** porque otro agente vio que repetir la segunda acción entera no nota que falte un bloqueo de filas. Aquí esas pruebas comprueban la regla, como el estado o la versión, y los bloqueos se prueban aparte, intentando tomar la fila a mitad de la acción. Una de estas no servía: la del área miraba después de guardar, cuando ya la sujeta la clave ajena. Ahora mira antes.
+**Después se midió si las pruebas con dos conexiones fallan al quitar lo que protegen.** Una no lo hacía: la del área miraba después de guardar, cuando ya la sujeta la clave ajena. Ahora mira antes.
+
+**Aun así, faltaba romper otra cosa.** Se quitó cada bloqueo de filas, pero no se probó a leer antes de tenerlo. Otra revisión lo hizo, y nada notaba que el bloqueo, lo último del historial o la cuenta de quien aprueba se leyeran antes de tiempo. Con las dos acciones en procesos distintos, las dos primeras ya se notan, y la tercera tiene su prueba. La app ya lo hacía bien.
 
 ### Devolver, descartar y aprobar al crear
 

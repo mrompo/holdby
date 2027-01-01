@@ -106,7 +106,7 @@ test('RF-03: dos personas corrigen a la vez la misma feature y la segunda no pis
     expect($this->feature->fresh()->name)->toBe('La de quien lidera');
 });
 
-// La de arriba repite la segunda acción entera, así que no ve si leyó la feature antes de esperar.
+// La de arriba nota que quien llega después lea la feature antes de esperar. Esta, que quien llega primero no la tome al leerla.
 test('RF-03: al corregir una feature, lo que hay se lee con su fila ya tomada', function () {
     $second = secondConnection();
     withoutWaiting($second);
@@ -186,7 +186,7 @@ test('CA-79: si deja de estar por aprobar mientras se corrige, la corrección no
     expect($blocker->refresh()->decision)->toBe('¿Qué tarjetas se admiten?')->and(DB::table('blocker_events')->count())->toBe(1);
 });
 
-// Las de arriba repiten la segunda acción entera, así que no ven si leyó el bloqueo antes de esperar.
+// Las de arriba notan que quien llega después lea el bloqueo antes de esperar. Esta, que quien llega primero no lo tome al leerlo.
 test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', function (Closure $attempt) {
     $blocker = blocker($this->ana, $this->feature);
     $second = secondConnection();
