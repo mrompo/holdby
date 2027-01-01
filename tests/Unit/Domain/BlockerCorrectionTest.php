@@ -108,6 +108,7 @@ test('RF-18: un cambio que puede no apreciarse se explica', function (BlockerFie
     'una tilde' => [BlockerField::Stopped, 'Si', 'Sí', false],
     'una bandera por otra' => [BlockerField::Context, "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}", false],
     'una familia y sus personas' => [BlockerField::Context, "\u{1F468}\u{200D}\u{1F467}", "\u{1F468}\u{1F467}", false],
+    'algo que no se ve y es parte de un emoji' => [BlockerField::Context, "Listo \u{2764} fin", "Listo \u{2764}\u{FE0F} fin", false],
     'un espacio junto a un emoji' => [BlockerField::Context, "Vale \u{2764}\u{FE0F}", "Vale  \u{2764}\u{FE0F}", true],
     'un espacio que separa dos palabras' => [BlockerField::Stopped, 'El pago', 'Elpago', false],
     'una palabra y un espacio' => [BlockerField::Stopped, 'El pago', 'El  cobro', false],

@@ -648,5 +648,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | --- | --- | --- |
 | Seguir ampliando la lista de letras y marcas que cambian cómo se ve un texto | Una frase que también es cierta cuando el cambio se ve, y sin esas listas | Lo propuso la revisión: con la frase anterior, 152 cambios de los 302 medidos quedaban sin explicar |
 | Dar por invisible todo lo que Unicode llama formato | Cuentan como visibles los signos que se pintan solos, como U+06DD | Con ellos la frase sería falsa. La skill `revisar` vio que faltaban los controles de los jeroglíficos egipcios |
-| Explicar también un carácter que no se ve pegado a un emoji | Sin tocar, avisado | Ya pasaba antes: el emoji se compara entero, y así no se confunden dos banderas |
+| Explicar también un carácter que no se ve pegado a un emoji | La excepción se escribe en RF-18 | Ya pasaba antes: el emoji se compara entero, y así no se confunden dos banderas. CodeRabbit vio que la especificación no lo decía |
 | Añadir las pruebas con dos conexiones que faltan en áreas, personas, organizaciones y activación | Solo la norma, y la lista al owner | El encargo era avisar, no añadirlas aquí |
