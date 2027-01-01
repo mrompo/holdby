@@ -278,6 +278,51 @@ test('RF-06: no se aprueba si la feature ha cambiado de nombre', function () {
     $form->assertSet('personId', (string) $this->marta->id)->call('submit')->assertRedirect($this->url);
 });
 
+test('RF-06: elegir otra feature al corregir no se confunde con cambiarle el nombre', function () {
+    $form = filledApprovalForm($this);
+    correct($this->ana, $this->blocker, ['featureId' => feature($this->project, 'Envíos')->id]);
+
+    $form->call('showChanges')->assertDontSee('La feature tiene otro nombre');
+    expectReadInOrder($form, 'Ana lo corrigió', 'Feature', 'Antes:', 'Pago con tarjeta', 'Después:', 'Envíos');
+    $form->call('submit')->assertRedirect($this->url);
+});
+
+test('RF-06: un nombre que cambia y vuelve al de antes también se enseña', function () {
+    $form = filledApprovalForm($this);
+    $this->feature->update(['name' => 'Cobros']);
+    $form->call('showChanges');
+    $this->feature->update(['name' => 'Pago con tarjeta']);
+    $form->call('showChanges');
+
+    expectReadInOrder($form, 'Antes:', 'Pago con tarjeta', 'Después:', 'Cobros', 'Antes:', 'Cobros', 'Después:', 'Pago con tarjeta');
+    $form->call('submit')->assertRedirect($this->url);
+});
+
+test('CA-22: lo ya aprobado no se da por no aprobado, aunque a lo enviado le falte algo', function (array $data) {
+    $form = filledApprovalForm($this, $data);
+    approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));
+
+    $form->call('submit')->assertStatus(409)->assertContent('Está «Esperando» y ya no se puede aprobar.');
+})->with([[['summary' => '']], [['deadline' => 'x']], [['deadline' => '']]]);
+
+test('CA-22: con un error a la vista, si otra persona lo aprueba deja de decir que se revise', function () {
+    $form = filledApprovalForm($this, ['summary' => '']);
+    $form->call('submit')->assertSee('Revisa lo señalado');
+    approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));
+
+    $form->call('$refresh')->assertSee('ya no se puede aprobar')->assertDontSee('Revisa lo señalado');
+});
+
+test('RF-06: repetir el mismo envío cuenta como uno, aunque entretanto haya cambiado el día', function () {
+    $form = filledApprovalForm($this, ['deadline' => '2027-01-01']);
+    approve($this->leader, $this->blocker, newApproval($this->legal, $this->marta, ['summary' => 'No se puede cobrar', 'deadline' => new DateTimeImmutable('2027-01-01')]));
+    $before = everythingBlocked();
+
+    $this->travelTo('2027-01-01 10:00:00 UTC');
+    $form->call('submit')->assertRedirect($this->url);
+    expect(everythingBlocked())->toEqual($before);
+});
+
 test('CA-22: a quien llega después se le dice que ya está aprobado', function () {
     $form = filledApprovalForm($this);
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));
@@ -308,7 +353,7 @@ test('T3: solo se aprueba lo que está por aprobar', function (BlockerStatus $st
 
 test('RF-06: lo que se ha leído no se cambia desde el navegador', function (string $property, mixed $value) {
     expect(fn () => filledApprovalForm($this)->set($property, $value))->toThrow(CannotUpdateLockedPropertyException::class);
-})->with([['blockerId', 999], ['version', 9], ['feature', 'Otra'], ['firstVersion', 9], ['firstFeature', 'Otra']]);
+})->with([['blockerId', 999], ['version', 9], ['feature', 'Otra'], ['firstVersion', 9], ['featureId', 999], ['renames', []]]);
 
 test('RF-06: lo que ya no está por aprobar sigue a la vista, en su orden', function () {
     $named = function (string $name, BlockerStatus $status, ?string $deadline = null): void {

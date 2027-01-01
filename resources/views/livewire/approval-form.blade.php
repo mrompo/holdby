@@ -4,7 +4,7 @@
     {{-- Lo que no sale bien al hablar con el servidor lo escribe blocker-form.js, en español y sin perder lo elegido. --}}
     <div role="alert" tabindex="-1" data-form-failure data-login="{{ route('login') }}" wire:ignore></div>
 
-    @if ($closed !== null || $since !== [] || $oldFeature !== null)
+    @if ($closed !== null || $since !== [] || $renames !== [])
         <x-hb.card class="page-record" aria-labelledby="changes-title" wire:key="changes">
             <h2 class="hb-heading" id="changes-title" tabindex="-1">{{ $closed ?? 'No se ha aprobado: ha cambiado mientras lo mirabas' }}</h2>
             @if ($closed === null)
@@ -17,12 +17,12 @@
                         @includeWhen($entry->changes !== [], 'blockers.changes', ['changes' => $entry->changes])
                     </li>
                 @endforeach
-                @if ($oldFeature !== null)
+                @foreach ($renames as $rename)
                     <li>
                         La feature tiene otro nombre
-                        @include('blockers.changes', ['changes' => [['label' => 'Feature', 'before' => $oldFeature, 'after' => $blocker->feature->name, 'unseen' => false]]])
+                        @include('blockers.changes', ['changes' => [['label' => 'Feature', ...$rename, 'unseen' => false]]])
                     </li>
-                @endif
+                @endforeach
             </ol>
             @if ($closed !== null)
                 <p><x-hb.button variant="primary" :href="route('blockers.show', $blocker->id)">Ver el bloqueo</x-hb.button></p>
@@ -30,7 +30,7 @@
         </x-hb.card>
     @endif
 
-    @if ($errors->isNotEmpty())
+    @if ($closed === null && $errors->isNotEmpty())
         <x-hb.notice type="error" wire:key="errors">No se ha aprobado. Revisa lo señalado.</x-hb.notice>
     @endif
 

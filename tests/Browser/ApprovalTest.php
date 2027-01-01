@@ -85,7 +85,8 @@ test('RNF-10: un fallo al aprobar no deja nada a medias', function () {
     config(['app.debug' => false, 'logging.default' => 'single', 'logging.channels.single.path' => $log]);
     $page = chosen($this);
     $before = everythingBlocked();
-    BlockerEvent::creating(fn () => throw new RuntimeException('Se ha roto algo por dentro'));
+    // Un fallo que cita lo que se ha escrito y a quién se pregunta.
+    BlockerEvent::creating(fn () => throw new RuntimeException("Se ha roto algo por dentro: «No se puede cobrar», {$this->marta->email}"));
 
     try {
         $page->press('Aprobar')->assertSee('Algo ha fallado')->assertSee('vuelve a intentarlo.')->assertDontSee('Se ha roto algo por dentro');
@@ -93,7 +94,7 @@ test('RNF-10: un fallo al aprobar no deja nada a medias', function () {
         BlockerEvent::flushEventListeners();
     }
 
-    expect(everythingBlocked())->toEqual($before)->and((string) file_get_contents($log))->toContain('Se ha roto algo por dentro');
+    expect(everythingBlocked())->toEqual($before)->and((string) file_get_contents($log))->toContain('Se ha roto algo por dentro')->not->toContain('No se puede cobrar')->not->toContain($this->marta->email);
     unlink($log);
     expectStillChosen($page, $this)->press('Aprobar')->assertSee('El bloqueo está aprobado.');
 });

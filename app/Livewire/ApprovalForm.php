@@ -22,6 +22,7 @@ use App\Infrastructure\Access\Area;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerHistory;
 use App\Infrastructure\Time\Clock;
+use DateTimeImmutable;
 use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Locked;
@@ -43,16 +44,20 @@ final class ApprovalForm extends Component
     #[Locked]
     public int $version;
 
-    /** El nombre de la feature que se ha leído, que no cuenta en la versión. */
+    /** La feature que se ha leído, y su nombre, que no cuenta en la versión. */
+    #[Locked]
+    public int $featureId;
+
     #[Locked]
     public string $feature;
 
-    /** Lo mismo al abrir el formulario: lo que ha cambiado desde entonces sigue a la vista mientras se decide. */
+    /** La versión al abrir el formulario: lo que ha cambiado desde entonces sigue a la vista mientras se decide. */
     #[Locked]
     public int $firstVersion;
 
+    /** @var list<array{before: string, after: string}> Los nombres que ha tenido desde entonces la feature. */
     #[Locked]
-    public string $firstFeature;
+    public array $renames = [];
 
     public string $areaId = '';
 
@@ -73,7 +78,8 @@ final class ApprovalForm extends Component
         $blocker = $access->toDo(BlockerAction::Approve, request(), (string) $blockerId);
         $this->blockerId = $blocker->id;
         $this->version = $this->firstVersion = $blocker->version;
-        $this->feature = $this->firstFeature = $blocker->feature->name;
+        $this->featureId = $blocker->feature_id;
+        $this->feature = $blocker->feature->name;
         $this->areaId = (string) $blocker->suggested_area_id;
         $this->summary = $blocker->stopped;
         $this->deadline = self::isTooLate($blocker, $clock) ? '' : (string) $blocker->suggested_deadline?->format('Y-m-d');
@@ -96,16 +102,20 @@ final class ApprovalForm extends Component
     public function submit(ApproveBlocker $approve, BlockerAccess $access, Clock $clock): void
     {
         $this->resetErrorBag();
+        $open = $this->isOpen();
 
         try {
-            $approval = $this->approval($clock);
+            // Si ya no está por aprobar no se va a guardar nada. Puede ser el mismo envío otra vez, con otro día por medio.
+            $approval = $this->approval($open ? $clock->today() : new DateTimeImmutable('0001-01-01'));
             $approve->handle(OwnOrganization::actor(request()), $this->blockerId, $this->version, $this->feature, $approval);
-        } catch (ApprovalRejected $rejected) {
-            $this->showErrors(array_map(fn (ApprovalProblem $problem): string => $problem->message(), $rejected->problems));
+        } catch (ApprovalRejected|InvalidArgumentException $exception) {
+            if (! $open) {
+                throw BlockerChanged::beforeApproving($this->blocker);
+            }
 
-            return;
-        } catch (InvalidArgumentException $exception) {
-            $this->showErrors(['deadline' => $exception->getMessage()]);
+            $this->showErrors($exception instanceof ApprovalRejected
+                ? array_map(fn (ApprovalProblem $problem): string => $problem->message(), $exception->problems)
+                : ['deadline' => $exception->getMessage()]);
 
             return;
         } catch (ChangedMeanwhile|ActionRejected) {
@@ -120,25 +130,37 @@ final class ApprovalForm extends Component
     public function showChanges(): void
     {
         $this->resetErrorBag();
+        $feature = $this->blocker->feature;
+
+        // Si ahora es de otra feature, es una corrección, y ya sale como tal.
+        if ($feature->id === $this->featureId && $feature->name !== $this->feature) {
+            $this->renames[] = ['before' => $this->feature, 'after' => $feature->name];
+        }
+
         $this->version = $this->blocker->version;
-        $this->feature = $this->blocker->feature->name;
+        $this->featureId = $feature->id;
+        $this->feature = $feature->name;
         $this->dispatch('focus-field', id: 'changes-title');
     }
 
     public function render(Clock $clock, BlockerHistory $history): View
     {
-        $open = in_array($this->blocker->status, BlockerAction::Approve->origins(), true);
+        $open = $this->isOpen();
 
         return view('livewire.approval-form', [
             'blocker' => $this->blocker,
             'closed' => $open ? null : BlockerChanged::closed(BlockerAction::Approve, $this->blocker),
             'since' => $this->since($history, $open ? $this->version : $this->blocker->version),
-            'oldFeature' => $this->feature === $this->firstFeature ? null : $this->firstFeature,
             'loading' => $this->loading,
             'areas' => Area::query()->where('organization_id', $this->blocker->organization_id)->orderBy('name')->pluck('name', 'id')->all(),
             'choices' => AssigneeChoices::in($this->blocker->project, OrganizationInput::id($this->areaId)),
             'suggestedTooLate' => self::isTooLate($this->blocker, $clock),
         ]);
+    }
+
+    private function isOpen(): bool
+    {
+        return in_array($this->blocker->status, BlockerAction::Approve->origins(), true);
     }
 
     /** @return list<HistoryEntry> Lo que se le ha hecho desde que se abrió el formulario, hasta esa versión. */
@@ -165,13 +187,13 @@ final class ApprovalForm extends Component
      * @throws ApprovalRejected
      * @throws InvalidArgumentException si la fecha no se entiende
      */
-    private function approval(Clock $clock): Approval
+    private function approval(DateTimeImmutable $today): Approval
     {
         [$areaId, $personId] = [OrganizationInput::id($this->areaId), OrganizationInput::id($this->personId)];
         // Lo que no se entiende solo puede llegar a mano, y no existe.
         abort_if(($areaId === null && $this->areaId !== '') || ($personId === null && $this->personId !== ''), 404);
 
-        return new Approval($areaId, $personId, $this->summary, WrittenDate::read($this->deadline), $clock->today());
+        return new Approval($areaId, $personId, $this->summary, WrittenDate::read($this->deadline), $today);
     }
 
     /** @param array<string, string> $errors */
