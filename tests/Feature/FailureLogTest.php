@@ -359,6 +359,25 @@ test('RNF-10: un mensaje enorme no sale, y uno largo sigue sin correos', functio
     expect(written($this->log))->toContain('zzzz [oculto] [oculto] {')->not->toContain('norte');
 });
 
+// Con pocos pasos permitidos, una búsqueda que vuelve atrás letra a letra se rinde: así no depende de lo rápido que vaya.
+test('RNF-10: buscar correos en un texto largo no vuelve atrás letra a letra', function () {
+    $before = ['pcre.jit' => ini_get('pcre.jit'), 'pcre.backtrack_limit' => ini_get('pcre.backtrack_limit')];
+    Route::get('/rota', function () {
+        ini_set('pcre.jit', '0');
+        ini_set('pcre.backtrack_limit', '5000');
+
+        throw new RuntimeException(str_repeat('z', 20_000).' leo@norte.example');
+    });
+
+    try {
+        $this->get('/rota')->assertStatus(500);
+    } finally {
+        array_walk($before, fn (string $value, string $name) => ini_set($name, $value));
+    }
+
+    expect(written($this->log))->toContain('zzzz [oculto] {');
+});
+
 test('RNF-10: los nombres internos de un formulario de Livewire sí salen', function () {
     $state = openedForm($this);
     View::composer('livewire.blocker-form', fn () => throw new RuntimeException('No se encuentra livewire.blocker-form'));
