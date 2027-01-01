@@ -27,8 +27,8 @@ beforeEach(function () {
     $this->url = "/bloqueos/{$this->blocker->id}";
 });
 
-test('RF-18: el historial avisa solo de los cambios que no se aprecian', function () {
-    $note = 'Solo cambian los espacios, los saltos de línea o algo que no se ve.';
+test('RF-18: el historial avisa solo de los cambios que pueden no apreciarse', function () {
+    $note = 'Solo cambian los espacios, los saltos de línea o caracteres que por sí solos no se ven.';
     correct($this->ana, $this->blocker, ['context' => 'Cada  marca tiene su comisión.']);
     asPerson($this, $this->ana)->get("/bloqueos/{$this->blocker->id}")->assertSeeInOrder(['Qué necesita saber quien responde', 'Antes:', 'Después:', $note]);
 
