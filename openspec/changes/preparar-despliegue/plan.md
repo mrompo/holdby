@@ -2,6 +2,8 @@
 
 **Requisitos:** RF-04, RNF-05, RNF-10, RNF-11, RNF-14, RNF-16 y RNF-17. RNF-16 (protección en internet) y RNF-17 (volver a la versión anterior) son nuevos: el owner los aprobó con esta especificación. Los escenarios nuevos llevan el código de su requisito, así que no hacen falta criterios nuevos. Amplía RF-04, RNF-10 y RNF-11 sin cambiar lo que ya dicen. RNF-05 solo cambia en IPv6: cuenta la red y no la dirección.
 
+**Cambios de la especificación durante la programación:** el owner los aprobó todos el 1 de enero de 2027. Son HTTPS siempre que lo diga `APP_URL`, prometer solo que ni la barra ni el botón de atrás enseñan el secreto, no arrancar con un proxy o una dirección pública que no valen, abrirse solo con su nombre y apuntar el ajeno, el límite por red en IPv6 y qué pasa con los enlaces antiguos.
+
 ## Qué estaba ya hecho o especificado
 
 | Asunto | Dónde está | Qué añade este cambio |
@@ -25,7 +27,7 @@ El alojamiento, el proveedor de correo y el dominio **están sin decidir**: el o
 - **Los fallos se miran en el registro del proveedor,** en lugar de contratar un servicio como Sentry. Es una cuenta menos y ningún dato sale a otro sitio. A cambio, nadie recibe un aviso y el registro dura lo que guarde el proveedor: siete días en Railway Hobby.
 - **Los proxies de confianza se configuran con una variable opcional, vacía por defecto,** en lugar de confiar en cualquiera con `*`: así una instalación sin proxy no se cree cabeceras inventadas. Con uno mal escrito no arranca, porque no se notaría de otra forma.
 - **La dirección de la visita sale de una sola cabecera, también configurable.** Por defecto, `X-Real-IP`, que es la que documenta Railway. No se usa la lista de `X-Forwarded-For`, porque cada proveedor la rellena a su manera y no siempre dice qué valor es fiable. Solo se lee si la petición llega de un proxy de confianza.
-- **La cookie y el aviso de «usa siempre HTTPS» dependen también de `APP_URL`.** Si empieza por `https`, se activan aunque el proxy no diga nada. Es más seguro que depender solo de una cabecera.
+- **La cookie y el aviso de «usa siempre HTTPS» dependen también de `APP_URL`.** Si empieza por `https`, se activan, y la app escribe HTTPS, aunque el proxy no diga nada o diga otra cosa. Es más seguro que depender solo de una cabecera.
 - **HoldBy solo se abre con el nombre de `APP_URL`,** porque el de la petición lo escribe quien llama. Tiene tres excepciones: `/health`, que el proveedor pide por su dirección interna; al desarrollar; y los estilos, guiones e iconos que no pasan por la app: todos menos el JavaScript de Livewire. Si `APP_URL` no tiene un nombre que se pueda leer, no arranca: no se abriría ninguna página y `/health` diría que todo va bien. Al elegir proveedor hay que comprobar que pasa el `Host`.
 - **La cookie se llama `holdby-session`,** sin el prefijo `__Host-`: los navegadores lo rechazan sin HTTPS y en local no se podría entrar.
 - **Las cabeceras las pone la app en todas sus respuestas,** en lugar del servidor web, para probarlas con Pest y que valgan en cualquier proveedor. El servidor solo añade `X-Content-Type-Options` a los archivos que sirve sin pasar por la app.
@@ -110,7 +112,7 @@ El README explicará la revisión así:
 
 ## Antes de fusionar las fases 1 y 2
 
-- [ ] El owner activa en GitHub el aviso privado de vulnerabilidades: `SECURITY.md` ya manda usarlo
+- [x] El owner activa en GitHub el aviso privado de vulnerabilidades: `SECURITY.md` ya manda usarlo
 
 ## Antes de la fase 3
 
