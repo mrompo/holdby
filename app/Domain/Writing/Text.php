@@ -18,6 +18,11 @@ final class Text
      */
     private const string EDGE = '(?![\x{FE00}-\x{FE0F}\x{E0021}-\x{E007F}])[\p{Z}\s\p{Cf}\p{DI}\x{2800}\x{1D159}]';
 
+    /** Lo que hace leer de derecha a izquierda en cualquier texto, y las letras que se leen así. Con ellas, cualquier marca de dirección mueve algo. */
+    private const string REVERSES = '/[\x{061C}\x{200F}\x{202B}\x{202E}\x{2067}\p{Hebrew}\p{Arabic}\p{Syriac}\p{Thaana}\p{Nko}]/u';
+
+    private const string DIRECTION = '[\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]';
+
     /**
      * Como se guarda: sin lo que sobra en los extremos, con un solo tipo de salto de línea y con cada letra unida
      * a su tilde, que al pegar puede llegar aparte. Así «Sí» es siempre el mismo texto.
@@ -61,10 +66,10 @@ final class Text
         return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other) && self::reversed($one) === self::reversed($other);
     }
 
-    /** El texto, si algo hace leer un trozo de derecha a izquierda. Lo que solo marca de izquierda a derecha no mueve nada. */
+    /** El texto como se ve y con sus marcas de dirección, si pueden cambiar algo de sitio. */
     private static function reversed(string $written): ?string
     {
-        return preg_match('/[\x{202B}\x{202E}\x{2067}]/u', $written) === 1 ? $written : null;
+        return preg_match(self::REVERSES, $written) === 1 ? self::seenAs($written, '(?!'.self::DIRECTION.')') : null;
     }
 
     /** @return list<string> Cada emoji entero, con todo lo que lo forma. */
@@ -78,11 +83,11 @@ final class Text
     /**
      * Como se ve: sin lo que no se ve y con un solo espacio entre palabras. Lo que no se ve se quita antes de unir las
      * tildes: puede estar entre una letra y la suya. Tres caracteres de relleno dejan un hueco y cuentan como un espacio;
-     * los demás, como U+3164, no se pintan.
+     * los demás, como U+3164, no se pintan. Con `$except` se queda algo de lo que no se ve.
      */
-    private static function seenAs(string $written): string
+    private static function seenAs(string $written, string $except = ''): string
     {
-        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/[\p{Cf}\p{DI}\x{1D159}]+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
+        $seen = preg_replace(['/[\x{1160}\x{FFA0}\x{2800}]/u', '/(?:'.$except.'[\p{Cf}\p{DI}\x{1D159}])+/u', '/[\p{Z}\s]+/u'], [' ', '', ' '], $written) ?? $written;
 
         return self::clean($seen);
     }

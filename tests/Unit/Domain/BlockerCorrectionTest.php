@@ -87,6 +87,14 @@ test('RF-18: un cambio que no se aprecia se explica', function (BlockerField $fi
     'letras puestas del revés' => [BlockerField::Context, 'a bc z', "a \u{202E}bc\u{202C} z", false],
     'un trozo que se lee de derecha a izquierda' => [BlockerField::Context, 'a (b) z', "a \u{2067}(b)\u{2069} z", false],
     'dónde acaban las letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C}de z", "a \u{202E}bcde\u{202C} z", false],
+    'un paréntesis que se lee de derecha a izquierda' => [BlockerField::Context, 'a (b) z', "a \u{202B}(b)\u{202C} z", false],
+    'una resta con una marca de derecha a izquierda' => [BlockerField::Context, 'de 12 - 3 a 4', "de \u{200F}12 - 3\u{200F} a 4", false],
+    'una resta con una marca árabe' => [BlockerField::Context, 'de 12 - 3 a 4', "de \u{061C}12 - 3\u{061C} a 4", false],
+    'un espacio junto a letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C} z", "a  \u{202E}bc\u{202C} z", true],
+    'algo que no se ve junto a letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C} de", "a \u{202E}bc\u{202C} d\u{200B}e", true],
+    'un espacio en árabe' => [BlockerField::Context, 'مرحبا بالعالم', 'مرحبا  بالعالم', true],
+    'un hueco de otro tipo en árabe' => [BlockerField::Context, 'مرحبا بالعالم', "مرحبا\u{2800}بالعالم", true],
+    'algo que no se ve en hebreo' => [BlockerField::Context, 'שלום עולם', "שלום עו\u{200B}לם", true],
     'una mayúscula' => [BlockerField::Stopped, 'El pago', 'El Pago', false],
     'una tilde' => [BlockerField::Stopped, 'Si', 'Sí', false],
     'una bandera por otra' => [BlockerField::Context, "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}", false],
@@ -102,6 +110,13 @@ test('RF-18: un cambio que no se aprecia se explica', function (BlockerField $fi
     'el área, que se elige' => [BlockerField::SuggestedArea, 'Legal', 'Le  gal', false],
     'una fecha que no había' => [BlockerField::SuggestedDeadline, null, '2027-01-11', false],
 ]);
+
+test('RF-18: con letras que se leen de derecha a izquierda, cualquier marca de dirección cuenta', function (string $letters, string $mark) {
+    $change = new BlockerChange(BlockerField::Context, "ver {$letters} - {$letters} hoy", "ver {$letters}{$mark} - {$letters} hoy");
+
+    expect($change->isUnseen())->toBeFalse();
+})->with(['hebreo' => 'שלום', 'árabe' => 'مرحبا', 'siríaco' => 'ܫܠܡܐ', 'thaana' => 'ދިވެހި', 'n’ko' => 'ߒߞߏ'])
+    ->with(['U+061C' => "\u{061C}", 'U+200E' => "\u{200E}", 'U+200F' => "\u{200F}", 'U+202A' => "\u{202A}", 'U+202D' => "\u{202D}", 'U+2066' => "\u{2066}", 'U+2068' => "\u{2068}"]);
 
 test('RF-08: cambia el texto cuando cambia algo que lee quien responde, y no con una sugerencia', function () {
     $text = array_filter(BlockerField::cases(), fn (BlockerField $field): bool => $field->isText());
