@@ -526,6 +526,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |
 | Una prueba que cambiaba todas las opciones a la vez | Cambia una sola | La rechazaba otra regla de la base de datos, y sin el límite de cinco seguía en verde |
 | Buscar los cambios que se saltan la guarda en una línea | También con los argumentos partidos | Una consulta escrita en varias líneas se escapaba |
+| Dejar pasar un cambio si en la misma instrucción se busca el modelo | Solo si se busca en la misma consulta | En una lista, la búsqueda de otra línea tapaba el cambio. Además, una expresión que se agota ya no da un archivo por bueno: hace fallar la norma |
 | Probar la página del 409 solo con una feature | También con un bloqueo | Son dos consultas distintas |
 
 **Una revisión con otro agente** probó el formulario con la red lenta. Vio que el foco aún podía saltar, que lo tecleado aún podía caer en otra opción y que el registro de cambios no anunciaba la versión:
@@ -569,7 +570,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Qué había | Qué se hizo | Por qué |
 | --- | --- | --- |
 | Leer el nombre de la feature elegida y, después, el de la anterior | Los dos en la misma consulta, y también los de las áreas | Si alguien los intercambiaba entre medias, parecían la misma y el cambio no constaba |
-| Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta | Cambia las letras de sitio, y el historial decía que no se apreciaba |
+| Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta, y con letras árabes o hebreas, cualquier marca de dirección | Cambia las letras de sitio, y el historial decía que no se apreciaba. Se comparó con lo que pinta Chromium en 60 casos: en la duda no lo explica, pero no dice nada falso |
 | Mirar la fecha antes que si se ha cambiado algo | Sin cambios, se dice eso | Si la fecha pasaba con el formulario abierto, pedía otra para un envío que no cambiaba nada |
 
 ## Preparar el primer despliegue, fases 1 y 2

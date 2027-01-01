@@ -63,7 +63,10 @@ function linesMatching(string $regex, array $files): array
     $found = [];
 
     foreach ($files as $path => $content) {
-        preg_match_all($regex, $content, $matches, PREG_OFFSET_CAPTURE);
+        // Sin esto, una expresión que no termina de leer un archivo lo daría por bueno.
+        if (preg_match_all($regex, $content, $matches, PREG_OFFSET_CAPTURE) === false) {
+            throw new RuntimeException($path.': '.preg_last_error_msg());
+        }
 
         foreach ($matches[0] as [$text, $offset]) {
             $start = $offset + strlen($text) - strlen(ltrim($text));
