@@ -637,3 +637,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **El owner aprobó el 1 de enero de 2027** los cambios que la programación había pedido a la especificación: escribir HTTPS siempre que lo diga `APP_URL`, diga lo que diga el proxy; prometer solo que ni la barra ni el botón de atrás enseñan el secreto; y las protecciones nuevas, con sus detalles.
 
 **Otra revisión con otro agente** dio la rama por apta, sin fallos. Vio que se podía volver a la búsqueda lenta de correos sin que ninguna prueba avisara. La nueva no mide tiempo, que cambia de un equipo a otro: limita los pasos que puede dar la búsqueda.
+
+**La segunda pasada de CodeRabbit** encontró un fallo menor: si lo enviado coincidía con un trozo del secreto de un enlace, el registro tapaba solo ese trozo. Proponía tapar el secreto antes de buscar lo enviado, pero entonces un mensaje pegado con el enlace dentro dejaba de reconocerse y salía el resto. Se tapa a la vez en los dos sitios, con una prueba para cada caso.
