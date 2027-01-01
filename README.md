@@ -111,7 +111,7 @@ La página de un proyecto enseña su nombre y su equipo, con el rol de cada pers
 
 ## Crear, corregir y aprobar un bloqueo
 
-En la página de tu proyecto, debajo del equipo, están sus bloqueos por aprobar y sus features. Cualquiera del equipo puede crear los dos.
+En la página de tu proyecto, debajo del equipo, están sus bloqueos, primero los que están por aprobar, y sus features. Cualquiera del equipo puede crear los dos.
 
 1. **Una feature** es el trabajo que queda parado. Solo necesita un nombre, de 512 caracteres como máximo y distinto de los demás del proyecto. La fecha objetivo y el enlace a tu herramienta de tareas, que empieza por `https://`, son opcionales. Después se puede corregir; si otra persona la cambió mientras tanto, no se guarda nada y ves cómo está ahora junto a lo que habías escrito.
 2. **«Crear un bloqueo»** tiene tres pasos: qué está parado, qué hace falta y un resumen antes de enviar. Se responde eligiendo entre dos y cinco opciones o con texto libre. Puedes volver atrás sin perder nada, y crear una feature sin salir. Necesita JavaScript.

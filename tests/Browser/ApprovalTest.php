@@ -114,4 +114,5 @@ test('RF-06: con nombres y textos larguísimos nada se sale en un móvil', funct
     $page = visit($this->url, NARROW)->assertScript(FITS)->select('#personId', (string) $this->marta->id)->fill('#summary', str_repeat('a', 200))->assertScript(FITS)
         ->press('Aprobar')->assertSee('El bloqueo está aprobado.')->assertScript(FITS);
 
+    visit("/proyectos/{$this->project->id}", NARROW)->assertSee('Los demás')->assertScript(FITS)->assertNoJavaScriptErrors();
 });

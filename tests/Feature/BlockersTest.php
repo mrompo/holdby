@@ -436,8 +436,9 @@ test('RF-05: el proyecto enseña sus bloqueos por aprobar, el más antiguo prime
     DB::table('blockers')->where('id', $resolved->id)->update(['status' => 'resolved']);
     blocker($this->leader, feature(project($this->admin, $this->leader, name: 'Web')), ['stopped' => 'El de otro proyecto']);
 
-    $this->get($home)->assertSeeInOrder(['Por aprobar', 'El primero', 'Lo creó Ana', 'El segundo', 'Lo creó Leo'])
-        ->assertDontSee('Uno resuelto')->assertDontSee('El de otro proyecto')->assertDontSee('No hay ningún bloqueo');
+    // El resuelto va aparte, con los demás.
+    $this->get($home)->assertSeeInOrder(['Por aprobar', 'El primero', 'Lo creó Ana', 'El segundo', 'Lo creó Leo', 'Los demás', 'Uno resuelto', 'Resuelto'])
+        ->assertDontSee('El de otro proyecto')->assertDontSee('No hay ningún bloqueo');
 });
 
 test('RF-05: la página del proyecto no hace una consulta por cada bloqueo', function () {

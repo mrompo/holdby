@@ -10,6 +10,7 @@ use App\Infrastructure\Blockers\Blocker;
 use App\Livewire\ApprovalForm;
 use Dom\Element;
 use Dom\HTMLDocument;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -308,3 +309,23 @@ test('T3: solo se aprueba lo que está por aprobar', function (BlockerStatus $st
 test('RF-06: lo que se ha leído no se cambia desde el navegador', function (string $property, mixed $value) {
     expect(fn () => filledApprovalForm($this)->set($property, $value))->toThrow(CannotUpdateLockedPropertyException::class);
 })->with([['blockerId', 999], ['version', 9], ['feature', 'Otra'], ['firstVersion', 9], ['firstFeature', 'Otra']]);
+
+test('RF-06: lo que ya no está por aprobar sigue a la vista, en su orden', function () {
+    $named = function (string $name, BlockerStatus $status, ?string $deadline = null): void {
+        $blocker = putInStatus(blocker($this->ana, $this->feature, ['stopped' => $name]), $status);
+        $deadline === null || DB::table('blockers')->where('id', $blocker->id)->update(['deadline' => $deadline, 'assignee_id' => $this->marta->id, 'area_id' => $this->legal->id]);
+    };
+    $named('Descartado uno', BlockerStatus::Discarded);
+    $named('Espera más', BlockerStatus::Waiting, '2027-03-01');
+    $named('Espera menos', BlockerStatus::Waiting, '2027-01-20');
+    $named('Devuelto uno', BlockerStatus::Returned);
+
+    asPerson($this, $this->ana)->get("/proyectos/{$this->project->id}")->assertOk()->assertSeeInOrder([
+        'Por aprobar', 'La pantalla de pago', 'Los demás', 'Devuelto uno', 'Devuelto', 'Espera menos', 'Esperando a Marta, de Legal, hasta el 20 de enero de 2027',
+        'Espera más', 'hasta el 1 de marzo de 2027', 'Descartado uno', 'Descartado', 'Features',
+    ])->assertSee('/bloqueos/'.Blocker::query()->where('stopped', 'Devuelto uno')->sole()->id);
+});
+
+test('RF-06: sin otros bloqueos no sale «Los demás»', function () {
+    asPerson($this, $this->ana)->get("/proyectos/{$this->project->id}")->assertOk()->assertDontSee('Los demás');
+});

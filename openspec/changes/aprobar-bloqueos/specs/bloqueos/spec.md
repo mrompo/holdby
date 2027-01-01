@@ -53,6 +53,11 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** su envío llega otra vez con los mismos datos, por un doble clic o porque se cortó la red
 - **THEN** se da por bueno: no se rechaza, no se apunta otro evento y no sale otro correo
 
+#### Scenario: RF-06: lo que ya no está por aprobar sigue a la vista
+- **GIVEN** un proyecto con bloqueos «Por aprobar», «Devuelto», «Esperando» y «Descartado»
+- **WHEN** alguien de su equipo abre la página del proyecto
+- **THEN** ve primero los que están por aprobar y debajo los demás, cada uno con su estado escrito y un enlace a su detalle: los devueltos, los que esperan, con a quién y hasta cuándo, del plazo más cercano al más lejano, y al final los descartados
+
 #### Scenario: T2: lo que crea el líder con todos los datos no necesita aprobación
 - **GIVEN** el líder o su suplente, que crea un bloqueo
 - **WHEN** lo envía con área, persona, resumen y fecha

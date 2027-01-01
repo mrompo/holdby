@@ -48,7 +48,7 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 - [ ] Aprobar al crear, si lo hace el líder con todos los datos
 - [ ] Rechazar dos aprobaciones a la vez, y aprobar, devolver o descartar un texto que ha cambiado
 - [ ] Guardar el evento de cada acción en la misma transacción
-- [ ] Enseñar en la página del proyecto también los bloqueos que ya no están por aprobar, cada uno con su detalle
+- [x] Enseñar en la página del proyecto también los bloqueos que ya no están por aprobar, cada uno con su detalle
 - [ ] Comprobar que el ADR 0012 sigue siendo cierto
 - [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
 

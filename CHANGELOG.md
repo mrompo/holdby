@@ -11,6 +11,7 @@ Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avi
 ### Añadido
 
 - Aprobar un bloqueo: el líder y su suplente eligen el área, la persona, un resumen y una fecha límite, con lo sugerido ya puesto (RF-06). Queda «Esperando», y el equipo ve a quién, hasta cuándo y quién lo aprobó. Si cambia el bloqueo o el nombre de su feature mientras tanto, no se aprueba sin ver antes qué ha cambiado.
+- La página del proyecto enseña también los bloqueos que ya no están por aprobar, con su estado (RF-06).
 
 ### Cambiado
 
