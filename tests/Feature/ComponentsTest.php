@@ -209,6 +209,24 @@ test('C10: un campo conserva la descripción de fuera aunque su id sea 0', funct
         ->assertSee('aria-describedby="0 email-hint"', false);
 });
 
+test('C10: un desplegable empieza sin nada elegido y une la ayuda y el error a su campo', function () {
+    $view = fn (string $selected, string $error): string => (string) $this->blade(
+        '<x-hb.select name="leader" label="Líder" empty="Elige a una persona" :options="[7 => \'Leo\', 8 => \'Vera\']" :selected="$selected" hint="Solo uno." :error="$error" />',
+        ['selected' => $selected, 'error' => $error],
+    );
+
+    expect($view('', ''))->toContain('<label class="hb-field__label" for="leader">Líder</label>', 'aria-describedby="leader-hint"', 'id="leader-hint">Solo uno.', '<option value="">Elige a una persona</option>')
+        ->not->toContain('selected')->not->toContain('aria-invalid')
+        ->and($view('8', 'Elige a otra.'))->toContain('<option value="8" selected>Vera</option>', 'aria-invalid="true"', 'aria-describedby="leader-hint leader-error"', 'id="leader-error">Elige a otra.');
+});
+
+test('C10: la ayuda de un grupo de casillas va unida a él, junto al error', function () {
+    $this->blade('<x-hb.check-group legend="Miembros" name="members" :options="[1 => \'Leo\']" hint="Los que quieras." error="No vale." />')
+        ->assertSee('aria-describedby="members-hint members-error"', false)
+        ->assertSee('id="members-hint">Los que quieras.', false)
+        ->assertSee('id="members-error">No vale.', false);
+});
+
 test('C14: el catálogo enseña todos los componentes y todos los iconos', function () {
     $shown = [];
     View::composer('components.hb.*', function (Illuminate\Contracts\View\View $view) use (&$shown): void {

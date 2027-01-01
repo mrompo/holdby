@@ -431,3 +431,26 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **CodeRabbit,** en el pull request, encontró que el logotipo de la página de mantenimiento seguía llevando a la portada, que las pruebas de las páginas de error no miraban el texto del aviso, que la de aislamiento se saltaba lo ajeno enseñado con un 403, que las de los formularios y las listas negadas se confundían con algunos textos y que una clave entre comillas como valor por defecto se colaba si la variable tenía un nombre corto. Todo era cierto y se corrigió. En la segunda vuelta vio tres casos más: una clave que empieza por un símbolo, un formulario entero dentro de `@verbatim` y que el guion del control daba por bueno un caso cortado a medias. En la tercera, ocho más, todos menores: una clave entre comillas tras una variable en una dirección; en la prueba de aislamiento, las direcciones con una parte opcional, el contenido de las páginas de HoldBy y la hora sin fijar, que tampoco lo estaba en las de error; y en la de los formularios, un botón de fuera, un `@csrf` dentro de un área de texto y un `data-method`.
 
 **Una revisión con otro agente** no vio fallos en el código, pero sí seis roturas que ninguna prueba detectaba: proyectos reales en la portada, suplentes o cuentas desactivadas de otra organización, una página abierta a todos entre las excluidas del recorrido, y las páginas 403 y 419 sin logotipo. Se usaron sus pruebas, tras ver que cada una falla con su rotura.
+
+## Proyectos y roles, fase 2
+
+**Encargo:** que el administrador cree sus proyectos y cambie su nombre y su equipo (RF-01, CA-144). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Que quien deja de suplir saliera del proyecto, porque la especificación no lo decía | Se preguntó, y queda como miembro. Se añadió su escenario | El owner lo decidió: nadie pierde el acceso sin querer, igual que quien deja de liderar |
+| Llamar `roles()` a lo que dice quién tiene cada rol en un equipo | `assignments()` | La prueba del único sitio lo marcaba. Se cambió el nombre y no la norma |
+| Responder a un formulario antiguo con la página genérica «Ha cambiado mientras tanto», como en las áreas | El mismo formulario, con los cambios puestos sobre lo que hay ahora | La especificación pide conservar lo que se había cambiado y ver a quien ha entrado |
+| Dejar solo en el controlador la comprobación de que el proyecto es de la organización | Una prueba más, directa al caso de uso | Al quitar ese filtro del caso de uso, ninguna prueba fallaba: el controlador lo tapaba |
+| Al juntar los cambios de dos administradores, un formulario con la misma persona de líder y de suplente | Uno que siempre se puede guardar, con su prueba | Lo encontró la revisión: pedía revisar y guardar algo que después se rechazaba |
+| Confiar en que la lista de miembros llega entera | Un tope de 980 miembros, el mismo al crear y al cambiar | Lo encontró la revisión: con 600 miembros, PHP recortaba la lista sin avisar y guardar sin tocar nada sacaba a 206. El primer arreglo solo rechazaba el formulario, y dejaba crear proyectos que después no se podían ni renombrar |
+| Probar el aislamiento solo pidiendo por su identificador el proyecto ajeno | Una prueba más: con datos en dos organizaciones, ninguna pantalla enseña nada de la otra | Una lista sin filtro enseña lo ajeno sin que nadie lo pida |
+| Dar por buenas las pruebas de dos acciones a la vez, que repiten la segunda entera | Dos pruebas más, que miran si la fila está tomada justo al leer o al escribir | Otra revisión tomó las filas fuera de la transacción y todo seguía en verde, aunque por HTTP quedaban líderes desactivados |
+
+**Comprobado:** 70 roturas del código, una a una. Las que al principio no se detectaban tienen ahora su prueba.
+
+**Una segunda revisión** encontró que el tope de 980 miembros se había programado sin escribirlo en la especificación, y cuatro roturas más sin detectar. Dos eran del mismo hueco de antes: las pruebas miraban si la fila estaba tomada al escribir, pero no al leer.
+
+**CodeRabbit,** en el pull request, encontró que el registro de cambios daba a entender que «Mis proyectos» ya enseña los proyectos, que una variable heredada cambiaba la caché de las pruebas y que dos pruebas no miraban si existe el texto al que apunta `aria-describedby`.
+
+**Queda para la fase 3:** «Mis proyectos» dice «Todavía no estás en ningún proyecto» también a quien ya está en uno. Lo señaló la revisión y se aplaza a propósito: esa fase la llena.

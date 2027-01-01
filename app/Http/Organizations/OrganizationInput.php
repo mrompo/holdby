@@ -14,10 +14,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class OrganizationInput
 {
-    private const string UNUSABLE = 'Ese texto tiene caracteres que no se pueden usar.';
+    public const string UNUSABLE = 'Ese texto tiene caracteres que no se pueden usar.';
 
     /** Sin caracteres de control. Tampoco pasa lo que no es UTF-8, que PostgreSQL rechaza con un error. */
-    private const string PRINTABLE = 'regex:/\A[^\p{Cc}]+\z/u';
+    public const string PRINTABLE = 'regex:/\A[^\p{Cc}]+\z/u';
 
     /**
      * @param  array<string, string>  $fields  Qué pedir si falta cada campo, por nombre. Los que acaban en «email» son correos.
@@ -76,18 +76,34 @@ final class OrganizationInput
      */
     public static function areaIds(Request $request, string $input, string $bag, ?string $back = null): array
     {
-        $values = $request->input($input) ?? [];
-        // Solo a mano puede llegar otra cosa. Hasta 18 cifras: más no caben en la base de datos.
-        $valid = is_array($values) && array_filter(
-            $values,
-            fn (mixed $value): bool => ! is_string($value) || preg_match('/\A[0-9]{1,18}\z/', $value) !== 1,
-        ) === [];
+        return self::ids($request->input($input))
+            ?? throw self::reject($bag, 'areas', 'No se han podido leer las áreas. Vuelve a marcarlas.', $back);
+    }
 
-        if (! $valid) {
-            throw self::reject($bag, 'areas', 'No se han podido leer las áreas. Vuelve a marcarlas.', $back);
+    /**
+     * Los identificadores de una lista de casillas, o nada si no se entiende: solo a mano puede llegar otra cosa.
+     *
+     * @return list<int>|null
+     */
+    public static function ids(mixed $values): ?array
+    {
+        if ($values !== null && ! is_array($values)) {
+            return null;
         }
 
-        /** @var array<array-key, string> $values */
-        return array_values(array_unique(array_map(intval(...), $values)));
+        $ids = [];
+
+        foreach ($values ?? [] as $value) {
+            $ids[] = self::id($value) ?? 0;
+        }
+
+        // Ninguna fila tiene el cero: es el valor que no se entiende.
+        return in_array(0, $ids, true) ? null : array_values(array_unique($ids));
+    }
+
+    /** Un identificador, o nada si no lo es. Hasta 18 cifras: más no caben en la base de datos. */
+    public static function id(mixed $value): ?int
+    {
+        return is_string($value) && preg_match('/\A[0-9]{1,18}\z/', $value) === 1 ? (int) $value : null;
     }
 }

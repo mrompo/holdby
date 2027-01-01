@@ -71,7 +71,7 @@ La app SHALL dar a cada persona, en cada proyecto, solo los permisos de su rol e
 - **THEN** no tiene ninguno
 
 ### Requirement: RF-01: Crear proyectos
-La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles. El nombre de un proyecto tiene 255 caracteres como máximo. El líder y su suplente pueden añadir a su proyecto, como miembros, a personas de la organización con la cuenta activada, y nada más.
+La app SHALL dejar que el administrador de una organización cree sus proyectos, eligiendo entre sus personas al líder, al suplente si lo hay y a los miembros, y que después cambie el nombre y los roles. El nombre de un proyecto tiene 255 caracteres como máximo, y un proyecto, 980 miembros sin contar a su líder ni a su suplente. El líder y su suplente pueden añadir a su proyecto, como miembros, a personas de la organización con la cuenta activada, y nada más.
 
 #### Scenario: CA-61: un proyecto se crea con sus personas
 - **GIVEN** el administrador de una organización con cuatro personas
@@ -93,6 +93,12 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **WHEN** crea un proyecto con un nombre de 255 caracteres, y otro con uno de 256
 - **THEN** el primero se crea, y el segundo se rechaza diciendo cuál es el máximo
 
+#### Scenario: RF-01: un proyecto tiene 980 miembros como máximo
+- **GIVEN** el administrador de una organización
+- **WHEN** crea un proyecto con 980 miembros, y otro con 981
+- **THEN** el primero se crea y se puede cambiar después, y el segundo se rechaza diciendo cuál es el máximo
+- **AND** tampoco se guarda un cambio que lo deje con 981, como elegir líder a alguien de fuera cuando ya tiene 980: quien lideraba queda como miembro
+
 #### Scenario: RF-01: quien sale de un proyecto deja de verlo al momento
 - **GIVEN** un miembro que tiene abierta la página de su proyecto
 - **WHEN** el administrador lo quita del proyecto y él vuelve a abrirla
@@ -107,6 +113,11 @@ La app SHALL dejar que el administrador de una organización cree sus proyectos,
 - **GIVEN** un proyecto con líder y un miembro
 - **WHEN** el administrador elige a ese miembro como líder
 - **THEN** pasa a liderarlo, quien lo lideraba queda como miembro y el proyecto tiene un solo líder
+
+#### Scenario: RF-01: quien deja de suplir sigue como miembro
+- **GIVEN** un proyecto con líder y suplente
+- **WHEN** el administrador elige a otro suplente, o deja el proyecto sin ninguno
+- **THEN** quien lo suplía queda como miembro, igual que quien deja de liderar, y para sacarlo del proyecto se desmarca después
 
 #### Scenario: RF-01: el líder y su suplente añaden miembros a su proyecto
 - **GIVEN** el líder y el suplente de un proyecto, y dos personas activadas de la organización que no están en él
@@ -170,6 +181,12 @@ La app SHALL ocultar los proyectos de otra organización como si no existieran, 
 - **GIVEN** una persona que ha entrado
 - **WHEN** abre la dirección de un proyecto de otra organización
 - **THEN** recibe un 404, igual que con uno que no existe
+
+#### Scenario: CA-47: ninguna pantalla de proyectos enseña nada de otra organización
+- **GIVEN** dos organizaciones, cada una con sus personas, sus áreas y sus proyectos
+- **WHEN** alguien de una abre cualquier pantalla con proyectos, o en la que se elige a personas para uno
+- **THEN** sus listas, sus fichas y lo que se puede elegir solo tienen lo de su organización
+- **AND** no aparece ningún nombre de la otra, ni de persona, ni de área, ni de proyecto
 
 #### Scenario: CA-47: un proyecto propio sin rol se rechaza
 - **GIVEN** una persona que ha entrado, sin rol en un proyecto de su organización

@@ -1,7 +1,14 @@
 <?php
 
 use App\Application\Organizations\AccountDeactivated;
+use App\Application\Organizations\ChangedMeanwhile;
+use App\Application\Organizations\DeactivatePerson;
+use App\Application\Organizations\LeadsProjects;
+use App\Application\Projects\UpdateProject;
 use App\Domain\Projects\ProjectRole;
+use App\Domain\Projects\Team;
+use App\Infrastructure\Access\Person;
+use App\Infrastructure\Projects\Project;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -101,26 +108,170 @@ test('RF-01: elegir a quien lidera a la vez que se desactiva su cuenta', functio
         ->and(DB::table('projects')->count())->toBe(0);
 });
 
+/**
+ * Si otra conexión tiene que esperar por la fila de esa persona justo cuando se ejecuta esa consulta.
+ *
+ * @return bool|null Nada si la consulta no se ha ejecutado.
+ */
+function rowHeldDuring(Person $person, string $sql, Closure $action): ?bool
+{
+    $second = secondConnection();
+    withoutWaiting($second);
+    $held = null;
+    DB::listen(function ($query) use (&$held, $second, $person, $sql): void {
+        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, $sql)) {
+            return;
+        }
+
+        try {
+            // Como al desactivarla. Se cambia el nombre: PostgreSQL mira las restricciones antes de esperar la
+            // fila, y la clave ajena no lo impide.
+            $second->table('people')->where('id', $person->id)->update(['name' => 'Otro nombre']);
+            $held = false;
+        } catch (QueryException $exception) {
+            $held = str_contains($exception->getMessage(), 'lock timeout');
+        }
+    });
+    $action();
+
+    return $held;
+}
+
 test('RF-02: la persona elegida queda con su fila tomada hasta que se guarda el proyecto', function () {
     [$organization, $admin] = orgAdmin();
     $person = member($organization);
-    $second = secondConnection();
-    withoutWaiting($second);
-    $blocked = null;
-    DB::listen(function ($query) use (&$blocked, $second, $person): void {
-        // Justo al escribir su rol, otra conexión intenta cambiar su fila, como al desactivarla. Se cambia el
-        // nombre: PostgreSQL mira las restricciones antes de esperar la fila, y la clave ajena no lo impide.
-        if ($blocked === null && str_starts_with($query->sql, 'insert into "model_has_roles"')) {
-            try {
-                $second->table('people')->where('id', $person->id)->update(['name' => 'Otro nombre']);
-                $blocked = false;
-            } catch (QueryException $exception) {
-                $blocked = str_contains($exception->getMessage(), 'lock timeout');
-            }
-        }
-    });
 
-    project($admin, $person);
+    expect(rowHeldDuring($person, 'insert into "model_has_roles"', fn () => project($admin, $person)))->toBeTrue();
+});
 
-    expect($blocked)->toBeTrue();
+/**
+ * Dos acciones a la vez: la primera, en la otra conexión, se queda sin confirmar; la segunda tiene que
+ * esperarla, y cuando la primera confirma, se repite.
+ *
+ * @param  class-string<Throwable>  $refusal  Con qué se rechaza la que llega después.
+ */
+function oneAfterTheOther(Closure $first, Closure $second, string $refusal): void
+{
+    $other = secondConnection();
+    withoutWaiting(DB::connection());
+    $other->beginTransaction();
+    DB::setDefaultConnection('second');
+
+    try {
+        $first();
+    } finally {
+        DB::setDefaultConnection('pgsql');
+    }
+
+    expect($second)->toThrow(QueryException::class, 'lock timeout');
+    $other->commit();
+    expect($second)->toThrow($refusal);
+}
+
+/** Guarda el formulario de un proyecto, abierto cuando su equipo era ese. */
+function updating(Person $admin, Project $project, Team $seen, Team $wanted): Closure
+{
+    return fn () => app(UpdateProject::class)
+        ->handle($admin, $project->id, $project->name, $seen, $project->name, $wanted->leaderId, $wanted->deputyId, $wanted->memberIds);
+}
+
+function deactivating(Person $admin, Person $person): Closure
+{
+    return fn () => app(DeactivatePerson::class)->handle($admin, $person->id);
+}
+
+test('RF-01: elegir a quien lidera a la vez que se desactiva su cuenta, en un proyecto que ya existe', function (string $first) {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo] = [member($organization), member($organization)];
+    $project = project($admin, $ana);
+    $choose = updating($admin, $project, new Team($ana->id, null, []), new Team($leo->id, null, []));
+    $deactivate = deactivating($admin, $leo);
+
+    if ($first === 'la desactivación') {
+        oneAfterTheOther($deactivate, $choose, AccountDeactivated::class);
+        expect(rolesOf($project))->toBe([$ana->id => 'leader'])
+            ->and($leo->fresh()->deactivated_at)->not->toBeNull();
+    } else {
+        oneAfterTheOther($choose, $deactivate, LeadsProjects::class);
+        expect(rolesOf($project))->toBe([$ana->id => 'member', $leo->id => 'leader'])
+            ->and($leo->fresh()->deactivated_at)->toBeNull();
+    }
+})->with(['la desactivación', 'la elección']);
+
+test('RF-01: guardar el equipo a la vez que se desactiva a uno de sus miembros no lo devuelve', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo, $mar] = [member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana, members: [$leo]);
+
+    oneAfterTheOther(
+        deactivating($admin, $leo),
+        updating($admin, $project, new Team($ana->id, null, [$leo->id]), new Team($ana->id, $mar->id, [$leo->id])),
+        ChangedMeanwhile::class,
+    );
+
+    expect(rolesOf($project))->toBe([$ana->id => 'leader']);
+});
+
+test('RF-01: dos administradores guardan a la vez el mismo proyecto y el segundo no pisa al primero', function () {
+    [$organization, $admin] = orgAdmin();
+    $boss = member($organization, admin: true);
+    [$ana, $leo, $mar] = [member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana, members: [$leo]);
+    $seen = new Team($ana->id, null, [$leo->id]);
+
+    oneAfterTheOther(
+        updating($admin, $project, $seen, new Team($leo->id, null, [])),
+        updating($boss, $project, $seen, new Team($mar->id, null, [$leo->id])),
+        ChangedMeanwhile::class,
+    );
+
+    expect(rolesOf($project))->toBe([$ana->id => 'member', $leo->id => 'leader']);
+});
+
+test('RF-01: desactivar a la vez a dos personas del mismo proyecto no se bloquea ni deja a ninguna', function () {
+    [$organization, $admin] = orgAdmin();
+    $boss = member($organization, admin: true);
+    [$ana, $leo, $mar] = [member($organization), member($organization), member($organization)];
+    $project = project($admin, $ana, $leo, [$mar]);
+    $other = secondConnection();
+    withoutWaiting(DB::connection());
+    $other->beginTransaction();
+    DB::setDefaultConnection('second');
+    deactivating($admin, $leo)();
+    DB::setDefaultConnection('pgsql');
+
+    expect(deactivating($boss, $mar))->toThrow(QueryException::class, 'lock timeout');
+    $other->commit();
+    deactivating($boss, $mar)();
+
+    expect(rolesOf($project))->toBe([$ana->id => 'leader']);
+});
+
+// Las de arriba repiten la segunda acción entera, así que no ven si leyó algo antes de esperar. Estas, sí.
+test('RF-01: al cambiar un proyecto, la persona elegida queda con su fila tomada hasta que se guarda', function () {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo] = [member($organization), member($organization)];
+    $project = project($admin, $ana);
+    $save = updating($admin, $project, new Team($ana->id, null, []), new Team($leo->id, null, []));
+
+    expect(rowHeldDuring($leo, 'insert into "model_has_roles"', $save))->toBeTrue()
+        ->and(rolesOf($project))->toBe([$ana->id => 'member', $leo->id => 'leader']);
+});
+
+test('RF-01: al cambiar un proyecto, su nombre y su equipo se leen con las filas ya tomadas', function (string $table) {
+    [$organization, $admin] = orgAdmin();
+    [$ana, $leo] = [member($organization), member($organization)];
+    $project = project($admin, $ana);
+    $save = updating($admin, $project, new Team($ana->id, null, []), new Team($leo->id, null, []));
+
+    expect(rowHeldDuring($leo, "from \"{$table}\"", $save))->toBeTrue()
+        ->and(rolesOf($project))->toBe([$ana->id => 'member', $leo->id => 'leader']);
+})->with(['projects', 'model_has_roles']);
+
+test('CA-144: al desactivar se mira qué lidera con su fila ya tomada', function () {
+    [$organization, $admin] = orgAdmin();
+    $leo = member($organization);
+
+    expect(rowHeldDuring($leo, 'from "projects"', deactivating($admin, $leo)))->toBeTrue()
+        ->and($leo->fresh()->deactivated_at)->not->toBeNull();
 });

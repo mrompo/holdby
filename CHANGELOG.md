@@ -4,6 +4,21 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-31
+
+El administrador de una organización ya puede crear sus proyectos.
+
+### Añadido
+
+- Los proyectos de una organización: crearlos con quien los lidera, quien los suple y sus miembros, y cambiar después su nombre, de 255 caracteres como máximo, y su equipo, de 980 miembros como máximo (RF-01). Un proyecto siempre tiene líder. Al cambiar de líder o de suplente, quien lo era queda como miembro.
+- Si dos personas cambian un proyecto a la vez, la segunda no pisa a la primera: ve cómo está ahora, con sus cambios encima para revisarlos (RF-01).
+
+### Cambiado
+
+- Quien lidera un proyecto no se puede desactivar hasta que lo lidere otra persona, y desactivar una cuenta la saca de sus proyectos (RF-01, RF-46).
+- En el menú de quien administra, «Proyectos» son los de la organización. «Mis proyectos» será para los suyos, pero todavía no los enseña.
+- Para desarrollar: las pruebas se niegan a empezar con la configuración en caché o en una base de datos que no sea la de pruebas.
+
 ## [0.6.1] - 2026-12-31
 
 Los errores se explican en español.
@@ -184,7 +199,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.6.1...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.7.0...main
+[0.7.0]: https://github.com/mrompo/holdby/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/mrompo/holdby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mrompo/holdby/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mrompo/holdby/compare/v0.4.0...v0.5.0

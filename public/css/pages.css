@@ -18,6 +18,8 @@ body { margin: 0; }
 
 /* Con cuenta: barra inferior en el móvil y menú lateral en el ordenador */
 .page-side { display: none; }
+/* Un rótulo de dos palabras se parte y queda centrado bajo su icono */
+.page-tabs .hb-tabbar__link { text-align: center; }
 .page-tabs { position: fixed; right: var(--space-4); bottom: 22px; left: var(--space-4); z-index: 2; }
 .page--account { padding-bottom: 120px; }
 .page--account .hb-actionbar { bottom: 100px; }
@@ -62,15 +64,22 @@ body { margin: 0; }
 .page-record { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); overflow-wrap: anywhere; }
 .page-record > details { align-self: stretch; }
 .page-record summary { width: fit-content; }
-/* El nombre de una persona enlaza a su ficha con el color del texto, y sigue subrayado */
-.page-record .hb-heading a { color: inherit; }
+/* Los enlaces de una tarjeta llevan el color del texto, y siguen subrayados */
+.page-record :is(.hb-heading, .page-records) a { color: inherit; }
 .page-record details > form, .page-record details > div { padding-top: var(--space-2); }
 .page-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .page-badges:empty { display: none; }
 .page-badges .hb-badge { white-space: normal; }
 .page-checks { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
 .page-checks legend { padding: 0 0 var(--space-2); }
+.page-checks .hb-field__hint { margin-top: 0; }
 .page-history { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Proyectos: cada rol con quien lo tiene */
+.page-team { display: flex; flex-direction: column; gap: var(--space-2); }
+.page-team dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* Las opciones de un desplegable pueden ser más anchas que la pantalla */
+.page-form select { min-width: 0; text-overflow: ellipsis; }
 
 /* Texto para copiar */
 .page-copy textarea { overflow-wrap: anywhere; field-sizing: content; }

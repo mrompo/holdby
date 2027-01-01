@@ -25,7 +25,7 @@
     @if ($person->deactivated)
         <x-hb.card class="page-record" aria-labelledby="account-title">
             <h2 class="hb-heading" id="account-title">Cuenta desactivada</h2>
-            <p>No puede entrar. Para cambiar cualquier cosa, vuelve a activarla: recibirás un enlace para que elija otra contraseña y empezará sin áreas.</p>
+            <p>No puede entrar. Para cambiar cualquier cosa, vuelve a activarla: recibirás un enlace para que elija otra contraseña y empezará sin áreas ni proyectos.</p>
             <form method="post" action="{{ route('people.reactivate', $person->id) }}">
                 @csrf
                 <x-hb.button type="submit" variant="primary">Volver a activar la cuenta</x-hb.button>
@@ -81,7 +81,7 @@
 
         <x-hb.card class="page-record" aria-labelledby="administration-title">
             <h2 class="hb-heading" id="administration-title">Administración</h2>
-            <p>{{ $person->administers ? 'Administra la organización: gestiona sus áreas y sus personas.' : 'No administra la organización.' }}</p>
+            <p>{{ $person->administers ? 'Administra la organización: gestiona sus áreas, sus personas y sus proyectos.' : 'No administra la organización.' }}</p>
             <form method="post" action="{{ route('people.administration', $person->id) }}">
                 @csrf
                 <input type="hidden" name="admin" value="{{ $person->administers ? '0' : '1' }}">
@@ -93,13 +93,24 @@
             <h2 class="hb-heading" id="account-title">Cuenta</h2>
             <x-hb.disclosure>
                 <x-slot:label>Desactivar la cuenta</x-slot>
-                <div class="page-form">
-                    <p>Dejará de entrar al momento, perderá sus áreas y la administración, y dejarán de valer su enlace y los que haya dado. Su nombre se conserva en lo que hizo.</p>
-                    <form method="post" action="{{ route('people.deactivate', $person->id) }}">
-                        @csrf
-                        <x-hb.button type="submit" variant="danger">Sí, desactivar la cuenta</x-hb.button>
-                    </form>
-                </div>
+                @if ($led->isNotEmpty())
+                    <div class="page-form">
+                        <p>Todavía no se puede: lidera {{ $led->count() === 1 ? 'un proyecto, que necesita' : 'proyectos, que necesitan' }} antes a otra persona al frente.</p>
+                        <ul class="page-records">
+                            @foreach ($led as $project)
+                                <li><a href="{{ route('projects.manage.show', $project->id) }}">Elegir quién lidera {{ $project->name }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @else
+                    <div class="page-form">
+                        <p>Dejará de entrar al momento, perderá sus áreas, sus proyectos y la administración, y dejarán de valer su enlace y los que haya dado. Su nombre se conserva en lo que hizo.</p>
+                        <form method="post" action="{{ route('people.deactivate', $person->id) }}">
+                            @csrf
+                            <x-hb.button type="submit" variant="danger">Sí, desactivar la cuenta</x-hb.button>
+                        </form>
+                    </div>
+                @endif
             </x-hb.disclosure>
         </x-hb.card>
     @endif
