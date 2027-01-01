@@ -161,7 +161,7 @@ test('T2: no se crea aprobado para quien se está desactivando o quitando del á
     expect(DB::table('blockers')->count())->toBe(1);
 })->with([['deactivate', ApprovalRejected::class], ['leaveArea', ApprovalRejected::class], ['rename', ChangedMeanwhile::class]]);
 
-test('CA-90 y RF-04: quien deja de liderar o recupera su cuenta a la vez no crea nada aprobado', function (string $how) {
+test('CA-90: quien deja de liderar o recupera su cuenta a la vez no crea nada aprobado', function (string $how) {
     $link = linkFor($this->leader, $this->admin);
     $first = [
         // Sigue en el proyecto, como miembro: aún puede crear, pero no aprobar.
