@@ -6,6 +6,7 @@ use App\Application\Access\ActivateAccount;
 use App\Application\Access\EmailJustTaken;
 use App\Application\Access\SetUpHoldByAdmin;
 use App\Application\Organizations\AccountAlreadyActivated;
+use App\Application\Organizations\AccountDeactivated;
 use App\Application\Organizations\AccountNotDeactivated;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\CorrectFirstAdminEmail;
@@ -32,6 +33,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 require_once __DIR__.'/../SignsIn.php';
+require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 require_once __DIR__.'/../Connections.php';
 
 beforeEach(function () {
@@ -334,14 +337,13 @@ test('RF-01: si la cuenta se activa a la vez, su organización ya no corrige su 
     expect($person->fresh()->email)->toBe($person->email)->and(linkEvents($person))->toBe(['given', 'used']);
 });
 
-// Si no, un enlace que se usa a la vez quedaría apuntado como anulado.
-test('RF-37: al recuperar la cuenta, los enlaces que dio se anulan con la fila de cada persona ya tomada', function () {
+test('RF-37: un enlace que se usa mientras se recupera la cuenta de quien lo dio no se apunta como anulado', function () {
     $ada = holdByAdmin();
     [, $person] = organizationWithAdmin();
-    linkFor($person, $ada);
 
-    expect(rowHeldDuring($person, 'insert into "link_events"', recovering($ada)))->toBeTrue()
-        ->and(linkEvents($person))->toBe(['given', 'revoked']);
+    oneDuringTheOther(activating(linkFor($person, $ada)), recovering($ada));
+    expect($person->fresh()->first_activated_at)->not->toBeNull()
+        ->and(linkEvents($person))->toBe(['given', 'used']);
 });
 
 test('RF-04: lo que se pide mientras se recupera la cuenta con un enlace espera, y no se aplica', function () {
@@ -350,3 +352,76 @@ test('RF-04: lo que se pide mientras se recupera la cuenta con un enlace espera,
     oneDuringTheOther(activating(linkFor($admin)), doing(CreatePerson::class, $admin, 'Iris Ejemplo', 'iris@tienda.example', []), AuthorizationException::class);
     expect(Person::query()->where('email', 'iris@tienda.example')->exists())->toBeFalse();
 });
+
+test('RF-04: con la sesión anterior tampoco se envía un bloqueo mientras se recupera la cuenta', function () {
+    [$organization, $admin] = orgAdmin();
+    $person = member($organization);
+    $feature = feature(project($admin, $admin, members: [$person]));
+
+    oneDuringTheOther(activating(linkFor($person, $admin)), fn () => blocker($person, $feature), AuthorizationException::class);
+    expect(DB::table('blockers')->count())->toBe(0);
+});
+
+// Desactivar una cuenta, o dejar de administrar, mientras otra persona hace algo con ella.
+
+test('CA-155: HoldBy no da un enlace a quien deja de administrar a la vez', function () {
+    [$organization, $admin] = orgAdmin();
+    $boss = member($organization, admin: true);
+
+    oneDuringTheOther(
+        doing(SetAdministrator::class, $admin, $boss->id, false),
+        doing(RegenerateAdminLink::class, holdByAdmin(), $organization->id, $boss->id),
+        AuthorizationException::class,
+    );
+    expect(linkEvents($boss))->toBe([]);
+});
+
+test('RF-46: a quien se desactiva a la vez ya no se le cambia nada', function (string $what) {
+    [$organization, $admin] = orgAdmin();
+    [$boss, $person, $area] = [member($organization, admin: true), member($organization), area($organization, 'Legal')];
+    $change = match ($what) {
+        'sus áreas' => doing(SetPersonAreas::class, $boss, $person->id, [], [$area->id]),
+        'sus datos' => doing(UpdatePerson::class, $boss, $person->id, $person->name, $person->email, 'Otro nombre', $person->email),
+        'administrar' => doing(SetAdministrator::class, $boss, $person->id, true),
+        'su enlace' => doing(RegeneratePersonLink::class, $boss, $person->id),
+    };
+
+    oneDuringTheOther(doing(DeactivatePerson::class, $admin, $person->id), $change, AccountDeactivated::class);
+    $now = $person->fresh();
+    expect([$now->name, $now->is_organization_admin, areaNames($now), linkEvents($now)])->toBe([$person->name, false, [], []])
+        ->and($now->deactivated_at)->not->toBeNull();
+})->with(['sus áreas', 'sus datos', 'administrar', 'su enlace']);
+
+test('RF-46: desactivar una cuenta a la vez que se activa la deja desactivada', function (string $first) {
+    [$organization, $admin] = orgAdmin();
+    $person = member($organization, activated: false);
+    [$activate, $deactivate] = [activating(linkFor($person, $admin)), doing(DeactivatePerson::class, $admin, $person->id)];
+
+    if ($first === 'la activación') {
+        oneDuringTheOther($activate, $deactivate);
+    } else {
+        // Su enlace se anula: ya no activa nada.
+        expect(oneDuringTheOther($deactivate, $activate))->toBeNull();
+    }
+
+    expect($person->fresh()->deactivated_at)->not->toBeNull()
+        ->and($person->fresh()->activated_at)->toBeNull()
+        ->and(linkEvents($person))->toBe($first === 'la activación' ? ['given', 'used'] : ['given', 'revoked']);
+})->with(['la activación', 'la desactivación']);
+
+test('RF-46: dos administradores que se desactivan a la vez no dejan la organización sin ninguno', function (string $how, string $refusal) {
+    [$organization, $admin] = orgAdmin();
+    $boss = member($organization, admin: true);
+    [$first, $second, $left] = match ($how) {
+        'el uno al otro' => [doing(DeactivatePerson::class, $admin, $boss->id), doing(DeactivatePerson::class, $boss, $admin->id), $admin],
+        'cada uno a sí mismo' => [doing(DeactivatePerson::class, $admin, $admin->id), doing(DeactivatePerson::class, $boss, $boss->id), $boss],
+        'uno quita y el otro desactiva' => [doing(SetAdministrator::class, $admin, $boss->id, false), doing(DeactivatePerson::class, $boss, $admin->id), $admin],
+    };
+
+    oneDuringTheOther($first, $second, $refusal);
+    expect(Person::query()->where('is_organization_admin', true)->whereNull('deactivated_at')->pluck('id')->all())->toBe([$left->id]);
+})->with([
+    ['el uno al otro', AuthorizationException::class],
+    ['cada uno a sí mismo', LastAdministrator::class],
+    ['uno quita y el otro desactiva', AuthorizationException::class],
+]);
