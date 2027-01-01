@@ -4,7 +4,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.12.0] - 2027-01-01
+## [0.12.0] - 2027-01-02
 
 Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avisa: se lo tiene que decir quien aprueba. Tampoco se puede todavía responder, cancelar ni cambiar la persona o la fecha.
 
@@ -17,6 +17,13 @@ Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avi
 
 - La portada dice que los bloqueos ya se pueden aprobar y qué falta todavía (RF-48).
 - Al actualizar se aplica una migración, que añade cuatro columnas a los bloqueos y a su historial. No se puede deshacer si ya se ha aprobado alguno.
+
+## [0.11.2] - 2027-01-02
+
+### Corregido
+
+- El historial de un bloqueo ya no dice que solo cambia algo que no se ve cuando ese carácter es parte de una tecla, como 1️⃣, o de una bandera de país (RF-18).
+- Un signo que se ve ya no se pierde al guardar si está al principio o al final de un texto, como «؁» delante de un año en árabe (RNF-04). Lo que se borró antes no se recupera. Al comparar nombres de features, esos signos siguen sin contar.
 
 ## [0.11.1] - 2027-01-01
 
@@ -292,7 +299,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
 [Sin publicar]: https://github.com/mrompo/holdby/compare/v0.12.0...main
-[0.12.0]: https://github.com/mrompo/holdby/compare/v0.11.1...v0.12.0
+[0.12.0]: https://github.com/mrompo/holdby/compare/v0.11.2...v0.12.0
+[0.11.2]: https://github.com/mrompo/holdby/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/mrompo/holdby/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0

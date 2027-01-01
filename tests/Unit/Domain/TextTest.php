@@ -3,6 +3,7 @@
 // Cómo se guardan los textos que escribe una persona (RNF-04).
 
 use App\Domain\Writing\Text;
+use App\Domain\Writing\TextProblem;
 use Illuminate\Support\Str;
 
 test('RNF-04: un texto se guarda sin lo que no se ve en sus extremos', function (string $written, string $kept) {
@@ -14,6 +15,20 @@ test('RNF-04: un texto se guarda sin lo que no se ve en sus extremos', function 
     'una tilde escrita aparte' => ["Si\u{0301}", "S\u{00ED}"],
     'una bandera regional' => ["\u{1F3F4}\u{E0067}\u{E0062}\u{E007F} ", "\u{1F3F4}\u{E0067}\u{E0062}\u{E007F}"],
 ]);
+
+// Unicode los cuenta entre los que no se ven, pero se pintan aunque estén solos.
+test('RNF-04: un signo que se ve se guarda también en un extremo', function (string $sign) {
+    expect(Text::clean(" {$sign} Avisos\u{200B}"))->toBe("{$sign} Avisos")
+        ->and(Text::clean("Avisos {$sign}\u{FEFF} "))->toBe("Avisos {$sign}")
+        ->and(Text::problem($sign, 100))->toBeNull();
+})->with([
+    'U+0600' => "\u{0600}", 'U+0605' => "\u{0605}", 'U+06DD' => "\u{06DD}", 'U+070F' => "\u{070F}", 'U+0890' => "\u{0890}", 'U+0891' => "\u{0891}",
+    'U+08E2' => "\u{08E2}", 'U+110BD' => "\u{110BD}", 'U+110CD' => "\u{110CD}", 'U+13430' => "\u{13430}", 'U+1343F' => "\u{1343F}", 'U+FFF9' => "\u{FFF9}", 'U+FFFB' => "\u{FFFB}",
+]);
+
+test('RNF-04: un texto solo con cosas que no se ven falta', function (string $written) {
+    expect(Text::problem($written, 100))->toBe(TextProblem::Missing);
+})->with(["\u{200B}", "\u{FE0F}", "\u{2800}\u{3164}", "\u{1D159}\u{00AD}"]);
 
 test('RNF-04: lo guardado no cambia al volver de un formulario, que Laravel recorta', function () {
     // Cada carácter que quita Laravel, a los dos lados. Con uno que se quedara, corregir daría siempre un 409.
@@ -48,6 +63,9 @@ test('RF-05: dos textos que se leen igual cuentan como el mismo', function (stri
     'una nota sin cabeza, que no se ve' => ['Pago', "Pa\u{1D159}go", true],
     'un guion que no se ve' => ['José', "Jo\u{AD}sé", true],
     'algo que no se ve entre la letra y su tilde' => ['Sí', "Si\u{200B}\u{0301}", true],
+    // Lo guardado de cada feature se comparó así: distinguirlos pediría recalcularlo.
+    'un signo que se ve, en un extremo' => ['Plan', "\u{0601} Plan", true],
+    'un signo que se ve, en medio' => ['Plan', "Pl\u{06DD}an", true],
     'sin espacio' => ['José Mar', 'JoséMar', false],
     'la tilde aparte' => ['Sí', "SI\u{0301}", true],
     'con tilde y sin ella' => ['Sí', 'Si', false],

@@ -109,8 +109,16 @@ test('RF-18: un cambio que puede no apreciarse se explica', function (BlockerFie
     'una bandera por otra' => [BlockerField::Context, "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}", false],
     'una familia y sus personas' => [BlockerField::Context, "\u{1F468}\u{200D}\u{1F467}", "\u{1F468}\u{1F467}", false],
     'algo que no se ve y es parte de un emoji' => [BlockerField::Context, "Listo \u{2764} fin", "Listo \u{2764}\u{FE0F} fin", false],
+    'algo que no se ve y es parte de una tecla' => [BlockerField::Context, "Pulsa 1\u{20E3}", "Pulsa 1\u{FE0F}\u{20E3}", false],
+    'algo que no se ve pegado a una bandera de país' => [BlockerField::Context, "Va \u{1F1EA}\u{1F1F8} hoy", "Va \u{1F1EA}\u{1F1F8}\u{FE0F} hoy", false],
+    'algo que separa, detrás de una bandera de país' => [BlockerField::Context, "Va \u{1F1EA}\u{1F1F8} hoy", "Va \u{1F1EA}\u{1F1F8}\u{200C} hoy", false],
+    'una etiqueta de bandera, detrás de una de país' => [BlockerField::Context, "Va \u{1F1EA}\u{1F1F8} hoy", "Va \u{1F1EA}\u{1F1F8}\u{E007F} hoy", false],
+    'algo que une, detrás de una bandera de país' => [BlockerField::Context, "Va \u{1F1EA}\u{1F1F8} hoy", "Va \u{1F1EA}\u{1F1F8}\u{200D} hoy", false],
+    'una bandera de país que se parte en dos letras' => [BlockerField::Context, "Va \u{1F1EA}\u{1F1F8} hoy", "Va \u{1F1EA}\u{200B}\u{1F1F8} hoy", false],
+    'un espacio junto a una bandera de país y una tecla' => [BlockerField::Context, "Va \u{1F1EA}\u{1F1F8} 1\u{FE0F}\u{20E3}", "Va \u{1F1EA}\u{1F1F8}  1\u{FE0F}\u{20E3}", true],
     'un espacio junto a un emoji' => [BlockerField::Context, "Vale \u{2764}\u{FE0F}", "Vale  \u{2764}\u{FE0F}", true],
     'un espacio que separa dos palabras' => [BlockerField::Stopped, 'El pago', 'Elpago', false],
+    'un espacio antes de una coma' => [BlockerField::Stopped, 'Hola , ya', 'Hola, ya', false],
     'una palabra y un espacio' => [BlockerField::Stopped, 'El pago', 'El  cobro', false],
     'un espacio en una opción' => [BlockerField::Options, [new AnswerOption('A b'), new AnswerOption('C')], [new AnswerOption('A  b'), new AnswerOption('C')], true],
     'un espacio en una opción y otra que cambia' => [BlockerField::Options, [new AnswerOption('A b'), new AnswerOption('C')], [new AnswerOption('A  b'), new AnswerOption('D')], false],
@@ -124,7 +132,9 @@ test('RF-18: un cambio que puede no apreciarse se explica', function (BlockerFie
 // Unicode los cuenta entre los que no se ven, pero se pintan aunque estén solos.
 test('RF-18: un signo que se ve por sí solo no se da por invisible', function (string $sign) {
     expect((new BlockerChange(BlockerField::Context, 'El pago 1', "El pago {$sign}1"))->isUnseen())->toBeFalse()
-        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pa{$sign}go"))->isUnseen())->toBeFalse();
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pa{$sign}go"))->isUnseen())->toBeFalse()
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "{$sign} El pago"))->isUnseen())->toBeFalse()
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pago {$sign}\u{FE0F}"))->isUnseen())->toBeFalse();
 })->with([
     'U+0600' => "\u{0600}", 'U+0605' => "\u{0605}", 'U+06DD' => "\u{06DD}", 'U+070F' => "\u{070F}", 'U+0890' => "\u{0890}", 'U+0891' => "\u{0891}",
     'U+08E2' => "\u{08E2}", 'U+110BD' => "\u{110BD}", 'U+110CD' => "\u{110CD}", 'U+13430' => "\u{13430}", 'U+1343F' => "\u{1343F}", 'U+FFF9' => "\u{FFF9}", 'U+FFFB' => "\u{FFFB}",

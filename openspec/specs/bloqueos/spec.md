@@ -143,7 +143,7 @@ La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió 
 #### Scenario: RF-18: un cambio que puede no apreciarse se explica
 - **GIVEN** una corrección en la que, en un texto, solo cambian los espacios, los saltos de línea o caracteres que por sí solos no se ven
 - **WHEN** el equipo lee el historial
-- **THEN** junto a lo que ponía antes y después, dice que solo ha cambiado eso; si cambia algo más, aunque sea una mayúscula, o uno de esos caracteres es parte de un emoji, no lo dice
+- **THEN** junto a lo que ponía antes y después, dice que solo ha cambiado eso; si cambia algo más, aunque sea una mayúscula, si el espacio entre dos caracteres aparece o desaparece del todo, como al juntar o separar palabras, o si uno de esos caracteres es parte de un emoji, no lo dice
 
 #### Scenario: RF-18: el historial solo lo ve el equipo del proyecto
 - **GIVEN** una persona de la organización sin rol en el proyecto y otra de otra organización
