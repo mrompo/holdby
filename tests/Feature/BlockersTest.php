@@ -421,6 +421,9 @@ test('RNF-11: el formulario pide no escribir datos delicados', function () {
     $this->actingAs($this->ana)->get("/proyectos/{$this->project->id}/bloqueos/nuevo")->assertOk()->assertSee($warning);
 
     filledBlockerForm($this->ana, $this->feature)->assertSee($warning)->call('next')->assertSet('step', 2)->assertSee($warning)->call('next')->assertSet('step', 3)->assertSee($warning);
+    // Y al corregirlo.
+    $blocker = blocker($this->ana, $this->feature);
+    asPerson($this, $this->ana)->get("/bloqueos/{$blocker->id}/corregir")->assertOk()->assertSee($warning);
 });
 
 test('RF-05: el proyecto enseña sus bloqueos por aprobar, el más antiguo primero', function () {
@@ -454,11 +457,11 @@ test('RF-05: la página del proyecto no hace una consulta por cada bloqueo', fun
     expect($count())->toBe($one);
 });
 
-test('RF-05: Livewire no lleva al navegador nada que no haya escrito la persona', function () {
+test('RF-05: Livewire solo lleva al navegador lo que se escribe y qué se está haciendo', function () {
     $snapshot = json_decode((string) json_encode(filledBlockerForm($this->ana, $this->feature)->snapshot), true);
 
     expect(array_keys($snapshot['data']))->toEqualCanonicalizing([
-        'projectId', 'submissionId', 'step', 'creatingFeature', 'featureId', 'stopped', 'consequence', 'decision', 'context', 'answerType',
+        'projectId', 'blockerId', 'version', 'submissionId', 'step', 'creatingFeature', 'featureId', 'stopped', 'consequence', 'decision', 'context', 'answerType',
         'options', 'suggestedAreaId', 'suggestedDeadline', 'newFeature',
     ]);
 });

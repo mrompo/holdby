@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\Projects;
 
 use App\Domain\Projects\ProjectPermission;
+use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
+use App\Infrastructure\Features\Feature;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -44,6 +46,29 @@ final class ProjectWorker
         $project = Project::query()->where('organization_id', $person->organization_id)->findOrFail($projectId);
 
         return $this->permissions->allows($person, $project, $permission) ? $project : throw $this->denied();
+    }
+
+    /**
+     * Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin ese permiso, y si lo tiene, no es
+     * de este. Se toma para que no desaparezca antes de guardar, y mientras tanto se le puede cambiar el nombre.
+     */
+    public function feature(Person $person, Project $project, int $id, ProjectPermission $permission): Feature
+    {
+        $feature = Feature::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);
+
+        if ($feature->project_id !== $project->id) {
+            $this->project($person, $feature->project_id, $permission);
+
+            throw (new ModelNotFoundException)->setModel(Feature::class, [$id]);
+        }
+
+        return $feature;
+    }
+
+    /** El área que se sugiere, si se sugiere alguna, tomada igual que la feature. La de otra organización no existe en esta: 404. */
+    public function area(Project $project, ?int $id): ?Area
+    {
+        return $id === null ? null : Area::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);
     }
 
     private function denied(): AuthorizationException

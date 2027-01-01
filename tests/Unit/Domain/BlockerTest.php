@@ -151,14 +151,19 @@ test('RF-05: un bloqueo tiene los nueve estados del MVP', function () {
     ]);
 });
 
-// Cada acción nueva se añade aquí con sus estados de origen. De momento solo se crea.
-test('T1: un bloqueo nace por aprobar, y ninguna acción cambia todavía su estado', function () {
-    expect(BlockerAction::Create->destination())->toBe(BlockerStatus::PendingApproval)
-        ->and(BlockerAction::Create->origins())->toBe([]);
+// Cada acción nueva se añade aquí con sus estados de origen.
+test('T1: los únicos cambios de estado son los de las acciones que existen', function () {
+    $leads = [];
 
     foreach (BlockerStatus::cases() as $from) {
         foreach (BlockerStatus::cases() as $to) {
-            expect(BlockerAction::leads($from, $to))->toBeFalse("{$from->label()} → {$to->label()}");
+            if (BlockerAction::leads($from, $to)) {
+                $leads[] = "{$from->label()} → {$to->label()}";
+            }
         }
     }
+
+    expect(BlockerAction::Create->destination())->toBe(BlockerStatus::PendingApproval)
+        ->and(BlockerAction::Create->origins())->toBe([])
+        ->and($leads)->toBe(['Por aprobar → Por aprobar', 'Devuelto → Por aprobar']);
 });

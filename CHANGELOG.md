@@ -4,6 +4,19 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.10.0] - 2027-01-01
+
+Un bloqueo se puede corregir sin perder lo que decía antes.
+
+### Añadido
+
+- Corregir un bloqueo por aprobar o devuelto: quien lo creó, el líder y su suplente (RF-08). Queda por aprobar, y su historial enseña qué ponía antes y qué pone después. Si solo cambian espacios o algo que no se ve, lo dice. Si otra persona lo ha cambiado mientras tanto, no se guarda nada, se explica qué ha pasado y lo escrito sigue en la pantalla.
+
+### Cambiado
+
+- La portada dice que los bloqueos ya se pueden corregir y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que añade dos columnas al historial.
+
 ## [0.9.0] - 2027-01-01
 
 El equipo de un proyecto ya puede contar qué está parado.
@@ -236,7 +249,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.9.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.10.0...main
+[0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/mrompo/holdby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/mrompo/holdby/compare/v0.6.1...v0.7.0

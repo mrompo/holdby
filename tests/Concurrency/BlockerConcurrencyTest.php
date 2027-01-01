@@ -8,11 +8,14 @@ use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\DeactivatePerson;
 use App\Application\Organizations\NameTaken;
 use App\Application\Projects\UpdateProject;
+use App\Domain\Blockers\ActionRejected;
+use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Features\FeatureDetails;
 use App\Domain\Projects\Team;
 use App\Infrastructure\Blockers\Blocker;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -158,4 +161,117 @@ test('RF-05: el área y la feature no desaparecen entre que se comprueban y se g
     blocker($this->ana, $this->feature, ['suggestedAreaId' => $area->id]);
 
     expect($held)->toBeTrue();
+})->with(['areas', 'features']);
+
+test('CA-79: dos personas corrigen a la vez el mismo bloqueo y la segunda no pisa a la primera', function () {
+    $blocker = blocker($this->ana, $this->feature);
+
+    oneAfterTheOther(
+        fn () => correct($this->leader, $blocker, ['decision' => 'La de quien lidera'], seen: 1),
+        fn () => correct($this->ana, $blocker, ['decision' => 'La de quien llega después'], seen: 1),
+        ChangedMeanwhile::class,
+    );
+    expect([$blocker->refresh()->decision, $blocker->version])->toBe(['La de quien lidera', 2])
+        ->and(DB::table('blocker_events')->count())->toBe(2);
+});
+
+test('CA-79: si deja de estar por aprobar mientras se corrige, la corrección no se guarda', function () {
+    $blocker = blocker($this->ana, $this->feature);
+
+    oneAfterTheOther(
+        fn () => putInStatus($blocker, BlockerStatus::Waiting),
+        fn () => correct($this->ana, $blocker, ['decision' => 'La de quien llega después'], seen: 1),
+        ActionRejected::class,
+    );
+    expect($blocker->refresh()->decision)->toBe('¿Qué tarjetas se admiten?')->and(DB::table('blocker_events')->count())->toBe(1);
+});
+
+// Las de arriba repiten la segunda acción entera, así que no ven si leyó el bloqueo antes de esperar.
+test('CA-79: al corregir, lo que hay se lee con la fila del bloqueo ya tomada', function (Closure $attempt) {
+    $blocker = blocker($this->ana, $this->feature);
+    $second = secondConnection();
+    withoutWaiting($second);
+    $held = null;
+    DB::listen(function ($query) use (&$held, $second, $blocker, $attempt): void {
+        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, '"model_has_roles"')) {
+            return;
+        }
+
+        try {
+            $attempt($second->table('blockers')->where('id', $blocker->id));
+            $held = false;
+        } catch (QueryException $exception) {
+            $held = str_contains($exception->getMessage(), 'lock timeout');
+        }
+    });
+    correct($this->ana, $blocker, ['decision' => 'Otra']);
+
+    expect($held)->toBeTrue()->and($blocker->refresh()->decision)->toBe('Otra');
+})->with([
+    'cambiarlo' => [fn (Builder $row) => $row->update(['status' => 'waiting'])],
+    // Si dos personas pudieran tomarla a la vez para corregirlo, después se esperarían la una a la otra: un error 500 y no un 409.
+    'tomarla para leerlo' => [fn (Builder $row) => $row->sharedLock()->first()],
+]);
+
+test('CA-146: quien deja el proyecto o pierde la cuenta a la vez que corrige no cambia nada', function (string $how) {
+    $blocker = blocker($this->ana, $this->feature);
+    $leave = $how === 'deja el proyecto'
+        ? fn () => app(UpdateProject::class)->handle($this->admin, $this->project->id, $this->project->name, new Team($this->leader->id, null, [$this->ana->id]), $this->project->name, $this->leader->id, null, [])
+        : fn () => app(DeactivatePerson::class)->handle($this->admin, $this->ana->id);
+
+    oneAfterTheOther($leave, fn () => correct($this->ana, $blocker, ['decision' => 'Otra']), AuthorizationException::class);
+    expect($blocker->refresh()->decision)->toBe('¿Qué tarjetas se admiten?')->and(DB::table('blocker_events')->count())->toBe(1);
+})->with(['deja el proyecto', 'pierde la cuenta']);
+
+test('CA-146: el permiso para corregir se mira con la fila de la persona ya tomada, y no se suelta hasta guardar', function (string $sql) {
+    $blocker = blocker($this->ana, $this->feature);
+
+    expect(rowHeldDuring($this->ana, $sql, fn () => correct($this->ana, $blocker, ['decision' => 'Otra'])))->toBeTrue();
+})->with(['"model_has_roles"', 'update "blockers"', 'insert into "blocker_events"']);
+
+test('RF-08: el área y la feature elegidas no desaparecen entre que se comprueban y se guarda la corrección', function (string $table) {
+    $blocker = blocker($this->ana, $this->feature);
+    $chosen = ['areas' => area($this->organization, 'Legal')->id, 'features' => feature($this->project, 'Otra')->id];
+    $second = secondConnection();
+    withoutWaiting($second);
+    $held = null;
+    DB::listen(function ($query) use (&$held, $second, $table, $chosen): void {
+        if ($held !== null || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, "from \"{$table}\"") || ! in_array($chosen[$table], $query->bindings, true)) {
+            return;
+        }
+
+        try {
+            $second->table($table)->where('id', $chosen[$table])->delete();
+            $held = false;
+        } catch (QueryException $exception) {
+            $held = str_contains($exception->getMessage(), 'lock timeout');
+        }
+    });
+    correct($this->ana, $blocker, ['featureId' => $chosen['features'], 'suggestedAreaId' => $chosen['areas']]);
+
+    expect($held)->toBeTrue()->and($blocker->refresh()->feature_id)->toBe($chosen['features']);
+})->with(['areas', 'features']);
+
+test('CA-78: cambiar de feature o de área consta aunque sus nombres se intercambien a la vez', function (string $table) {
+    $old = ['areas' => area($this->organization, 'Uno')->id, 'features' => feature($this->project, 'Uno')->id];
+    $new = ['areas' => area($this->organization, 'Dos')->id, 'features' => feature($this->project, 'Dos')->id];
+    $blocker = blocker($this->ana, $this->feature, ['featureId' => $old['features'], 'suggestedAreaId' => $old['areas']]);
+    $second = secondConnection();
+    withoutWaiting($second);
+    $swapped = false;
+    // En cuanto se lee la elegida: «Dos» pasa a «Tres», y la de antes, a «Dos».
+    DB::listen(function ($query) use (&$swapped, $second, $table, $old, $new): void {
+        if ($swapped || $query->connectionName !== 'pgsql' || ! str_contains($query->sql, "from \"{$table}\"") || ! in_array($new[$table], $query->bindings, true)) {
+            return;
+        }
+
+        $swapped = true;
+        foreach ([[$new[$table], 'Tres'], [$old[$table], 'Dos']] as [$id, $name]) {
+            $second->table($table)->where('id', $id)->update(['name' => $name] + ($table === 'features' ? ['read_as' => mb_strtolower($name)] : []));
+        }
+    });
+    correct($this->ana, $blocker, [$table === 'features' ? 'featureId' : 'suggestedAreaId' => $new[$table]] + ['featureId' => $old['features'], 'suggestedAreaId' => $old['areas']]);
+
+    $change = json_decode((string) DB::table('blocker_events')->where('action', 'corrected')->sole()->what_changed, true)[0];
+    expect($swapped)->toBeTrue()->and($change['before'])->toBe('Dos')->and($change['after'])->toBe('Tres');
 })->with(['areas', 'features']);

@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y dentro crea features y bloqueos, que quedan por aprobar; quien lidera o suple un proyecto le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden corregir, aprobar ni responder los bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y dentro crea features y bloqueos, que quedan por aprobar y se pueden corregir; quien lidera o suple un proyecto le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden aprobar ni responder los bloqueos.
 
 ## El problema
 
@@ -109,13 +109,14 @@ Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de
 
 La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta. **Quien lo lidera y quien lo suple añaden ahí a miembros,** eligiendo entre las personas de la organización con la cuenta activada, de las que ven su nombre y sus áreas, y también el correo si dos se leen igual. Quitar a alguien o cambiar su rol sigue siendo cosa de quien administra.
 
-## Crear un bloqueo
+## Crear y corregir un bloqueo
 
 En la página de tu proyecto, debajo del equipo, están sus bloqueos por aprobar y sus features. Cualquiera del equipo puede crear los dos.
 
 1. **Una feature** es el trabajo que queda parado. Solo necesita un nombre, de 512 caracteres como máximo y distinto de los demás del proyecto. La fecha objetivo y el enlace a tu herramienta de tareas, que empieza por `https://`, son opcionales. Después se puede corregir; si otra persona la cambió mientras tanto, no se guarda nada y ves cómo está ahora junto a lo que habías escrito.
 2. **«Crear un bloqueo»** tiene tres pasos: qué está parado, qué hace falta y un resumen antes de enviar. Se responde eligiendo entre dos y cinco opciones o con texto libre. Puedes volver atrás sin perder nada, y crear una feature sin salir. Necesita JavaScript.
 3. **Al enviarlo queda «Por aprobar».** Lo ve el equipo del proyecto, con su historial, y nadie más. El área y la fecha que sugieras son solo eso: no eligen a nadie ni empiezan ningún plazo. HoldBy no envía ningún correo.
+4. **«Corregir»,** en la página del bloqueo, le sale a quien lo creó, al líder y a su suplente mientras está por aprobar o devuelto. Vuelve a quedar por aprobar, y el historial enseña al equipo quién lo cambió, cuándo y qué ponía antes. Si otra persona lo cambia mientras tanto, no se guarda nada: HoldBy lo explica y deja en la pantalla lo que habías escrito, para copiarlo.
 
 No escribas contraseñas, claves ni datos personales: una parte se hará pública para toda la organización cuando se apruebe.
 

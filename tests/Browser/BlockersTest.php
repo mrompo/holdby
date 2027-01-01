@@ -27,6 +27,21 @@ beforeEach(function () {
 
 const NEXT = 'main button[type=submit]';
 
+/** Lo que tiene el foco, o la página si aún no lo tiene nada: las teclas van ahí, como las de una persona. */
+const IN_FOCUS = ':focus, body:not(:has(:focus))';
+
+/** Llega a un control solo con el tabulador. */
+function tabTo(mixed $page, string $control): mixed
+{
+    $reached = 'document.activeElement.matches('.json_encode($control).')';
+
+    for ($presses = 0; $presses < 40 && $page->script($reached) !== true; $presses++) {
+        $page->keys(IN_FOCUS, 'Tab');
+    }
+
+    return $page->assertScript($reached);
+}
+
 /** Rellena los dos primeros pasos y deja el formulario en el resumen. */
 function upToSummary(mixed $page): mixed
 {
@@ -123,7 +138,9 @@ test('RF-05: al fallar el envío, el aviso se lee entero en un móvil y el foco 
     feature($this->project);
     // Un resumen más largo que la pantalla: al enviar, el aviso queda arriba y hay que subir hasta él.
     $page = visit($this->url, NARROW)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'El pago se retrasa')->press('Siguiente')
-        ->assertSee('Paso 2 de 3')->fill('#decision', '¿Qué tarjetas?')->fill('#context', str_repeat('Una frase larga. ', 60))->click('Con texto libre')->press('Siguiente')->assertSee('Paso 3 de 3');
+        ->assertSee('Paso 2 de 3')->fill('#decision', '¿Qué tarjetas?')->fill('#context', str_repeat('Una frase larga. ', 60))->click('Con texto libre')->press('Siguiente')->assertSee('Paso 3 de 3')
+        // El foco llega al título un poco después que el paso. Si se envía antes, se lo quita al aviso.
+        ->assertScript('document.activeElement.id', 'step-title');
     $page->script('(() => { window.fetch = () => Promise.reject(new TypeError("Failed to fetch")); })()');
 
     $page->keys(NEXT, 'Enter')->assertSee('No se ha podido conectar.')->assertScript(READS_FAILURE)
@@ -177,7 +194,7 @@ test('RF-05: quien sale del proyecto con el formulario abierto lo lee y no crea 
     $page = upToSummary(visit($this->url));
     DB::table('model_has_roles')->where('model_id', $this->ana->id)->delete();
 
-    $page->press('Enviar')->assertSee('Ya no tienes permiso para crear bloqueos en este proyecto.')->assertSee('La pantalla de pago');
+    $page->press('Enviar')->assertSee('Ya no tienes permiso para crear ni corregir bloqueos en este proyecto.')->assertSee('La pantalla de pago');
     expect(Blocker::query()->count())->toBe(0)->and(Feature::query()->count())->toBe(1);
 });
 
@@ -214,8 +231,9 @@ function withOptions(mixed $page): mixed
         ->fill('#option-0', 'Una')->fill('#option-1', 'Dos')->fill('#option-2', 'Tres');
 }
 
-test('RF-05: el formulario no se usa hasta que carga', function () {
-    feature($this->project);
+test('RF-05: el formulario no se usa hasta que carga', function (bool $correcting) {
+    $feature = feature($this->project);
+    $url = $correcting ? '/bloqueos/'.blocker($this->ana, $feature)->id.'/corregir' : $this->url;
     // Desde otra página, que no lo carga: si no, el navegador ya tendría el guion de Livewire.
     $page = visit("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
     $slow = new class
@@ -231,7 +249,7 @@ test('RF-05: el formulario no se usa hasta que carga', function () {
     };
     app()->instance('slow-script', $slow);
     app(Kernel::class)->prependMiddleware('slow-script');
-    $page->script('void setTimeout(() => { location.href = "'.$this->url.'"; }, 0)');
+    $page->script('void setTimeout(() => { location.href = "'.$url.'"; }, 0)');
 
     $page->assertSee('El formulario se está cargando.')->assertScript('document.getElementById("stopped").matches(":disabled")', true)
         ->assertScript('document.querySelector("main button[type=submit]").matches(":disabled")', true);
@@ -240,7 +258,7 @@ test('RF-05: el formulario no se usa hasta que carga', function () {
     $page->assertDontSee('El formulario se está cargando.')->assertScript('document.getElementById("stopped").matches(":disabled")', false)
         ->assertScript('window.tooSoon', false)
         ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa')->press('Siguiente')->assertSee('Paso 2 de 3');
-});
+})->with(['al crear' => false, 'al corregir' => true]);
 
 test('RF-05: con la red lenta no se pierde ni se descoloca lo escrito', function (Closure $prepare, string $button, string $field, string $arrived, array $values) {
     feature($this->project);
@@ -334,6 +352,17 @@ test('RF-05: si falla la red al quitar una opción, siguen todas y se pueden cam
         ->assertScript('[...document.querySelectorAll(".page-option :is(input, button)")].some((control) => control.disabled || control.readOnly)', false);
 });
 
+test('RF-05: con la red lenta tampoco se pierde lo escrito al corregir', function () {
+    $blocker = blocker($this->ana, feature($this->project));
+    $page = slowly(visit("/bloqueos/{$blocker->id}/corregir")->press('Siguiente')->assertSee('Paso 2 de 3')->fill('#option-0', 'Una')->fill('#option-1', 'Dos'));
+
+    $page->press('Añadir otra opción')->click('#option-0')->keys('#option-0', 'End')->typeSlowly('#option-0', ' y algo más', 90)->assertSee('Opción 3')
+        ->assertScript('document.activeElement.id', 'option-0')->assertValue('#option-0', 'Una y algo más')
+        ->press('Quitar la opción 3')->assertScript('[...document.querySelectorAll("[id^=option-]:is(input)")].every((field) => field.readOnly)')->assertDontSee('Opción 3')
+        ->press('Siguiente')->assertSee('Paso 3 de 3')->press('Enviar')->assertSee('La corrección se ha guardado');
+    expect($blocker->options()->pluck('text')->all())->toBe(['Una y algo más', 'Dos']);
+});
+
 test('RF-05: al volver con «Atrás» en el navegador, el formulario no enseña lo que ya no tiene', function () {
     feature($this->project);
     $page = visit($this->url)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla')->fill('#consequence', 'Se retrasa');
@@ -344,9 +373,73 @@ test('RF-05: al volver con «Atrás» en el navegador, el formulario no enseña 
         ->assertScript('["featureId", "stopped", "consequence"].map((id) => document.getElementById(id).value).join("")', '');
 });
 
+test('RF-08: al volver con «Atrás» en el navegador, la corrección enseña lo que pone el bloqueo', function () {
+    $blocker = blocker($this->ana, feature($this->project));
+    $page = visit("/bloqueos/{$blocker->id}/corregir")->fill('#stopped', 'Lo que no se ha enviado');
+    $page->navigate("/proyectos/{$this->project->id}")->assertSee('Por aprobar');
+    $page->back();
+
+    $page->assertScript('document.getElementById("stopped")?.matches(":disabled")', false)->assertValue('#stopped', 'La pantalla de pago');
+});
+
 test('RF-03: con el nombre más largo, el formulario de una feature se ve sin bajar en un móvil', function (string $name) {
     $feature = feature($this->project, $name);
 
     visit("/features/{$feature->id}", NARROW)->assertSee('Corregir la feature')->assertScript(FITS)
         ->assertScript('document.getElementById("name").getBoundingClientRect().bottom < window.innerHeight');
 })->with(['ideogramas' => str_repeat('漢', 512), 'sin espacios' => str_repeat('W', 512)]);
+
+test('CA-78: un bloqueo se corrige solo con el teclado, también en un móvil', function () {
+    $blocker = blocker($this->ana, feature($this->project));
+    $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertScript(FITS);
+    tabTo($page, 'a[href$="/corregir"]')->keys(IN_FOCUS, 'Enter')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'La pantalla de pago')->assertScript(FITS)
+        // Mientras carga no se puede llegar a ningún campo.
+        ->assertScript('document.querySelector("main fieldset").matches(":enabled")');
+    tabTo($page, '#stopped')->keys(IN_FOCUS, ['End', '!', 'Enter'])->assertSee('Paso 2 de 3')->assertScript('document.activeElement.id', 'step-title')
+        ->assertValue('#decision', '¿Qué tarjetas se admiten?')->assertValue('#option-0', 'Todas')->assertScript(FITS);
+    tabTo($page, '#option-1')->keys(IN_FOCUS, ['End', '!', 'Enter'])->assertSee('Paso 3 de 3')->assertScript('document.activeElement.id', 'step-title')->assertScript(FITS);
+    tabTo($page, NEXT)->keys(IN_FOCUS, 'Enter')
+        ->assertSee('La corrección se ha guardado')->assertSee('Ana lo corrigió')->assertSee('Antes:')->assertScript(FITS)->assertNoJavaScriptErrors();
+
+    expect($blocker->refresh()->stopped)->toBe('La pantalla de pago!')->and($blocker->options()->pluck('text')->all())->toBe(['Todas', 'Solo dos marcas!']);
+});
+
+test('CA-79: si alguien se adelanta, se explica en la página y no se pierde lo escrito', function (bool $strict) {
+    config(['livewire.csp_safe' => $strict]);
+    $nico = member($this->organization, ['name' => 'Nico']);
+    $project = project($this->admin, $nico, members: [$this->ana], name: 'Web');
+    // Con un resumen más largo que la pantalla, como suelen ser: al enviar, el aviso queda arriba.
+    $blocker = blocker($this->ana, feature($project), ['context' => str_repeat('Una frase larga. ', 60)]);
+    $page = visit("/bloqueos/{$blocker->id}/corregir", NARROW)->fill('#stopped', 'Lo que ha escrito Ana')->press('Siguiente')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3');
+    correct($nico, $blocker, ['decision' => 'La de Nico', 'context' => $blocker->context]);
+
+    $page->press('Enviar')->assertSee('Nico lo ha corregido')->assertSee('Lo que ha escrito Ana')->assertScript(FITS)->assertScript(READS_FAILURE)
+        // Insistir tampoco pisa nada.
+        ->press('Enviar')->assertSee('Nico lo ha corregido')
+        // Y sigue al volver atrás para copiarlo.
+        ->press('Atrás')->assertSee('Paso 2 de 3')->press('Atrás')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'Lo que ha escrito Ana');
+    expect($blocker->refresh()->stopped)->toBe('La pantalla de pago')->and($blocker->decision)->toBe('La de Nico');
+})->with(['tal como está' => false, 'con la política estricta' => true]);
+
+test('RF-08: los textos larguísimos de una corrección caben en un móvil y salen enteros', function () {
+    $before = ['stopped' => str_repeat('Larguísimo', 11).' antes', 'context' => str_repeat('Larguísimo', 199).' antes'];
+    $after = ['stopped' => str_repeat('Larguísimo', 11).' después', 'context' => str_repeat('Larguísimo', 199).' después'];
+    $blocker = blocker($this->ana, feature($this->project), $before);
+    correct($this->ana, $blocker, $after);
+
+    $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertSee('Después:')->assertScript(FITS);
+    $shown = $page->script(<<<'JS'
+        [...document.querySelectorAll('.page-changes dd')].map((text) => {
+            // Ni el texto ni lo que lo rodea esconde una parte.
+            const around = [];
+            for (let box = text; box.tagName !== 'MAIN'; box = box.parentElement) around.push(box);
+
+            return [text.textContent, around.every((box) => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1)];
+        })
+        JS);
+
+    expect($shown)->toBe([
+        ["Antes:{$before['stopped']}", true], ["Después:{$after['stopped']}", true],
+        ["Antes:{$before['context']}", true], ["Después:{$after['context']}", true],
+    ]);
+});

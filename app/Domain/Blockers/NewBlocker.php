@@ -8,8 +8,8 @@ use App\Domain\Writing\Text;
 use DateTimeImmutable;
 
 /**
- * Lo que se cuenta al crear un bloqueo (RF-05). Si existe, está completo. Que el contexto sea suficiente no
- * lo juzga la app: lo hace el líder, que puede devolverlo.
+ * Lo que se cuenta al crear un bloqueo (RF-05), y otra vez entero al corregirlo (RF-08). Si existe, está
+ * completo. Que el contexto sea suficiente no lo juzga la app: lo hace el líder, que puede devolverlo.
  */
 final class NewBlocker
 {
@@ -88,6 +88,21 @@ final class NewBlocker
         $this->options = array_map(
             fn (AnswerOption $option): AnswerOption => new AnswerOption(Text::clean($option->text), $option->recommended),
             $options,
+        );
+    }
+
+    /** Lo mismo, para compararlo con lo que dice un bloqueo. Los nombres son los de su feature y su área. */
+    public function content(string $featureName, ?string $suggestedAreaName): BlockerContent
+    {
+        return new BlockerContent(
+            $featureName,
+            $this->stopped,
+            $this->decision,
+            $this->context,
+            $this->consequence,
+            $this->options,
+            $suggestedAreaName,
+            $this->suggestedDeadline?->format('Y-m-d'),
         );
     }
 

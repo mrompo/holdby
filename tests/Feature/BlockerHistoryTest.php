@@ -41,6 +41,11 @@ test('CA-24: cada cambio deja un evento', function () {
     // La hora, la de España.
     $this->actingAs($this->ana)->get("/bloqueos/{$blocker->id}")
         ->assertSeeInOrder(['Historial', 'Ana lo creó y quedó por aprobar', '31 de diciembre de 2026', '11:00']);
+
+    // Y al corregirlo, otro. El primero sigue igual.
+    correct($this->ana, $blocker, ['decision' => 'Otra']);
+    expect(BlockerEvent::query()->orderBy('id')->get()->map(fn (BlockerEvent $event): array => [$event->actor_id, $event->action])->all())
+        ->toBe([[$this->ana->id, BlockerAction::Create], [$this->ana->id, BlockerAction::Correct]]);
 });
 
 test('CA-24: cada bloqueo enseña solo su historial', function () {

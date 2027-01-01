@@ -18,6 +18,11 @@ La app SHALL dejar que quien puede crear bloqueos en un proyecto cree y corrija 
 - **WHEN** se intenta crear otra que se llama «pago con tarjeta», o cambiar el nombre de otra a ese
 - **THEN** se rechaza y nada cambia, aunque otro proyecto sí puede tener la suya
 
+#### Scenario: RF-03: dos features que se leen igual tampoco se llaman distinto
+- **GIVEN** un proyecto con la feature «Pago con tarjeta»
+- **WHEN** se intenta crear otra, o cambiar el nombre de otra, con ese nombre y dos espacios seguidos, un espacio duro, algo que no se ve o la tilde escrita aparte
+- **THEN** se rechaza como si fuera el mismo nombre y nada cambia
+
 #### Scenario: RNF-04: el enlace de una feature solo admite https
 - **GIVEN** un miembro que crea o corrige una feature
 - **WHEN** escribe un enlace que no empieza por «https://»
@@ -27,6 +32,21 @@ La app SHALL dejar que quien puede crear bloqueos en un proyecto cree y corrija 
 - **GIVEN** una persona de la organización sin rol en el proyecto y otra de otra organización
 - **WHEN** cada una intenta crear o corregir una feature directamente en el servidor
 - **THEN** la primera recibe un 403, la segunda un 404 y nada cambia
+
+#### Scenario: RNF-04: el nombre y el enlace de una feature tienen un máximo
+- **GIVEN** un miembro que crea o corrige una feature
+- **WHEN** pasa de 512 caracteres en el nombre o de 2048 en el enlace
+- **THEN** se rechaza, el error aparece junto al campo con el máximo, se conserva lo escrito y nada cambia
+
+#### Scenario: RF-03: la fecha objetivo puede haber pasado
+- **GIVEN** un miembro que crea o corrige una feature
+- **WHEN** escribe una fecha objetivo anterior a hoy
+- **THEN** se guarda; solo se rechaza lo que no es una fecha
+
+#### Scenario: RF-03: no se corrige una feature sobre datos que ya no son los últimos
+- **GIVEN** una feature abierta por dos personas
+- **WHEN** una la cambia y después la otra envía una corrección distinta
+- **THEN** la segunda recibe un 409 que explica qué ha pasado y cómo está ahora, conserva lo que había escrito y la feature no cambia; si lo que envía es justo lo que ya está guardado, se da por guardado y nada cambia
 
 #### Scenario: CA-149: un cambio de nombre no publica nada sin permiso
 - **GIVEN** una feature con un bloqueo en el tablero

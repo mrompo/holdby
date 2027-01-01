@@ -16,8 +16,9 @@ document.addEventListener('livewire:init', () => {
     const { Livewire } = window;
     const MESSAGES = {
         401: 'Tu sesión se ha cerrado y no se ha guardado nada. Copia lo que has escrito antes de volver a entrar.',
-        403: 'Ya no tienes permiso para crear bloqueos en este proyecto. No se ha guardado nada.',
+        403: 'Ya no tienes permiso para crear ni corregir bloqueos en este proyecto. No se ha guardado nada.',
         404: 'Algo de lo que has elegido ya no existe. No se ha guardado nada.',
+        409: 'Ha cambiado mientras lo hacías y no se ha guardado nada. Lo que has escrito sigue aquí.',
         419: 'La página ha caducado y no se ha guardado nada. Copia lo que has escrito y vuelve a abrirla.',
         429: 'Son demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo.',
         network: 'No se ha podido conectar. Lo que has escrito sigue aquí: vuelve a intentarlo.',
@@ -70,9 +71,11 @@ document.addEventListener('livewire:init', () => {
                 }
             });
         });
-        onError(({ response, preventDefault }) => {
+        onError(({ response, body, preventDefault }) => {
             preventDefault();
-            show(MESSAGES[response.status] ?? MESSAGES.other);
+            // Con un 409, el servidor explica en texto quién lo ha cambiado o en qué estado está.
+            const reason = response.status === 409 && response.headers.get('Content-Type')?.startsWith('text/plain') ? body : '';
+            show(reason || (MESSAGES[response.status] ?? MESSAGES.other));
         });
         onFailure(() => show(MESSAGES.network));
         onRedirect(({ url, preventDefault }) => {

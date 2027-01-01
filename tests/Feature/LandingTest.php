@@ -50,7 +50,7 @@ test('RF-48: la portada no enseña bloqueos reales', function () {
 
 test('RF-48: la portada dice qué falta', function () {
     $this->get('/')->assertOk()
-        ->assertSee('En construcción: ya se pueden crear bloqueos, pero todavía no se pueden aprobar ni responder.')
+        ->assertSee('En construcción: ya se pueden crear y corregir bloqueos, pero todavía no se pueden aprobar ni responder.')
         ->assertSee('¿No tienes cuenta? Pídesela a quien administra tu organización.');
 });
 

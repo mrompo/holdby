@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Blockers;
 
 use App\Domain\Blockers\BlockerAction;
+use App\Domain\Blockers\BlockerChange;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Time\Clock;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /** El historial de cada bloqueo (RF-18). Se apunta en la misma transacción que el cambio: o los dos, o ninguno. */
@@ -14,25 +16,35 @@ final class BlockerHistory
 {
     public function __construct(private readonly Clock $clock) {}
 
-    public function record(Blocker $blocker, Person $actor, BlockerAction $action): void
+    /** @param list<BlockerChange> $changes Lo que ha cambiado, si es una corrección. */
+    public function record(Blocker $blocker, Person $actor, BlockerAction $action, array $changes = []): void
     {
         BlockerEvent::query()->create([
             'organization_id' => $blocker->organization_id,
             'blocker_id' => $blocker->id,
             'actor_id' => $actor->id,
             'action' => $action,
+            'version' => $blocker->version,
+            'what_changed' => BlockerEvent::stored($changes),
             'occurred_at' => $this->clock->now(),
         ]);
+    }
+
+    /** Lo último que se le ha hecho. */
+    public function last(Blocker $blocker): ?BlockerEvent
+    {
+        return $this->events($blocker)->orderByDesc('id')->first();
     }
 
     /** @return Collection<int, BlockerEvent> Por orden de apunte, con quien hizo cada cosa. */
     public function of(Blocker $blocker): Collection
     {
-        return BlockerEvent::query()
-            ->with('actor')
-            ->where('organization_id', $blocker->organization_id)
-            ->where('blocker_id', $blocker->id)
-            ->orderBy('id')
-            ->get();
+        return $this->events($blocker)->with('actor')->orderBy('id')->get();
+    }
+
+    /** @return Builder<BlockerEvent> */
+    private function events(Blocker $blocker): Builder
+    {
+        return BlockerEvent::query()->where('organization_id', $blocker->organization_id)->where('blocker_id', $blocker->id);
     }
 }

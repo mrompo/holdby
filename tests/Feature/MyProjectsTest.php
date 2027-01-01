@@ -133,6 +133,7 @@ test('CA-70: el menú señala dónde se está', function (string $uri, string $s
     ['/features/{feature}', 'Mis proyectos', 'Mis proyectos'],
     ['/proyectos/{project}/bloqueos/nuevo', 'Mis proyectos', 'Mis proyectos'],
     ['/bloqueos/{blocker}', 'Mis proyectos', 'Mis proyectos'],
+    ['/bloqueos/{blocker}/corregir', 'Mis proyectos', 'Mis proyectos'],
     ['/configuracion', 'Configuración', 'Configuración'],
     ['/configuracion/proyectos', 'Proyectos', 'Configuración'],
     ['/configuracion/proyectos/{project}', 'Proyectos', 'Configuración'],

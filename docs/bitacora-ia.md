@@ -523,7 +523,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | --- | --- | --- |
 | Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
 | Comprobar la fecha sugerida al repetir un envío ya guardado | Llevar al bloqueo que ya existe | Si la respuesta se perdía y se repetía pasada la medianoche, decía que la fecha no valía |
-| Buscar el envío repetido antes de comprobar que su área existe (CodeRabbit) | Rechazado por el owner | Las áreas no se borran: se archivan, y la base de datos impide borrarlas |
+| Buscar el envío repetido antes de comprobar que su área existe (CodeRabbit) | Rechazado por el owner | Las áreas no se borran: la app no lo permite, y la base de datos impide borrar la que sugiere un bloqueo |
 | Dar un 409 a quien corrige una feature y envía justo lo que otra persona ya ha guardado | Se da por guardado, y lo dice la especificación | Lo decidió el owner: no hay nada que pisar |
 | U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |
 | Una prueba que cambiaba todas las opciones a la vez | Cambia una sola | La rechazaba otra regla de la base de datos, y sin el límite de cinco seguía en verde |
@@ -541,3 +541,37 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Mover solo el foco | Quitar también el cursor del campo | Una tilde seguía cayendo en él y le devolvía el foco. Se vio al repetir el guion de la revisión |
 | Olvidar dónde estaba la persona tras mover el foco una vez | No se olvida hasta la respuesta siguiente | Con tres peticiones seguidas, dos salen juntas y su respuesta pide moverlo dos veces: la segunda se lo quitaba a quien escribía |
 | Dejar el foco en el grupo de opciones sin más | Allí el espacio no hace nada | Bajaba la página, y el grupo quedaba fuera de la pantalla |
+
+## Crear bloqueos, fase 2
+
+**Encargo:** corregir un bloqueo por aprobar o devuelto, con lo que ha cambiado en su historial (RF-08). Hecho con Claude Code, con un agente coordinador. Esta vez, las pruebas primero.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Comparar las opciones con `==` | Comparar lo que dicen, con `===` | PHP compara los textos numéricos como números: cambiar «10» por «10.0» no habría constado. Se escribió la prueba y se vio fallar |
+| Una prueba de CA-79 que parecía preparar el cambio de la otra persona, pero no lo ejecutaba | Corregida, y ahora mira el mensaje entero | Se vio porque respondía 200 y no 409. Escrita después del código, se habría podido dar por buena quitando lo que fallaba |
+| Llamar `permission()` a la regla del dominio que dice qué permiso hace falta | `requires()` | La norma que vigila la librería de permisos la confundía con ella. Se cambió el nombre y no la norma |
+| Dar por probado que el permiso se mira en cada paso | Una prueba más | Lo encontró una rotura: solo se probaba al enviar |
+| Dar por guardada una corrección si el bloqueo ya decía lo mismo | Solo si lo último lo hizo la misma persona | Lo encontró la revisión: a la segunda de dos personas que cambian lo mismo se le decía que su corrección se había guardado, y en el historial no estaba |
+| Un 409 que nombraba siempre a quien se adelantó | Si es la misma persona, se le dice que ya había guardado otra | Lo encontró la revisión: tras un corte de red, Ana leía «Ana lo ha corregido mientras lo hacías tú» |
+| Enseñar «Antes» y «Después» sin más | Si no se aprecia la diferencia, se dice | Con un espacio de más, los dos textos parecían iguales. Una mayúscula se aprecia, así que no se avisa |
+| Un historial sin la versión del bloqueo | Cada evento guarda a cuál llega | El historial no se puede cambiar: después de publicar ya no se podría completar |
+| Comprobar en la base de datos que la lista de cambios no esté vacía | Que cada cambio tenga sentido, mirando el tipo de cada cosa | Admitía `[1, "x"]`. La primera versión dejaba pasar una lista dentro de otra, porque PostgreSQL mira también dentro al filtrar: lo vio la prueba |
+| Dar por invisible todo lo que no se ve suelto | Los emojis se comparan enteros | Lo encontró la revisión: al cambiar la bandera de Inglaterra por la de Escocia, el historial decía que no se apreciaba |
+| Comprobar solo la forma de una fecha en el historial | También que exista | Lo encontró la revisión: con «2027-99-99» en la base, la página del bloqueo no se abría |
+| Escribir en el ADR que ya hay una sola forma de comparar textos | Decir cuáles faltan y qué no detecta la prueba | Lo encontró la revisión: las áreas y los proyectos aún se comparan solo sin mayúsculas |
+| Cargar todo el historial para mirar el último evento | Leer solo ese | Crece con cada corrección |
+| Mirar la fecha sugerida al repetir una corrección ya guardada | No se mira si el bloqueo ya no está como se leyó, porque entonces no se guarda nada | Pasada la medianoche decía que la fecha no valía, aunque ya estaba guardada. El primer arreglo la miraba con el día en que se guardó, y pedía un caso de uso más |
+
+**Pruebas antes que código.** Primero se escribieron las del dominio, las del guardado y las de la pantalla, cada grupo con un esqueleto sin comportamiento, para que fallaran por lo que comprueban y no porque faltara una clase. Cinco casos pasaban ya con el esqueleto, porque comprueban que algo no ocurre: esos se comprobaron rompiendo el código.
+
+**Comprobado:** 54 roturas del código. Al principio tres no se detectaban. Una era un hueco y ya tiene su prueba. En las otras dos, el filtro de organización del proyecto da el mismo resultado que el del bloqueo.
+
+**CodeRabbit,** en el pull request, encontró tres fallos menores en el código. Los tres se corrigieron, y sus pruebas se vieron fallar antes:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Leer el nombre de la feature elegida y, después, el de la anterior | Los dos en la misma consulta, y también los de las áreas | Si alguien los intercambiaba entre medias, parecían la misma y el cambio no constaba |
+| Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta, y con letras árabes o hebreas, cualquier marca de dirección | Cambia las letras de sitio, y el historial decía que no se apreciaba. Se comparó con lo que pinta Chromium en 60 casos: en ninguno dice algo falso, y en 12 que se ven iguales no lo explica. Fuera de esos casos no está comprobado |
+| Dar por no apreciado un U+200C o un U+200D en cualquier texto | Cuentan si hay letras que puedan unirse, como las árabes o las hindis | Cambian la forma de las letras. Lo encontró CodeRabbit: de 302 casos en 31 idiomas, 70 se veían distintos en Chromium y el historial decía que no. Ahora ninguno, y en 152 que se ven iguales no lo explica |
+| Mirar la fecha antes que si se ha cambiado algo | Sin cambios, se dice eso | Si la fecha pasaba con el formulario abierto, pedía otra para un envío que no cambiaba nada |

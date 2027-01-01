@@ -1,8 +1,10 @@
+# bloqueos Specification
+
 ## Purpose
 
 Define qué se cuenta al crear un bloqueo, quién puede cambiarlo y por qué estados pasa. De momento, solo para decisiones.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: RF-05: Crear un bloqueo
 La app SHALL dejar que quien tiene permiso en un proyecto cree un bloqueo con contexto suficiente: su feature, qué está parado, qué hay que decidir, qué necesita saber quien responde y qué pasa si no llega. Quien lo crea decide si se responde eligiendo entre dos y cinco opciones o con texto libre.
@@ -115,6 +117,16 @@ La app SHALL dejar que quien creó un bloqueo, el líder o su suplente lo corrij
 - **WHEN** se intenta corregir
 - **THEN** se rechaza y nada cambia
 
+#### Scenario: RF-08: sin cambiar nada no se reenvía
+- **GIVEN** un bloqueo «Por aprobar» o «Devuelto»
+- **WHEN** quien puede corregirlo lo envía sin haber cambiado nada
+- **THEN** lee que no ha cambiado nada, y ni el bloqueo ni su historial cambian
+
+#### Scenario: RF-08: una fecha sugerida que ha pasado se cambia al corregir
+- **GIVEN** un bloqueo «Por aprobar» cuya fecha sugerida ya ha pasado
+- **WHEN** quien puede corregirlo cambia otra cosa y lo envía
+- **THEN** no se guarda y el error aparece junto a la fecha, hasta que pone una posterior a hoy o la quita
+
 #### Scenario: CA-146: quien ya no está en el proyecto no corrige lo que creó
 - **GIVEN** una persona que creó un bloqueo «Por aprobar» y después salió del proyecto
 - **WHEN** intenta corregirlo directamente en el servidor
@@ -127,6 +139,11 @@ La app SHALL guardar con cada cambio de un bloqueo quién lo hizo, qué cambió 
 - **GIVEN** un bloqueo
 - **WHEN** se crea, se corrige o cambia por cualquier acción
 - **THEN** su historial dice quién, qué y cuándo, con el motivo si lo hay; si el evento no se puede guardar, el bloqueo tampoco cambia
+
+#### Scenario: RF-18: un cambio que no se aprecia se explica
+- **GIVEN** una corrección que en un texto solo cambia espacios, saltos de línea o caracteres que no se ven
+- **WHEN** el equipo lee el historial
+- **THEN** junto a lo que ponía antes y después, dice que solo ha cambiado eso; si cambia algo más, aunque sea una mayúscula, no lo dice
 
 #### Scenario: RF-18: el historial solo lo ve el equipo del proyecto
 - **GIVEN** una persona de la organización sin rol en el proyecto y otra de otra organización
