@@ -165,6 +165,22 @@ test('RF-03: no se corrige una feature sobre datos que ya no son los últimos', 
     expect($feature->fresh()->name)->toBe('Mi versión');
 });
 
+test('RF-03: si otra persona ya ha guardado justo lo mismo en una feature, se da por guardado', function () {
+    $feature = feature($this->project);
+    $same = ['name' => 'Pago con tarjeta y móvil', 'target_date' => '2027-01-20', 'task_url' => 'https://tareas.example/leo'];
+    $change = featureChange($feature, $same);
+    $feature->update($same);
+    $before = everythingBlocked();
+
+    $this->travel(1)->minutes();
+    $this->actingAs($this->ana)->post("/features/{$feature->id}", $change)->assertRedirect("/proyectos/{$this->project->id}")->assertSessionHas('status', 'La feature se ha guardado.');
+    expect(everythingBlocked())->toEqual($before);
+
+    // Con una sola cosa distinta ya no es lo mismo.
+    $this->post("/features/{$feature->id}", ['target_date' => '2027-01-21'] + $change)->assertStatus(409);
+    expect(everythingBlocked())->toEqual($before);
+});
+
 test('RF-03: tras un error se sigue comparando con lo que se veía al abrirla', function () {
     $feature = feature($this->project);
     $this->actingAs($this->ana)->post("/features/{$feature->id}", featureChange($feature, ['name' => '']))->assertRedirect("/features/{$feature->id}");

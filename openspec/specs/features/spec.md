@@ -51,5 +51,5 @@ La app SHALL dejar que quien puede crear bloqueos en un proyecto cree y corrija 
 
 #### Scenario: RF-03: no se corrige una feature sobre datos que ya no son los últimos
 - **GIVEN** una feature abierta por dos personas
-- **WHEN** una la cambia y después la otra envía su corrección
-- **THEN** la segunda recibe un 409 que explica qué ha pasado y cómo está ahora, conserva lo que había escrito y la feature no cambia
+- **WHEN** una la cambia y después la otra envía una corrección distinta
+- **THEN** la segunda recibe un 409 que explica qué ha pasado y cómo está ahora, conserva lo que había escrito y la feature no cambia; si lo que envía es justo lo que ya está guardado, se da por guardado y nada cambia
