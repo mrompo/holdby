@@ -103,7 +103,8 @@ test('RF-06: lo que se comprueba al aprobar se lee con su fila ya tomada, y no s
     'el bloqueo, al mirar el permiso' => [fn ($second) => $second->table('blockers')->where('id', $this->blocker->id)->sharedLock()->first(), '"model_has_roles"'],
     'la feature, al mirar su nombre' => [fn ($second) => $second->table('features')->where('id', $this->feature->id)->update(['name' => 'Cobros']), 'from "features"'],
     'la feature, al guardar' => [fn ($second) => $second->table('features')->where('id', $this->feature->id)->update(['name' => 'Cobros']), 'insert into "blocker_events"'],
-    'el área, al guardar' => [fn ($second) => $second->table('areas')->where('id', $this->legal->id)->delete(), 'update "blockers"'],
+    // Antes de guardar: después ya la sujeta la clave ajena del bloqueo, y no se vería si falta.
+    'el área, al mirar quién está en ella' => [fn ($second) => $second->table('areas')->where('id', $this->legal->id)->delete(), '"area_person"'],
 ]);
 
 test('RF-06: dos líderes que aprueban bloqueos distintos para la misma persona no se esperan', function () {
