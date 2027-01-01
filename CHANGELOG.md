@@ -4,6 +4,12 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.11.1] - 2027-01-01
+
+### Corregido
+
+- El historial de un bloqueo explica también los cambios que antes callaba: con caracteres que no se ven pero que pueden cambiar de sitio o de forma las letras de al lado, como en árabe (RF-18). Ahora dice «Solo cambian los espacios, los saltos de línea o caracteres que por sí solos no se ven.»
+
 ## [0.11.0] - 2027-01-01
 
 HoldBy se prepara para publicarse en internet.
@@ -271,7 +277,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.11.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.11.1...main
+[0.11.1]: https://github.com/mrompo/holdby/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0

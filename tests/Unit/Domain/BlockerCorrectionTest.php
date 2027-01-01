@@ -75,7 +75,7 @@ test('CA-78: varios cambios salen en el orden de la pantalla, y sin cambios no s
         ->and(blockerContent()->changesTo(blockerContent()))->toBe([]);
 });
 
-test('RF-18: un cambio que no se aprecia se explica', function (BlockerField $field, mixed $before, mixed $after, bool $unseen) {
+test('RF-18: un cambio que puede no apreciarse se explica', function (BlockerField $field, mixed $before, mixed $after, bool $unseen) {
     expect((new BlockerChange($field, $before, $after))->isUnseen())->toBe($unseen)
         ->and((new BlockerChange($field, $after, $before))->isUnseen())->toBe($unseen);
 })->with([
@@ -84,28 +84,31 @@ test('RF-18: un cambio que no se aprecia se explica', function (BlockerField $fi
     'un salto de línea' => [BlockerField::Context, 'Uno. Dos.', "Uno.\n\nDos.", true],
     'algo que no se ve' => [BlockerField::Consequence, 'El pago', "El pa\u{200B}go", true],
     'una marca que solo dice hacia dónde se lee' => [BlockerField::Context, 'Llama al 600', "Llama al \u{202A}600\u{202C}\u{200E}", true],
-    'letras puestas del revés' => [BlockerField::Context, 'a bc z', "a \u{202E}bc\u{202C} z", false],
-    'un trozo que se lee de derecha a izquierda' => [BlockerField::Context, 'a (b) z', "a \u{2067}(b)\u{2069} z", false],
-    'dónde acaban las letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C}de z", "a \u{202E}bcde\u{202C} z", false],
-    'un paréntesis que se lee de derecha a izquierda' => [BlockerField::Context, 'a (b) z', "a \u{202B}(b)\u{202C} z", false],
-    'una resta con una marca de derecha a izquierda' => [BlockerField::Context, 'de 12 - 3 a 4', "de \u{200F}12 - 3\u{200F} a 4", false],
-    'una resta con una marca árabe' => [BlockerField::Context, 'de 12 - 3 a 4', "de \u{061C}12 - 3\u{061C} a 4", false],
+    'letras puestas del revés' => [BlockerField::Context, 'a bc z', "a \u{202E}bc\u{202C} z", true],
+    'un trozo que se lee de derecha a izquierda' => [BlockerField::Context, 'a (b) z', "a \u{2067}(b)\u{2069} z", true],
+    'dónde acaban las letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C}de z", "a \u{202E}bcde\u{202C} z", true],
+    'un paréntesis que se lee de derecha a izquierda' => [BlockerField::Context, 'a (b) z', "a \u{202B}(b)\u{202C} z", true],
+    'una resta con una marca de derecha a izquierda' => [BlockerField::Context, 'de 12 - 3 a 4', "de \u{200F}12 - 3\u{200F} a 4", true],
+    'una resta con una marca árabe' => [BlockerField::Context, 'de 12 - 3 a 4', "de \u{061C}12 - 3\u{061C} a 4", true],
     'un espacio junto a letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C} z", "a  \u{202E}bc\u{202C} z", true],
     'algo que no se ve junto a letras del revés' => [BlockerField::Context, "a \u{202E}bc\u{202C} de", "a \u{202E}bc\u{202C} d\u{200B}e", true],
     'un espacio en árabe' => [BlockerField::Context, 'مرحبا بالعالم', 'مرحبا  بالعالم', true],
     'un hueco de otro tipo en árabe' => [BlockerField::Context, 'مرحبا بالعالم', "مرحبا\u{2800}بالعالم", true],
     'algo que no se ve en hebreo' => [BlockerField::Context, 'שלום עולם', "שלום עו\u{200B}לם", true],
-    'dos letras árabes que dejan de unirse' => [BlockerField::Context, 'سلام', "سل\u{200C}ام", false],
-    'una letra árabe que se une' => [BlockerField::Context, 'سلام', "سلا\u{200D}م", false],
-    'dos letras hindis que dejan de unirse' => [BlockerField::Context, 'क्षत्रिय', "क्\u{200C}षत्रिय", false],
+    'dos letras árabes que dejan de unirse' => [BlockerField::Context, 'سلام', "سل\u{200C}ام", true],
+    'una letra árabe que se une' => [BlockerField::Context, 'سلام', "سلا\u{200D}م", true],
+    'dos letras hindis que dejan de unirse' => [BlockerField::Context, 'क्षत्रिय', "क्\u{200C}षत्रिय", true],
     'un espacio en un texto persa con letras sin unir' => [BlockerField::Context, "می\u{200C}خواهم برویم", "می\u{200C}خواهم  برویم", true],
     'algo que no se ve en un texto hindi' => [BlockerField::Context, 'क्षत्रिय', "क्षत्रि\u{200B}य", true],
     'una marca de unión donde las letras no se unen' => [BlockerField::Context, 'El pago', "El pa\u{200D}g\u{200C}o", true],
     'una marca de unión en hebreo' => [BlockerField::Context, 'שלום', "של\u{200C}ום", true],
+    'una marca de dirección en hebreo' => [BlockerField::Context, 'ver שלום - שלום hoy', "ver שלום\u{200E} - שלום hoy", true],
+    'un guion que solo sale al partir la línea' => [BlockerField::Context, 'El pago', "El pa\u{00AD}go", true],
     'una mayúscula' => [BlockerField::Stopped, 'El pago', 'El Pago', false],
     'una tilde' => [BlockerField::Stopped, 'Si', 'Sí', false],
     'una bandera por otra' => [BlockerField::Context, "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}", false],
     'una familia y sus personas' => [BlockerField::Context, "\u{1F468}\u{200D}\u{1F467}", "\u{1F468}\u{1F467}", false],
+    'algo que no se ve y es parte de un emoji' => [BlockerField::Context, "Listo \u{2764} fin", "Listo \u{2764}\u{FE0F} fin", false],
     'un espacio junto a un emoji' => [BlockerField::Context, "Vale \u{2764}\u{FE0F}", "Vale  \u{2764}\u{FE0F}", true],
     'un espacio que separa dos palabras' => [BlockerField::Stopped, 'El pago', 'Elpago', false],
     'una palabra y un espacio' => [BlockerField::Stopped, 'El pago', 'El  cobro', false],
@@ -118,12 +121,14 @@ test('RF-18: un cambio que no se aprecia se explica', function (BlockerField $fi
     'una fecha que no había' => [BlockerField::SuggestedDeadline, null, '2027-01-11', false],
 ]);
 
-test('RF-18: con letras que se leen de derecha a izquierda, cualquier marca de dirección cuenta', function (string $letters, string $mark) {
-    $change = new BlockerChange(BlockerField::Context, "ver {$letters} - {$letters} hoy", "ver {$letters}{$mark} - {$letters} hoy");
-
-    expect($change->isUnseen())->toBeFalse();
-})->with(['hebreo' => 'שלום', 'árabe' => 'مرحبا', 'siríaco' => 'ܫܠܡܐ', 'thaana' => 'ދިވެހި', 'n’ko' => 'ߒߞߏ'])
-    ->with(['U+061C' => "\u{061C}", 'U+200E' => "\u{200E}", 'U+200F' => "\u{200F}", 'U+202A' => "\u{202A}", 'U+202D' => "\u{202D}", 'U+2066' => "\u{2066}", 'U+2068' => "\u{2068}"]);
+// Unicode los cuenta entre los que no se ven, pero se pintan aunque estén solos.
+test('RF-18: un signo que se ve por sí solo no se da por invisible', function (string $sign) {
+    expect((new BlockerChange(BlockerField::Context, 'El pago 1', "El pago {$sign}1"))->isUnseen())->toBeFalse()
+        ->and((new BlockerChange(BlockerField::Context, 'El pago', "El pa{$sign}go"))->isUnseen())->toBeFalse();
+})->with([
+    'U+0600' => "\u{0600}", 'U+0605' => "\u{0605}", 'U+06DD' => "\u{06DD}", 'U+070F' => "\u{070F}", 'U+0890' => "\u{0890}", 'U+0891' => "\u{0891}",
+    'U+08E2' => "\u{08E2}", 'U+110BD' => "\u{110BD}", 'U+110CD' => "\u{110CD}", 'U+13430' => "\u{13430}", 'U+1343F' => "\u{1343F}", 'U+FFF9' => "\u{FFF9}", 'U+FFFB' => "\u{FFFB}",
+]);
 
 test('RF-08: cambia el texto cuando cambia algo que lee quien responde, y no con una sugerencia', function () {
     $text = array_filter(BlockerField::cases(), fn (BlockerField $field): bool => $field->isText());

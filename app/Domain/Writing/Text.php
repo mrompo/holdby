@@ -18,16 +18,8 @@ final class Text
      */
     private const string EDGE = '(?![\x{FE00}-\x{FE0F}\x{E0021}-\x{E007F}])[\p{Z}\s\p{Cf}\p{DI}\x{2800}\x{1D159}]';
 
-    /** Lo que hace leer de derecha a izquierda en cualquier texto, y las letras que se leen así. Con ellas, cualquier marca de dirección mueve algo. */
-    private const string REVERSES = '/[\x{061C}\x{200F}\x{202B}\x{202E}\x{2067}\p{Hebrew}\p{Arabic}\p{Syriac}\p{Thaana}\p{Nko}]/u';
-
-    private const string DIRECTION = '\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}';
-
-    /** Una letra que puede cambiar de forma según se una a la siguiente, como las árabes o las hindis. En la duda, cuenta. */
-    private const string JOINS = '/(?![\p{Latin}\p{Greek}\p{Cyrillic}\p{Hebrew}\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Common}])\p{L}/u';
-
-    /** Lo que impide o fuerza esa unión. */
-    private const string JOINERS = '\x{200C}\x{200D}';
+    /** Signos árabes, siríacos y kaithi, controles de jeroglíficos y marcas de anotación: Unicode los cuenta con lo que no se ve, pero se pintan solos. */
+    private const string DRAWN = '(?![\x{0600}-\x{0605}\x{06DD}\x{070F}\x{0890}\x{0891}\x{08E2}\x{110BD}\x{110CD}\x{13430}-\x{1343F}\x{FFF9}-\x{FFFB}])';
 
     /**
      * Como se guarda: sin lo que sobra en los extremos, con un solo tipo de salto de línea y con cada letra unida
@@ -63,21 +55,13 @@ final class Text
     }
 
     /**
-     * Si dos textos se ven iguales, aunque uno tenga otros espacios o algo que no se ve. Una mayúscula sí se ve, y
-     * también lo que cambia un emoji: lo que une a una familia o distingue dos banderas no se ve suelto. Y lo que hace
-     * leer un trozo de derecha a izquierda, que cambia las letras de sitio, o lo que cambia su forma porque las une.
+     * Si entre dos textos solo cambian los espacios, los saltos de línea o caracteres que por sí solos no se ven. Alguno
+     * cambia cómo se ven los demás, como el que separa dos letras árabes, y también cuenta. No cuentan una mayúscula ni
+     * lo que cambia un emoji: lo que une a una familia o distingue dos banderas tampoco se ve suelto.
      */
     public static function looksLike(string $one, string $other): bool
     {
-        return self::seenAs($one) === self::seenAs($other) && self::emojis($one) === self::emojis($other) && self::marked($one) === self::marked($other);
-    }
-
-    /** El texto como se ve y con sus marcas de dirección o de unión, si pueden cambiar algo de sitio o de forma. */
-    private static function marked(string $written): ?string
-    {
-        $marks = (preg_match(self::REVERSES, $written) === 1 ? self::DIRECTION : '').(preg_match(self::JOINS, $written) === 1 ? self::JOINERS : '');
-
-        return $marks === '' ? null : self::seenAs($written, "(?![{$marks}])");
+        return self::seenAs($one, self::DRAWN) === self::seenAs($other, self::DRAWN) && self::emojis($one) === self::emojis($other);
     }
 
     /** @return list<string> Cada emoji entero, con todo lo que lo forma. */
