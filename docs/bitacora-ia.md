@@ -575,3 +575,67 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta, y con letras árabes o hebreas, cualquier marca de dirección | Cambia las letras de sitio, y el historial decía que no se apreciaba. Se comparó con lo que pinta Chromium en 60 casos: en ninguno dice algo falso, y en 12 que se ven iguales no lo explica. Fuera de esos casos no está comprobado |
 | Dar por no apreciado un U+200C o un U+200D en cualquier texto | Cuentan si hay letras que puedan unirse, como las árabes o las hindis | Cambian la forma de las letras. Lo encontró CodeRabbit: de 302 casos en 31 idiomas, 70 se veían distintos en Chromium y el historial decía que no. Ahora ninguno, y en 152 que se ven iguales no lo explica |
 | Mirar la fecha antes que si se ha cambiado algo | Sin cambios, se dice eso | Si la fecha pasaba con el formulario abierto, pedía otra para un envío que no cambiaba nada |
+
+## Preparar el primer despliegue, fases 1 y 2
+
+**Encargo:** que HoldBy pueda ponerse en internet con cualquier proveedor: proxies, protecciones del navegador, registro de fallos y el enlace de activación sin su secreto en la dirección. El alojamiento, el correo y el dominio siguen sin decidir. Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Confiar en cualquier proxy con `*`, como en muchas guías | Una lista que se configura, vacía por defecto | Una instalación sin proxy se creería una dirección inventada, y el límite de intentos no serviría |
+| Escribir los fallos con el registro de Laravel | Uno propio | El de Laravel escribe la consulta con sus valores, y entre ellos hay correos |
+| Mantener que los errores de la contraseña volvieran a la página del enlace, como antes | Salen en la misma respuesta | Volver obligaba a guardar el secreto en la sesión. A cambio, recargar esa página vuelve a enviarla |
+| Enviar la contraseña a la misma dirección `/activar` | Direcciones distintas | Al abrir otro enlace en esa pestaña solo cambiaba lo que va tras la almohadilla, y la página no se enteraba |
+| Abrir el enlace en las pruebas solo con su ruta | La dirección completa | El complemento de navegador de Pest quita lo que va tras la almohadilla: la prueba habría abierto la página sin enlace |
+
+**La skill `revisar`** encontró siete cosas y un segundo agente no pudo desmentir ninguna. Con dirección HTTPS y un proxy que no lo dice, la página pedía sus estilos y enviaba la entrada por HTTP, y la propia protección nueva lo bloqueaba: nadie habría podido entrar. El registro no decía por qué no había conexión con la base de datos, partía en varias líneas un mensaje con saltos y no apuntaba el trabajo de la cola que tarda demasiado. Una prueba del registro seguía en verde sin el orden que protege. Volver a pedir la dirección en mitad de la activación mandaba a la portada, sin salida. Las seis se corrigieron, viendo fallar antes su prueba. La séptima es del owner: `SECURITY.md` pide avisar por un botón de GitHub que entonces no estaba activado; lo está desde el 1 de enero de 2027. En la segunda vuelta vio que el arreglo del HTTPS se quedaba corto: al entrar tras pedir una página, la vuelta a ella seguía en HTTP y el navegador la bloqueaba. Se arregló en la petición en lugar de en cada dirección, y se comprobó en un navegador con un proxy de verdad.
+
+**También se corrigió** un error de la propia rama: las protecciones nuevas cambiaban la norma más estricta que ya tenía la activación. Lo vio una prueba que ya existía.
+
+**Comprobado:** 91 roturas del código. A la primera quedaron diez sin detectar: siete se cubrieron, dos demostraron que un trozo recién escrito sobraba y se quitó, y la última, admitir secretos de 63 cifras, no cambia nada que se pueda ver.
+
+**Una revisión con otro agente** no dio la rama por lista. Reprodujo que la salida de un comando que falla, como las migraciones, enseñaba los valores de la consulta, que un valor enviado se escapaba del registro si cambiaba de forma y que un enlace antiguo no decía qué hacer. Los tres se corrigieron viendo fallar antes su prueba. También mostró que la especificación prometía de más: el secreto sí queda en el historial general del navegador, y una página no puede borrarlo. Se cambió el escenario y se anotó el límite.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Quitar el aviso de trabajo terminado, porque parecía sobrar | Se queda, con su prueba | Sin él, si una página lanza un trabajo en el momento y luego falla, el registro culpa al trabajo |
+| Prometer que el registro oculta todo lo enviado | Se ocultan las formas más comunes y el README dice el límite | Un valor recortado o transformado de otra manera no se puede reconocer |
+| Corregir aquí el doble clic en Firefox, que acaba en «El enlace ya no vale» | Sin tocar, avisado | Pasaba igual antes de la rama: 3 de 3 en las dos versiones |
+
+**La skill `revisar`,** sobre estos arreglos, vio cuatro cosas más, comprobadas antes de corregirlas. Con una `APP_URL` incompleta la app arrancaba, no abría ninguna página y `/health` decía que todo iba bien: ahora no arranca. La página del nombre ajeno salía también con peticiones mal escritas desde la dirección buena, y mentía. El límite por red de IPv6 contradecía el requisito que ya estaba publicado. Y el ADR 0006 no contaba dos de las decisiones.
+
+**Comprobado:** 54 roturas más. Dos descubrieron huecos en las pruebas del registro, ya cubiertos, y otras dos no cambian nada que se pueda ver.
+
+**Una segunda vuelta de ese agente** encontró que los arreglos traían un fallo que bloqueaba: con algunas `APP_URL` mal escritas, la app se paraba y remitía a un registro vacío. La prueba solo arrancaba con un valor que sí funcionaba; ahora arranca con once. También vio que la página del nombre ajeno salía sin estilos, que la de los enlaces antiguos había perdido sus tres cabeceras y que `0.0.0.0/0` valía como proxy.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un parche que comprobaba antes solo `APP_URL` | Se comprueban también las variables que faltan y los proxies, en un único sitio | Con un espacio como `APP_URL`, el parche dejaba un mensaje de Laravel que no se entendía |
+| Esperar otro texto en la prueba que fallaba a veces | Ir atrás después de responder al controlador del navegador | Esperando seguía fallando, 3 de 60: el controlador repetía la orden y retrocedía dos páginas. Ahora, 200 de 200 |
+| Evitar el doble envío al pulsar Intro dos veces, por si era un retroceso de la rama | Sin tocar, medido | No lo es. Con 60 ms o más entre pulsaciones falla siempre, 80 de 80 antes y después. Con 10 ms, 152 y 171 errores de 320, una diferencia que puede ser azar |
+
+**La skill `revisar`** vio que aún se escapaba una IP incompleta, como `https://192.168.1`, y que el aviso del nombre ajeno se perdía con `LOG_LEVEL=error`. Se corrigieron los dos.
+
+**Comprobado:** 22 roturas más, todas detectadas.
+
+**La tercera vuelta** dio la rama por apta, con cuatro fallos menores ya corregidos. El más útil: si no se podía escribir en el disco, la página del nombre ajeno daba un 500 y el límite del aviso dejaba de funcionar. Otras 6 roturas, todas detectadas.
+
+**Al unir la rama con los bloqueos** chocaron siete archivos, casi todos por añadir en el mismo sitio. Las protecciones rompieron una cosa: el formulario de bloqueos se abría, pero ningún botón respondía, y 27 pruebas de navegador lo vieron. Se arregló con el modo compatible de Livewire, sin aflojar la política. Las demás pantallas nuevas funcionaron sin tocarlas.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Dejar las pruebas de proyectos y bloqueos como estaban, ya en verde | Se abren con la política puesta | Pest se la salta si no se le dice, y no avisaría de lo que el navegador bloquea |
+| Dar por bueno que el registro oculta lo enviado | Mira también dentro del estado de Livewire | Lo escrito en un paso anterior viaja en JSON, y salía entero |
+| Apuntar solo la ruta a la que llega un formulario de Livewire | También la página en la que está | Todos llegan a la misma, y el registro no decía cuál había fallado |
+
+**La skill `revisar`,** sobre la unión y los cinco últimos commits, encontró seis cosas ciertas. La más seria la traía el arreglo del registro: al mirar dentro de un envío de casi 1 MB se agotaba la memoria, y el fallo no quedaba apuntado. Ahora, por encima de 256 KB, sale sin su mensaje. Las otras: los nombres internos de Livewire salían tapados, un archivo de configuración roto se apuntaba sin la hora, el README y dos ADR tenían una frase falsa cada uno y sobraba un argumento en una prueba. Se deja así que un valor corriente, como `options`, se tape también en el nombre de una tabla: distinguirlo complicaría lo que protege los datos.
+
+**Comprobado:** 13 roturas distintas. Tres no se detectaron a la primera: dos ya tienen su prueba, y la otra enseñó que un trozo sobraba y se quitó.
+
+**La revisión de CodeRabbit en el pull request** encontró cinco cosas ciertas y pequeñas: un proxy podía bajar a HTTP las direcciones de la página, al pegar el mensaje se podía coger un nombre en lugar del secreto, un mensaje enorme retrasaba el registro, y al README y a `SECURITY.md` les faltaba un caso a cada uno. Se corrigieron, las tres de código con su prueba. Del registro avisaba de una búsqueda que tardaba segundos: con la imagen de producción no se reproduce, pero al medirlo apareció otra parte lenta, y por eso se puso un tope de 32 KB.
+
+**El owner aprobó el 1 de enero de 2027** los cambios que la programación había pedido a la especificación: escribir HTTPS siempre que lo diga `APP_URL`, diga lo que diga el proxy; prometer solo que ni la barra ni el botón de atrás enseñan el secreto; y las protecciones nuevas, con sus detalles.
+
+**Otra revisión con otro agente** dio la rama por apta, sin fallos. Vio que se podía volver a la búsqueda lenta de correos sin que ninguna prueba avisara. La nueva no mide tiempo, que cambia de un equipo a otro: limita los pasos que puede dar la búsqueda.
+
+**La segunda pasada de CodeRabbit** encontró un fallo menor: si lo enviado coincidía con un trozo del secreto de un enlace, el registro tapaba solo ese trozo. Proponía tapar el secreto antes de buscar lo enviado, pero entonces un mensaje pegado con el enlace dentro dejaba de reconocerse y salía el resto. Se tapa a la vez en los dos sitios, con una prueba para cada caso.

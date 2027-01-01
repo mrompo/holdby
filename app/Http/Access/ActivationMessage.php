@@ -14,8 +14,9 @@ final class ActivationMessage
 
     public static function for(IssuedLink $link, string $organization): self
     {
-        // La dirección pública de la app, no la que traiga la petición.
-        $url = rtrim(config()->string('app.url'), '/').route('activation', $link->token, false);
+        // La dirección pública de la app, no la que traiga la petición. Lo que va tras la almohadilla no lo envía
+        // el navegador: el secreto no queda en los registros del servidor.
+        $url = rtrim(config()->string('app.url'), '/').route('activation', absolute: false).'#'.$link->token;
         $until = LocalTime::dateTime($link->expiresAt);
         $purpose = $link->recovery ? 'elijas una contraseña nueva' : 'elijas tu contraseña';
 

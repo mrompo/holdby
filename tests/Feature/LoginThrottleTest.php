@@ -80,6 +80,24 @@ test('CA-69: muchos correos desde la misma dirección también se frenan', funct
     signIn($this, from: '192.0.2.2')->assertRedirect('/proyectos');
 });
 
+test('RNF-05: cambiar de dirección dentro de la misma red IPv6 no da más intentos', function () {
+    foreach (range(1, 5) as $attempt) {
+        fail($this, 1, 'leo@norte.example', "2001:db8:1:2::{$attempt}");
+    }
+    signIn($this, from: '2001:db8:1:2:9::9')->assertSessionHasErrors(waitMessage(60));
+
+    // Desde la red de al lado sí se puede.
+    signIn($this, from: '2001:db8:1:3::1')->assertRedirect('/proyectos');
+});
+
+test('RNF-05: muchos correos desde la misma red IPv6 también se frenan', function () {
+    foreach (range(1, 30) as $attempt) {
+        fail($this, 1, "nadie{$attempt}@norte.example", "2001:db8:1:2::{$attempt}");
+    }
+
+    signIn($this, from: '2001:db8:1:2:9::9')->assertSessionHasErrors(waitMessage(60));
+});
+
 test('RNF-05: entrar bien no cuenta como intento fallido', function () {
     // Más que los 30 de la dirección: si alguno contara, los últimos se frenarían.
     foreach (range(1, 31) as $attempt) {

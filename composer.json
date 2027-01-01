@@ -38,6 +38,7 @@
         "analyse": "phpstan analyse --memory-limit=1G",
         "test": "pest",
         "test:coverage": [
+            "Composer\\Config::disableProcessTimeout",
             "pest --coverage-clover=storage/coverage.xml",
             "@php scripts/coverage-check.php storage/coverage.xml"
         ],

@@ -26,6 +26,7 @@ final class RequireAccount extends Authenticate
         'login.submit',
         // La activación: quien abre su enlace aún no tiene contraseña.
         'activation',
+        'activation.open',
         'activation.submit',
         'health',
         // No enseña datos, y en producción no existe.

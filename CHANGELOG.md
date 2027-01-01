@@ -4,6 +4,28 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.11.0] - 2027-01-01
+
+HoldBy se prepara para publicarse en internet.
+
+### Añadido
+
+- Los proxies de los que se fía la app, con `TRUSTED_PROXIES` y `CLIENT_IP_HEADER` (RNF-16, RNF-05). Detrás de un proxy, la app sabe que va por HTTPS y el límite de intentos cuenta por persona. Son opcionales; sin ellas no se fía de ninguno. Con un proxy mal escrito, como `*`, o que valga por todas las direcciones, no arranca.
+- Cómo avisar en privado de un fallo de seguridad ([SECURITY.md](SECURITY.md)) y cómo se revisa cada cambio, en el README.
+
+### Cambiado
+
+- HoldBy solo se abre con el nombre de `APP_URL` (RNF-16). Quien lo abriera con otro nombre o por su dirección IP verá un error que lleva al bueno. `/health` responde con cualquiera, y al desarrollar no se mira. Si `APP_URL` no es una dirección completa, no arranca y dice qué valor no vale. Tampoco con un guion bajo en el nombre, con `HTTPS://` en mayúsculas o con un punto final: si la tuya es así, cámbiala antes de actualizar.
+- La cookie de la sesión se llama siempre `holdby-session`, y con una `APP_URL` que empieza por `https` solo viaja por HTTPS (RNF-16). Quien tuviera otro `APP_NAME` tendrá que volver a entrar.
+- **Los enlaces de activación dados antes de actualizar dejan de abrirse:** la página dice que se pida otro, y hay que regenerarlos. Mientras no caduquen, siguen valiendo si se pegan en `/activar`. El secreto del enlace va ahora detrás de `#`, que el navegador no envía, y así no queda en los registros del servidor (RF-04). Se abre igual que antes; sin JavaScript, la página pide pegar el enlace.
+
+### Corregido
+
+- Con IPv6, cambiar de dirección dentro de la misma red ya no da más intentos para entrar (RNF-05).
+- El navegador solo ejecuta en HoldBy lo que es de HoldBy, no deja mostrarlo dentro de otra web y no cuenta a otras de qué página se viene. Las respuestas ya no dicen la versión de PHP (RNF-16). Para desarrollar hay que reconstruir la imagen con `docker compose up --build`.
+- Abrir la portada sin haber entrado ya no guarda una sesión ni deja cookies (RNF-11).
+- El registro de los fallos ya no lleva correos, valores de las consultas ni lo que se envió, y dice en qué página, trabajo o tarea fue y en qué versión (RNF-10). La salida de un comando que falla, como las migraciones, tampoco enseña los valores.
+
 ## [0.10.0] - 2027-01-01
 
 Un bloqueo se puede corregir sin perder lo que decía antes.
@@ -249,7 +271,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.10.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.11.0...main
+[0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/mrompo/holdby/compare/v0.7.0...v0.8.0

@@ -32,15 +32,15 @@ test('RF-04: al recuperar la cuenta con un enlace se anulan los que dio', functi
     $case = adminWithGivenLinks();
     $passwords = array_map(fn (Person $person) => $person->fresh()->password, $case['given']);
 
-    $this->post($case['recovery'], RECOVERED)->assertRedirect('/proyectos');
+    choosePassword($this, $case['recovery'], RECOVERED)->assertRedirect('/proyectos');
 
     $this->assertAuthenticatedAs($case['admin']->fresh());
     auth()->logout();
     foreach ($case['links'] as $link) {
-        $this->get($link)->assertNotFound();
-        $this->post($link, RECOVERED)->assertNotFound();
+        openLink($this, $link)->assertNotFound();
+        choosePassword($this, $link, RECOVERED)->assertNotFound();
     }
-    $this->get($case['other'])->assertOk();
+    openLink($this, $case['other'])->assertOk();
     expect(array_map(fn (Person $person) => $person->fresh()->password, $case['given']))->toBe($passwords);
 });
 
@@ -49,7 +49,7 @@ test('RF-04: al recuperar la cuenta con un enlace propio, ese se gasta y no se a
     [, $admin] = orgAdmin();
     $link = linkFor($admin, $admin);
 
-    $this->post($link, RECOVERED)->assertRedirect('/proyectos');
+    choosePassword($this, $link, RECOVERED)->assertRedirect('/proyectos');
 
     expect(ActivationLink::query()->count())->toBe(0)
         ->and(LinkEvent::query()->where('type', LinkEventType::Revoked)->count())->toBe(0);
@@ -60,10 +60,10 @@ test('RF-04: la primera activación no anula ningún enlace', function () {
     $person = member($organization, activated: false);
     $kept = linkFor($person, $admin);
 
-    $this->post(linkFor($admin), RECOVERED)->assertRedirect('/proyectos');
+    choosePassword($this, linkFor($admin), RECOVERED)->assertRedirect('/proyectos');
 
     auth()->logout();
-    $this->get($kept)->assertOk();
+    openLink($this, $kept)->assertOk();
     expect(LinkEvent::query()->where('type', LinkEventType::Revoked)->count())->toBe(0);
 });
 
@@ -71,7 +71,7 @@ test('RF-04: cada enlace anulado al recuperar la cuenta con un enlace queda apun
     $this->freezeSecond();
     $case = adminWithGivenLinks();
 
-    $this->post($case['recovery'], RECOVERED);
+    choosePassword($this, $case['recovery'], RECOVERED);
 
     $events = LinkEvent::query()->where('type', LinkEventType::Revoked)->orderBy('person_id')->get();
     expect($events->map(fn (LinkEvent $event) => [$event->organization_id, $event->person_id, $event->actor_id])->all())->toBe(
@@ -88,12 +88,12 @@ test('RF-04: si la anulación no se puede apuntar, la cuenta no se recupera', fu
         }
     });
 
-    $this->post($case['recovery'], RECOVERED)->assertServerError();
+    choosePassword($this, $case['recovery'], RECOVERED)->assertServerError();
 
     expect(everythingAdministered())->toBe($before);
     $this->assertGuest();
-    $this->get($case['recovery'])->assertOk();
-    $this->get($case['links'][0])->assertOk();
+    openLink($this, $case['recovery'])->assertOk();
+    openLink($this, $case['links'][0])->assertOk();
 });
 
 test('RF-04: lo que se pide mientras se recupera la cuenta con un enlace no se aplica', function () {
@@ -102,7 +102,7 @@ test('RF-04: lo que se pide mientras se recupera la cuenta con un enlace no se a
     $recovery = linkFor($admin);
     // La petición en vuelo lleva la cuenta como se autenticó, antes de recuperarla.
     $inFlight = $admin->fresh();
-    $this->post($recovery, RECOVERED)->assertRedirect('/proyectos');
+    choosePassword($this, $recovery, RECOVERED)->assertRedirect('/proyectos');
     auth()->logout();
     $before = everythingAdministered();
 
@@ -117,7 +117,7 @@ test('RF-04: al recuperar la cuenta se bloquean la organización, sus personas y
     $case = adminWithGivenLinks();
     $locked = lockedRows();
 
-    $this->post($case['recovery'], RECOVERED)->assertRedirect('/proyectos');
+    choosePassword($this, $case['recovery'], RECOVERED)->assertRedirect('/proyectos');
 
     $rows = array_slice($locked->getArrayCopy(), 0, 3);
     expect(array_column($rows, 0))->toBe(['organizations', 'people', 'activation_links'])
@@ -128,7 +128,7 @@ test('RF-04: al recuperar la cuenta se bloquean la organización, sus personas y
 test('RF-04: tras recuperar la cuenta se ve a quién hay que dar un enlace nuevo', function () {
     $case = adminWithGivenLinks();
     [$newcomer, $active] = $case['given'];
-    $this->post($case['recovery'], RECOVERED);
+    choosePassword($this, $case['recovery'], RECOVERED);
     $rows = function (): array {
         $page = $this->get('/personas')->assertOk()->getContent();
         preg_match_all('#<li[^>]*data-person="(\d+)".*?</li>#s', $page, $found);

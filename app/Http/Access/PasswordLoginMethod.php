@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Access;
 
+use App\Domain\Access\SourceNetwork;
 use App\Infrastructure\Access\LoginAttempts;
 use App\Infrastructure\Access\Person;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ final class PasswordLoginMethod implements LoginMethod
             'password.string' => 'Escribe tu contraseña.',
         ])->validate();
 
-        $attempt = LoginAttempts::reserve($this->limits($data['email'], (string) $request->ip()));
+        $attempt = LoginAttempts::reserve($this->limits($data['email'], SourceNetwork::of((string) $request->ip())));
 
         if ($attempt->wait > 0) {
             throw ValidationException::withMessages([
@@ -92,11 +93,11 @@ final class PasswordLoginMethod implements LoginMethod
      *
      * @return array<string, int> Máximo por clave.
      */
-    private function limits(string $email, string $ip): array
+    private function limits(string $email, string $source): array
     {
         return [
-            'login:'.hash('sha256', Person::normalizedEmail($email).'|'.$ip) => 5,
-            'login-ip:'.$ip => 30,
+            'login:'.hash('sha256', Person::normalizedEmail($email).'|'.$source) => 5,
+            'login-ip:'.$source => 30,
         ];
     }
 }

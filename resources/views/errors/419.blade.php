@@ -1,5 +1,5 @@
 {{-- El formulario se envió con una sesión que ya no vale. --}}
-@if (request()->routeIs('activation.submit'))
+@if (request()->routeIs('activation.*'))
     <x-error-page title="La página ha caducado" message="No se ha hecho lo que pedías. Vuelve a abrir tu enlace." />
 @else
     <x-error-page title="La página ha caducado" message="No se ha hecho lo que pedías. Ve a la entrada y vuelve a intentarlo.">

@@ -117,7 +117,7 @@ test('RF-01: al actualizar desde la 0.3.0 las cuentas, sus enlaces y el registro
         ->and($admin->fresh()->deactivated_at)->toBeNull()
         ->and($admin->fresh()->activated_at)->not->toBeNull()
         ->and($pending->fresh()->reactivated_at)->toBeNull();
-    $this->get($link)->assertOk();
+    openLink($this, $link)->assertOk();
 });
 
 test('RF-02: la migración de los proyectos no se deshace si se perdería alguno', function () {

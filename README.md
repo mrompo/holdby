@@ -86,7 +86,7 @@ El orden es: primero la organización; después, sus áreas y sus personas, y po
 1. Entra con la cuenta que administra HoldBy. Llegarás a la lista de organizaciones.
 2. Crea la organización con el nombre y el correo de quien la administrará.
 3. Copia el mensaje con su enlace y házselo llegar: HoldBy no envía correos. Solo se enseña esa vez.
-4. Esa persona abre el enlace, elige su contraseña y entra.
+4. Esa persona abre el enlace, elige su contraseña y entra. Si su navegador no tiene JavaScript, la página le pide que pegue el enlace.
 
 Después, quien la administra organiza lo suyo desde «Configuración», que reúne «Proyectos», «Áreas» y «Personas»:
 
@@ -99,7 +99,7 @@ Al abrir un proyecto se cambian su nombre y su equipo, todo a la vez. Siempre ti
 
 La lista de personas dice quién está «Sin activar» y desde cuándo, y quién dio su último enlace; la ficha de cada una tiene su registro completo. **Para recuperar una contraseña olvidada,** un administrador regenera el enlace de la persona. Al usarlo se cierran sus demás sesiones y se anulan los enlaces sin usar que dio, así que habrá que volver a dárselos a quien siga sin activar. Lo mismo ocurre al quitarle la administración o desactivar su cuenta. Cada enlace anulado queda en el registro, y la lista marca a quién hay que dar otro con «Enlace anulado».
 
-El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta: no actives en el servidor un registro de accesos que guarde las direcciones `/activar/…`.
+El enlace de la primera activación vale 7 días y el de recuperación, 48 horas. Si se pierde o caduca, «Regenerar enlace» da otro y anula el anterior. Mientras vale, el enlace equivale a la cuenta, así que hazlo llegar solo a esa persona. Su secreto va detrás de `#`, la parte de la dirección que el navegador no envía: no queda en los registros del servidor ni del proveedor. Sí queda en el historial del navegador donde se abre: en un equipo compartido, conviene usarlo enseguida, porque después ya no sirve.
 
 ## Entrar
 
@@ -128,7 +128,7 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 | --- | --- |
 | `APP_ENV` | Entorno: `local` o `production` |
 | `APP_KEY` | Clave de cifrado. En local se genera sola |
-| `APP_URL` | Dirección pública. Con ella se escriben los enlaces de activación |
+| `APP_URL` | Dirección pública completa, como `https://holdby.example`, sin tildes, eñes, guiones bajos ni punto final en el nombre. Si no lo está, la app no arranca. Con ella se escriben los enlaces de activación |
 | `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión con PostgreSQL |
 | `MAIL_MAILER` | Cómo salen los correos. `log` no envía nada |
 | `MAIL_FROM_ADDRESS` | Remitente de los correos |
@@ -137,7 +137,19 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 
 `LOGIN_METHODS` es opcional: dice qué métodos de entrada están activados, separados por comas. Por defecto, `password` (correo y contraseña), que de momento es el único. La app no arranca si no activa ninguno o si activa uno que no existe.
 
+`TRUSTED_PROXIES` y `CLIENT_IP_HEADER` son opcionales y solo hacen falta si HoldBy está detrás de un proxy, como en casi cualquier alojamiento. La primera dice de qué direcciones o rangos se fía, separados por comas; vacía, de ninguno. Si alguno no es una dirección ni un rango, como `*`, o vale por todas, como `0.0.0.0/0`, la app no arranca. La segunda, en qué cabecera dicen desde qué dirección llega cada visita: por defecto, `X-Real-IP`. Sin ellas todas las visitas parecen venir de la misma dirección, y los fallos al entrar de una persona frenarían a las demás. El proxy tiene que sustituir esa cabecera si la visita la trae.
+
+HoldBy solo se abre con el nombre de `APP_URL`; con otro responde con un error. Si hay un proxy, tiene que pasar el nombre que pidió la visita (`Host`). Si llega otro, el registro dice cuál, como mucho una vez por minuto. `/health` responde con cualquiera, para quien aloja la app, y al desarrollar (`APP_ENV=local`) no se mira. Los estilos, los guiones y los iconos tampoco pasan por esta comprobación, salvo el JavaScript de Livewire.
+
+Si `APP_URL` empieza por `https`, las cookies solo viajan por HTTPS, la app escribe sus direcciones con HTTPS aunque el proxy no lo diga o diga otra cosa y el navegador recuerda durante un año que HoldBy no se abre sin él.
+
 HoldBy no usa todavía ningún servicio externo.
+
+## Cuando algo falla
+
+Quien usa la app ve una página en español, sin detalles. El fallo queda en la salida del contenedor (`docker compose logs`), en una sola línea: cuándo, en qué página, trabajo de la cola o tarea, en qué versión, qué ha fallado y dónde. No lleva los valores de las consultas, ni correos, ni lo que se envió en la petición o se escribió en los pasos anteriores de un formulario, tampoco en mayúsculas o codificado para una dirección o en JSON. Si lo enviado ocupa más de 256 KB, o el mensaje del fallo más de 32 KB, el mensaje no sale: solo su tipo y dónde ha sido. Un límite: un valor de menos de cuatro letras, cortado, cambiado de otra forma o que venga de una cabecera sí saldría si el mensaje del fallo lo cita. Un comando que falla, como las migraciones, solo dice que el motivo está en el registro; al desarrollar (`APP_DEBUG=true`) enseña el error entero.
+
+`LOG_CHANNEL` y `LOG_LEVEL` son opcionales: dónde se escribe el registro y desde qué gravedad. La imagen ya trae `LOG_CHANNEL=stderr`, la salida del contenedor. Si pones otro canal, o un `LOG_LEVEL` más alto que `error`, el motivo de un fallo no sale ahí, tampoco cuando la app no arranca. Solo sale siempre el de un archivo de configuración que falla: aún no se sabe qué canal hay.
 
 ## Componentes
 
@@ -153,7 +165,7 @@ docker compose exec web composer analyse
 docker compose exec web composer format:check
 ```
 
-Las de `tests/Browser` usan un Chromium sin pantalla: en la portada, el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos; en los proyectos, el teclado y el móvil; y en los bloqueos, además, los fallos de la red y la sesión cerrada. Si ya habías arrancado la app antes de que existieran, reconstruye la imagen con `docker compose up --build`: sin eso, ni siquiera arranca.
+Las de `tests/Browser` usan un Chromium sin pantalla: en la portada, el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos; en los proyectos, el teclado y el móvil; en los bloqueos, además, los fallos de la red y la sesión cerrada; y aparte, las protecciones del navegador y la activación de una cuenta. Si ya habías arrancado la app antes de que existieran, reconstruye la imagen con `docker compose up --build`: sin eso, ni siquiera arranca.
 
 Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída. Si algo falla, no se puede fusionar: [este pull request](https://github.com/mrompo/holdby/pull/9) lleva un fallo a propósito y quedó bloqueado.
 
@@ -174,7 +186,17 @@ Laravel 13, Livewire 4, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas
 
 ## Trabajo con IA
 
-El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md). CodeRabbit revisa los cambios y una persona decide: así funciona el [flujo de trabajo](docs/flujo-de-trabajo.md).
+El proyecto se desarrolla con ayuda de agentes. Sus reglas están en [`AGENTS.md`](AGENTS.md) y lo que se rechazó, en la [bitácora](docs/bitacora-ia.md).
+
+### Cómo se revisa cada cambio
+
+Cada cambio llega en un pull request. Lo comprueban cuatro controles automáticos y lo revisa CodeRabbit; si un control falla, GitHub no deja fusionarlo. Después, una persona lo lee y decide: ninguna IA fusiona.
+
+El proyecto tiene una sola persona responsable y GitHub no deja aprobar un pull request propio, así que no verás aprobaciones: la revisión está en los hilos de cada pull request y en la bitácora. Los pasos están en el [flujo de trabajo](docs/flujo-de-trabajo.md).
+
+## Seguridad
+
+Si encuentras un fallo de seguridad, no abras una incidencia pública: [así se avisa en privado](SECURITY.md).
 
 ## Licencia
 

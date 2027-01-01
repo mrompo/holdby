@@ -16,6 +16,15 @@ return [
         explode(',', (string) env('LOGIN_METHODS', 'password')),
     ))),
 
+    // Direcciones o rangos de los proxies de los que se fía la app, separados por comas (RNF-16). Vacía, de ninguno.
+    'trusted_proxies' => array_values(array_filter(array_map(
+        trim(...),
+        explode(',', (string) env('TRUSTED_PROXIES')),
+    ), fn (string $proxy): bool => $proxy !== '')),
+
+    // La cabecera en la que esos proxies dicen desde qué dirección llega la visita. Una sola dirección, no una lista.
+    'client_ip_header' => trim((string) env('CLIENT_IP_HEADER')) ?: 'X-Real-IP',
+
     // Commit publicado. Lo fija la imagen al construirse.
     'version' => env('APP_VERSION', 'desarrollo'),
 
