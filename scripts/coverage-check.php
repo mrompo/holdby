@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Falla si una carpeta baja de su mínimo (RNF-09). Una carpeta que aún no existe se avisa y no cuenta.
 const MINIMUMS = [
     'app/Domain' => 100.0,
+    'app/Application' => 95.0,
     'app/Http' => 80.0,
     'app/Livewire' => 80.0,
 ];
