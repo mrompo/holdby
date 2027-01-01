@@ -523,6 +523,8 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | --- | --- | --- |
 | Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
 | Comprobar la fecha sugerida al repetir un envío ya guardado | Llevar al bloqueo que ya existe | Si la respuesta se perdía y se repetía pasada la medianoche, decía que la fecha no valía |
+| Buscar el envío repetido antes de comprobar que su área existe (CodeRabbit) | Rechazado por el owner | Las áreas no se borran: se archivan, y la base de datos impide borrarlas |
+| Dar un 409 a quien corrige una feature y envía justo lo que otra persona ya ha guardado | Se da por guardado, y lo dice la especificación | Lo decidió el owner: no hay nada que pisar |
 | U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |
 | Una prueba que cambiaba todas las opciones a la vez | Cambia una sola | La rechazaba otra regla de la base de datos, y sin el límite de cinco seguía en verde |
 | Buscar los cambios que se saltan la guarda en una línea | También con los argumentos partidos | Una consulta escrita en varias líneas se escapaba |
@@ -570,7 +572,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Qué había | Qué se hizo | Por qué |
 | --- | --- | --- |
 | Leer el nombre de la feature elegida y, después, el de la anterior | Los dos en la misma consulta, y también los de las áreas | Si alguien los intercambiaba entre medias, parecían la misma y el cambio no constaba |
-| Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta, y con letras árabes o hebreas, cualquier marca de dirección | Cambia las letras de sitio, y el historial decía que no se apreciaba. Se comparó con lo que pinta Chromium en 60 casos: en la duda no lo explica, pero no dice nada falso |
+| Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta, y con letras árabes o hebreas, cualquier marca de dirección | Cambia las letras de sitio, y el historial decía que no se apreciaba. Se comparó con lo que pinta Chromium en 60 casos: en ninguno dice algo falso, y en 12 que se ven iguales no lo explica. Fuera de esos casos no está comprobado |
 | Mirar la fecha antes que si se ha cambiado algo | Sin cambios, se dice eso | Si la fecha pasaba con el formulario abierto, pedía otra para un envío que no cambiaba nada |
 
 ## Preparar el primer despliegue, fases 1 y 2

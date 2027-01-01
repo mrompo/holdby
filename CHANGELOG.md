@@ -26,7 +26,7 @@ HoldBy se prepara para publicarse en internet.
 - Abrir la portada sin haber entrado ya no guarda una sesión ni deja cookies (RNF-11).
 - El registro de los fallos ya no lleva correos, valores de las consultas ni lo que se envió, y dice en qué página, trabajo o tarea fue y en qué versión (RNF-10). La salida de un comando que falla, como las migraciones, tampoco enseña los valores.
 
-## [0.10.0] - 2026-12-31
+## [0.10.0] - 2027-01-01
 
 Un bloqueo se puede corregir sin perder lo que decía antes.
 
@@ -39,7 +39,7 @@ Un bloqueo se puede corregir sin perder lo que decía antes.
 - La portada dice que los bloqueos ya se pueden corregir y qué falta todavía (RF-48).
 - Al actualizar se aplica una migración, que añade dos columnas al historial.
 
-## [0.9.0] - 2026-12-31
+## [0.9.0] - 2027-01-01
 
 El equipo de un proyecto ya puede contar qué está parado.
 
@@ -56,7 +56,7 @@ El equipo de un proyecto ya puede contar qué está parado.
 - Al actualizar se aplica una migración, que solo añade tablas.
 - Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
 
-## [0.8.0] - 2026-12-31
+## [0.8.0] - 2027-01-01
 
 Cada persona ve sus proyectos.
 
@@ -76,7 +76,7 @@ Cada persona ve sus proyectos.
 - En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
 - En el móvil, los desplegables de personas enseñan entera la elegida, en lugar de cortarla.
 
-## [0.7.0] - 2026-12-31
+## [0.7.0] - 2027-01-01
 
 El administrador de una organización ya puede crear sus proyectos.
 
