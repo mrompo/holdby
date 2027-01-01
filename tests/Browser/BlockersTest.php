@@ -28,7 +28,7 @@ beforeEach(function () {
 const NEXT = 'main button[type=submit]';
 
 /** Lo que tiene el foco, o la página si aún no lo tiene nada: las teclas van ahí, como las de una persona. */
-const FOCUSED = ':focus, body:not(:has(:focus))';
+const IN_FOCUS = ':focus, body:not(:has(:focus))';
 
 /** Llega a un control solo con el tabulador. */
 function tabTo(mixed $page, string $control): mixed
@@ -36,7 +36,7 @@ function tabTo(mixed $page, string $control): mixed
     $reached = 'document.activeElement.matches('.json_encode($control).')';
 
     for ($presses = 0; $presses < 40 && $page->script($reached) !== true; $presses++) {
-        $page->keys(FOCUSED, 'Tab');
+        $page->keys(IN_FOCUS, 'Tab');
     }
 
     return $page->assertScript($reached);
@@ -392,13 +392,13 @@ test('RF-03: con el nombre más largo, el formulario de una feature se ve sin ba
 test('CA-78: un bloqueo se corrige solo con el teclado, también en un móvil', function () {
     $blocker = blocker($this->ana, feature($this->project));
     $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertScript(FITS);
-    tabTo($page, 'a[href$="/corregir"]')->keys(FOCUSED, 'Enter')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'La pantalla de pago')->assertScript(FITS)
+    tabTo($page, 'a[href$="/corregir"]')->keys(IN_FOCUS, 'Enter')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'La pantalla de pago')->assertScript(FITS)
         // Mientras carga no se puede llegar a ningún campo.
         ->assertScript('document.querySelector("main fieldset").matches(":enabled")');
-    tabTo($page, '#stopped')->keys(FOCUSED, ['End', '!', 'Enter'])->assertSee('Paso 2 de 3')->assertScript('document.activeElement.id', 'step-title')
+    tabTo($page, '#stopped')->keys(IN_FOCUS, ['End', '!', 'Enter'])->assertSee('Paso 2 de 3')->assertScript('document.activeElement.id', 'step-title')
         ->assertValue('#decision', '¿Qué tarjetas se admiten?')->assertValue('#option-0', 'Todas')->assertScript(FITS);
-    tabTo($page, '#option-1')->keys(FOCUSED, ['End', '!', 'Enter'])->assertSee('Paso 3 de 3')->assertScript('document.activeElement.id', 'step-title')->assertScript(FITS);
-    tabTo($page, NEXT)->keys(FOCUSED, 'Enter')
+    tabTo($page, '#option-1')->keys(IN_FOCUS, ['End', '!', 'Enter'])->assertSee('Paso 3 de 3')->assertScript('document.activeElement.id', 'step-title')->assertScript(FITS);
+    tabTo($page, NEXT)->keys(IN_FOCUS, 'Enter')
         ->assertSee('La corrección se ha guardado')->assertSee('Ana lo corrigió')->assertSee('Antes:')->assertScript(FITS)->assertNoJavaScriptErrors();
 
     expect($blocker->refresh()->stopped)->toBe('La pantalla de pago!')->and($blocker->options()->pluck('text')->all())->toBe(['Todas', 'Solo dos marcas!']);
