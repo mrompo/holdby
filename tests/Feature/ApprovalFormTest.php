@@ -269,6 +269,130 @@ test('CA-82: no se aprueba un texto que ha cambiado: se ve qué ha cambiado y se
     expect($this->blocker->refresh()->status)->toBe(BlockerStatus::Waiting);
 });
 
+const UPDATED = 'y lo que no habías tocado se ha puesto al día.';
+
+/** Lo sugerido al abrir el formulario, y lo que pone después una corrección. */
+function suggestions(object $test): array
+{
+    $design = area($test->organization, 'Diseño', $test->ana);
+
+    return [
+        ['stopped' => 'La pantalla de pago', 'suggestedAreaId' => $test->legal->id, 'suggestedDeadline' => new DateTimeImmutable('2027-01-11')],
+        ['stopped' => 'El cobro en tienda', 'suggestedAreaId' => $design->id, 'suggestedDeadline' => new DateTimeImmutable('2027-02-15')],
+    ];
+}
+
+test('CA-82: lo que vino relleno y nadie ha tocado se pone al día', function () {
+    [$first, $second] = suggestions($this);
+    correct($this->ana, $this->blocker, $first);
+    $form = approvalForm($this->leader, $this->blocker)->assertSet('areaId', (string) $this->legal->id)->assertSet('deadline', '2027-01-11');
+
+    correct($this->ana, $this->blocker, $second);
+    // Hasta que el líder lo ve, nada se mueve.
+    $form->call('$refresh')->assertSet('summary', 'La pantalla de pago')->assertSet('areaId', (string) $this->legal->id)->assertSet('deadline', '2027-01-11');
+    $form->call('showChanges')->assertSet('summary', 'El cobro en tienda')->assertSet('areaId', (string) $second['suggestedAreaId'])->assertSet('deadline', '2027-02-15')->assertSee(UPDATED);
+    expect(offeredPeople($form))->toBe(['Ana' => true]);
+    // Sigue dicho mientras se decide, aunque el siguiente cambio no toque ningún campo.
+    correct($this->ana, $this->blocker, [...$second, 'context' => 'Otro contexto.']);
+    $form->call('showChanges')->assertSee(UPDATED);
+
+    // Lo que se acaba de poner al día tampoco lo ha tocado nadie.
+    correct($this->ana, $this->blocker, [...$first, 'stopped' => 'El recibo']);
+    $form->call('showChanges')->assertSet('summary', 'El recibo')->assertSet('areaId', (string) $this->legal->id)->assertSet('deadline', '2027-01-11');
+
+    // Sin sugerencias quedan vacíos, y se rellenan si vuelve a haberlas.
+    correct($this->ana, $this->blocker, ['suggestedAreaId' => null, 'suggestedDeadline' => null]);
+    $form->call('showChanges')->assertSet('areaId', '')->assertSet('deadline', '');
+    correct($this->ana, $this->blocker, $second);
+    $form->call('showChanges')->assertSet('areaId', (string) $second['suggestedAreaId'])->assertSet('deadline', '2027-02-15');
+});
+
+test('CA-82: al ponerse al día, una fecha sugerida que ya ha pasado no se rellena', function (string $now, string $shown) {
+    [$first, $second] = suggestions($this);
+    correct($this->ana, $this->blocker, $first);
+    $form = approvalForm($this->leader, $this->blocker);
+    correct($this->ana, $this->blocker, [...$second, 'suggestedDeadline' => new DateTimeImmutable('2027-01-05')]);
+    $this->travelTo($now);
+
+    $form->call('showChanges')->assertSet('deadline', $shown)->assertSet('summary', 'El cobro en tienda');
+})->with([
+    'el día antes' => ['2027-01-04 10:00:00 UTC', '2027-01-05'],
+    // En España ya es ese día.
+    'el mismo día' => ['2027-01-04 23:30:00 UTC', ''],
+]);
+
+test('CA-82: lo que el líder ha cambiado no se pisa', function (array $touched) {
+    [$first, $second] = suggestions($this);
+    correct($this->ana, $this->blocker, $first);
+    $form = approvalForm($this->leader, $this->blocker)->set($touched);
+    $updated = ['areaId' => (string) $second['suggestedAreaId'], 'summary' => 'El cobro en tienda', 'deadline' => '2027-02-15'];
+    $fields = array_combine(array_keys($updated), array_keys($updated));
+
+    correct($this->ana, $this->blocker, $second);
+    $form->call('showChanges');
+    expect(array_map($form->get(...), $fields))->toBe([...$updated, ...$touched]);
+    count($touched) === 3 ? $form->assertDontSee(UPDATED)->assertSee('sigue abajo: si te vale, vuelve a aprobarlo.') : $form->assertSee(UPDATED);
+
+    // Aunque una corrección coincida con lo que puso, sigue siendo suyo.
+    correct($this->ana, $this->blocker, ['stopped' => 'Lo mío', 'suggestedAreaId' => null, 'suggestedDeadline' => new DateTimeImmutable('2027-01-20')]);
+    $form->call('showChanges');
+    correct($this->ana, $this->blocker, $second);
+    $form->call('showChanges');
+    expect(array_map($form->get(...), $fields))->toBe([...$updated, ...$touched]);
+})->with([
+    'el resumen' => [['summary' => 'Lo mío']],
+    'la fecha' => [['deadline' => '2027-01-20']],
+    'el área' => [['areaId' => '']],
+    'el resumen, vaciado, y la fecha' => [['summary' => '', 'deadline' => '2027-01-20']],
+    'los tres' => [['areaId' => '', 'summary' => 'Lo mío', 'deadline' => '']],
+]);
+
+test('CA-82: con una persona elegida, su área no cambia', function () {
+    [$first, $second] = suggestions($this);
+    correct($this->ana, $this->blocker, $first);
+    $form = approvalForm($this->leader, $this->blocker)->set('personId', (string) $this->marta->id);
+    correct($this->ana, $this->blocker, $second);
+
+    $form->call('showChanges')->assertSet('areaId', (string) $this->legal->id)->assertSet('personId', (string) $this->marta->id)
+        ->assertSet('summary', 'El cobro en tienda')->assertSet('deadline', '2027-02-15')->assertSee('Sugerencia: Diseño.');
+    $form->call('submit')->assertRedirect($this->url);
+    expect($this->blocker->refresh()->assignee_id)->toBe($this->marta->id)->and($this->blocker->area_id)->toBe($this->legal->id);
+});
+
+test('CA-82: el cambio se enseña antes que los errores', function (array $wrong, string $field, Closure $change) {
+    $form = filledApprovalForm($this, $wrong);
+    $change->call($this);
+
+    $form->call('submit')->assertStatus(409)->assertContent('Ha cambiado mientras lo mirabas y no se ha aprobado.');
+    // El navegador sigue con lo que tenía, y lo vuelve a enviar al pedir los cambios.
+    $form = filledApprovalForm($this, $wrong);
+    $change->call($this, 'Otra vez');
+    $form->call('showChanges')->assertHasNoErrors()->assertSee('No se ha aprobado: ha cambiado mientras lo mirabas')->assertSet($field, $wrong[$field]);
+    $form->call('submit')->assertHasErrors($field)->assertSet($field, $wrong[$field]);
+    expect($this->blocker->refresh()->status)->toBe(BlockerStatus::PendingApproval);
+})->with([
+    'sin persona' => [['personId' => ''], 'personId'],
+    'sin resumen' => [['summary' => ''], 'summary'],
+    'un resumen demasiado largo' => [['summary' => str_repeat('a', 201)], 'summary'],
+    'una fecha que ya ha pasado' => [['deadline' => '2026-12-01'], 'deadline'],
+    'una fecha que no existe' => [['deadline' => '2027-02-31'], 'deadline'],
+])->with([
+    'corregido' => [function (string $context = 'Otro contexto') {
+        correct($this->ana, $this->blocker, ['context' => $context]);
+    }],
+    'otro nombre en la feature' => [function (string $name = 'Cobros') {
+        $this->feature->update(['name' => $name]);
+    }],
+]);
+
+test('CA-90: a quien deja de liderar no se le enseña el cambio, aunque le falte algo', function () {
+    $form = filledApprovalForm($this, ['personId' => '']);
+    correct($this->ana, $this->blocker, ['context' => 'Solo para el equipo.']);
+    changeLeader($this->admin, $this->project, $this->marta);
+
+    $form->call('submit')->assertForbidden()->assertDontSee('Ha cambiado mientras lo mirabas');
+});
+
 test('CA-82: al ver lo que ha cambiado no quedan los errores del intento anterior', function () {
     $form = filledApprovalForm($this, ['summary' => '']);
     $form->call('submit')->assertHasErrors('summary')->set('summary', 'No se puede cobrar');

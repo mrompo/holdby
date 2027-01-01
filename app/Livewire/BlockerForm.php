@@ -115,14 +115,6 @@ final class BlockerForm extends Component
     #[Locked]
     public string $seenFeature = '';
 
-    /**
-     * Lo que la app puso al aprobar: lo que siga igual no lo ha elegido nadie, y cambia con lo sugerido.
-     *
-     * @var array{areaId: string, summary: string, deadline: string}
-     */
-    #[Locked]
-    public array $suggested = ['areaId' => '', 'summary' => '', 'deadline' => ''];
-
     /** @var array<array-key, mixed> */
     public array $newFeature = self::NO_FEATURE;
 
@@ -484,19 +476,11 @@ final class BlockerForm extends Component
         $this->focus('step-title');
     }
 
-    /** Lo que ya se hubiera elegido no se pierde. Con una persona elegida, su área también cuenta como elegida. */
+    /** Lo que se ha escrito en los otros pasos, si se pide aprobarlo. */
     private function fillSuggested(): void
     {
-        if (! $this->approveNow) {
-            return;
-        }
-
-        $now = ['areaId' => $this->personId === '' ? $this->suggestedAreaId : $this->areaId, 'summary' => $this->stopped, 'deadline' => $this->suggestedDeadline];
-
-        foreach ($now as $field => $value) {
-            if ($this->{$field} === $this->suggested[$field]) {
-                $this->{$field} = $this->suggested[$field] = $value;
-            }
+        if ($this->approveNow) {
+            $this->suggest($this->suggestedAreaId, $this->stopped, $this->suggestedDeadline);
         }
     }
 

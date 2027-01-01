@@ -30,6 +30,14 @@ trait ChoosesAssignee
 
     public string $deadline = '';
 
+    /**
+     * Lo que la app puso en cada campo: lo que siga igual no lo ha elegido nadie, y cambia con lo sugerido.
+     *
+     * @var array{areaId: string, summary: string, deadline: string}
+     */
+    #[Locked]
+    public array $suggested = ['areaId' => '', 'summary' => '', 'deadline' => ''];
+
     /** @var list<array{before: string, after: string}> */
     #[Locked]
     public array $renames = [];
@@ -39,6 +47,24 @@ trait ChoosesAssignee
     {
         $this->personId = '';
         $this->resetErrorBag(['areaId', 'personId']);
+    }
+
+    /**
+     * Pone lo sugerido sin pisar lo que se haya cambiado. Con una persona elegida, su área también cuenta como elegida.
+     * Dice si algún campo ha cambiado.
+     */
+    private function suggest(string $areaId, string $summary, string $deadline): bool
+    {
+        $before = $this->suggested;
+        $now = ['areaId' => $this->personId === '' ? $areaId : $this->areaId, 'summary' => $summary, 'deadline' => $deadline];
+
+        foreach ($now as $field => $value) {
+            if ($this->{$field} === $this->suggested[$field]) {
+                $this->{$field} = $this->suggested[$field] = $value;
+            }
+        }
+
+        return $this->suggested !== $before;
     }
 
     /**
