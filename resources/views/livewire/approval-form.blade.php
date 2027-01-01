@@ -8,7 +8,7 @@
         <x-hb.card class="page-record" aria-labelledby="changes-title" wire:key="changes">
             <h2 class="hb-heading" id="changes-title" tabindex="-1">{{ $closed ?? 'No se ha aprobado: ha cambiado mientras lo mirabas' }}</h2>
             @if ($closed === null)
-                <p>Lee qué ha cambiado. Lo que habías elegido sigue abajo: si te vale, vuelve a aprobarlo.</p>
+                <p>{{ $updated ? 'Lee qué ha cambiado. Lo que habías elegido sigue abajo, y lo que no habías tocado se ha puesto al día. Si te vale, vuelve a aprobarlo.' : 'Lee qué ha cambiado. Lo que habías elegido sigue abajo: si te vale, vuelve a aprobarlo.' }}</p>
             @endif
             <ol class="page-history">
                 @foreach ($since as $entry)

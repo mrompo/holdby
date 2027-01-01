@@ -72,6 +72,18 @@ test('CA-82: si alguien lo corrige mientras tanto, se lee qué ha cambiado, se c
     expect($this->blocker->refresh()->status)->toBe(BlockerStatus::Waiting);
 });
 
+test('CA-82: lo que vino relleno y nadie ha tocado se pone al día, y lo que el líder ha escrito no', function () {
+    $design = area($this->organization, 'Diseño', $this->ana);
+    correct($this->ana, $this->blocker, ['suggestedAreaId' => $this->legal->id, 'suggestedDeadline' => new DateTimeImmutable('2090-01-11')]);
+    $page = visit($this->url, NARROW)->assertValue('#deadline', '2090-01-11')->fill('#summary', 'Lo mío');
+    correct($this->ana, $this->blocker, ['stopped' => 'El cobro', 'suggestedAreaId' => $design->id, 'suggestedDeadline' => new DateTimeImmutable('2090-02-15')]);
+
+    $page->press('Aprobar')->assertSee('No se ha aprobado: ha cambiado mientras lo mirabas')
+        ->assertValue('#areaId', (string) $design->id)->assertValue('#deadline', '2090-02-15')->assertValue('#summary', 'Lo mío')->assertSee('se ha puesto al día')->assertScript(FITS)
+        ->select('#personId', (string) $this->ana->id)->press('Aprobar')->assertSee('El bloqueo está aprobado.')->assertNoJavaScriptErrors();
+    expect($this->blocker->refresh()->only(['area_id', 'assignee_id', 'summary']))->toBe(['area_id' => $design->id, 'assignee_id' => $this->ana->id, 'summary' => 'Lo mío']);
+});
+
 test('CA-22: quien llega después ve que ya está aprobado', function () {
     $page = chosen($this);
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));

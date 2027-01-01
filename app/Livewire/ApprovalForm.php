@@ -67,6 +67,18 @@ final class ApprovalForm extends Component
 
     public string $deadline = '';
 
+    /**
+     * Lo que la app puso en cada campo: lo que siga igual no lo ha elegido nadie, y cambia con el bloqueo.
+     *
+     * @var array{areaId: string, summary: string, deadline: string}
+     */
+    #[Locked]
+    public array $suggested = ['areaId' => '', 'summary' => '', 'deadline' => ''];
+
+    /** Si desde que se abrió ha cambiado solo algún campo: quien aprueba tiene que saberlo. */
+    #[Locked]
+    public bool $updated = false;
+
     /** Solo durante la petición: no viaja al navegador. */
     private Blocker $blocker;
 
@@ -80,9 +92,7 @@ final class ApprovalForm extends Component
         $this->version = $this->firstVersion = $blocker->version;
         $this->featureId = $blocker->feature_id;
         $this->feature = $blocker->feature->name;
-        $this->areaId = (string) $blocker->suggested_area_id;
-        $this->summary = $blocker->stopped;
-        $this->deadline = self::isTooLate($blocker, $clock) ? '' : (string) $blocker->suggested_deadline?->format('Y-m-d');
+        $this->fillSuggested($blocker, $clock);
         $this->loading = true;
     }
 
@@ -109,7 +119,8 @@ final class ApprovalForm extends Component
             $approval = $this->approval($open ? $clock->today() : new DateTimeImmutable('0001-01-01'));
             $approve->handle(OwnOrganization::actor(request()), $this->blockerId, $this->version, $this->feature, $approval);
         } catch (ApprovalRejected|InvalidArgumentException $exception) {
-            if (! $open) {
+            // Antes que los errores, lo que ha cambiado: puede que lo que falta se rellene solo, o que haya que elegir otra cosa.
+            if (! $open || $this->hasChanged()) {
                 throw BlockerChanged::beforeApproving($this->blocker);
             }
 
@@ -126,8 +137,8 @@ final class ApprovalForm extends Component
         $this->redirectRoute('blockers.show', $this->blockerId);
     }
 
-    /** Después de un 409: lo que ha cambiado cuenta como leído a partir de ahora. Lo elegido se queda, y los errores del intento anterior no. */
-    public function showChanges(): void
+    /** Después de un 409: lo que ha cambiado cuenta como leído a partir de ahora. Lo elegido se queda, lo que nadie ha tocado se pone al día y los errores del intento anterior se van. */
+    public function showChanges(Clock $clock): void
     {
         $this->resetErrorBag();
         $feature = $this->blocker->feature;
@@ -140,6 +151,7 @@ final class ApprovalForm extends Component
         $this->version = $this->blocker->version;
         $this->featureId = $feature->id;
         $this->feature = $feature->name;
+        $this->updated = $this->fillSuggested($this->blocker, $clock) || $this->updated;
         $this->dispatch('focus-field', id: 'changes-title');
     }
 
@@ -156,6 +168,31 @@ final class ApprovalForm extends Component
             'choices' => AssigneeChoices::in($this->blocker->project, OrganizationInput::id($this->areaId)),
             'suggestedTooLate' => self::isTooLate($this->blocker, $clock),
         ]);
+    }
+
+    /** Lo que se haya cambiado no se pisa. Con una persona elegida, su área también cuenta como elegida. Dice si algún campo ha cambiado. */
+    private function fillSuggested(Blocker $blocker, Clock $clock): bool
+    {
+        $before = $this->suggested;
+        $now = [
+            'areaId' => $this->personId === '' ? (string) $blocker->suggested_area_id : $this->areaId,
+            'summary' => $blocker->stopped,
+            'deadline' => self::isTooLate($blocker, $clock) ? '' : (string) $blocker->suggested_deadline?->format('Y-m-d'),
+        ];
+
+        foreach ($now as $field => $value) {
+            if ($this->{$field} === $this->suggested[$field]) {
+                $this->{$field} = $this->suggested[$field] = $value;
+            }
+        }
+
+        return $this->suggested !== $before;
+    }
+
+    /** Si ya no es lo que se ha leído. Al guardar se vuelve a mirar, con la fila tomada. */
+    private function hasChanged(): bool
+    {
+        return $this->blocker->version !== $this->version || $this->blocker->feature->name !== $this->feature;
     }
 
     private function isOpen(): bool
