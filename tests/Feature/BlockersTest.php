@@ -463,7 +463,7 @@ test('RF-05: Livewire solo lleva al navegador lo que se escribe y qué se está 
 
     expect(array_keys($snapshot['data']))->toEqualCanonicalizing([
         'projectId', 'blockerId', 'version', 'submissionId', 'suggested', 'step', 'creatingFeature', 'featureId', 'stopped', 'consequence', 'decision', 'context', 'answerType',
-        'options', 'suggestedAreaId', 'suggestedDeadline', 'newFeature', 'approveNow', 'areaId', 'personId', 'summary', 'deadline', 'seenFeature', 'renames',
+        'options', 'suggestedAreaId', 'suggestedDeadline', 'newFeature', 'approveNow', 'areaId', 'personId', 'summary', 'deadline', 'seenFeatures', 'renames',
     ]);
 });
 

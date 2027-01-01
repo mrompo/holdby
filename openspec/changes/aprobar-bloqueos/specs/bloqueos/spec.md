@@ -78,6 +78,16 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** alguien cambia el nombre de la feature y después el líder lo envía sin haberlo visto
 - **THEN** recibe un 409, ve el nombre nuevo, conserva todo lo escrito y no se crea nada
 
+#### Scenario: T2: el nombre nuevo de la feature se enseña antes que los errores
+- **GIVEN** el líder, que ha pedido aprobar ya un bloqueo nuevo con algún dato sin rellenar o que no vale
+- **WHEN** alguien cambia el nombre de la feature y después el líder lo envía sin haberlo visto
+- **THEN** recibe un 409, ve primero el nombre nuevo y conserva todo lo escrito, aunque no valga; los errores salen en el envío siguiente, si siguen ahí; quien ya no puede aprobar recibe un 403 y no ve nada
+
+#### Scenario: T2: volver a un paso anterior no da por leído el nombre nuevo
+- **GIVEN** el líder, que ha llegado al último paso de un bloqueo nuevo y ha pedido aprobarlo ya
+- **WHEN** alguien cambia el nombre de la feature, y el líder vuelve a un paso anterior, llega otra vez al último y lo envía
+- **THEN** recibe un 409, aunque el nombre nuevo ya estuviera en la página o por el camino haya elegido otra feature y vuelto a la primera; después de ver el cambio, lo puede enviar
+
 #### Scenario: T2: un miembro no aprueba al crear
 - **GIVEN** un miembro que no es líder ni suplente
 - **WHEN** envía directamente al servidor un bloqueo nuevo con área, persona, resumen y fecha
@@ -223,6 +233,11 @@ La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo 
 - **GIVEN** un bloqueo «Por aprobar» que el líder tiene abierto
 - **WHEN** quien lo creó lo corrige y después el líder lo devuelve o lo descarta sin haber visto el cambio
 - **THEN** recibe un 409, ve qué ha cambiado, conserva el motivo que había escrito, el bloqueo sigue «Por aprobar» y no sale ningún correo
+
+#### Scenario: RF-07: el cambio se enseña antes que el error del motivo
+- **GIVEN** un bloqueo «Por aprobar» que el líder tiene abierto para devolverlo o descartarlo, sin motivo o con uno que no vale
+- **WHEN** quien lo creó lo corrige y después el líder lo envía sin haber visto el cambio
+- **THEN** recibe un 409, ve primero qué ha cambiado y conserva el motivo que había escrito; el error sale en el envío siguiente, si sigue ahí; quien ya no puede decidir recibe un 403 y no ve nada
 
 #### Scenario: RNF-04: el motivo tiene un máximo y puede ir en varias líneas
 - **GIVEN** un bloqueo «Por aprobar»

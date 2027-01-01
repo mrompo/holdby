@@ -29,15 +29,16 @@ final class TurnDownBlockerController
     {
         $action = $decision->action();
         $found = $access->toDo($action, $request, $blocker);
-        $written = $request->input('reason');
+        $reason = $request->input('reason');
+        $written = is_string($reason) ? $reason : '';
         // Lo que no se entiende solo puede llegar a mano, y no es ninguna versión.
         $seen = OrganizationInput::id($request->input('version')) ?? $found->version + 1;
 
         try {
-            $turnDown->handle(OwnOrganization::actor($request), $found->id, $seen, $action, new Reason(is_string($written) ? $written : ''));
+            $turnDown->handle(OwnOrganization::actor($request), $found->id, $seen, $action, new Reason($written));
         } catch (ReasonRejected $rejected) {
-            // Si ya no se puede decidir, el motivo da igual: se dice eso, y lo escrito sigue a la vista.
-            return in_array($found->status, $action->origins(), true)
+            // Antes que el error, lo que ha cambiado o que ya no se puede decidir. Lo escrito sigue a la vista.
+            return in_array($found->status, $action->origins(), true) && $found->version === $seen
                 ? throw ValidationException::withMessages(['reason' => $rejected->getMessage()])->redirectTo(route('blockers.turn-down', [$found->id, $decision->value]))
                 : self::tooLate($decision, $found, $seen, $written, $history);
         } catch (ChangedMeanwhile|ActionRejected) {
@@ -47,7 +48,7 @@ final class TurnDownBlockerController
         return redirect()->route('blockers.show', $found->id)->with('status', $decision->done());
     }
 
-    private static function tooLate(TurnDown $decision, Blocker $now, int $seen, mixed $written, BlockerHistory $history): Response
+    private static function tooLate(TurnDown $decision, Blocker $now, int $seen, string $written, BlockerHistory $history): Response
     {
         $closed = ! in_array($now->status, $decision->action()->origins(), true);
 

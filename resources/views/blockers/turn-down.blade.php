@@ -20,7 +20,7 @@
     @endif
 
     @if ($closed)
-        @if (is_string($reason) && $reason !== '')
+        @if ($reason !== '')
             <x-hb.card class="page-record" aria-labelledby="written-title">
                 <h2 class="hb-heading" id="written-title">El motivo que habías escrito</h2>
                 <p class="page-text">{{ $reason }}</p>

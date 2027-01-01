@@ -201,6 +201,8 @@ test('T2: el líder lo crea ya aprobado en un móvil, y si la feature cambia de 
         ->select('#personId', 'Marta')->fill('#summary', 'No se puede cobrar');
     $this->feature->update(['name' => 'Cobros']);
 
+    // Ver el nombre nuevo al volver al último paso no cuenta como haberlo leído.
+    $page->press('Cambiar qué hace falta')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3');
     $page->press('Enviar')->assertSee('No se ha creado nada: la feature ha cambiado de nombre')->assertSee('Cobros')->assertScript('document.activeElement.id', 'changes-title')->assertScript(FITS);
     expectStillChosen($page, $this)->press('Enviar')->assertSee('El bloqueo está creado y aprobado.')->assertNoJavaScriptErrors();
     expect(Blocker::query()->orderByDesc('id')->firstOrFail()->status)->toBe(BlockerStatus::Waiting);

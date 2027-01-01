@@ -190,10 +190,27 @@ test('RF-07: no se devuelve ni se descarta un texto que ha cambiado', function (
     expect($this->blocker->refresh()->status)->toBe(DECISIONS[$how][1]);
 })->with(array_keys(DECISIONS));
 
-test('RF-07: un error no da por leído lo que ha cambiado entretanto', function () {
-    correct($this->ana, $this->blocker, ['context' => 'Otro']);
+test('RF-07: el cambio se enseña antes que el error del motivo', function (string $how, mixed $written, string $problem) {
+    correct($this->ana, $this->blocker, ['context' => 'Lo nuevo.']);
 
-    asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => '']);
+    $page = asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '1', 'reason' => $written])->assertStatus(409)
+        ->assertSeeInOrder(["No se ha podido {$how}: ha cambiado mientras lo mirabas.", 'Ana lo corrigió', 'Lo nuevo.'])
+        ->assertDontSee($problem)->assertSee('name="version" value="2"', false);
+    ! is_string($written) || $page->assertSee($written);
+    $this->post("{$this->url}/{$how}", ['version' => '2', 'reason' => $written])->assertRedirect("{$this->url}/{$how}")->assertSessionHasErrors(['reason' => $problem]);
+    expect($this->blocker->refresh()->status)->toBe(BlockerStatus::PendingApproval);
+
+    changeLeader($this->admin, $this->project, $this->marta);
+    $this->post("{$this->url}/{$how}", ['version' => '1', 'reason' => $written])->assertForbidden()->assertDontSee('Lo nuevo.');
+})->with(array_keys(DECISIONS))->with([
+    'vacío' => ['', 'Escribe el motivo.'],
+    'una lista' => [['a'], 'Escribe el motivo.'],
+    'demasiado largo' => [str_repeat('a', 2001), 'Es demasiado largo: 2000 caracteres como máximo.'],
+]);
+
+test('RF-07: un error no da por leído lo que ha cambiado entretanto', function () {
+    asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => ''])->assertRedirect("{$this->url}/devolver");
+    correct($this->ana, $this->blocker, ['context' => 'Otro']);
     $this->get("{$this->url}/devolver")->assertSee('name="version" value="1"', false);
     $this->post("{$this->url}/devolver", ['version' => '1', 'reason' => 'Falta el precio.'])->assertStatus(409);
 });

@@ -111,9 +111,14 @@ final class BlockerForm extends Component
     /** Quien puede aprobarlo lo pide al crearlo. Empieza sin marcar. */
     public bool $approveNow = false;
 
-    /** Cómo se llamaba la feature al llegar al último paso. Se hace pública al aprobarlo, así que no puede ser otro. */
+    /**
+     * Cómo se llamaba cada feature elegida al llegar con ella al último paso. Al aprobarlo se hace pública, así que no puede
+     * ser otro. Volver a llegar no lo da por leído: solo cuenta haber visto el cambio.
+     *
+     * @var array<string, string>
+     */
     #[Locked]
-    public string $seenFeature = '';
+    public array $seenFeatures = [];
 
     /** @var array<array-key, mixed> */
     public array $newFeature = self::NO_FEATURE;
@@ -237,11 +242,11 @@ final class BlockerForm extends Component
     public function showChanges(): void
     {
         $this->resetErrorBag();
-        $now = $this->featureName();
+        [$before, $now] = [$this->seenFeature(), $this->featureName()];
 
-        if ($now !== $this->seenFeature) {
-            $this->renames[] = ['before' => $this->seenFeature, 'after' => $now];
-            $this->seenFeature = $now;
+        if ($now !== $before) {
+            $this->renames[] = ['before' => $before, 'after' => $now];
+            $this->seenFeatures[$this->featureId] = $now;
         }
 
         $this->focus('changes-title');
@@ -291,6 +296,11 @@ final class BlockerForm extends Component
             return;
         }
 
+        // Antes que los errores, el nombre nuevo: al volver a un paso anterior no se vería qué ha cambiado.
+        if ($this->blockerId === null && $this->approveNow && $this->featureName() !== $this->seenFeature()) {
+            throw BlockerChanged::beforeCreating();
+        }
+
         // Con algo mal en un paso anterior, se vuelve al primero que lo tenga: el día ha podido cambiar.
         $this->step = min([self::LAST_STEP, ...array_map($this->stepOf(...), array_keys($errors))]);
         $this->showErrors($errors);
@@ -325,7 +335,7 @@ final class BlockerForm extends Component
         $person = OwnOrganization::actor(request());
 
         try {
-            $created = $create->handle($person, $this->projectId, $this->submissionId, $written, $approval, $this->seenFeature);
+            $created = $create->handle($person, $this->projectId, $this->submissionId, $written, $approval, $this->seenFeature());
         } catch (ChangedMeanwhile) {
             // Si ya se guardó y la respuesta se perdió, da igual cómo se llame ahora.
             $created = $sent->handle($person, $this->submissionId) ?? throw BlockerChanged::beforeCreating();
@@ -338,6 +348,11 @@ final class BlockerForm extends Component
     {
         return Feature::query()->where('organization_id', $this->project->organization_id)->where('project_id', $this->project->id)
             ->find(OrganizationInput::id($this->featureId))->name ?? '';
+    }
+
+    private function seenFeature(): string
+    {
+        return $this->seenFeatures[$this->featureId] ?? '';
     }
 
     /** Lleva al bloqueo que ha creado este envío, ahora o antes. */
@@ -467,7 +482,7 @@ final class BlockerForm extends Component
     private function goTo(int $step): void
     {
         if ($step === self::LAST_STEP && $this->step !== $step) {
-            $this->seenFeature = $this->featureName();
+            $this->seenFeatures[$this->featureId] ??= $this->featureName();
             $this->renames = [];
             $this->fillSuggested();
         }

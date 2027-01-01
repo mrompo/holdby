@@ -203,8 +203,55 @@ test('T2: no se crea si la feature ha cambiado de nombre', function () {
     $form->call('showChanges')->assertDispatched('focus-field', id: 'changes-title')
         ->assertSeeInOrder(['No se ha creado nada: la feature ha cambiado de nombre mientras lo mirabas', 'La feature tiene otro nombre', 'Cobros', 'Cobros con tarjeta'])
         ->assertSet('summary', 'No se puede cobrar')->assertSet('personId', (string) $this->marta->id);
-    // Si se vuelve atrás y se llega otra vez al final, ya está leído.
+    // Ya se ha enseñado: si se vuelve atrás y se llega otra vez al final, no se repite.
     $form->call('back', 2)->call('next')->assertSet('step', 3)->assertDontSee('La feature tiene otro nombre');
+    $form->call('submit')->assertHasNoErrors();
+    expect(Blocker::query()->sole()->status)->toBe(BlockerStatus::Waiting);
+});
+
+test('T2: el nombre nuevo de la feature se enseña antes que los errores', function (array $wrong, string $field, int $step) {
+    $form = approvingNow($this)->set($wrong);
+    $this->feature->update(['name' => 'Cobros']);
+    $form->call('submit')->assertStatus(409)->assertContent('La feature ha cambiado de nombre mientras lo mirabas y no se ha creado nada.');
+
+    $form = approvingNow($this)->set($wrong);
+    $this->feature->update(['name' => 'Cobros con tarjeta']);
+    $form->call('showChanges')->assertHasNoErrors()->assertSee('La feature tiene otro nombre')->assertSet('step', 3)->assertSet($field, $wrong[$field]);
+    $form->call('submit')->assertHasErrors($field)->assertSet('step', $step)->assertSet($field, $wrong[$field]);
+    expect(Blocker::query()->count())->toBe(0);
+})->with([
+    'sin persona' => [['personId' => ''], 'personId', 3],
+    'un resumen demasiado largo' => [['summary' => str_repeat('a', 201)], 'summary', 3],
+    'una fecha sugerida que ya ha pasado' => [['suggestedDeadline' => '2026-12-01'], 'suggestedDeadline', 2],
+    'algo del primer paso' => [['stopped' => ''], 'stopped', 1],
+]);
+
+test('CA-90: a quien deja de liderar no se le dice que la feature tiene otro nombre, aunque le falte algo', function () {
+    $form = approvingNow($this)->set('personId', '');
+    $this->feature->update(['name' => 'Cobros']);
+    // Sigue en el proyecto, como miembro.
+    app(UpdateProject::class)->handle($this->admin, $this->project->id, $this->project->name, app(ProjectTeam::class)->of($this->project), $this->project->name, $this->marta->id, $this->deputy->id, [$this->ana->id, $this->leader->id]);
+
+    $form->call('submit')->assertForbidden();
+});
+
+test('T2: volver a un paso anterior no da por leído el nombre nuevo', function (Closure $wander) {
+    $form = approvingNow($this);
+    $this->feature->update(['name' => 'Cobros']);
+    $wander->call($this, $form);
+
+    $form->assertSet('step', 3)->assertSee('Cobros')->call('submit')->assertStatus(409);
+    expect(Blocker::query()->count())->toBe(0);
+})->with([
+    'al segundo' => [fn ($form) => $form->call('back', 2)->call('next')],
+    'al primero' => [fn ($form) => $form->call('back', 1)->call('next')->call('next')],
+    'por otra feature' => [fn ($form) => $form->call('back', 1)->set('featureId', (string) feature($this->project, 'Envíos')->id)->call('next')->call('next')
+        ->call('back', 1)->set('featureId', (string) $this->feature->id)->call('next')->call('next')],
+]);
+
+test('T2: elegir otra feature no se confunde con cambiarle el nombre', function () {
+    $form = approvingNow($this)->call('back', 1)->set('featureId', (string) feature($this->project, 'Envíos')->id)->call('next')->call('next');
+
     $form->call('submit')->assertHasNoErrors();
     expect(Blocker::query()->sole()->status)->toBe(BlockerStatus::Waiting);
 });
@@ -213,7 +260,9 @@ test('T2: sin aprobarlo, que la feature cambie de nombre no impide crearlo', fun
     $form = lastStep($this);
     $this->feature->update(['name' => 'Cobros']);
 
-    $form->call('submit')->assertHasNoErrors();
+    // Con algo mal, sale el error y no el nombre: no se va a hacer público.
+    $form->set('suggestedDeadline', '2026-12-01')->call('submit')->assertHasErrors('suggestedDeadline')->assertSet('step', 2);
+    $form->set('suggestedDeadline', '')->call('next')->call('submit')->assertHasNoErrors();
     expect(Blocker::query()->sole()->status)->toBe(BlockerStatus::PendingApproval);
 });
 
@@ -232,7 +281,7 @@ test('RF-05: repetir el envío de uno que se creó aprobado lleva al mismo', fun
 
 test('T2: lo que se ha leído al crear no se cambia desde el navegador', function (string $property, mixed $value) {
     expect(fn () => lastStep($this)->set($property, $value))->toThrow(CannotUpdateLockedPropertyException::class);
-})->with([['seenFeature', 'Otra'], ['renames', []], ['suggested', []]]);
+})->with([['seenFeatures', []], ['renames', []], ['suggested', []]]);
 
 test('T2: crear aprobado se rechaza entero también sin pasar por la pantalla', function (Closure $attempt, string $refusal) {
     expect(fn () => $attempt->call($this))->toThrow($refusal)->and(Blocker::query()->count())->toBe(0);
