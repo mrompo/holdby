@@ -655,5 +655,8 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 | Qué se propuso | Qué se hizo | Por qué |
 | --- | --- | --- |
-| Hacer la primera acción entera y repetir la segunda, como en otras pruebas | Solo para los nombres y correos que no se repiten. En las demás, la segunda llega cuando la primera ya ha leído y aún no ha escrito | De 8 roturas, 6 seguían en verde: la segunda esperaba al escribir y, al repetirla, veía ya el cambio |
+| Hacer la primera acción entera y repetir la segunda, como en otras pruebas | Cada acción va en su proceso: la segunda espera a la primera y sigue con lo que ya había leído | De 8 roturas, 6 seguían en verde: la segunda esperaba al escribir y, al repetirla, veía ya el cambio |
+| Que la segunda llegue cuando la primera ya ha leído, y repetirla después | Lo mismo: dos procesos, también en las pruebas que ya había | Notaba que faltara un bloqueo, pero no que algo se leyera antes de tomarlo. En la app, eso pisaría el cambio de otra persona. Lo encontró la revisión |
 | Una prueba para cada bloqueo de filas | Dos quedan sin prueba propia: el de la organización y el del enlace al usarlo | Van junto al de las personas, que ya basta: quitando solo uno no cambia nada. Quitando los dos, las pruebas fallan |
+
+**Qué no notan:** lo que lea antes de tiempo la primera acción. Por eso cada acción que comprueba algo va de segunda en alguna prueba, detrás de otra que lo cambia.

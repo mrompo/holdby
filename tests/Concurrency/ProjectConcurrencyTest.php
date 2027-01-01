@@ -184,7 +184,7 @@ test('RF-01: desactivar a la vez a dos personas del mismo proyecto no se bloquea
     expect(rolesOf($project))->toBe([$ana->id => 'leader']);
 });
 
-// Las de arriba repiten la segunda acción entera, así que no ven si leyó algo antes de esperar. Estas, sí.
+// Las de arriba miran cómo queda. Estas, que la fila esté tomada cuando se hace cada consulta.
 test('RF-01: al cambiar un proyecto, la persona elegida queda con su fila tomada hasta que se guarda', function () {
     [$organization, $admin] = orgAdmin();
     [$ana, $leo] = [member($organization), member($organization)];
