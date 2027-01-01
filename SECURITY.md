@@ -8,7 +8,7 @@ Cuenta, con datos inventados:
 
 - qué se puede hacer y no se debería;
 - los pasos para repetirlo;
-- la versión: la dice `/health`.
+- la versión: la dice `/health`. Si lo has probado con el código en tu equipo, la dice `git rev-parse HEAD`.
 
 HoldBy lo mantiene una sola persona, en su tiempo libre. Leerá todos los avisos, pero no puede prometer un plazo. Cuando el fallo esté corregido se contará en el [registro de cambios](CHANGELOG.md), con tu nombre si quieres.
 
