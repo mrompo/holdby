@@ -33,8 +33,9 @@
         <x-hb.card aria-labelledby="approve-title" wire:key="form">
             <form method="post" autocomplete="off" wire:submit="submit" novalidate>
                 @csrf
-                {{-- Hasta que Livewire está listo no recoge nada, y el navegador enviaría el formulario por su cuenta. Lo activa blocker-form.js. --}}
-                <fieldset class="page-form" @disabled($loading)>
+                {{-- Hasta que Livewire está listo no recoge nada, y el navegador enviaría el formulario por su cuenta. Lo activa blocker-form.js.
+                     Mientras llega lo que ha cambiado tampoco: lo que se escribiera se perdería al ponerse al día los campos. --}}
+                <fieldset class="page-form" @disabled($loading) wire:loading.attr="disabled" wire:target="showChanges">
                     @if ($loading)
                         <p data-form-loading>El formulario se está cargando. Si tarda mucho, vuelve a cargar la página.</p>
                     @endif

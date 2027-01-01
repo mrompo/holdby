@@ -10,7 +10,9 @@ use App\Infrastructure\Blockers\Blocker;
 use App\Livewire\ApprovalForm;
 use Dom\Element;
 use Dom\HTMLDocument;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -391,6 +393,22 @@ test('CA-90: a quien deja de liderar no se le enseña el cambio, aunque le falte
     changeLeader($this->admin, $this->project, $this->marta);
 
     $form->call('submit')->assertForbidden()->assertDontSee('Ha cambiado mientras lo mirabas');
+});
+
+test('CA-90: a quien deja de liderar justo al aprobar no se le dice que ha cambiado', function () {
+    $form = filledApprovalForm($this);
+    correct($this->ana, $this->blocker, ['context' => 'Lo nuevo.']);
+    // Entre que se rechaza por haber cambiado y se prepara la respuesta.
+    $lost = false;
+    Event::listen(TransactionRolledBack::class, function () use (&$lost): void {
+        if (! $lost) {
+            $lost = true;
+            changeLeader($this->admin, $this->project, $this->marta);
+        }
+    });
+
+    $form->call('submit')->assertForbidden()->assertDontSee('Ha cambiado mientras lo mirabas');
+    expect($lost)->toBeTrue();
 });
 
 test('CA-82: al ver lo que ha cambiado no quedan los errores del intento anterior', function () {

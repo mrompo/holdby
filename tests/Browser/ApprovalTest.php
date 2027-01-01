@@ -85,6 +85,47 @@ test('CA-82: lo que vino relleno y nadie ha tocado se pone al día, y lo que el 
     expect($this->blocker->refresh()->only(['area_id', 'assignee_id', 'summary']))->toBe(['area_id' => $design->id, 'assignee_id' => $this->ana->id, 'summary' => 'Lo mío']);
 });
 
+/** Cambia la respuesta a pedir lo nuevo, que la app hace sola tras el aviso. Las demás peticiones siguen igual. */
+function onShowingChanges(mixed $page, string $answer): mixed
+{
+    $page->script("(() => { const real = window.fetch; const answer = {$answer}; window.fetch = (...request) => String(request[1]?.body).includes('showChanges') ? answer(real, request) : real(...request); })()");
+
+    return $page;
+}
+
+test('CA-82: mientras llega lo nuevo no se puede escribir, así que nada de lo escrito se pierde', function () {
+    $page = onShowingChanges(chosen($this)->fill('#summary', 'La pantalla de pago'), <<<'JS'
+        async (real, request) => {
+            await new Promise((done) => setTimeout(done, 100));
+            const summary = document.querySelector('#summary');
+            summary.focus();
+            document.execCommand('insertText', false, ' y más');
+            window.meanwhile = [summary.value, ...['areaId', 'personId', 'summary', 'deadline'].map((id) => document.getElementById(id).matches(':disabled'))].join();
+            return real(...request);
+        }
+        JS);
+    correct($this->ana, $this->blocker, ['stopped' => 'El cobro']);
+
+    $page->press('Aprobar')->assertSee('No se ha aprobado: ha cambiado mientras lo mirabas')->assertScript('window.meanwhile', 'La pantalla de pago,true,true,true,true')
+        ->assertScript('document.activeElement.id', 'changes-title')->assertValue('#summary', 'El cobro')->assertScript('document.querySelector("main form :disabled:not(option)") === null')
+        ->fill('#summary', 'Lo mío')->press('Aprobar')->assertSee('El bloqueo está aprobado.')->assertNoJavaScriptErrors();
+    expect($this->blocker->refresh()->summary)->toBe('Lo mío');
+});
+
+test('CA-82: si lo nuevo no llega, el formulario sigue activo y con lo elegido', function (string $answer, string $message) {
+    $page = onShowingChanges(chosen($this), "(real, request) => window.broken === false ? real(...request) : ({$answer})()");
+    correct($this->ana, $this->blocker, ['context' => 'Una marca ya no se admite.']);
+
+    $page->press('Aprobar')->assertSee($message)->assertDontSee('No se ha aprobado: ha cambiado')->assertScript('document.querySelector("main form :disabled:not(option)") === null');
+    expectStillChosen($page, $this)->script('(() => { window.broken = false; })()');
+    $page->press('Aprobar')->assertSee('No se ha aprobado: ha cambiado mientras lo mirabas')->assertSee('Una marca ya no se admite.');
+    expectStillChosen($page, $this)->press('Aprobar')->assertSee('El bloqueo está aprobado.');
+})->with([
+    'sin red' => ['() => Promise.reject(new TypeError("Failed to fetch"))', 'No se ha podido conectar.'],
+    'un error del servidor' => ['async () => new Response("", { status: 500 })', 'Algo ha fallado'],
+    'un corte a mitad de la respuesta' => ['async () => new Response(new ReadableStream({ start(stream) { stream.enqueue(new TextEncoder().encode("{")); setTimeout(() => stream.error(new TypeError("network error")), 50); } }), { status: 200 })', 'Algo ha fallado'],
+]);
+
 test('CA-22: quien llega después ve que ya está aprobado', function () {
     $page = chosen($this);
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));

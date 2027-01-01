@@ -40,6 +40,9 @@ test('CA-02: con área, persona, resumen y fecha, la aprobación está completa'
 
     expect([$approval->areaId, $approval->personId, $approval->summary, $approval->deadline->format('Y-m-d')])
         ->toBe([3, 8, "No se puede\u{00A0}cobrar", '2026-03-09']);
+
+    // Un signo que se ve no se pierde, aunque esté en un extremo.
+    expect(writtenApproval(['summary' => " \u{0601} ٢٠٢٧ \u{06DD} "])->summary)->toBe("\u{0601} ٢٠٢٧ \u{06DD}");
 });
 
 test('CA-01: lo que falta se dice todo de una vez', function () {
