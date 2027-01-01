@@ -6,6 +6,7 @@ namespace App\Http\Projects;
 
 use App\Domain\Projects\RepeatedPerson;
 use App\Domain\Projects\Team;
+use App\Domain\Projects\TooManyMembers;
 use App\Http\Organizations\OrganizationInput;
 use App\Infrastructure\Projects\Project;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -67,8 +68,8 @@ final class ProjectInput
 
     /**
      * PHP descarta sin avisar los campos que pasan de «max_input_vars», y guardar una lista de miembros
-     * recortada quitaría a quien falta. El tope deja sitio para los demás campos y es el mismo al crear y al
-     * cambiar: lo que se crea se puede cambiar después. Vuelve sin lo enviado, que puede estar ya recortado.
+     * recortada quitaría a quien falta. El tope de un equipo deja sitio para los demás campos; si el servidor
+     * admitiera menos, manda lo que admite. Es el mismo al crear y al cambiar. Vuelve sin lo enviado, que puede estar ya recortado.
      */
     private static function rejectTooManyMembers(Request $request, string $back): void
     {
@@ -81,7 +82,7 @@ final class ProjectInput
             $id($request->input('current_deputy')),
         ];
         $count = count(array_diff(array_unique($people), [null, $id($request->input('leader')), $id($request->input('deputy'))]));
-        $max = (int) ini_get('max_input_vars') - self::OTHER_INPUTS;
+        $max = min(Team::MAX_MEMBERS, (int) ini_get('max_input_vars') - self::OTHER_INPUTS);
 
         if ($count > $max) {
             throw new HttpResponseException(redirect($back)->withErrors(
@@ -117,7 +118,7 @@ final class ProjectInput
             if ($leader !== null && $members !== null && ($deputy === null || $deputyId !== null)) {
                 return new Team($leader, $deputyId, $members);
             }
-        } catch (RepeatedPerson) {
+        } catch (RepeatedPerson|TooManyMembers) {
             // Solo a mano puede llegar un equipo imposible.
         }
 

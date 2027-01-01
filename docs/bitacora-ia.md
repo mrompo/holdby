@@ -454,3 +454,26 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **CodeRabbit,** en el pull request, encontró que el registro de cambios daba a entender que «Mis proyectos» ya enseña los proyectos, que una variable heredada cambiaba la caché de las pruebas y que dos pruebas no miraban si existe el texto al que apunta `aria-describedby`.
 
 **Queda para la fase 3:** «Mis proyectos» dice «Todavía no estás en ningún proyecto» también a quien ya está en uno. Lo señaló la revisión y se aplaza a propósito: esa fase la llena.
+
+## Proyectos y roles, fase 3
+
+**Encargo:** que cada persona vea sus proyectos y el equipo de cada uno, y que el líder y su suplente añadan miembros (RF-34, RF-01, RNF-02). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Comprobar el máximo de 980 miembros también en la acción de añadir | El máximo está en `Team`, y lo usan las dos pantallas y los datos de ejemplo | Con dos comprobaciones, la siguiente forma de añadir a alguien se la habría saltado |
+| Enseñar el equipo con la misma vista que ve quien administra | La misma vista, sin decir quién está «Sin activar» | La especificación no deja que lo vea quien añade, y un miembro tampoco lo necesita |
+| Explicar por qué no se puede añadir a una persona | «No se puede añadir a esa persona», sin el motivo | Decir que está sin activar es enseñar justo lo que se oculta |
+| Un menú de cuatro entradas también en el móvil | Dos: «Mis proyectos» y «Configuración» | Con cuatro no cabían los nombres |
+| Dar por buena la prueba de que un miembro no añade a nadie | Una petición más, sin datos | Con el permiso equivocado en el controlador todo seguía en verde: lo tapaba el caso de uso |
+| Dar por bueno que el foco vuelva al campo con el error | Una prueba que mira además si se ve | En el recorrido, la barra del móvil tapaba el campo y su mensaje |
+
+**La skill `revisar`** no encontró nada que bloquee, pero sí tres roturas que ninguna prueba detectaba: abrir la página con otro permiso, señalar un campo que ya no está con el proyecto lleno y ofrecer a las personas sin orden. Vio además que quien administra HoldBy acababa en «Sin permiso» si había pedido un proyecto antes de entrar, y que «Configuración» decía que solo ella cambia los miembros. Todo se corrigió. Los hallazgos se confirmaron con pruebas que fallaban, sin un segundo agente.
+
+**Una revisión con otro agente** no vio nada que bloquee. La especificación no decía a dónde llega quien administra HoldBy si había pedido un proyecto, el submenú de «Configuración» no tenía nombre para un lector de pantalla, y dos casos de uso no anunciaban que un equipo puede pasar del máximo. Los tres se corrigieron, y se repartieron mejor los commits. Propuso además que ninguna página prohibida que se pida antes de entrar acabe en «Sin permiso»: se aplaza, porque ya pasaba con «Áreas».
+
+**El owner decidió** que, al añadir, dos personas que se leen igual enseñen su correo, que la especificación prohibía. Se compara solo entre quienes se ofrecen: contar también a las demás delataría a quien está sin activar.
+
+**CodeRabbit,** en el pull request, encontró que quien añade a alguien a quien otra persona acaba de añadir era redirigido con un aviso, en lugar de recibir el 409 que pide la norma de back. También, que una tilde separada de su letra por algo invisible escapaba a la comparación, lo mismo que vio a la vez una revisión con otro agente. Los dos se corrigieron. Esa revisión vio además que en el móvil no se leía entera a la persona elegida, y después, que el menú no señalaba dónde se estaba en la página del 409 y que la especificación no lo recogía.
+
+**Comprobado:** 68 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.

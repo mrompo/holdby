@@ -7,6 +7,9 @@ namespace App\Domain\Projects;
 /** Quién está en un proyecto y con qué rol: siempre alguien al frente, y nadie dos veces (RF-02). */
 final class Team
 {
+    /** Sin contar a quien lidera ni a quien suple (RF-01). Es lo que cabe en el formulario que los cambia. */
+    public const int MAX_MEMBERS = 980;
+
     /** @var list<int> Por orden, sin repetir. */
     public readonly array $memberIds;
 
@@ -14,6 +17,7 @@ final class Team
      * @param  list<int>  $memberIds
      *
      * @throws RepeatedPerson
+     * @throws TooManyMembers
      */
     public function __construct(public readonly int $leaderId, public readonly ?int $deputyId, array $memberIds)
     {
@@ -22,6 +26,10 @@ final class Team
 
         if ($leaderId === $deputyId || in_array($leaderId, $memberIds, true) || in_array($deputyId, $memberIds, true)) {
             throw new RepeatedPerson;
+        }
+
+        if (count($memberIds) > self::MAX_MEMBERS) {
+            throw new TooManyMembers;
         }
 
         $this->memberIds = $memberIds;
@@ -34,6 +42,7 @@ final class Team
      * @param  list<int>  $memberIds
      *
      * @throws RepeatedPerson
+     * @throws TooManyMembers
      */
     public function changedTo(int $leaderId, ?int $deputyId, array $memberIds): self
     {
@@ -41,6 +50,21 @@ final class Team
         $replaced = array_diff(array_filter([$this->leaderId, $this->deputyId], is_int(...)), [$leaderId, $deputyId]);
 
         return new self($leaderId, $deputyId, [...array_diff($memberIds, $promoted), ...$replaced]);
+    }
+
+    /**
+     * El mismo equipo con un miembro más.
+     *
+     * @throws RepeatedPerson si ya está en él, con el rol que sea
+     * @throws TooManyMembers
+     */
+    public function withMember(int $personId): self
+    {
+        if (isset($this->assignments()[$personId])) {
+            throw new RepeatedPerson;
+        }
+
+        return new self($this->leaderId, $this->deputyId, [...$this->memberIds, $personId]);
     }
 
     /** @return array<int, ProjectRole> El rol de cada persona, por su identificador y en ese orden. */

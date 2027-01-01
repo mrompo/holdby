@@ -91,8 +91,12 @@ test('CA-61: un proyecto se crea con sus personas', function () {
     $page = $this->get(PROJECTS_URL)->assertSee('El proyecto se ha creado.')->assertDontSee('Todavía no hay proyectos.');
     expect(trim(preg_replace('/\s+/', ' ', strip_tags(projectRow($page, $project)))))
         ->toBe('App de reservas Lo lidera Ana Lo suple Leo Miembros Mar Paz');
-    // Que cada persona lo vea en «Mis proyectos» llega con la fase 3; sus permisos ya valen.
-    expect(permissionsIn($mar, $project))->toContain('create_blockers')->not->toContain('approve_blockers');
+    // Cada persona lo ve en «Mis proyectos» con su rol, y quien lo ha creado sin estar en él, no.
+    expect(ownProjects($this, $ana))->toBe(['App de reservas' => 'Líder'])
+        ->and(ownProjects($this, $leo))->toBe(['App de reservas' => 'Suplente'])
+        ->and(ownProjects($this, $mar))->toBe(['App de reservas' => 'Miembro'])
+        ->and(ownProjects($this, $paz))->toBe(['App de reservas' => 'Miembro'])
+        ->and(ownProjects($this, $admin))->toBe([]);
 });
 
 test('CA-72: se puede elegir a quien aún no ha activado su cuenta', function () {
@@ -281,16 +285,18 @@ test('RF-01: guardar un equipo no toca los demás proyectos de sus personas', fu
         ->and(rolesOf($web))->toBe([$ana->id => 'deputy', $leo->id => 'leader']);
 });
 
-// Que su página responda 403 y desaparezca de «Mis proyectos» llega con la fase 3.
-test('RF-01: quien sale de un proyecto pierde sus permisos al momento', function () {
+test('RF-01: quien sale de un proyecto deja de verlo al momento', function () {
     [$organization, $admin] = orgAdmin();
     $leo = member($organization);
     $project = project($admin, member($organization), members: [$leo]);
-    expect(permissionsIn($leo, $project))->not->toBe([]);
+    asPerson($this, $leo)->get("/proyectos/{$project->id}")->assertOk();
+    expect(ownProjects($this, $leo))->toBe(['App de reservas' => 'Miembro']);
 
-    $this->actingAs($admin)->post(PROJECTS_URL."/{$project->id}", projectForm($project, ['members' => []]))->assertRedirect(PROJECTS_URL);
+    asPerson($this, $admin)->post(PROJECTS_URL."/{$project->id}", projectForm($project, ['members' => []]))->assertRedirect(PROJECTS_URL);
 
-    expect(permissionsIn($leo, $project))->toBe([]);
+    asPerson($this, $leo)->get("/proyectos/{$project->id}")->assertForbidden()->assertDontSee('App de reservas');
+    expect(ownProjects($this, $leo))->toBe([])
+        ->and(permissionsIn($leo, $project))->toBe([]);
 });
 
 test('RF-02: a nadie se le dan dos roles desde el formulario', function (array $change, string $field) {
@@ -320,8 +326,9 @@ test('RF-01: un formulario antiguo no quita a quien se acaba de añadir', functi
     $url = PROJECTS_URL."/{$project->id}";
     $form = projectForm($project, ['name' => 'Reservas', 'deputy' => (string) $paz->id, 'members' => []]);
 
-    // Lo que hará el líder en la fase 3: Mar entra mientras el formulario está abierto.
-    app(ProjectTeam::class)->give($project, $mar, ProjectRole::Member);
+    // Mar entra mientras el formulario está abierto.
+    asPerson($this, $ana)->post("/proyectos/{$project->id}/miembros", ['person' => (string) $mar->id])->assertSessionHasNoErrors();
+    asPerson($this, $admin);
     $before = everythingWithProjects();
 
     $page = $this->post($url, $form)->assertConflict()->assertSee('Otra persona ha cambiado este proyecto mientras lo hacías');
@@ -460,10 +467,12 @@ test('RF-01: quien deja de suplir también cuenta para el tope de miembros', fun
     $project = project($admin, $ana, $leo);
     $url = PROJECTS_URL."/{$project->id}";
     $full = array_map(strval(...), range(1_000_001, 1_000_000 + (int) ini_get('max_input_vars') - 20));
+    $before = everythingWithProjects();
 
     $this->actingAs($admin)->post($url, projectForm($project, ['deputy' => (string) $mar->id, 'members' => $full]))->assertRedirect($url);
 
     $this->get($url)->assertSee('Son demasiados miembros');
+    expect(everythingWithProjects())->toBe($before);
 });
 
 test('RF-01: con el proyecto cambiado, se juntan los cambios de las dos personas', function (string $case) {
@@ -597,6 +606,9 @@ test('CA-47: ninguna pantalla de proyectos enseña nada de otra organización', 
         'el proyecto tras un error' => $this->followingRedirects()->from($url)->post($url, projectForm($project, ['name' => ''])),
         'el proyecto que cambió otra persona' => $this->post($url, projectForm($project, ['name' => 'Reservas', 'current_name' => 'Otro'])),
         'la ficha de quien lidera' => $this->get("/personas/{$ana->id}"),
+        'mis proyectos' => asPerson($this, $ana)->get('/proyectos'),
+        'la página del proyecto' => asPerson($this, $ana)->get("/proyectos/{$project->id}"),
+        'la página del proyecto tras un error' => asPerson($this, $ana)->followingRedirects()->post("/proyectos/{$project->id}/miembros"),
     };
 
     $page->assertSee('App de reservas');
@@ -608,12 +620,18 @@ test('CA-47: ninguna pantalla de proyectos enseña nada de otra organización', 
     if ($screen === 'la ficha de quien lidera') {
         $areas = HTMLDocument::createFromString((string) $page->getContent(), LIBXML_NOERROR)->querySelectorAll('input[name="areas[]"]');
         expect(array_map(fn (Element $area): string => $area->getAttribute('value'), iterator_to_array($areas, false)))->toBe([(string) $legal->id]);
-    } else {
+    } elseif (in_array($screen, ['la lista', 'el proyecto', 'el proyecto tras un error', 'el proyecto que cambió otra persona'], true)) {
         foreach (['leader', 'deputy', 'members'] as $field) {
             expect(choices($page, $field))->toBe([(string) $admin->id, (string) $ana->id, (string) $leo->id]);
         }
+    } elseif ($screen !== 'mis proyectos') {
+        // De las propias, la única que no está en el proyecto.
+        expect(choices($page, 'person'))->toBe([(string) $admin->id]);
     }
-})->with(['la lista', 'el proyecto', 'el proyecto tras un error', 'el proyecto que cambió otra persona', 'la ficha de quien lidera']);
+})->with([
+    'la lista', 'el proyecto', 'el proyecto tras un error', 'el proyecto que cambió otra persona', 'la ficha de quien lidera',
+    'mis proyectos', 'la página del proyecto', 'la página del proyecto tras un error',
+]);
 
 // Sin las pantallas delante: el caso de uso no se fía de que ya se haya mirado.
 test('RF-01: cambiar un proyecto comprueba por sí mismo quién lo pide', function (string $who, string $refusal) {
@@ -770,17 +788,25 @@ test('CA-32: añadir es lo único que el líder cambia del equipo', function (st
     [$organization, $admin] = orgAdmin();
     [$leader, $deputy, $member] = [member($organization), member($organization), member($organization)];
     $project = project($admin, $leader, $deputy, [$member]);
+    $other = project($admin, $member, members: [$leader, $deputy], name: 'Web de ayuda');
+    $outside = project($admin, $member, name: 'Otro');
+    $new = member($organization);
     $this->actingAs($who === 'el líder' ? $leader : $deputy);
     $before = everythingWithProjects();
     $url = PROJECTS_URL."/{$project->id}";
 
-    // Quitar a alguien, dar otro rol y crear una persona. Añadir a un proyecto ajeno llega con la fase 3.
+    // Quitar a alguien, dar otro rol, crear una persona y añadir a un proyecto que no lidera ni suple.
     $this->post($url, projectForm($project, ['members' => []]))->assertForbidden();
     $this->post($url, projectForm($project, ['deputy' => (string) $member->id]))->assertForbidden();
     $this->post('/personas', ['name' => 'Nueva', 'email' => 'nueva@tienda.example'])->assertForbidden();
     $this->post("/personas/{$member->id}/desactivar")->assertForbidden();
-
+    $this->post("/proyectos/{$other->id}/miembros", ['person' => (string) $new->id])->assertForbidden();
+    $this->post("/proyectos/{$outside->id}/miembros", ['person' => (string) $new->id])->assertForbidden();
     expect(everythingWithProjects())->toBe($before);
+
+    // Al añadir, un rol escrito a mano no cuenta: entra como miembro.
+    $this->post("/proyectos/{$project->id}/miembros", ['person' => (string) $new->id, 'role' => 'deputy'])->assertSessionHasNoErrors();
+    expect(rolesOf($project)[$new->id])->toBe('member');
 })->with(['el líder', 'el suplente']);
 
 test('RF-01: dos personas que se llaman igual se distinguen por su correo', function () {

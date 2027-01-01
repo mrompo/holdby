@@ -23,6 +23,11 @@ body { margin: 0; }
 .page-tabs { position: fixed; right: var(--space-4); bottom: 22px; left: var(--space-4); z-index: 2; }
 .page--account { padding-bottom: 120px; }
 .page--account .hb-actionbar { bottom: 100px; }
+/* Al llevar el foco a un campo, la barra no lo tapa, ni al mensaje de debajo si está mal */
+@media (max-width: 759.98px) {
+    html:has(.page-tabs) { scroll-padding-bottom: 100px; }
+    .hb-field [aria-invalid="true"] { scroll-margin-bottom: 100px; }
+}
 @media (min-width: 760px) {
     .page-side { position: fixed; top: var(--space-4); bottom: var(--space-4); left: var(--space-4); z-index: 2; display: flex; }
     .page-side > .hb-sidenav { overflow-y: auto; }
@@ -34,6 +39,9 @@ body { margin: 0; }
     /* La marca ya está en el menú lateral */
     body:has(.page-side) .page-top .hb-brand { visibility: hidden; }
 }
+
+/* Lo que cuelga de «Configuración» */
+.page-subnav { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-4); }
 
 /* El logotipo ocupa lo que mide, también en la columna del menú */
 .hb-sidenav .hb-logo { align-self: flex-start; }
@@ -78,8 +86,8 @@ body { margin: 0; }
 /* Proyectos: cada rol con quien lo tiene */
 .page-team { display: flex; flex-direction: column; gap: var(--space-2); }
 .page-team dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-/* Las opciones de un desplegable pueden ser más anchas que la pantalla */
-.page-form select { min-width: 0; text-overflow: ellipsis; }
+/* Un desplegable crece para enseñar entera la opción elegida, aunque sea más ancha que la pantalla */
+.page-form select { min-width: 0; height: auto; white-space: normal; overflow-wrap: anywhere; }
 
 /* Texto para copiar */
 .page-copy textarea { overflow-wrap: anywhere; field-sizing: content; }

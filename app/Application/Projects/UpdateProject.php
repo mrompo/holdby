@@ -9,6 +9,7 @@ use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\NameTaken;
 use App\Domain\Projects\RepeatedPerson;
 use App\Domain\Projects\Team;
+use App\Domain\Projects\TooManyMembers;
 use App\Infrastructure\Access\OrganizationAdmins;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Database\UniqueIndex;
@@ -33,6 +34,7 @@ final class UpdateProject
      * @throws NameTaken
      * @throws NameTooLong
      * @throws RepeatedPerson
+     * @throws TooManyMembers
      */
     public function handle(Person $actor, int $projectId, string $seenName, Team $seenTeam, string $name, ?int $leaderId, ?int $deputyId, array $memberIds): void
     {
