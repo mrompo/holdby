@@ -4,7 +4,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.11.2] - 2027-01-01
+## [0.11.2] - 2027-01-02
 
 ### Corregido
 
