@@ -54,6 +54,8 @@ final class BlockerChanged extends HttpException
             BlockerAction::Create => 'crear',
             BlockerAction::Correct => 'corregir',
             BlockerAction::Approve => 'aprobar',
+            BlockerAction::Return => 'devolver',
+            BlockerAction::Discard => 'descartar',
         }.'.';
     }
 

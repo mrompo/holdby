@@ -6,6 +6,7 @@ namespace App\Infrastructure\Blockers;
 
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerChange;
+use App\Domain\Blockers\Reason;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Time\Clock;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,8 +17,11 @@ final class BlockerHistory
 {
     public function __construct(private readonly Clock $clock) {}
 
-    /** @param list<BlockerChange> $changes Lo que ha cambiado, si es una corrección. */
-    public function record(Blocker $blocker, Person $actor, BlockerAction $action, array $changes = []): void
+    /**
+     * @param  list<BlockerChange>  $changes  Lo que ha cambiado, si es una corrección.
+     * @param  Reason|null  $reason  Por qué, si se devuelve o se descarta.
+     */
+    public function record(Blocker $blocker, Person $actor, BlockerAction $action, array $changes = [], ?Reason $reason = null): void
     {
         BlockerEvent::query()->create([
             'organization_id' => $blocker->organization_id,
@@ -26,6 +30,7 @@ final class BlockerHistory
             'action' => $action,
             'version' => $blocker->version,
             'what_changed' => BlockerEvent::stored($changes),
+            'reason' => $reason?->text,
             // Después se podrá cambiar a quién se espera y hasta cuándo: aquí queda lo que se aprobó.
             ...$action === BlockerAction::Approve ? $blocker->only(['area_id', 'assignee_id', 'summary', 'deadline']) : [],
             'occurred_at' => $this->clock->now(),

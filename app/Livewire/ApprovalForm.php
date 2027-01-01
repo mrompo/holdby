@@ -146,11 +146,13 @@ final class ApprovalForm extends Component
     public function render(Clock $clock, BlockerHistory $history): View
     {
         $open = $this->isOpen();
+        $until = $open ? $this->version : $this->blocker->version;
 
         return view('livewire.approval-form', [
             'blocker' => $this->blocker,
             'closed' => $open ? null : BlockerChanged::closed(BlockerAction::Approve, $this->blocker),
-            'since' => $this->since($history, $open ? $this->version : $this->blocker->version),
+            // Casi siempre no ha cambiado nada, y no hace falta leer el historial.
+            'since' => $until === $this->firstVersion ? [] : HistoryEntry::between($history->of($this->blocker), $this->firstVersion, $until),
             'loading' => $this->loading,
             'areas' => Area::query()->where('organization_id', $this->blocker->organization_id)->orderBy('name')->pluck('name', 'id')->all(),
             'choices' => AssigneeChoices::in($this->blocker->project, OrganizationInput::id($this->areaId)),
@@ -161,21 +163,6 @@ final class ApprovalForm extends Component
     private function isOpen(): bool
     {
         return in_array($this->blocker->status, BlockerAction::Approve->origins(), true);
-    }
-
-    /** @return list<HistoryEntry> Lo que se le ha hecho desde que se abrió el formulario, hasta esa versión. */
-    private function since(BlockerHistory $history, int $until): array
-    {
-        $entries = [];
-
-        // Casi siempre no ha cambiado nada, y no hace falta leer el historial.
-        foreach ($until === $this->firstVersion ? [] : $history->of($this->blocker) as $event) {
-            if ($event->version > $this->firstVersion && $event->version <= $until) {
-                $entries[] = HistoryEntry::of($event);
-            }
-        }
-
-        return $entries;
     }
 
     private static function isTooLate(Blocker $blocker, Clock $clock): bool

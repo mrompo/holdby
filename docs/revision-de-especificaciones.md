@@ -286,3 +286,6 @@ Dudas que salieron al empezar a programar `aprobar-bloqueos`. Las contestó el o
 | Repetir un envío que ya se guardó, con los mismos datos, se da por bueno | RF-06 |
 | La página del proyecto enseña también lo que ya no está por aprobar | RF-06 |
 | Hasta que salgan los correos, la app dice que no avisa a nadie | RF-06 |
+| El motivo admite varias líneas y 2.000 caracteres como máximo | RF-07 |
+| Descartar tiene su propia página, que avisa de que es definitivo. Su botón, «Descartar para siempre», es la única confirmación | RF-07 |
+| Al devolver y al descartar, la app dice que el equipo verá el motivo en el bloqueo | RF-07 |

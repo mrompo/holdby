@@ -189,6 +189,26 @@ La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo 
 - **WHEN** quien lo creó lo corrige y después el líder lo devuelve o lo descarta sin haber visto el cambio
 - **THEN** recibe un 409, ve qué ha cambiado, conserva el motivo que había escrito, el bloqueo sigue «Por aprobar» y no sale ningún correo
 
+#### Scenario: RNF-04: el motivo tiene un máximo y puede ir en varias líneas
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se devuelve o se descarta con un motivo de más de 2.000 caracteres
+- **THEN** se rechaza, el error aparece junto al motivo y se conserva lo escrito; uno más corto se guarda con sus saltos de línea
+
+#### Scenario: T5: antes de descartar se avisa de que es definitivo
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** el líder elige descartarlo
+- **THEN** llega a una página que avisa de que no se puede deshacer, con el motivo y un botón que dice «Descartar para siempre», que es la única confirmación
+
+#### Scenario: RF-07: repetir el mismo envío cuenta como uno
+- **GIVEN** un bloqueo que el líder acaba de devolver o de descartar
+- **WHEN** su envío llega otra vez con el mismo motivo, por un doble clic o porque se cortó la red
+- **THEN** se da por bueno: no se rechaza, no se apunta otro evento y no sale otro correo
+
+#### Scenario: RF-07: lo que decide otra persona a la vez no se pisa
+- **GIVEN** un bloqueo «Por aprobar» abierto por el líder y su suplente
+- **WHEN** uno lo devuelve, lo descarta o lo aprueba a la vez que el otro decide otra cosa
+- **THEN** solo vale lo primero; la otra persona recibe un 409 y ve en qué ha quedado
+
 ### Requirement: RF-32: Cancelar un bloqueo
 La app SHALL dejar que el líder o su suplente cancelen, con un motivo, cualquier bloqueo sin terminar. Cancelarlo es definitivo.
 

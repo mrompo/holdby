@@ -15,7 +15,7 @@
         <p><x-hb.badge variant="stopped">{{ $blocker->status->label() }}</x-hb.badge></p>
         <h2 class="hb-heading" id="context-title">Qué hace falta</h2>
         @include('blockers.content')
-        @if ($canApprove || $canCorrect)
+        @if ($canApprove || $canCorrect || $decisions !== [])
             <div class="hb-row">
                 @if ($canApprove)
                     <x-hb.button variant="primary" :href="route('blockers.approve', $blocker->id)">Aprobar</x-hb.button>
@@ -23,9 +23,19 @@
                 @if ($canCorrect)
                     <x-hb.button :href="route('blockers.edit', $blocker->id)">Corregir</x-hb.button>
                 @endif
+                @foreach ($decisions as $decision)
+                    <x-hb.button :href="route('blockers.turn-down', [$blocker->id, $decision->value])">{{ ucfirst($decision->value) }}</x-hb.button>
+                @endforeach
             </div>
         @endif
     </x-hb.card>
+
+    @if ($whyNot !== null)
+        <x-hb.card class="page-record" aria-labelledby="reason-title">
+            <h2 class="hb-heading" id="reason-title">Por qué se ha {{ mb_strtolower($blocker->status->label()) }}</h2>
+            <p class="page-text">{{ $whyNot }}</p>
+        </x-hb.card>
+    @endif
 
     @if ($blocker->status === \App\Domain\Blockers\BlockerStatus::Waiting)
         <x-hb.card class="page-record" aria-labelledby="waiting-title">
@@ -42,7 +52,7 @@
 
     <x-hb.card class="page-record" aria-labelledby="suggestions-title">
         <h2 class="hb-heading" id="suggestions-title">Sugerencias</h2>
-        @if ($blocker->assignee === null)
+        @if (in_array($blocker->status, [\App\Domain\Blockers\BlockerStatus::PendingApproval, \App\Domain\Blockers\BlockerStatus::Returned], true))
             <p class="hb-muted">Quien lo apruebe decidirá el área, la persona y la fecha.</p>
         @endif
         <x-hb.facts>
@@ -54,12 +64,7 @@
     <x-hb.card class="page-record" aria-labelledby="history-title">
         <h2 class="hb-heading" id="history-title">Historial</h2>
         <ol class="page-history">
-            @foreach ($history as $entry)
-                <li>
-                    {{ $entry->what }} <span class="hb-muted">el {{ $entry->when }}</span>
-                    @includeWhen($entry->changes !== [], 'blockers.changes', ['changes' => $entry->changes])
-                </li>
-            @endforeach
+            @include('blockers.since', ['entries' => $history])
         </ol>
     </x-hb.card>
 </x-account-page>

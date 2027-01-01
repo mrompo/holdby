@@ -117,3 +117,20 @@ test('RF-06: con nombres y textos larguísimos nada se sale en un móvil', funct
 
     visit("/proyectos/{$this->project->id}", NARROW)->assertSee('Los demás')->assertScript(FITS)->assertNoJavaScriptErrors();
 });
+
+test('T4: un bloqueo se devuelve solo con el teclado, en un móvil', function () {
+    $page = visit("/bloqueos/{$this->blocker->id}", NARROW);
+    tabTo($page, 'a[href$="/devolver"]')->keys(IN_FOCUS, 'Enter')->assertPathIs("/bloqueos/{$this->blocker->id}/devolver")->assertScript(FITS);
+    tabTo($page, '#reason')->keys(IN_FOCUS, ['F', 'a', 'l', 't', 'a']);
+    tabTo($page, 'main button[type=submit]')->keys(IN_FOCUS, 'Enter')->assertSee('El bloqueo está devuelto.')->assertSee('Falta')->assertScript(FITS)->assertNoJavaScriptErrors();
+
+    expect($this->blocker->refresh()->status)->toBe(BlockerStatus::Returned);
+});
+
+test('T5: descartar con un motivo larguísimo cabe en un móvil, también si ha cambiado', function () {
+    $page = visit("/bloqueos/{$this->blocker->id}/descartar", NARROW)->assertSee('no se puede deshacer')->fill('#reason', str_repeat('Larguísimo', 200))->assertScript(FITS);
+    correct($this->ana, $this->blocker, ['context' => str_repeat('Larguísimo', 150)]);
+
+    $page->press('Descartar para siempre')->assertSee('ha cambiado mientras lo mirabas')->assertValue('#reason', str_repeat('Larguísimo', 200))->assertScript(FITS)
+        ->press('Descartar para siempre')->assertSee('El bloqueo está descartado.')->assertScript(FITS)->assertNoJavaScriptErrors();
+});

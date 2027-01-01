@@ -11,12 +11,7 @@
                 <p>Lee qué ha cambiado. Lo que habías elegido sigue abajo: si te vale, vuelve a aprobarlo.</p>
             @endif
             <ol class="page-history">
-                @foreach ($since as $entry)
-                    <li>
-                        {{ $entry->what }} <span class="hb-muted">el {{ $entry->when }}</span>
-                        @includeWhen($entry->changes !== [], 'blockers.changes', ['changes' => $entry->changes])
-                    </li>
-                @endforeach
+                @include('blockers.since', ['entries' => $since])
                 @foreach ($renames as $rename)
                     <li>
                         La feature tiene otro nombre

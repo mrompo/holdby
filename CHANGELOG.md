@@ -4,6 +4,18 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
+## [0.13.0] - 2027-01-01
+
+Lo que está por aprobar se puede también devolver o descartar.
+
+### Añadido
+
+- Devolver un bloqueo, para que se corrija, o descartarlo para siempre: el líder y su suplente, con un motivo que ve el equipo (RF-07). Si cambia mientras tanto, no se hace nada sin ver antes qué ha cambiado.
+
+### Cambiado
+
+- Al actualizar se aplica una migración, que añade una columna al historial. No se puede deshacer si ya se ha devuelto o descartado algo.
+
 ## [0.12.0] - 2027-01-01
 
 Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avisa: se lo tiene que decir quien aprueba. Tampoco se puede todavía responder, cancelar ni cambiar la persona o la fecha.
@@ -285,7 +297,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.12.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.13.0...main
+[0.13.0]: https://github.com/mrompo/holdby/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/mrompo/holdby/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/mrompo/holdby/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mrompo/holdby/compare/v0.9.0...v0.10.0
