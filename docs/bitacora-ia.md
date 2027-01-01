@@ -573,6 +573,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | --- | --- | --- |
 | Leer el nombre de la feature elegida y, después, el de la anterior | Los dos en la misma consulta, y también los de las áreas | Si alguien los intercambiaba entre medias, parecían la misma y el cambio no constaba |
 | Quitar todo lo que no se ve antes de decir si un cambio se aprecia | Lo que hace leer de derecha a izquierda sí cuenta, y con letras árabes o hebreas, cualquier marca de dirección | Cambia las letras de sitio, y el historial decía que no se apreciaba. Se comparó con lo que pinta Chromium en 60 casos: en ninguno dice algo falso, y en 12 que se ven iguales no lo explica. Fuera de esos casos no está comprobado |
+| Dar por no apreciado un U+200C o un U+200D en cualquier texto | Cuentan si hay letras que puedan unirse, como las árabes o las hindis | Cambian la forma de las letras. Lo encontró CodeRabbit: de 302 casos en 31 idiomas, 70 se veían distintos en Chromium y el historial decía que no. Ahora ninguno, y en 152 que se ven iguales no lo explica |
 | Mirar la fecha antes que si se ha cambiado algo | Sin cambios, se dice eso | Si la fecha pasaba con el formulario abierto, pedía otra para un envío que no cambiaba nada |
 
 ## Preparar el primer despliegue, fases 1 y 2
