@@ -141,7 +141,7 @@ Están explicadas en [`.env.example`](.env.example). La app no arranca si falta 
 
 HoldBy solo se abre con el nombre de `APP_URL`; con otro responde con un error. Si hay un proxy, tiene que pasar el nombre que pidió la visita (`Host`). Si llega otro, el registro dice cuál, como mucho una vez por minuto. `/health` responde con cualquiera, para quien aloja la app, y al desarrollar (`APP_ENV=local`) no se mira. Los estilos, los guiones y los iconos tampoco pasan por esta comprobación, salvo el JavaScript de Livewire.
 
-Si `APP_URL` empieza por `https`, las cookies solo viajan por HTTPS, la app escribe sus direcciones con HTTPS aunque el proxy no lo diga y el navegador recuerda durante un año que HoldBy no se abre sin él.
+Si `APP_URL` empieza por `https`, las cookies solo viajan por HTTPS, la app escribe sus direcciones con HTTPS aunque el proxy no lo diga o diga otra cosa y el navegador recuerda durante un año que HoldBy no se abre sin él.
 
 HoldBy no usa todavía ningún servicio externo.
 

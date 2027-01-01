@@ -41,6 +41,15 @@ test('RNF-16: detrás del proxy de confianza, la app sabe que va por HTTPS', fun
         ->and(seenBy($this))->toBe(['192.0.2.1', true]);
 });
 
+// Pasa con dos proxies seguidos: el de fuera quita el HTTPS y el de dentro cuenta lo que ve.
+test('RNF-16: con dirección HTTPS, la página lo pide todo por HTTPS aunque el proxy diga otra cosa', function () {
+    config(['app.url' => 'https://localhost']);
+
+    arriving($this, PROXY, ['X-Real-IP' => '192.0.2.1', 'X-Forwarded-Proto' => 'http'])->get('http://localhost/entrar')->assertOk()
+        ->assertSee('action="https://localhost/entrar/password"', false)->assertDontSee('http://localhost', false);
+    expect(seenBy($this))->toBe(['192.0.2.1', true]);
+});
+
 test('RNF-16: a quien no es el proxy no se le cree', function () {
     config(['app.url' => 'http://localhost']);
     $claims = [

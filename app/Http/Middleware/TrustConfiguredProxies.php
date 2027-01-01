@@ -20,7 +20,9 @@ final class TrustConfiguredProxies
     {
         /** @var list<string> $proxies */
         $proxies = config('holdby.trusted_proxies');
-        Request::setTrustedProxies($proxies, Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        // Con dirección HTTPS ya se sabe que va por HTTPS (ProtectBrowser), y un proxy de dentro puede decir que no.
+        $scheme = str_starts_with(config()->string('app.url'), 'https://') ? 0 : Request::HEADER_X_FORWARDED_PROTO;
+        Request::setTrustedProxies($proxies, Request::HEADER_X_FORWARDED_FOR | $scheme);
 
         if ($request->isFromTrustedProxy()) {
             // Symfony solo sabe leer la dirección de aquí: se escribe la que da el proxy y se tira lo que trajera.
