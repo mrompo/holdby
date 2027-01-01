@@ -630,3 +630,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Comprobado:** 13 roturas distintas. Tres no se detectaron a la primera: dos ya tienen su prueba, y la otra enseñó que un trozo sobraba y se quitó.
 
 **La revisión de CodeRabbit en el pull request** encontró cinco cosas ciertas y pequeñas: un proxy podía bajar a HTTP las direcciones de la página, al pegar el mensaje se podía coger un nombre en lugar del secreto, un mensaje enorme retrasaba el registro, y al README y a `SECURITY.md` les faltaba un caso a cada uno. Se corrigieron, las tres de código con su prueba. Del registro avisaba de una búsqueda que tardaba segundos: con la imagen de producción no se reproduce, pero al medirlo apareció otra parte lenta, y por eso se puso un tope de 32 KB.
+
+**El owner aprobó el 1 de enero de 2027** los cambios que la programación había pedido a la especificación: escribir HTTPS siempre que lo diga `APP_URL`, diga lo que diga el proxy; prometer solo que ni la barra ni el botón de atrás enseñan el secreto; y las protecciones nuevas, con sus detalles.
+
+**Otra revisión con otro agente** dio la rama por apta, sin fallos. Vio que se podía volver a la búsqueda lenta de correos sin que ninguna prueba avisara. La nueva no mide tiempo, que cambia de un equipo a otro: limita los pasos que puede dar la búsqueda.
