@@ -27,6 +27,21 @@ beforeEach(function () {
 
 const NEXT = 'main button[type=submit]';
 
+/** Lo que tiene el foco, o la página si aún no lo tiene nada: las teclas van ahí, como las de una persona. */
+const FOCUSED = ':focus, body:not(:has(:focus))';
+
+/** Llega a un control solo con el tabulador. */
+function tabTo(mixed $page, string $control): mixed
+{
+    $reached = 'document.activeElement.matches('.json_encode($control).')';
+
+    for ($presses = 0; $presses < 40 && $page->script($reached) !== true; $presses++) {
+        $page->keys(FOCUSED, 'Tab');
+    }
+
+    return $page->assertScript($reached);
+}
+
 /** Rellena los dos primeros pasos y deja el formulario en el resumen. */
 function upToSummary(mixed $page): mixed
 {
@@ -377,9 +392,13 @@ test('RF-03: con el nombre más largo, el formulario de una feature se ve sin ba
 test('CA-78: un bloqueo se corrige solo con el teclado, también en un móvil', function () {
     $blocker = blocker($this->ana, feature($this->project));
     $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertScript(FITS);
-    $page->keys('a:has-text("Corregir")', 'Enter')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'La pantalla de pago')->assertScript(FITS);
-    $page->keys('#stopped', ['End', '!', 'Enter'])->assertSee('Paso 2 de 3')->assertValue('#decision', '¿Qué tarjetas se admiten?')->assertValue('#option-0', 'Todas')->assertScript(FITS);
-    $page->keys('#option-1', ['End', '!', 'Enter'])->assertSee('Paso 3 de 3')->assertScript(FITS)->keys(NEXT, 'Enter')
+    tabTo($page, 'a[href$="/corregir"]')->keys(FOCUSED, 'Enter')->assertSee('Paso 1 de 3')->assertValue('#stopped', 'La pantalla de pago')->assertScript(FITS)
+        // Mientras carga no se puede llegar a ningún campo.
+        ->assertScript('document.querySelector("main fieldset").matches(":enabled")');
+    tabTo($page, '#stopped')->keys(FOCUSED, ['End', '!', 'Enter'])->assertSee('Paso 2 de 3')->assertScript('document.activeElement.id', 'step-title')
+        ->assertValue('#decision', '¿Qué tarjetas se admiten?')->assertValue('#option-0', 'Todas')->assertScript(FITS);
+    tabTo($page, '#option-1')->keys(FOCUSED, ['End', '!', 'Enter'])->assertSee('Paso 3 de 3')->assertScript('document.activeElement.id', 'step-title')->assertScript(FITS);
+    tabTo($page, NEXT)->keys(FOCUSED, 'Enter')
         ->assertSee('La corrección se ha guardado')->assertSee('Ana lo corrigió')->assertSee('Antes:')->assertScript(FITS)->assertNoJavaScriptErrors();
 
     expect($blocker->refresh()->stopped)->toBe('La pantalla de pago!')->and($blocker->options()->pluck('text')->all())->toBe(['Todas', 'Solo dos marcas!']);
@@ -402,9 +421,25 @@ test('CA-79: si alguien se adelanta, se explica en la página y no se pierde lo 
     expect($blocker->refresh()->stopped)->toBe('La pantalla de pago')->and($blocker->decision)->toBe('La de Nico');
 })->with(['tal como está' => false, 'con la política estricta' => true]);
 
-test('RF-08: los textos larguísimos de una corrección caben en un móvil', function () {
-    $blocker = blocker($this->ana, feature($this->project));
-    correct($this->ana, $blocker, ['stopped' => str_repeat('Larguísimo', 12), 'context' => str_repeat('Larguísimo', 200)]);
+test('RF-08: los textos larguísimos de una corrección caben en un móvil y salen enteros', function () {
+    $before = ['stopped' => str_repeat('Larguísimo', 11).' antes', 'context' => str_repeat('Larguísimo', 199).' antes'];
+    $after = ['stopped' => str_repeat('Larguísimo', 11).' después', 'context' => str_repeat('Larguísimo', 199).' después'];
+    $blocker = blocker($this->ana, feature($this->project), $before);
+    correct($this->ana, $blocker, $after);
 
-    visit("/bloqueos/{$blocker->id}", NARROW)->assertSee('Después:')->assertScript(FITS);
+    $page = visit("/bloqueos/{$blocker->id}", NARROW)->assertSee('Después:')->assertScript(FITS);
+    $shown = $page->script(<<<'JS'
+        [...document.querySelectorAll('.page-changes dd')].map((text) => {
+            // Ni el texto ni lo que lo rodea esconde una parte.
+            const around = [];
+            for (let box = text; box.tagName !== 'MAIN'; box = box.parentElement) around.push(box);
+
+            return [text.textContent, around.every((box) => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1)];
+        })
+        JS);
+
+    expect($shown)->toBe([
+        ["Antes:{$before['stopped']}", true], ["Después:{$after['stopped']}", true],
+        ["Antes:{$before['context']}", true], ["Después:{$after['context']}", true],
+    ]);
 });
