@@ -9,8 +9,10 @@ use App\Domain\Blockers\BlockerStatus;
 use App\Infrastructure\Blockers\BlockerEvent;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -194,6 +196,21 @@ test('RF-07: un error no da por leído lo que ha cambiado entretanto', function 
     $this->post("{$this->url}/devolver", ['version' => '1', 'reason' => 'Falta el precio.'])->assertStatus(409);
 });
 
+test('CA-90: a quien deja de liderar justo al enviarlo no se le enseña qué ha cambiado', function () {
+    correct($this->ana, $this->blocker, ['context' => 'Lo nuevo.']);
+    // Entre que se rechaza por haber cambiado y se prepara la respuesta.
+    $lost = false;
+    Event::listen(TransactionRolledBack::class, function () use (&$lost): void {
+        if (! $lost) {
+            $lost = true;
+            changeLeader($this->admin, $this->project, $this->marta);
+        }
+    });
+
+    asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => 'Falta el precio.'])->assertForbidden()->assertDontSee('Lo nuevo.');
+    expect($lost)->toBeTrue();
+});
+
 test('RF-07: un envío que no dice qué se leyó no vale', function (mixed $version) {
     asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => $version, 'reason' => 'Falta el precio.'])->assertStatus(409);
     expect($this->blocker->refresh()->status)->toBe(BlockerStatus::PendingApproval);
@@ -203,6 +220,23 @@ test('RNF-04: lo que se escribe en el motivo se enseña como texto', function ()
     turnDown($this->leader, $this->blocker, BlockerAction::Return, '<b>Falta</b>');
 
     asPerson($this, $this->ana)->get($this->url)->assertSee('<b>Falta</b>')->assertDontSee('<b>Falta</b>', false);
+});
+
+test('RNF-04: la página para decidir enseña como texto el título y el motivo que no se guardó', function () {
+    correct($this->ana, $this->blocker, ['stopped' => '<b>Pago</b>']);
+    asPerson($this, $this->leader)->get("{$this->url}/devolver")->assertSee('<b>Pago</b>')->assertDontSee('<b>Pago</b>', false);
+    turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
+
+    $this->post("{$this->url}/devolver", ['version' => '2', 'reason' => '<b>Falta</b>'])->assertStatus(409)
+        ->assertSeeInOrder(['El motivo que habías escrito', '<b>Falta</b>'])->assertDontSee('<b>Falta</b>', false);
+});
+
+test('RNF-04: la base de datos no guarda un motivo de más de 2.000 caracteres', function () {
+    turnDown($this->leader, $this->blocker, BlockerAction::Return);
+    $row = collect((array) DB::table('blocker_events')->orderByDesc('id')->first())->except('id')->all();
+    DB::table('blocker_events')->insert([...$row, 'reason' => str_repeat('ñ', 2000)]);
+
+    expect(fn () => DB::transaction(fn () => DB::table('blocker_events')->insert([...$row, 'reason' => str_repeat('ñ', 2001)])))->toThrow(QueryException::class, 'character varying(2000)');
 });
 
 test('RF-18: la base de datos pide el motivo al devolver y al descartar, y solo entonces', function (array $data, string $constraint) {

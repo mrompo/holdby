@@ -63,6 +63,24 @@ function heldDuring(Closure $attempt, string $sql, Closure $action): ?bool
     return $held;
 }
 
+/** @return list<string> Las tablas en las que esa acción toma filas, en orden. */
+function tablesTaken(Closure $action): array
+{
+    $from = count(DB::getQueryLog());
+    DB::enableQueryLog();
+    $action();
+    DB::disableQueryLog();
+    $taken = [];
+
+    foreach (array_slice(DB::getQueryLog(), $from) as ['query' => $sql]) {
+        if (preg_match('/ from "(\w+)" .* for (share|key share|update|no key update)$/', $sql, $found) === 1) {
+            $taken[] = $found[1];
+        }
+    }
+
+    return $taken;
+}
+
 /**
  * Dos acciones a la vez: la segunda llega cuando la primera lo ha escrito todo y aún no ha confirmado. Tiene que
  * esperarla y, cuando confirma, sigue con lo que ya había leído. Ver «atOnce» para saber qué nota y qué no.

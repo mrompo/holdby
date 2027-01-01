@@ -7,10 +7,12 @@ use App\Application\Features\UpdateFeature;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\DeactivatePerson;
 use App\Application\Organizations\SetPersonAreas;
+use App\Application\Projects\UpdateProject;
 use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\ApprovalRejected;
 use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Features\FeatureDetails;
+use App\Infrastructure\Projects\ProjectTeam;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
@@ -132,15 +134,8 @@ test('RF-06: dos líderes que aprueban bloqueos distintos para la misma persona 
 
 // Con otro orden, dos peticiones podrían esperarse la una a la otra (ADR 0003).
 test('RF-06: las filas se toman en su orden: personas, bloqueo, feature y área', function () {
-    $taken = [];
-    DB::listen(function ($query) use (&$taken): void {
-        if (preg_match('/ from "(\w+)" .* for (share|key share|update|no key update)$/', $query->sql, $found) === 1) {
-            $taken[] = $found[1];
-        }
-    });
-    ($this->approve)()();
-
-    expect($taken)->toBe(['people', 'blockers', 'features', 'areas']);
+    expect(tablesTaken(($this->approve)()))->toBe(['people', 'blockers', 'features', 'areas'])
+        ->and(tablesTaken(fn () => createApproved($this)))->toBe(['people', 'features', 'areas']);
 });
 
 // Desactivar y cambiar áreas toman a las personas por su identificador: en otro orden, las dos peticiones se esperarían.
@@ -165,6 +160,19 @@ test('T2: no se crea aprobado para quien se está desactivando o quitando del á
     expectStillPending($this);
     expect(DB::table('blockers')->count())->toBe(1);
 })->with([['deactivate', ApprovalRejected::class], ['leaveArea', ApprovalRejected::class], ['rename', ChangedMeanwhile::class]]);
+
+test('CA-90 y RF-04: quien deja de liderar o recupera su cuenta a la vez no crea nada aprobado', function (string $how) {
+    $link = linkFor($this->leader, $this->admin);
+    $first = [
+        // Sigue en el proyecto, como miembro: aún puede crear, pero no aprobar.
+        'deja de liderar' => fn () => app(UpdateProject::class)->handle($this->admin, $this->project->id, $this->project->name, app(ProjectTeam::class)->of($this->project), $this->project->name, $this->marta->id, $this->deputy->id, [$this->ana->id, $this->leader->id]),
+        'recupera su cuenta' => fn () => app(ActivateAccount::class)->handle(secretOf($link), 'otra-contraseña-de-prueba'),
+    ][$how];
+
+    oneAfterTheOther($first, fn () => createApproved($this), AuthorizationException::class);
+    expectStillPending($this);
+    expect(DB::table('blockers')->count())->toBe(1);
+})->with(['deja de liderar', 'recupera su cuenta']);
 
 test('T2: el mismo envío dos veces a la vez crea uno solo, ya aprobado', function () {
     $sent = (string) Str::uuid();

@@ -701,3 +701,5 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Revisión:** un agente que no había visto el código encontró cinco cosas ciertas y ninguna grave, todas corregidas. Lo sugerido no siempre salía ya puesto. Quien dejaba de liderar a medias no podía ni enviarlo por aprobar. El aviso de quien corrige no decía que se lo habían devuelto. Un motivo que no valía se perdía si otra persona ya había decidido. Y un comentario decía que lo creado queda siempre por aprobar.
 
 **Al medir aquí las pruebas con dos conexiones** faltaba una: ninguna notaba que no se tomara la fila de quien devuelve o descarta. Ya la tiene.
+
+**Después, otra revisión** probó a adelantar cada lectura, y seis casos no los notaba ninguna prueba. Tres se ven ya con las dos acciones en procesos distintos. Los otros tres tienen su prueba: la cuenta de quien devuelve, la de quien crea aprobado y su permiso. También faltaban pruebas del orden de las filas, del permiso al responder que algo ha cambiado, de dos textos que se enseñan y del máximo del motivo en la base de datos. En la app solo cambió una cosa: tras un error, el foco va al motivo.

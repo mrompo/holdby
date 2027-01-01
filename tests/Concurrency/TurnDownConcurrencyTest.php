@@ -2,6 +2,7 @@
 
 // Lo que pasa cuando dos personas deciden a la vez sobre el mismo bloqueo, y una lo devuelve o lo descarta (RF-07).
 
+use App\Application\Access\ActivateAccount;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\BlockerAction;
@@ -88,7 +89,20 @@ test('CA-90: quien deja de liderar a la vez que lo devuelve no lo devuelve', fun
     expectOnly($this, BlockerStatus::PendingApproval, ['created']);
 });
 
-// Las de arriba repiten la segunda acción entera, así que no ven si leyó lo que comprueba antes de tomar su fila.
+test('RF-04: lo que se decide con la sesión anterior mientras se recupera la cuenta no se guarda', function (BlockerAction $action) {
+    $link = linkFor($this->leader, $this->admin);
+
+    oneAfterTheOther(fn () => app(ActivateAccount::class)->handle(secretOf($link), 'otra-contraseña-de-prueba'), ($this->down)($this->leader, $action), AuthorizationException::class);
+    expectOnly($this, BlockerStatus::PendingApproval, ['created']);
+})->with([BlockerAction::Return, BlockerAction::Discard]);
+
+// Con otro orden, dos peticiones podrían esperarse la una a la otra (ADR 0003).
+test('RF-07: la fila de quien decide se toma antes que la del bloqueo', function () {
+    expect(tablesTaken(($this->down)($this->leader, BlockerAction::Return)))->toBe(['people', 'blockers']);
+});
+
+// Las de arriba notan que quien llega después lea algo antes de esperar. Esta, que quien llega primero no tome lo que lee:
+// ahí, la otra persona llega cuando ya está todo escrito.
 test('RF-07: lo que se comprueba al devolver se lee con su fila ya tomada, y no se suelta hasta guardar', function (Closure $attempt, string $sql) {
     expect(heldDuring(fn (Connection $second) => $attempt->call($this, $second), $sql, ($this->down)($this->leader, BlockerAction::Return)))->toBeTrue();
     expectOnly($this, BlockerStatus::Returned, ['created', 'returned']);
