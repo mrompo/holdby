@@ -75,3 +75,42 @@ function oneAfterTheOther(Closure $first, Closure $second, ?string $refusal = nu
     $other->commit();
     $refusal === null ? $second() : expect($second)->toThrow($refusal);
 }
+
+/**
+ * La segunda acción llega cuando la primera ya ha leído todo y va a escribir por primera vez: tiene que
+ * esperarla. Cuando la primera confirma, se repite. Falla si la primera no tiene tomado lo que ha leído.
+ *
+ * @param  class-string<Throwable>|null  $refusal  Con qué se rechaza la que llega después, si se rechaza.
+ * @return mixed Lo que devuelve la segunda, si no se rechaza.
+ */
+function oneDuringTheOther(Closure $first, Closure $second, ?string $refusal = null): mixed
+{
+    withoutWaiting(secondConnection());
+    $waited = null;
+    DB::connection()->beforeExecuting(function (string $sql) use (&$waited, $second): void {
+        if ($waited !== null || preg_match('/^(insert|update|delete) /', $sql) !== 1) {
+            return;
+        }
+
+        $waited = false;
+        DB::setDefaultConnection('second');
+
+        try {
+            $second();
+        } catch (QueryException $exception) {
+            $waited = str_contains($exception->getMessage(), 'lock timeout');
+        } finally {
+            DB::setDefaultConnection('pgsql');
+        }
+    });
+    $first();
+    expect($waited)->toBeTrue('La segunda acción no ha esperado a la primera.');
+
+    if ($refusal === null) {
+        return $second();
+    }
+
+    expect($second)->toThrow($refusal);
+
+    return null;
+}

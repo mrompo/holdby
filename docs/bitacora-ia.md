@@ -650,3 +650,10 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Dar por invisible todo lo que Unicode llama formato | Cuentan como visibles los signos que se pintan solos, como U+06DD | Con ellos la frase sería falsa. La skill `revisar` vio que faltaban los controles de los jeroglíficos egipcios |
 | Explicar también un carácter que no se ve pegado a un emoji | La excepción se escribe en RF-18 | Ya pasaba antes: el emoji se compara entero, y así no se confunden dos banderas. CodeRabbit vio que la especificación no lo decía |
 | Añadir las pruebas con dos conexiones que faltan en áreas, personas, organizaciones y activación | Solo la norma, y la lista al owner | El encargo era avisar, no añadirlas aquí |
+
+**Después, el owner pidió las pruebas que faltaban.** Son para las 14 acciones de áreas, personas, organizaciones y cuentas, y para crear dos proyectos con el mismo nombre. No apareció ningún fallo en la app.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Hacer la primera acción entera y repetir la segunda, como en otras pruebas | Solo para los nombres y correos que no se repiten. En las demás, la segunda llega cuando la primera ya ha leído y aún no ha escrito | De 8 roturas, 6 seguían en verde: la segunda esperaba al escribir y, al repetirla, veía ya el cambio |
+| Una prueba para cada bloqueo de filas | Dos quedan sin prueba propia: el de la organización y el del enlace al usarlo | Van junto al de las personas, que ya basta: quitando solo uno no cambia nada. Quitando los dos, las pruebas fallan |
