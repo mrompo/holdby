@@ -48,11 +48,11 @@ final class Text
     /**
      * Para saber si dos textos se leen igual: como se ven y sin mayúsculas. Quien compare textos en la app usa esta
      * forma y no otra propia. Tampoco cuentan los signos de formato que sí se ven: así se compararon los nombres de las
-     * features ya guardadas. Un texto que solo lleva esos signos queda vacío.
+     * features ya guardadas. Un texto que solo lleva esos signos queda vacío, salvo que se pida contarlos.
      */
-    public static function readAs(string $written): string
+    public static function readAs(string $written, bool $withSigns = false): string
     {
-        return mb_strtolower(self::seenAs($written, '\p{Cf}\p{DI}'));
+        return mb_strtolower(self::seenAs($written, $withSigns ? '\p{DI}' : '\p{Cf}\p{DI}'));
     }
 
     /**
