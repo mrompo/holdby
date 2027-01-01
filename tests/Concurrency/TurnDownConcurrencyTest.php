@@ -88,8 +88,12 @@ test('CA-90: quien deja de liderar a la vez que lo devuelve no lo devuelve', fun
     expectOnly($this, BlockerStatus::PendingApproval, ['created']);
 });
 
-test('RF-07: el bloqueo se lee con su fila ya tomada', function () {
-    $attempt = fn (Connection $second) => $second->table('blockers')->where('id', $this->blocker->id)->sharedLock()->first();
-
-    expect(heldDuring($attempt, '"model_has_roles"', ($this->down)($this->leader, BlockerAction::Return)))->toBeTrue();
-});
+// Las de arriba repiten la segunda acción entera, así que no ven si leyó lo que comprueba antes de tomar su fila.
+test('RF-07: lo que se comprueba al devolver se lee con su fila ya tomada, y no se suelta hasta guardar', function (Closure $attempt, string $sql) {
+    expect(heldDuring(fn (Connection $second) => $attempt->call($this, $second), $sql, ($this->down)($this->leader, BlockerAction::Return)))->toBeTrue();
+    expectOnly($this, BlockerStatus::Returned, ['created', 'returned']);
+})->with([
+    'el bloqueo, al mirar el permiso' => [fn ($second) => $second->table('blockers')->where('id', $this->blocker->id)->sharedLock()->first(), '"model_has_roles"'],
+    'quien lo devuelve, al mirar su permiso' => [fn ($second) => $second->table('people')->where('id', $this->leader->id)->update(['name' => 'Otra']), '"model_has_roles"'],
+    'quien lo devuelve, al guardar' => [fn ($second) => $second->table('people')->where('id', $this->leader->id)->update(['name' => 'Otra']), 'insert into "blocker_events"'],
+]);
