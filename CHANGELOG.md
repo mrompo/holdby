@@ -4,7 +4,7 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.10.0] - 2026-12-31
+## [0.10.0] - 2027-01-01
 
 Un bloqueo se puede corregir sin perder lo que decía antes.
 
