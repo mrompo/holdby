@@ -26,7 +26,8 @@ final class HistoryEntry
             match ($event->action) {
                 BlockerAction::Create => "{$name} lo creó y quedó por aprobar",
                 BlockerAction::Correct => "{$name} lo corrigió y quedó por aprobar",
-                BlockerAction::Approve => "{$name} lo aprobó y quedó esperando a {$event->assignee?->name}, de {$event->area?->name}, hasta el ".self::day($event),
+                // La fecha límite no va al final: detrás se escribe cuándo pasó.
+                BlockerAction::Approve => "{$name} lo aprobó, con fecha límite del ".self::day($event).", y quedó esperando a {$event->assignee?->name}, de {$event->area?->name}",
             },
             LocalTime::dateTime($event->occurred_at),
             array_map(fn (BlockerChange $change): array => [

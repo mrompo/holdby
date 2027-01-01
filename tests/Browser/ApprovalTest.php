@@ -76,7 +76,7 @@ test('CA-22: quien llega después ve que ya está aprobado', function () {
     $page = chosen($this);
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));
 
-    $page->press('Aprobar')->assertSee('Está «Esperando» y ya no se puede aprobar.')->assertSee('Sara lo aprobó y quedó esperando a Marta')->assertDontSee('Fecha límite')
+    $page->press('Aprobar')->assertSee('Está «Esperando» y ya no se puede aprobar.')->assertSee('y quedó esperando a Marta, de Legal')->assertMissing('#deadline')
         ->click('Ver el bloqueo')->assertPathIs("/bloqueos/{$this->blocker->id}");
 });
 
