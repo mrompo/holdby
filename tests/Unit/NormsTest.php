@@ -147,6 +147,73 @@ test('C2: un permiso de proyecto preguntado por otro camino se reconoce', functi
     'una capacidad de la app en una ruta' => ["Route::middleware('can:administer-organization')", false],
 ]);
 
+/**
+ * Lo que cambia un bloqueo o su historial sin pasar por la guarda del modelo (ADR 0012).
+ *
+ * Buscar antes el modelo solo cuenta si es en la misma consulta: por eso se siguen sus llamadas, con sus paréntesis.
+ */
+const SKIPS_GUARD = <<<'REGEX'
+    /(?(DEFINE)
+        (?<text> '(?:[^'\\]|\\.)*+' | "(?:[^"\\]|\\.)*+" )
+        (?<arguments> \( (?: (?&text) | (?&arguments) | [^()] )*+ \) )
+        (?<call> ->(?!(?:find\w*|first\w*|sole)\()\w+ )
+    )
+    \b(save|update|create|delete|push|increment|decrement)Quietly\(
+    | \bwithoutEvents\(
+    | \b(Blocker|BlockerEvent)::(query|where\w*)(?&arguments)
+        (?: \)*+ (?&call)(?&arguments)? )*
+        (?: (?&call)(?: \( (?> (?&text) | (?&arguments) | [^()] )*? )+ )?
+        \)*+ ->(update|upsert|increment|decrement|touch|updateOrInsert)\(
+    | \btable\(\s*['"]blocker
+    /x
+    REGEX;
+
+/** Cada instrucción en una sola línea, para que una consulta partida en varias no se escape. */
+function inOneLine(string $code): string
+{
+    return (string) preg_replace(['/\s*\n\s*->/', '/(?<![;{}\s])\s*\n\s*/'], ['->', ' '], $code);
+}
+
+test('T6: ningún cambio de un bloqueo se salta la guarda de sus estados', function () {
+    expect(linesMatching(SKIPS_GUARD, array_map(inOneLine(...), projectFiles('app/*.php') + projectFiles('routes/*.php'))))->toBe([]);
+});
+
+test('T6: una forma de saltarse la guarda se reconoce', function (string $code, bool $skips) {
+    expect(preg_match(SKIPS_GUARD, inOneLine($code)) === 1)->toBe($skips);
+})->with([
+    ['$blocker->saveQuietly();', true],
+    ['$blocker->updateQuietly([]);', true],
+    ['Blocker::withoutEvents(fn () => $blocker->save());', true],
+    ["Blocker::query()->where('id', 1)->update(['status' => 'resolved']);", true],
+    ["Blocker::where('id', 1)->update([]);", true],
+    ["DB::table('blockers')->where('id', 1)->update([]);", true],
+    'partida en varias líneas' => ["Blocker::query()\n    ->where('id', 1)\n    ->update([]);", true],
+    'con los argumentos partidos' => ["Blocker::query()\n    ->where(\n        'id', 1,\n    )\n    ->update([\n        'status' => 'resolved',\n    ]);", true],
+    'con los argumentos partidos, por el modelo' => ["Blocker::query()\n    ->where(\n        'id', 1,\n    )\n    ->firstOrFail()\n    ->update([]);", false],
+    'con una búsqueda en otra expresión de la misma lista' => ["return [\n    'updated' => Blocker::query()->whereKey(\$id)->update([]),\n    'blocker' => Blocker::query()->findOrFail(\$id),\n];", true],
+    'con una búsqueda dentro de sus argumentos' => ["Blocker::query()->where('area_id', Area::query()->firstOrFail()->id)->update([]);", true],
+    'dentro de una función' => ['Blocker::query()->when($late, fn ($query) => $query->update([]));', true],
+    'dentro de una función que está en otra' => ["Blocker::query()->when(\$late, fn (\$query) =>\n    \$query->when(\$old, fn (\$query) =>\n        tap(\$query, fn (\$query) => \$query->update([]))\n    )\n);", true],
+    'con una función ya cerrada' => ['[Blocker::query()->when($late, fn ($query) => $query->when($old, fn ($query) => $query->oldest()))->get(), $area->update([])];', false],
+    'entre paréntesis' => ['(clone Blocker::query())->update([]);', true],
+    'como argumento de otra función' => ["tap(Blocker::query()->where('id', 1))->where('version', 2)->update([]);", true],
+    'como argumento de otra función, por el modelo' => ['tap(Blocker::query()->findOrFail($id))->update([]);', false],
+    'con una propiedad en medio' => ["Blocker::query()->getQuery()->connection->table('x')->update([]);", true],
+    'con un paréntesis suelto en un texto' => ["Blocker::query()->where('title', ':)')->update([]);", true],
+    'otra expresión de la misma lista cambia otra cosa' => ["return [\n    'blockers' => Blocker::query()->get(),\n    'area' => \$area->update([]),\n];", false],
+    'dos instrucciones seguidas' => ["Blocker::query()->get();\n\$area->update([]);", false],
+    ["Blocker::query()->where('id', 1)->get();", false],
+    ['Blocker::query()->findOrFail($id)->update([]);', false],
+    ['$blocker->update([]);', false],
+]);
+
+test('C2: solo hay una forma de saber si dos textos se leen igual', function () {
+    // La de las contraseñas es otra regla: compara una con el nombre y el correo de su dueño.
+    $others = array_diff_key(projectFiles('app/*.php'), array_flip(['app/Domain/Writing/Text.php', 'app/Domain/Access/PasswordPolicy.php']));
+
+    expect(linesMatching('/\bNormalizer\b|\\\\p\{(DI|Cf)\}/', $others))->toBe([]);
+});
+
 test('C2: las vistas no contienen código PHP', function () {
     expect(linesMatching('/<\?(php|=)|@php\b/', projectFiles('resources/views/*.php')))->toBe([]);
 });

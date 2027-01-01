@@ -157,7 +157,7 @@
                 <x-hb.button large :href="route('login')">Entrar en HoldBy</x-hb.button>
                 <p>¿No tienes cuenta? Pídesela a quien administra tu organización.</p>
             @endauth
-            <p>En construcción: ya se puede entrar, pero todavía no se pueden crear bloqueos.</p>
+            <p>En construcción: ya se pueden crear bloqueos, pero todavía no se pueden aprobar ni responder.</p>
         </div>
     </section>
 

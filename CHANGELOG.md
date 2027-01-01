@@ -4,7 +4,24 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [Sin publicar]
 
-## [0.8.0] - 2026-12-31
+## [0.9.0] - 2027-01-01
+
+El equipo de un proyecto ya puede contar qué está parado.
+
+### Añadido
+
+- Las features de un proyecto: crearlas y corregirlas, con su nombre, de 512 caracteres como máximo y que no se lea igual que otro del proyecto, y, si se quiere, una fecha objetivo y un enlace `https` (RF-03). Si dos personas corrigen la misma a la vez, la segunda no pisa a la primera y conserva lo que había escrito.
+- Los bloqueos: se crean en tres pasos, con un resumen antes de enviar, y se responden eligiendo entre dos y cinco opciones o con texto libre (RF-05). Quedan «Por aprobar» y solo los ve el equipo del proyecto. Enviar dos veces el mismo no crea otro. Todavía no se pueden corregir, aprobar ni responder.
+- El historial de cada bloqueo, con quién hizo qué y cuándo (RF-18). La base de datos no deja cambiarlo ni borrarlo.
+- La página de un proyecto enseña sus bloqueos por aprobar, el más antiguo primero, y sus features.
+
+### Cambiado
+
+- La portada dice que ya se pueden crear bloqueos y qué falta todavía (RF-48).
+- Al actualizar se aplica una migración, que solo añade tablas.
+- Para desarrollar: Livewire 4. Solo lo carga la página que lo usa, y de sus direcciones quedan dos: la de su JavaScript y la que recibe los formularios.
+
+## [0.8.0] - 2027-01-01
 
 Cada persona ve sus proyectos.
 
@@ -24,7 +41,7 @@ Cada persona ve sus proyectos.
 - En el móvil, la barra de abajo ya no tapa el campo que hay que corregir ni su mensaje.
 - En el móvil, los desplegables de personas enseñan entera la elegida, en lugar de cortarla.
 
-## [0.7.0] - 2026-12-31
+## [0.7.0] - 2027-01-01
 
 El administrador de una organización ya puede crear sus proyectos.
 
@@ -219,7 +236,8 @@ Primera versión: la base sobre la que se construirá HoldBy. Todavía no se pue
 - Normas por zona, especificaciones con OpenSpec y decisiones de arquitectura documentadas.
 - Versiones calculadas a partir de los commits y publicadas en GitHub.
 
-[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.8.0...main
+[Sin publicar]: https://github.com/mrompo/holdby/compare/v0.9.0...main
+[0.9.0]: https://github.com/mrompo/holdby/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/mrompo/holdby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/mrompo/holdby/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/mrompo/holdby/compare/v0.6.0...v0.6.1

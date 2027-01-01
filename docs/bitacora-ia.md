@@ -477,3 +477,67 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **CodeRabbit,** en el pull request, encontró que quien añade a alguien a quien otra persona acaba de añadir era redirigido con un aviso, en lugar de recibir el 409 que pide la norma de back. También, que una tilde separada de su letra por algo invisible escapaba a la comparación, lo mismo que vio a la vez una revisión con otro agente. Los dos se corrigieron. Esa revisión vio además que en el móvil no se leía entera a la persona elegida, y después, que el menú no señalaba dónde se estaba en la página del 409 y que la especificación no lo recogía.
 
 **Comprobado:** 68 roturas del código, una a una, todas detectadas. Las cuatro que se escapaban al principio tienen ahora su prueba.
+
+## Crear bloqueos, fase 1
+
+**Encargo:** crear features y bloqueos, que quedan por aprobar con su historial (RF-03, RF-05, RF-18). Hecho con Claude Code, con un agente coordinador.
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Un máximo de 100 caracteres para el nombre de una feature, que la especificación no decía | 512 | Se preguntó y lo decidió el owner. También aprobó el enlace de 2048, la fecha objetivo pasada y el 409 al corregir a la vez |
+| Dejar abiertas todas las direcciones que publica Livewire | Solo dos | Las pruebas de páginas públicas lo marcaron: ocho direcciones respondían sin cuenta |
+| Desactivar «Siguiente» con `wire:loading` mientras se envía | Quitado: Livewire ya desactiva los botones del formulario | Los dos a la vez lo dejaban desactivado para siempre tras un fallo de red. Lo encontró la prueba en el navegador |
+| Avisar de «sesión cerrada» ante cualquier redirección | Solo si lleva a la entrada | Al enviarlo bien también se redirige, y el aviso impedía llegar al bloqueo |
+| Crear la función del historial con `CREATE FUNCTION` | `CREATE OR REPLACE` | `migrate:fresh` borra las tablas pero no las funciones, y la segunda vez fallaba |
+| Quitar solo los espacios de los extremos de un texto | Quitar también lo que no se ve | Lo encontró la revisión: una feature pegada con un carácter invisible daba siempre un 409 falso al corregirla, porque Laravel sí lo quitaba al volver |
+| Confiar en que PHP y PostgreSQL pasan a minúsculas igual | El rechazo de la base de datos se explica junto a las opciones | Lo encontró la revisión: «İ» e «i» daban un error 500 |
+| Leer sin más la fecha en el resumen | Si no se entiende, se rechaza al enviar | Lo encontró la revisión: cambiada a mano, daba un error 500 |
+| Dar otra clave a cada opción al añadir o quitar una | La misma, por su posición | Se creaba de nuevo el campo y se podía perder lo recién escrito |
+
+**Límite reconocido:** casi todo el código se escribió antes que sus pruebas, así que no se vieron fallar primero, como pide la norma. Sí las de lo que encontró la revisión. Se comprobaron después, rompiendo el código.
+
+**Comprobado:** 76 roturas del código. Al principio nueve no se detectaban. Cuatro eran huecos de las pruebas y ya tienen la suya: cuenta desactivada o contraseña cambiada durante el envío, historial de otro bloqueo y feature leída sin tomar su fila. En otras cuatro, una segunda barrera da el mismo resultado: tres filtros de organización y la comprobación del permiso al empezar cada petición. La última era un estilo que sobraba.
+
+**Una segunda revisión,** de otro agente, no encontró nada que bloqueara, y sí seis fallos menores que las pruebas no veían. Se corrigieron con su prueba primero:
+
+| Qué propuso o generó | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Leer el área y la feature sin tomar su fila | Tomarlas con `for key share` | Si desaparecían a la vez, un error 500 en lugar de un 404 |
+| Comparar los nombres de las features solo sin mayúsculas | Guardar también cómo se lee el nombre, y comparar eso | Se admitían dos «Pago con tarjeta», una con dos espacios. No se cambia lo escrito: quitar lo que no se ve rompería algunos emojis |
+| El índice único sobre esa columna, sin más | Sobre una expresión | PostgreSQL la trataba como una clave, y renombrar una feature esperaba a quien creaba un bloqueo en ella. Lo vio una prueba que ya existía |
+| Dejar «Sí» con la tilde aparte como un texto distinto | Unir cada letra a su tilde al guardar, salvo en los enlaces | En un enlace podría llevar a otro sitio |
+| Llevar siempre el foco al campo que toca | Solo si la persona no ha entrado ya en otro | Era la causa de dos pruebas inestables. Se grabó lo que pasaba en la página: el foco cambiaba entre que se entraba en un campo y se escribía, y el texto caía en el de al lado. No era solo de las pruebas |
+| Un formulario que se puede usar antes de que cargue su JavaScript | Nace desactivado y dice que se está cargando | El recorrido fallaba a veces. No era la carga del equipo: con una red lenta, «Siguiente» lo enviaba el navegador por su cuenta y se perdía lo escrito |
+| Una forma propia de comparar a dos personas al añadirlas, hecha a la vez en otra rama | Una sola, `Text::readAs`, con los casos de las dos | Ninguna veía igual una letra con algo invisible antes de su tilde, y cada una trataba a su manera los caracteres de relleno: los que no se pintan cuentan como invisibles, y los tres que dejan un hueco, como un espacio |
+| Subir la página hasta el aviso de un fallo y dar por hecho que se lee | Se deja sitio para la cabecera, el foco va al aviso y una prueba mira si se ve | La cabecera fija lo tapaba. La prueba miraba que el texto existiera, y la captura era de la página entera |
+| Mirar si la persona ha cambiado de campo al llegar la respuesta | Mirar dónde estaba al pedirlo | Con la red lenta ya estaba escribiendo en otro campo, y el foco saltaba igual. Las pruebas no lo veían porque la respuesta llegaba enseguida: ahora tarda de verdad |
+| Dar por bueno el arreglo del foco para no perder texto al añadir una opción | Se copia lo enviado antes de esperar la respuesta | Al escribir en la prueba letra a letra, el campo volvía a su texto anterior. Livewire comparaba con la misma lista en la que se seguía escribiendo |
+| Dejar cambiar las opciones mientras se quita una | Las demás no se tocan hasta que llega la respuesta | Cambian de sitio con lo que tenían al pedirlo, y lo escrito entretanto se perdía |
+| Probar que el formulario no se usa sin JavaScript quitando el JavaScript | La prueba retrasa el archivo de verdad e intenta escribir | Sin él no se probaba que se activara después |
+| Una prueba de concurrencia sin área sugerida | Con área, y otra persona cambiándola a la vez | Bloquear el área entera no la hacía fallar |
+| Una tarea del plan marcada sin salvedad: «y verlas fallar» | Se añade la salvedad | No se vieron fallar primero |
+
+**CodeRabbit,** en el pull request, encontró ocho fallos menores. Siete se corrigieron, cada uno con su prueba o su rotura:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Avisar solo si la petición no sale | También si la red se corta a mitad de la respuesta | Livewire no avisaba y dejaba el formulario desactivado: había que recargar y se perdía lo escrito |
+| Comprobar la fecha sugerida al repetir un envío ya guardado | Llevar al bloqueo que ya existe | Si la respuesta se perdía y se repetía pasada la medianoche, decía que la fecha no valía |
+| Buscar el envío repetido antes de comprobar que su área existe (CodeRabbit) | Rechazado por el owner | Las áreas no se borran: se archivan, y la base de datos impide borrarlas |
+| Dar un 409 a quien corrige una feature y envía justo lo que otra persona ya ha guardado | Se da por guardado, y lo dice la especificación | Lo decidió el owner: no hay nada que pisar |
+| U+1D159, una nota sin cabeza, contaba como algo que se ve | Se quita al comparar y no vale como texto | Laravel ya la trataba como invisible. Admitía dos features que se leen igual |
+| Una prueba que cambiaba todas las opciones a la vez | Cambia una sola | La rechazaba otra regla de la base de datos, y sin el límite de cinco seguía en verde |
+| Buscar los cambios que se saltan la guarda en una línea | También con los argumentos partidos | Una consulta escrita en varias líneas se escapaba |
+| Dejar pasar un cambio si en la misma instrucción se busca el modelo | Solo si se busca en la misma consulta | En una lista, la búsqueda de otra línea tapaba el cambio. Además, una expresión que se agota ya no da un archivo por bueno: hace fallar la norma |
+| Probar la página del 409 solo con una feature | También con un bloqueo | Son dos consultas distintas |
+
+**Una revisión con otro agente** probó el formulario con la red lenta. Vio que el foco aún podía saltar, que lo tecleado aún podía caer en otra opción y que el registro de cambios no anunciaba la versión:
+
+| Qué había | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Apuntar dónde estaba la persona al enviar la petición | Al pedirla | La segunda espera a la primera, y al salir la persona ya estaba en otro campo |
+| El arreglo que propuso esa revisión, tal cual | Se mira también dónde está la persona al llegar la respuesta | Se quitaba el foco a quien volvía enseguida al mismo botón. Una prueba que ya existía falló 4 veces de 12; ahora, ninguna de 20 |
+| Llevar el foco a «Añadir otra opción» al quitar una | Al grupo de opciones, que se lee y no se puede pulsar | Quien sigue tecleando pulsaría el botón con el espacio |
+| Mover solo el foco | Quitar también el cursor del campo | Una tilde seguía cayendo en él y le devolvía el foco. Se vio al repetir el guion de la revisión |
+| Olvidar dónde estaba la persona tras mover el foco una vez | No se olvida hasta la respuesta siguiente | Con tres peticiones seguidas, dos salen juntas y su respuesta pide moverlo dos veces: la segunda se lo quitaba a quien escribía |
+| Dejar el foco en el grupo de opciones sin más | Allí el espacio no hace nada | Bajaba la página, y el grupo quedaba fuera de la pantalla |

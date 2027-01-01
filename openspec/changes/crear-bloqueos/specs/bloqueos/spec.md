@@ -47,10 +47,30 @@ La app SHALL dejar que quien tiene permiso en un proyecto cree un bloqueo con co
 - **WHEN** se pulsa «Enviar» dos veces seguidas
 - **THEN** se crea un solo bloqueo
 
+#### Scenario: RF-05: repetir un envío con otro texto lleva al que ya existe
+- **GIVEN** un bloqueo ya enviado, con su formulario todavía abierto
+- **WHEN** se cambia un texto en ese formulario y se envía otra vez
+- **THEN** no se crea otro ni cambia el que hay: la app lleva a él y dice que ya se había enviado
+
 #### Scenario: RF-05: solo se crea en un proyecto propio
 - **GIVEN** una persona con rol en un proyecto y sin rol en otro de su organización
 - **WHEN** intenta crear directamente en el servidor un bloqueo en una feature del otro, o con un área sugerida de otra organización
 - **THEN** recibe un 403 y nada cambia; si la feature o el área sugerida son de otra organización, recibe un 404
+
+#### Scenario: RF-05: una feature de otro proyecto propio no se encuentra en este
+- **GIVEN** una persona con rol en dos proyectos
+- **WHEN** intenta crear directamente en el servidor un bloqueo en uno con una feature del otro
+- **THEN** recibe un 404 y nada cambia
+
+#### Scenario: RF-05: el formulario no se usa hasta que carga
+- **GIVEN** una persona que abre el formulario de un bloqueo con una red lenta
+- **WHEN** intenta escribir o enviarlo antes de que termine de cargar
+- **THEN** no puede, y la página dice que el formulario se está cargando; en cuanto carga, se activa solo
+
+#### Scenario: RF-05: con la red lenta no se pierde ni se descoloca lo escrito
+- **GIVEN** una persona que añade una opción, quita otra o crea una feature en el formulario, y la respuesta tarda
+- **WHEN** sigue escribiendo en otro campo mientras llega
+- **THEN** al llegar, el foco sigue en su campo y no falta nada de lo escrito; mientras se quita una opción, las demás no se pueden cambiar, y si estaba en una de ellas el foco pasa al grupo de opciones, para que lo que se siga tecleando no caiga en otra
 
 #### Scenario: RNF-04: lo que se escribe se enseña como texto
 - **GIVEN** un bloqueo con código HTML en sus textos

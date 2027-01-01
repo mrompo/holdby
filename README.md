@@ -4,7 +4,7 @@
 
 Un tablero que enseña a toda la organización qué trabajo está parado, qué área puede desbloquearlo y qué pasará si no llega a tiempo.
 
-> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y quien lidera o suple uno le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden crear bloqueos.
+> **En construcción.** Hoy se puede entrar y salir con una cuenta; quien administra HoldBy crea organizaciones, cada una con su primer administrador, y este crea sus áreas, sus personas, que activan su cuenta con un enlace, y sus proyectos, con quien los lidera, los suple y sus miembros. Cada persona ve sus proyectos, su rol y el equipo de cada uno, y dentro crea features y bloqueos, que quedan por aprobar; quien lidera o suple un proyecto le añade miembros. La portada explica qué es HoldBy y deja probarlo con un ejemplo inventado, sin cuenta. Además existen la cola, las tareas programadas y la comprobación del sistema. Todavía no se pueden corregir, aprobar ni responder los bloqueos.
 
 ## El problema
 
@@ -109,6 +109,16 @@ Todas las páginas piden cuenta, salvo la portada, la entrada, la activación de
 
 La página de un proyecto enseña su nombre y su equipo, con el rol de cada persona y sin sus correos. Solo la abre quien está en él: administrar la organización no basta. **Quien lo lidera y quien lo suple añaden ahí a miembros,** eligiendo entre las personas de la organización con la cuenta activada, de las que ven su nombre y sus áreas, y también el correo si dos se leen igual. Quitar a alguien o cambiar su rol sigue siendo cosa de quien administra.
 
+## Crear un bloqueo
+
+En la página de tu proyecto, debajo del equipo, están sus bloqueos por aprobar y sus features. Cualquiera del equipo puede crear los dos.
+
+1. **Una feature** es el trabajo que queda parado. Solo necesita un nombre, de 512 caracteres como máximo y distinto de los demás del proyecto. La fecha objetivo y el enlace a tu herramienta de tareas, que empieza por `https://`, son opcionales. Después se puede corregir; si otra persona la cambió mientras tanto, no se guarda nada y ves cómo está ahora junto a lo que habías escrito.
+2. **«Crear un bloqueo»** tiene tres pasos: qué está parado, qué hace falta y un resumen antes de enviar. Se responde eligiendo entre dos y cinco opciones o con texto libre. Puedes volver atrás sin perder nada, y crear una feature sin salir. Necesita JavaScript.
+3. **Al enviarlo queda «Por aprobar».** Lo ve el equipo del proyecto, con su historial, y nadie más. El área y la fecha que sugieras son solo eso: no eligen a nadie ni empiezan ningún plazo. HoldBy no envía ningún correo.
+
+No escribas contraseñas, claves ni datos personales: una parte se hará pública para toda la organización cuando se apruebe.
+
 ## Variables
 
 Están explicadas en [`.env.example`](.env.example). La app no arranca si falta una de estas, y dice cuál:
@@ -142,7 +152,7 @@ docker compose exec web composer analyse
 docker compose exec web composer format:check
 ```
 
-Las de `tests/Browser` usan un Chromium sin pantalla: en la portada, el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos; en los proyectos, el teclado y el móvil. Si ya habías arrancado la app antes de que existieran, reconstruye la imagen con `docker compose up --build`: sin eso, ni siquiera arranca.
+Las de `tests/Browser` usan un Chromium sin pantalla: en la portada, el ejemplo, el teclado, el móvil, sin JavaScript y los dos modos; en los proyectos, el teclado y el móvil; y en los bloqueos, además, los fallos de la red y la sesión cerrada. Si ya habías arrancado la app antes de que existieran, reconstruye la imagen con `docker compose up --build`: sin eso, ni siquiera arranca.
 
 Cada cambio pasa por estas pruebas en GitHub, que además arranca la imagen de producción y comprueba que detecta una caída. Si algo falla, no se puede fusionar: [este pull request](https://github.com/mrompo/holdby/pull/9) lleva un fallo a propósito y quedó bloqueado.
 
@@ -159,7 +169,7 @@ Qué ha entrado en cada versión está en el [registro de cambios](CHANGELOG.md)
 
 ## Stack y arquitectura
 
-Laravel 13, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas de navegador usan Playwright. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
+Laravel 13, Livewire 4, PHP 8.5, PostgreSQL 18, FrankenPHP y Pest 5. Las pruebas de navegador usan Playwright. Es un monolito con las reglas de negocio separadas del framework, para poder probarlas solas. El porqué de cada elección está en [`docs/adr`](docs/adr), y el resto, en el [índice de la documentación](docs/README.md).
 
 ## Trabajo con IA
 

@@ -3,10 +3,13 @@
 // Nadie ve datos de otra organización (CA-58). Se abren todas las páginas con cuenta que tenga la app, así que
 // una nueva queda cubierta sola: si la prueba no sabe abrirla, falla y dice qué falta.
 
+use App\Domain\Blockers\AnswerOption;
 use App\Http\Middleware\RequireAccount;
 use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
+use App\Infrastructure\Blockers\Blocker;
+use App\Infrastructure\Features\Feature;
 use App\Infrastructure\Projects\Project;
 use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Collection;
@@ -17,6 +20,7 @@ use Tests\TestCase;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 
 // Solo las abre quien administra HoldBy, que ve todas las organizaciones (ADR 0015).
 const HOLDBY_ADMIN_PAGES = ['organizations'];
@@ -36,7 +40,12 @@ function organizationWithEverything(string $place): Organization
     member($organization, ['name' => "Desactivada {$place}", 'email' => "desactivada@{$domain}", 'password' => null, 'deactivated_at' => now()], activated: false);
     linkFor($pending, $admin);
     area($organization, "Área {$place}", $admin, $member);
-    project($admin, $admin, $deputy, [$member], "Proyecto {$place}");
+    $project = project($admin, $admin, $deputy, [$member], "Proyecto {$place}");
+    $feature = feature($project, "Feature {$place}", taskUrl: 'https://tareas.example/'.Str::slug($place));
+    blocker($member, $feature, [
+        'stopped' => "Parado {$place}", 'decision' => "Decisión {$place}", 'context' => "Contexto {$place}", 'consequence' => "Consecuencia {$place}",
+        'options' => [new AnswerOption("Opción una {$place}", true), new AnswerOption("Opción otra {$place}", false)],
+    ]);
 
     return $organization;
 }
@@ -66,6 +75,8 @@ function addressValues(Organization $organization): array
     return [
         'person' => Person::query()->where('organization_id', $organization->id)->pluck('id')->all(),
         'area' => Area::query()->where('organization_id', $organization->id)->pluck('id')->all(),
+        'blocker' => Blocker::query()->where('organization_id', $organization->id)->pluck('id')->all(),
+        'feature' => Feature::query()->where('organization_id', $organization->id)->pluck('id')->all(),
         'project' => Project::query()->where('organization_id', $organization->id)->pluck('id')->all(),
     ];
 }
@@ -164,13 +175,13 @@ test('CA-58: ninguna página enseña nada de otra organización', function () {
             ->toBeTrue("Faltan datos en «{$table}»: añádelos a organizationWithEverything()");
     }
 
-    expect(textsOf($south))->toContain('Tienda Sur', 'Miembro Sur', 'miembro@sur.example', 'Área Sur', 'Proyecto Sur');
+    expect(textsOf($south))->toContain('Tienda Sur', 'Miembro Sur', 'miembro@sur.example', 'Área Sur', 'Proyecto Sur', 'Feature Sur', 'Parado Sur', 'Contexto Sur', 'Opción una Sur');
 
     [$problems, $shown] = visitEveryPage($this, $north, $south);
 
     expect($problems)->toBe([])
         // Las páginas tenían algo que enseñar.
-        ->and($shown)->toContain('Administra Norte', 'Miembro Norte', 'pendiente@norte.example', 'Área Norte', 'Proyecto Norte');
+        ->and($shown)->toContain('Administra Norte', 'Miembro Norte', 'pendiente@norte.example', 'Área Norte', 'Proyecto Norte', 'Feature Norte', 'Parado Norte', 'Contexto Norte', 'Opción una Norte');
 });
 
 test('CA-58: una página nueva queda cubierta sin tocar la prueba', function () {

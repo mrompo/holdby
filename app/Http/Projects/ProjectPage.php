@@ -21,6 +21,7 @@ final class ProjectPage
         private readonly ProjectAccess $access,
         private readonly ProjectPermissions $permissions,
         private readonly ProjectTeam $team,
+        private readonly ProjectWork $work,
     ) {}
 
     public function view(Request $request, string $project): View
@@ -38,6 +39,7 @@ final class ProjectPage
             'maxMembers' => Team::MAX_MEMBERS,
             // Nada, y no una lista vacía, para quien no puede añadir a nadie.
             'choices' => $canAdd ? MemberChoices::for($found, $members) : null,
+            ...$this->work->of($me, $found),
         ]);
     }
 }

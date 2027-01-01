@@ -27,6 +27,10 @@
         <x-hb.field name="missing" label="¿Qué falta?" value="Textos del pago en francés" />
         <x-hb.field name="email" type="email" label="Correo" hint="El que usas en tu organización." />
         <x-hb.field name="password" type="password" label="Contraseña" error="Escribe tu contraseña." />
+        <x-hb.textarea name="context" label="¿Qué necesita saber quien responde?" hint="Lo justo para decidir sin tener que preguntar." value="Un texto de varias líneas." />
+        <x-hb.field-group id="answer-example" label="¿Cómo se responde?" hint="Varios controles que responden a lo mismo.">
+            <x-hb.button>Eligiendo una opción</x-hb.button>
+        </x-hb.field-group>
         <p><x-hb.badge>Sin variante</x-hb.badge> <x-hb.badge variant="accent">accent</x-hb.badge> <x-hb.badge variant="stopped">stopped</x-hb.badge> <x-hb.badge variant="today">today</x-hb.badge> <x-hb.badge variant="unresolved">unresolved</x-hb.badge> <x-hb.badge variant="planb">planb</x-hb.badge> <x-hb.badge variant="done">done</x-hb.badge></p>
         <x-hb.select name="person" label="Persona" empty="Elige a una persona" :options="[1 => 'Leo', 2 => 'Vera']" hint="Un desplegable empieza sin nada elegido." />
         <x-hb.check-group legend="Áreas" name="example" :options="[1 => 'Legal', 2 => 'Diseño']" :checked="[1]" />
@@ -49,6 +53,11 @@
                 <x-slot:wait>Espera desde hace 7 días</x-slot>
             </x-hb.tile>
         </x-hb.board-column>
+        <x-hb.blocker href="#board" title="La pantalla de pago" place="Pago con tarjeta" wait="Lo creó Leo el 2 de marzo" />
+        <x-hb.facts>
+            <div><dt>Área sugerida</dt><dd>Legal</dd></div>
+            <div><dt>Fecha sugerida</dt><dd>Ninguna</dd></div>
+        </x-hb.facts>
         <x-hb.options aria-label="Ejemplo de respuestas">
             <x-hb.options.option name="catalogue-option" value="1" recommended>La primera</x-hb.options.option>
             <x-hb.options.option name="catalogue-option" value="2">La segunda</x-hb.options.option>

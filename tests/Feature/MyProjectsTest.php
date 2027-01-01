@@ -12,6 +12,7 @@ use Spatie\Permission\Models\Role;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 
 beforeEach(function () {
     $this->travelTo('2026-12-31 10:00:00 UTC');
@@ -114,8 +115,9 @@ test('CA-70: el menú dice qué cuelga de «Configuración»', function () {
 
 test('CA-70: el menú señala dónde se está', function (string $uri, string $side, string $tab) {
     [, $admin] = orgAdmin();
-    $uri = str_replace('{project}', (string) project($admin, $admin)->id, $uri);
-    $uri = str_replace('{person}', (string) $admin->id, $uri);
+    $project = project($admin, $admin);
+    $feature = feature($project);
+    $uri = strtr($uri, ['{project}' => $project->id, '{person}' => $admin->id, '{feature}' => $feature->id, '{blocker}' => blocker($admin, $feature)->id]);
 
     $page = HTMLDocument::createFromString((string) $this->actingAs($admin)->get($uri)->assertOk()->getContent(), LIBXML_NOERROR);
     $current = fn (string $menu): array => array_map(
@@ -127,6 +129,10 @@ test('CA-70: el menú señala dónde se está', function (string $uri, string $s
 })->with([
     ['/proyectos', 'Mis proyectos', 'Mis proyectos'],
     ['/proyectos/{project}', 'Mis proyectos', 'Mis proyectos'],
+    ['/proyectos/{project}/features/nueva', 'Mis proyectos', 'Mis proyectos'],
+    ['/features/{feature}', 'Mis proyectos', 'Mis proyectos'],
+    ['/proyectos/{project}/bloqueos/nuevo', 'Mis proyectos', 'Mis proyectos'],
+    ['/bloqueos/{blocker}', 'Mis proyectos', 'Mis proyectos'],
     ['/configuracion', 'Configuración', 'Configuración'],
     ['/configuracion/proyectos', 'Proyectos', 'Configuración'],
     ['/configuracion/proyectos/{project}', 'Proyectos', 'Configuración'],

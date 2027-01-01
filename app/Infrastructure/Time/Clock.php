@@ -13,4 +13,10 @@ final class Clock
     {
         return CarbonImmutable::now();
     }
+
+    /** El día en la organización, que cambia a medianoche en su hora y no en la del servidor. */
+    public function today(): CarbonImmutable
+    {
+        return $this->now()->setTimezone(config()->string('holdby.timezone'))->startOfDay();
+    }
 }

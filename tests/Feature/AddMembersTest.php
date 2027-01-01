@@ -14,6 +14,7 @@ use Illuminate\Testing\TestResponse;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
+require_once __DIR__.'/../Blockers.php';
 
 const NOT_ADDED = 'No se puede añadir a esa persona. Elige a otra de la lista.';
 
@@ -223,13 +224,16 @@ test('RF-01: si dos personas añaden a la misma, la segunda recibe un 409 con el
     [$organization, $admin] = orgAdmin();
     [$ana, $leo, $mar, $paz] = array_map(fn (string $name): Person => member($organization, ['name' => $name]), ['Ana', 'Leo', 'Mar', 'Paz']);
     $project = project($admin, $ana, $leo);
+    blocker($ana, feature($project, 'Pago con tarjeta'));
     $url = "/proyectos/{$project->id}";
     $this->actingAs($ana)->post("{$url}/miembros", ['person' => (string) $mar->id])->assertRedirect($url);
     $before = everythingWithProjects();
 
     $page = asPerson($this, $leo)->post("{$url}/miembros", ['person' => (string) $mar->id])->assertConflict()
         ->assertSee('<title>App de reservas · HoldBy</title>', false)->assertSee('Tu rol: Suplente')
-        ->assertSeeInOrder(['Miembros', 'Mar', 'Esa persona ya está en el proyecto.']);
+        ->assertSeeInOrder(['Miembros', 'Mar', 'Esa persona ya está en el proyecto.'])
+        // Con lo demás de la página: también sus features y sus bloqueos.
+        ->assertSee('La pantalla de pago')->assertSeeInOrder(['Features', 'Pago con tarjeta']);
 
     // Se puede elegir a otra ahí mismo.
     expect(array_keys(candidates($page)))->toEqualCanonicalizing([$admin->id, $paz->id])

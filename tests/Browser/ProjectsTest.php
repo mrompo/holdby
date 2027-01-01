@@ -7,22 +7,7 @@ use App\Infrastructure\Projects\Project;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
-
-const NARROW = ['viewport' => ['width' => 360, 'height' => 740]];
-
-/** Nada se sale por la derecha, y cada rótulo de la barra cabe en su sitio. */
-const FITS = <<<'JS'
-    (() => {
-        const width = document.documentElement.clientWidth;
-        const outside = [...document.querySelectorAll('main *, .page-tabs *')].filter((element) => {
-            const box = element.getBoundingClientRect();
-
-            return box.width > 0 && (box.right > width + 1 || box.left < -1) && element.closest('.hb-sr') === null;
-        });
-
-        return width === 360 && document.documentElement.scrollWidth <= width && outside.length === 0;
-    })()
-    JS;
+require_once __DIR__.'/../Screens.php';
 
 test('RF-01: un proyecto se crea solo con el teclado', function () {
     $this->travelTo('2026-12-31 10:00:00 UTC');

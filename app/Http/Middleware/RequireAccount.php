@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\LivewireRoutes;
 use Closure;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ final class RequireAccount extends Authenticate
         'health',
         // No enseña datos, y en producción no existe.
         'catalogue',
+        // El JavaScript de Livewire, el mismo para todos. Tampoco pasa por aquí: no necesita la sesión.
+        LivewireRoutes::SCRIPT,
     ];
 
     /**

@@ -32,4 +32,6 @@
             </x-hb.disclosure>
         @endif
     </x-hb.card>
+
+    @include('projects.work')
 </x-account-page>
