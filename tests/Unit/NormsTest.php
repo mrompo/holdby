@@ -161,9 +161,9 @@ const SKIPS_GUARD = <<<'REGEX'
     \b(save|update|create|delete|push|increment|decrement)Quietly\(
     | \bwithoutEvents\(
     | \b(Blocker|BlockerEvent)::(query|where\w*)(?&arguments)
-        (?: (?&call)(?&arguments) )*
-        (?: (?&call)\( (?> (?&text) | (?&arguments) | [^()] )*? )?
-        ->(update|upsert|increment|decrement|touch|updateOrInsert)\(
+        (?: \)*+ (?&call)(?&arguments)? )*
+        (?: (?&call)(?: \( (?> (?&text) | (?&arguments) | [^()] )*? )+ )?
+        \)*+ ->(update|upsert|increment|decrement|touch|updateOrInsert)\(
     | \btable\(\s*['"]blocker
     /x
     REGEX;
@@ -193,6 +193,12 @@ test('T6: una forma de saltarse la guarda se reconoce', function (string $code, 
     'con una búsqueda en otra expresión de la misma lista' => ["return [\n    'updated' => Blocker::query()->whereKey(\$id)->update([]),\n    'blocker' => Blocker::query()->findOrFail(\$id),\n];", true],
     'con una búsqueda dentro de sus argumentos' => ["Blocker::query()->where('area_id', Area::query()->firstOrFail()->id)->update([]);", true],
     'dentro de una función' => ['Blocker::query()->when($late, fn ($query) => $query->update([]));', true],
+    'dentro de una función que está en otra' => ["Blocker::query()->when(\$late, fn (\$query) =>\n    \$query->when(\$old, fn (\$query) =>\n        tap(\$query, fn (\$query) => \$query->update([]))\n    )\n);", true],
+    'con una función ya cerrada' => ['[Blocker::query()->when($late, fn ($query) => $query->when($old, fn ($query) => $query->oldest()))->get(), $area->update([])];', false],
+    'entre paréntesis' => ['(clone Blocker::query())->update([]);', true],
+    'como argumento de otra función' => ["tap(Blocker::query()->where('id', 1))->where('version', 2)->update([]);", true],
+    'como argumento de otra función, por el modelo' => ['tap(Blocker::query()->findOrFail($id))->update([]);', false],
+    'con una propiedad en medio' => ["Blocker::query()->getQuery()->connection->table('x')->update([]);", true],
     'con un paréntesis suelto en un texto' => ["Blocker::query()->where('title', ':)')->update([]);", true],
     'otra expresión de la misma lista cambia otra cosa' => ["return [\n    'blockers' => Blocker::query()->get(),\n    'area' => \$area->update([]),\n];", false],
     'dos instrucciones seguidas' => ["Blocker::query()->get();\n\$area->update([]);", false],
