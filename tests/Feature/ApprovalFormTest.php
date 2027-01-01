@@ -222,6 +222,17 @@ test('CA-03: un miembro no puede aprobar', function () {
     expect(everythingBlocked())->toEqual($before);
 });
 
+test('CA-03: a quien no puede aprobar no se le dice si ya está decidido', function () {
+    approve($this->leader, $this->blocker, newApproval($this->legal, $this->marta));
+    [, $foreign] = orgAdmin('Tienda Sur');
+
+    foreach ([$this->ana, $this->marta, $this->admin] as $person) {
+        asPerson($this, $person)->get("{$this->url}/aprobar")->assertForbidden()->assertDontSee('Esperando');
+    }
+
+    asPerson($this, $foreign)->get("{$this->url}/aprobar")->assertNotFound();
+});
+
 test('CA-90: quien deja de liderar con el formulario abierto no sigue', function (string $action) {
     $form = filledApprovalForm($this);
     changeLeader($this->admin, $this->project, $this->marta);

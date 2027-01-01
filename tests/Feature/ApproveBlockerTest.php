@@ -210,6 +210,18 @@ test('RF-18: la base de datos no guarda una aprobación a medias en el historial
     'al crearlo' => [['action' => 'created', 'version' => 1], 'blocker_events_approval_check'],
 ]);
 
+test('RNF-04: la base de datos no guarda un resumen de más de 200 caracteres', function (string $table) {
+    approve($this->leader, $this->blocker, $this->approval);
+    $row = collect((array) DB::table($table)->orderByDesc('id')->first())->except('id')->all();
+    // El historial no se puede cambiar: se apunta otra.
+    $save = fn (int $length) => $table === 'blockers'
+        ? DB::table($table)->update(['summary' => str_repeat('ñ', $length)])
+        : DB::table($table)->insert([...$row, 'summary' => str_repeat('ñ', $length)]);
+    $save(200);
+
+    expect(fn () => DB::transaction(fn () => $save(201)))->toThrow(QueryException::class, 'character varying(200)');
+})->with(['blockers', 'blocker_events']);
+
 test('RNF-02: la base de datos no pregunta a otra organización', function (string $table, string $column) {
     approve($this->leader, $this->blocker, $this->approval);
     [$south, $nico] = orgAdmin('Tienda Sur');
