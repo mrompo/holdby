@@ -7,8 +7,6 @@ namespace App\Livewire;
 use App\Application\Blockers\ApproveBlocker;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Domain\Blockers\ActionRejected;
-use App\Domain\Blockers\Approval;
-use App\Domain\Blockers\ApprovalProblem;
 use App\Domain\Blockers\ApprovalRejected;
 use App\Domain\Blockers\BlockerAction;
 use App\Http\Blockers\AssigneeChoices;
@@ -17,14 +15,12 @@ use App\Http\Blockers\BlockerChanged;
 use App\Http\Blockers\HistoryEntry;
 use App\Http\Organizations\OrganizationInput;
 use App\Http\Organizations\OwnOrganization;
-use App\Http\WrittenDate;
 use App\Infrastructure\Access\Area;
 use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerHistory;
 use App\Infrastructure\Time\Clock;
 use DateTimeImmutable;
 use Illuminate\Contracts\View\View;
-use InvalidArgumentException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -34,8 +30,7 @@ use Livewire\Component;
  */
 final class ApprovalForm extends Component
 {
-    /** Cómo se llama en la pantalla cada dato de Approval, en su orden. */
-    private const array FIELDS = ['areaId', 'personId', 'summary', 'deadline'];
+    use ChoosesAssignee;
 
     #[Locked]
     public int $blockerId;
@@ -51,21 +46,9 @@ final class ApprovalForm extends Component
     #[Locked]
     public string $feature;
 
-    /** La versión al abrir el formulario: lo que ha cambiado desde entonces sigue a la vista mientras se decide. */
+    /** La versión al abrir el formulario: lo que ha cambiado desde entonces sigue a la vista mientras se decide, como $renames. */
     #[Locked]
     public int $firstVersion;
-
-    /** @var list<array{before: string, after: string}> Los nombres que ha tenido desde entonces la feature. */
-    #[Locked]
-    public array $renames = [];
-
-    public string $areaId = '';
-
-    public string $personId = '';
-
-    public string $summary = '';
-
-    public string $deadline = '';
 
     /** Solo durante la petición: no viaja al navegador. */
     private Blocker $blocker;
@@ -92,34 +75,28 @@ final class ApprovalForm extends Component
         $this->blocker = $access->toDo(BlockerAction::Approve, request(), (string) $this->blockerId);
     }
 
-    /** La persona elegida era de la otra área. */
-    public function updatedAreaId(): void
-    {
-        $this->personId = '';
-        $this->resetErrorBag(['areaId', 'personId']);
-    }
-
     public function submit(ApproveBlocker $approve, BlockerAccess $access, Clock $clock): void
     {
         $this->resetErrorBag();
         $open = $this->isOpen();
 
-        try {
-            // Si ya no está por aprobar no se va a guardar nada. Puede ser el mismo envío otra vez, con otro día por medio.
-            $approval = $this->approval($open ? $clock->today() : new DateTimeImmutable('0001-01-01'));
-            $approve->handle(OwnOrganization::actor(request()), $this->blockerId, $this->version, $this->feature, $approval);
-        } catch (ApprovalRejected|InvalidArgumentException $exception) {
-            if (! $open) {
-                throw BlockerChanged::beforeApproving($this->blocker);
-            }
+        // Si ya no está por aprobar no se va a guardar nada. Puede ser el mismo envío otra vez, con otro día por medio.
+        $errors = $this->approvalProblems($open ? $clock->today() : new DateTimeImmutable('0001-01-01'), $approval);
 
-            $this->showErrors($exception instanceof ApprovalRejected
-                ? array_map(fn (ApprovalProblem $problem): string => $problem->message(), $exception->problems)
-                : ['deadline' => $exception->getMessage()]);
+        if ($approval !== null) {
+            try {
+                $approve->handle(OwnOrganization::actor(request()), $this->blockerId, $this->version, $this->feature, $approval);
+            } catch (ApprovalRejected $rejected) {
+                $errors = self::approvalMessages($rejected);
+            } catch (ChangedMeanwhile|ActionRejected) {
+                throw BlockerChanged::beforeApproving($access->toDo(BlockerAction::Approve, request(), (string) $this->blockerId));
+            }
+        }
+
+        if ($errors !== []) {
+            $open ? $this->showErrors($errors) : throw BlockerChanged::beforeApproving($this->blocker);
 
             return;
-        } catch (ChangedMeanwhile|ActionRejected) {
-            throw BlockerChanged::beforeApproving($access->toDo(BlockerAction::Approve, request(), (string) $this->blockerId));
         }
 
         session()->flash('status', 'El bloqueo está aprobado. HoldBy todavía no avisa a nadie: díselo tú.');
@@ -170,19 +147,6 @@ final class ApprovalForm extends Component
         return $blocker->suggested_deadline !== null && $blocker->suggested_deadline->format('Y-m-d') <= $clock->today()->format('Y-m-d');
     }
 
-    /**
-     * @throws ApprovalRejected
-     * @throws InvalidArgumentException si la fecha no se entiende
-     */
-    private function approval(DateTimeImmutable $today): Approval
-    {
-        [$areaId, $personId] = [OrganizationInput::id($this->areaId), OrganizationInput::id($this->personId)];
-        // Lo que no se entiende solo puede llegar a mano, y no existe.
-        abort_if(($areaId === null && $this->areaId !== '') || ($personId === null && $this->personId !== ''), 404);
-
-        return new Approval($areaId, $personId, $this->summary, WrittenDate::read($this->deadline), $today);
-    }
-
     /** @param array<string, string> $errors */
     private function showErrors(array $errors): void
     {
@@ -191,6 +155,6 @@ final class ApprovalForm extends Component
         }
 
         // El foco va al primero que se ve en la pantalla.
-        $this->dispatch('focus-field', id: array_values(array_intersect(self::FIELDS, array_keys($errors)))[0]);
+        $this->dispatch('focus-field', id: array_values(array_intersect(self::APPROVAL_FIELDS, array_keys($errors)))[0]);
     }
 }

@@ -3,6 +3,7 @@
 // Aprobar un bloqueo en un navegador de verdad: el teclado, el móvil, lo que cambia mientras tanto y los fallos (RF-06).
 
 use App\Domain\Blockers\BlockerStatus;
+use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerEvent;
 
 require_once __DIR__.'/../SignsIn.php';
@@ -133,4 +134,19 @@ test('T5: descartar con un motivo larguísimo cabe en un móvil, también si ha 
 
     $page->press('Descartar para siempre')->assertSee('ha cambiado mientras lo mirabas')->assertValue('#reason', str_repeat('Larguísimo', 200))->assertScript(FITS)
         ->press('Descartar para siempre')->assertSee('El bloqueo está descartado.')->assertScript(FITS)->assertNoJavaScriptErrors();
+});
+
+test('T2: el líder lo crea ya aprobado en un móvil, y si la feature cambia de nombre lee el nuevo sin perder nada', function () {
+    $page = visit("/proyectos/{$this->project->id}/bloqueos/nuevo", NARROW)
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa.')->press('Siguiente')->assertSee('Paso 2 de 3')
+        ->fill('#decision', '¿Qué tarjetas?')->fill('#context', 'Cada una cobra.')->click('Con texto libre')->select('#suggestedAreaId', 'Legal')->fill('#suggestedDeadline', '2027-01-11')
+        ->press('Siguiente')->assertSee('Paso 3 de 3')->assertNotChecked('#approveNow')->assertDontSee('Fecha límite');
+    // Con el teclado.
+    tabTo($page, '#approveNow')->keys(IN_FOCUS, 'Space')->assertSee('Resumen para toda la organización')->assertScript(FITS)->assertScript('document.activeElement.id', 'approveNow')
+        ->select('#personId', 'Marta')->fill('#summary', 'No se puede cobrar');
+    $this->feature->update(['name' => 'Cobros']);
+
+    $page->press('Enviar')->assertSee('No se ha creado nada: la feature ha cambiado de nombre')->assertSee('Cobros')->assertScript('document.activeElement.id', 'changes-title')->assertScript(FITS);
+    expectStillChosen($page, $this)->press('Enviar')->assertSee('El bloqueo está creado y aprobado.')->assertNoJavaScriptErrors();
+    expect(Blocker::query()->orderByDesc('id')->firstOrFail()->status)->toBe(BlockerStatus::Waiting);
 });

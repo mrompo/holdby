@@ -47,6 +47,12 @@ final class BlockerChanged extends HttpException
             : self::closed(BlockerAction::Approve, $now));
     }
 
+    /** El de quien crea un bloqueo y lo aprueba a la vez: el nombre de su feature se hará público con él. */
+    public static function beforeCreating(): self
+    {
+        return new self(409, 'La feature ha cambiado de nombre mientras lo mirabas y no se ha creado nada.');
+    }
+
     /** Por qué no se le puede hacer eso. */
     public static function closed(BlockerAction $action, Blocker $now): string
     {

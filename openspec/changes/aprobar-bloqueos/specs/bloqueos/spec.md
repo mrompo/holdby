@@ -61,7 +61,22 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 #### Scenario: T2: lo que crea el líder con todos los datos no necesita aprobación
 - **GIVEN** el líder o su suplente, que crea un bloqueo
 - **WHEN** lo envía con área, persona, resumen y fecha
-- **THEN** queda «Esperando» y sale el correo a la persona elegida; si deja esos datos sin rellenar, queda «Por aprobar»
+- **THEN** queda «Esperando» y sale el correo a la persona elegida; si no pide aprobarlo ya, queda «Por aprobar»
+
+#### Scenario: T2: aprobar al crear se pide a propósito
+- **GIVEN** el líder, que llega al último paso de un bloqueo nuevo con un área y una fecha sugeridas
+- **WHEN** mira lo que va a enviar
+- **THEN** ve «Aprobarlo ya» sin marcar; al marcarlo salen el área, la persona, el resumen y la fecha, con lo sugerido ya puesto; un miembro no ve esa casilla
+
+#### Scenario: T2: lo que se crea ya aprobado deja dos apuntes
+- **GIVEN** el líder, que crea un bloqueo y pide aprobarlo ya
+- **WHEN** se guarda
+- **THEN** el historial dice que lo creó y que lo aprobó, y no puede quedar guardado solo uno de los dos
+
+#### Scenario: T2: no se crea si la feature ha cambiado de nombre
+- **GIVEN** el líder, que tiene en la pantalla un bloqueo nuevo y ha pedido aprobarlo ya
+- **WHEN** alguien cambia el nombre de la feature y después el líder lo envía sin haberlo visto
+- **THEN** recibe un 409, ve el nombre nuevo, conserva todo lo escrito y no se crea nada
 
 #### Scenario: T2: un miembro no aprueba al crear
 - **GIVEN** un miembro que no es líder ni suplente
@@ -70,7 +85,7 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 
 #### Scenario: T2: al crear se comprueba lo mismo que al aprobar
 - **GIVEN** el líder o su suplente, que crea un bloqueo
-- **WHEN** lo envía con una persona sin activar, de otra área o de otra organización, o con la fecha de hoy o una anterior
+- **WHEN** pide aprobarlo ya y le falta alguno de esos datos, o lo envía con una persona sin activar, de otra área o de otra organización, o con la fecha de hoy o una anterior
 - **THEN** se rechaza, el error aparece junto a su campo, no se crea y no sale ningún correo
 
 #### Scenario: CA-03: un miembro no puede aprobar

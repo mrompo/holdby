@@ -13,6 +13,7 @@ use App\Domain\Features\FeatureDetails;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -133,3 +134,25 @@ test('RF-06: quien aprueba y la persona elegida se toman por su identificador, e
 
     expect($locks)->toHaveCount(1)->and($locks[0])->toContain('order by "id" asc for share');
 })->with([['marta', 'ana'], ['ana', 'marta']]);
+
+test('T2: no se crea aprobado para quien se está desactivando o quitando del área, ni con otro nombre en la feature', function (string $how, string $refusal) {
+    oneAfterTheOther($this->{$how}, fn () => createApproved($this), $refusal);
+
+    // Solo está el que había.
+    expectStillPending($this);
+    expect(DB::table('blockers')->count())->toBe(1);
+})->with([['deactivate', ApprovalRejected::class], ['leaveArea', ApprovalRejected::class], ['rename', ChangedMeanwhile::class]]);
+
+test('T2: el mismo envío dos veces a la vez crea uno solo, ya aprobado', function () {
+    $sent = (string) Str::uuid();
+    oneAfterTheOther(fn () => createApproved($this, $sent), fn () => createApproved($this, $sent));
+
+    expect(DB::table('blockers')->where('status', 'waiting')->count())->toBe(1)->and(DB::table('blocker_events')->count())->toBe(3);
+});
+
+test('T2: al crear aprobado, lo que se comprueba se lee con su fila ya tomada, y no se suelta hasta guardar', function (Closure $attempt, string $sql) {
+    expect(heldDuring(fn (Connection $second) => $attempt->call($this, $second), $sql, fn () => createApproved($this)))->toBeTrue();
+})->with([
+    'la persona elegida, al mirar su área' => [fn ($second) => $second->table('people')->where('id', $this->marta->id)->update(['name' => 'Otra']), '"area_person"'],
+    'la feature, al guardar' => [fn ($second) => $second->table('features')->where('id', $this->feature->id)->update(['name' => 'Cobros']), 'insert into "blockers"'],
+]);

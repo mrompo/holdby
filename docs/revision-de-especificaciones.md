@@ -289,3 +289,6 @@ Dudas que salieron al empezar a programar `aprobar-bloqueos`. Las contestó el o
 | El motivo admite varias líneas y 2.000 caracteres como máximo | RF-07 |
 | Descartar tiene su propia página, que avisa de que es definitivo. Su botón, «Descartar para siempre», es la única confirmación | RF-07 |
 | Al devolver y al descartar, la app dice que el equipo verá el motivo en el bloqueo | RF-07 |
+| Al crear, el líder y su suplente ven «Aprobarlo ya» sin marcar. Si la marcan y falta algo, no se crea nada | RF-06 |
+| Crear y aprobar a la vez deja dos apuntes en el historial, o ninguno | RF-06 |
+| Si la feature cambia de nombre mientras se crea aprobado, no se crea y se enseña el nombre nuevo | RF-06 |

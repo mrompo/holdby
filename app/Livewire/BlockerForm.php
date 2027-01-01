@@ -14,11 +14,15 @@ use App\Application\Organizations\NameTaken;
 use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
+use App\Domain\Blockers\Approval;
+use App\Domain\Blockers\ApprovalRejected;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerProblem;
 use App\Domain\Blockers\BlockerRejected;
+use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Blockers\NewBlocker;
 use App\Domain\Projects\ProjectPermission;
+use App\Http\Blockers\AssigneeChoices;
 use App\Http\Blockers\BlockerAccess;
 use App\Http\Blockers\BlockerChanged;
 use App\Http\Features\FeatureForm;
@@ -50,6 +54,8 @@ use Livewire\Component;
  */
 final class BlockerForm extends Component
 {
+    use ChoosesAssignee;
+
     /** Los datos de cada paso, con su nombre en NewBlocker. El tercero los enseña todos. */
     private const array STEPS = [
         1 => ['featureId', 'stopped', 'consequence'],
@@ -101,6 +107,13 @@ final class BlockerForm extends Component
     public string $suggestedAreaId = '';
 
     public string $suggestedDeadline = '';
+
+    /** Quien puede aprobarlo lo pide al crearlo. Empieza sin marcar. */
+    public bool $approveNow = false;
+
+    /** Cómo se llamaba la feature al llegar al último paso. Se hace pública al aprobarlo, así que no puede ser otro. */
+    #[Locked]
+    public string $seenFeature = '';
 
     /** @var array<array-key, mixed> */
     public array $newFeature = self::NO_FEATURE;
@@ -214,10 +227,42 @@ final class BlockerForm extends Component
         $this->focus('featureId');
     }
 
-    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, BlockerAccess $access, Clock $clock): void
+    /** Al pedir aprobarlo, lo sugerido aparece ya puesto. Lo que ya se hubiera elegido no se pierde. */
+    public function updatedApproveNow(): void
+    {
+        if ($this->approveNow && [$this->areaId, $this->personId, $this->summary, $this->deadline] === ['', '', '', '']) {
+            $this->areaId = $this->suggestedAreaId;
+            $this->summary = $this->stopped;
+            $this->deadline = $this->suggestedDeadline;
+        }
+    }
+
+    /** Después de un 409 al crearlo aprobado: el nombre nuevo de la feature cuenta como leído a partir de ahora. */
+    public function showChanges(): void
+    {
+        $this->resetErrorBag();
+        $now = $this->featureName();
+
+        if ($now !== $this->seenFeature) {
+            $this->renames[] = ['before' => $this->seenFeature, 'after' => $now];
+            $this->seenFeature = $now;
+        }
+
+        $this->focus('changes-title');
+    }
+
+    public function submit(CreateBlocker $create, FindSentBlocker $sent, CorrectBlocker $correct, BlockerAccess $access, ProjectAccess $projects, Clock $clock): void
     {
         $this->resetErrorBag();
         $errors = $this->problems($clock->today(), $blocker);
+        $approval = null;
+
+        if ($this->blockerId === null && $this->approveNow) {
+            // Sin permiso se responde lo mismo, falte algo o no.
+            $projects->project(request(), (string) $this->projectId, ProjectPermission::ApproveBlockers);
+            $errors = [...$errors, ...$this->approvalProblems($clock->today(), $approval)];
+            $blocker = $approval === null ? null : $blocker;
+        }
 
         if ($blocker === null && $this->blockerId !== null) {
             // La fecha ha podido pasar mientras tanto, y solo importa si se va a guardar algo. Si el bloqueo ya no está como
@@ -229,11 +274,13 @@ final class BlockerForm extends Component
 
         if ($blocker !== null) {
             try {
-                $this->blockerId === null ? $this->create($create, $blocker) : $this->correct($correct, $this->blockerId, $blocker);
+                $this->blockerId === null ? $this->create($create, $sent, $blocker, $approval) : $this->correct($correct, $this->blockerId, $blocker);
 
                 return;
             } catch (BlockerRejected $rejected) {
                 $errors = self::messages($rejected);
+            } catch (ApprovalRejected $rejected) {
+                $errors = self::approvalMessages($rejected);
             } catch (NothingToCorrect) {
                 $errors = ['unchanged' => 'No has cambiado nada, así que no hay nada que enviar.'];
             }
@@ -255,30 +302,53 @@ final class BlockerForm extends Component
 
     public function render(ProjectPermissions $permissions): View
     {
+        $person = OwnOrganization::actor(request());
+        // Lo que se elige al aprobar enseña a las personas de un área: solo a quien puede.
+        $canApprove = $this->blockerId === null && $this->step === self::LAST_STEP && $permissions->allows($person, $this->project, ProjectPermission::ApproveBlockers);
+
         return view('livewire.blocker-form', [
             'features' => Feature::query()
                 ->where('organization_id', $this->project->organization_id)
                 ->where('project_id', $this->project->id)
                 ->orderBy('name')->pluck('name', 'id')->all(),
             'areas' => Area::query()->where('organization_id', $this->project->organization_id)->orderBy('name')->pluck('name', 'id')->all(),
-            'canCreateFeatures' => $permissions->allows(OwnOrganization::actor(request()), $this->project, ProjectPermission::CreateFeatures),
+            'canCreateFeatures' => $permissions->allows($person, $this->project, ProjectPermission::CreateFeatures),
             'loading' => $this->loading,
             'answerOptions' => $this->answerOptions(),
-            'deadline' => $this->step === self::LAST_STEP ? $this->deadline() : null,
+            'suggestedDay' => $this->step === self::LAST_STEP ? $this->suggestedDay() : null,
+            'canApprove' => $canApprove,
+            'choices' => $canApprove && $this->approveNow ? AssigneeChoices::in($this->project, OrganizationInput::id($this->areaId)) : null,
         ]);
     }
 
-    private function create(CreateBlocker $create, NewBlocker $written): void
+    private function create(CreateBlocker $create, FindSentBlocker $sent, NewBlocker $written, ?Approval $approval): void
     {
-        $this->goToCreated($create->handle(OwnOrganization::actor(request()), $this->projectId, $this->submissionId, $written));
+        $person = OwnOrganization::actor(request());
+
+        try {
+            $created = $create->handle($person, $this->projectId, $this->submissionId, $written, $approval, $this->seenFeature);
+        } catch (ChangedMeanwhile) {
+            // Si ya se guardó y la respuesta se perdió, da igual cómo se llame ahora.
+            $created = $sent->handle($person, $this->submissionId) ?? throw BlockerChanged::beforeCreating();
+        }
+
+        $this->goToCreated($created);
+    }
+
+    private function featureName(): string
+    {
+        return Feature::query()->where('organization_id', $this->project->organization_id)->where('project_id', $this->project->id)
+            ->find(OrganizationInput::id($this->featureId))->name ?? '';
     }
 
     /** Lleva al bloqueo que ha creado este envío, ahora o antes. */
     private function goToCreated(Blocker $created): void
     {
-        session()->flash('status', $created->wasRecentlyCreated
-            ? 'El bloqueo se ha enviado y queda por aprobar.'
-            : 'Este bloqueo ya se había enviado, y no se ha creado otro. Comprueba que pone lo que querías.');
+        session()->flash('status', match (true) {
+            $created->wasRecentlyCreated && $created->status === BlockerStatus::Waiting => 'El bloqueo está creado y aprobado. HoldBy todavía no avisa a nadie: díselo tú.',
+            $created->wasRecentlyCreated => 'El bloqueo se ha enviado y queda por aprobar.',
+            default => 'Este bloqueo ya se había enviado, y no se ha creado otro. Comprueba que pone lo que querías.',
+        });
         $this->redirectRoute('blockers.show', $created->id);
     }
 
@@ -366,7 +436,7 @@ final class BlockerForm extends Component
     }
 
     /** La fecha del resumen. Solo a mano puede llegar ahí una que no se entienda, y se rechaza al enviar. */
-    private function deadline(): ?DateTimeImmutable
+    private function suggestedDay(): ?DateTimeImmutable
     {
         try {
             return WrittenDate::read($this->suggestedDeadline);
@@ -389,7 +459,7 @@ final class BlockerForm extends Component
     {
         // «options.0» es de las opciones.
         return match (true) {
-            $field === 'unchanged' => self::LAST_STEP,
+            $field === 'unchanged', in_array($field, self::APPROVAL_FIELDS, true) => self::LAST_STEP,
             in_array(Str::before($field, '.'), self::STEPS[1], true) => 1,
             default => 2,
         };
@@ -397,6 +467,11 @@ final class BlockerForm extends Component
 
     private function goTo(int $step): void
     {
+        if ($step === self::LAST_STEP && $this->step !== $step) {
+            $this->seenFeature = $this->featureName();
+            $this->renames = [];
+        }
+
         $this->step = $step;
         $this->focus('step-title');
     }
@@ -411,7 +486,7 @@ final class BlockerForm extends Component
         // El foco va al primero que se ve en la pantalla.
         $shown = array_values(array_intersect(
             ['newFeature.name', 'newFeature.target_date', 'newFeature.task_url', 'featureId', 'stopped', 'consequence', 'decision', 'context', 'answerType',
-                ...array_map(fn (int $index): string => "options.{$index}", range(0, NewBlocker::MAX_OPTIONS)), 'options', 'suggestedDeadline'],
+                ...array_map(fn (int $index): string => "options.{$index}", range(0, NewBlocker::MAX_OPTIONS)), 'options', 'suggestedDeadline', ...self::APPROVAL_FIELDS],
             array_keys($errors),
         ));
         $this->focus(match ($shown[0] ?? 'step-title') {

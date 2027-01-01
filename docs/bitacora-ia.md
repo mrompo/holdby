@@ -660,3 +660,15 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Las capturas** enseñaron lo que las pruebas no veían: al mostrar lo que había cambiado seguía el error del intento anterior, «Falta escribir el resumen», con el resumen ya escrito. Corregido, con su prueba.
 
 **La skill `revisar`** encontró seis cosas ciertas y ninguna grave. Tres eran del formulario, al coincidir con otra persona: elegir otra feature al corregir salía como si le hubieran cambiado el nombre, un nombre que cambiaba y volvía daba un rechazo sin explicar, y lo ya aprobado podía salir como «No se ha aprobado» si a lo enviado le faltaba algo o había cambiado el día. Las otras, de documentos: el README hablaba de una parte pública que aún no existe, faltaba apuntar lo decidido en la revisión de especificaciones, y esta bitácora decía de la prueba del registro más de lo que comprobaba. Corregidas, las del código con una prueba que fallaba antes.
+
+### Devolver, descartar y aprobar al crear
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Deducir que se quiere aprobar al crear si se rellenan los cuatro datos | Una casilla, «Aprobarlo ya», sin marcar | Con tres de cuatro no se sabría si falta uno o si no se quería aprobar |
+| Copiar en crear las comprobaciones de aprobar | Las dos usan las mismas, en `BlockerApprovals` | Dos copias acaban diciendo cosas distintas |
+| Ocultar las personas del área solo con la casilla | También se mira el permiso al pintarlas | Un miembro puede marcar la casilla a mano y vería nombres y, si se repiten, correos |
+| Una ventana para confirmar el descarte | Una página propia, con un botón que dice lo que hace | Una ventana se acepta sin leer, y necesitaría JavaScript |
+| Guardar el motivo en el bloqueo | En el evento del historial | Si se devuelve dos veces, hay dos motivos |
+
+**Comprobado:** 62 roturas más. Dos no se detectaron a la primera y ya tienen su prueba: un motivo antiguo que seguía arriba después de corregir, y un cambio de nombre ya leído que volvía a salir.

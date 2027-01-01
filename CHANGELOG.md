@@ -6,11 +6,12 @@ Qué entra en cada versión de HoldBy, contado para quien la usa o la desarrolla
 
 ## [0.13.0] - 2027-01-01
 
-Lo que está por aprobar se puede también devolver o descartar.
+Lo que está por aprobar se puede también devolver o descartar, y quien puede aprobar lo hace también al crear.
 
 ### Añadido
 
 - Devolver un bloqueo, para que se corrija, o descartarlo para siempre: el líder y su suplente, con un motivo que ve el equipo (RF-07). Si cambia mientras tanto, no se hace nada sin ver antes qué ha cambiado.
+- «Aprobarlo ya», al crear un bloqueo: al líder y a su suplente les sale en el último paso, sin marcar (RF-06). El historial apunta las dos cosas.
 
 ### Cambiado
 

@@ -78,6 +78,14 @@ function blocker(Person $creator, Feature $feature, array $data = [], ?string $s
     return app(CreateBlocker::class)->handle($creator, $feature->project_id, $submissionId ?? (string) Str::uuid(), newBlocker($feature, $data));
 }
 
+/** Uno que se crea ya aprobado, para preguntar a Marta por «Legal», salvo lo que se diga. Usa lo que prepara cada prueba. */
+function createApproved(object $test, ?string $submissionId = null, ?Person $person = null, ?Person $assignee = null, string $seenFeature = 'Pago con tarjeta'): Blocker
+{
+    return app(CreateBlocker::class)->handle(
+        $person ?? $test->leader, $test->project->id, $submissionId ?? (string) Str::uuid(), newBlocker($test->feature), newApproval($test->legal, $assignee ?? $test->marta), $seenFeature,
+    );
+}
+
 /**
  * Lo corrige directamente, sin pasar por la pantalla.
  *
