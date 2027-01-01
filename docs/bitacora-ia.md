@@ -639,3 +639,14 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 **Otra revisión con otro agente** dio la rama por apta, sin fallos. Vio que se podía volver a la búsqueda lenta de correos sin que ninguna prueba avisara. La nueva no mide tiempo, que cambia de un equipo a otro: limita los pasos que puede dar la búsqueda.
 
 **La segunda pasada de CodeRabbit** encontró un fallo menor: si lo enviado coincidía con un trozo del secreto de un enlace, el registro tapaba solo ese trozo. Proponía tapar el secreto antes de buscar lo enviado, pero entonces un mensaje pegado con el enlace dentro dejaba de reconocerse y salía el resto. Se tapa a la vez en los dos sitios, con una prueba para cada caso.
+
+## Cierre del hito 2
+
+**Encargo:** tres cosas que decidió el owner tras las revisiones: la norma de probar con dos conexiones lo que dos personas puedan guardar a la vez, un mínimo de cobertura en `app/Application` y otra frase en el historial. Hecho con Claude Code, con un agente coordinador.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Seguir ampliando la lista de letras y marcas que cambian cómo se ve un texto | Una frase que también es cierta cuando el cambio se ve, y sin esas listas | Lo propuso la revisión: con la frase anterior, 152 cambios de los 302 medidos quedaban sin explicar |
+| Dar por invisible todo lo que Unicode llama formato | Cuentan como visibles los signos que se pintan solos, como U+06DD | Con ellos la frase sería falsa. La skill `revisar` vio que faltaban los controles de los jeroglíficos egipcios |
+| Explicar también un carácter que no se ve pegado a un emoji | Sin tocar, avisado | Ya pasaba antes: el emoji se compara entero, y así no se confunden dos banderas |
+| Añadir las pruebas con dos conexiones que faltan en áreas, personas, organizaciones y activación | Solo la norma, y la lista al owner | El encargo era avisar, no añadirlas aquí |

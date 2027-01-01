@@ -69,7 +69,7 @@
                                     <dd class="page-text"><span class="hb-muted">Antes:</span>{{ $change['before'] }}</dd>
                                     <dd class="page-text"><span class="hb-muted">Después:</span>{{ $change['after'] }}</dd>
                                     @if ($change['unseen'])
-                                        <dd class="hb-muted">Solo cambian los espacios, los saltos de línea o algo que no se ve.</dd>
+                                        <dd class="hb-muted">Solo cambian los espacios, los saltos de línea o caracteres que por sí solos no se ven.</dd>
                                     @endif
                                 </div>
                             @endforeach

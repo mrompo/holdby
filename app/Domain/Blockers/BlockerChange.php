@@ -20,8 +20,8 @@ final class BlockerChange
     ) {}
 
     /**
-     * Si en un texto, o en los de las opciones, solo cambian espacios, saltos de línea o algo que no se ve. Hay que
-     * decirlo, porque lo de antes y lo de después parecen iguales. La feature, el área y la fecha se eligen.
+     * Si en un texto, o en los de las opciones, solo cambian espacios, saltos de línea o caracteres que por sí solos no se
+     * ven. Hay que decirlo, porque lo de antes y lo de después pueden parecer iguales. La feature, el área y la fecha se eligen.
      */
     public function isUnseen(): bool
     {
