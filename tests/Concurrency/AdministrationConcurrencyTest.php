@@ -25,6 +25,7 @@ use App\Application\Organizations\SetAdministrator;
 use App\Application\Organizations\SetPersonAreas;
 use App\Application\Organizations\UpdatePerson;
 use App\Application\Projects\CreateProject;
+use App\Infrastructure\Access\Organization;
 use App\Infrastructure\Access\Person;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -96,21 +97,28 @@ test('RF-01: dos proyectos con el mismo nombre no se crean tampoco a la vez', fu
     expect(DB::table('projects')->pluck('name')->all())->toBe(['Tienda web']);
 });
 
-test('CA-56: un correo solo puede tener una cuenta, aunque dos organizaciones lo usen a la vez', function (string $action) {
-    [, $admin] = orgAdmin();
-    [$other, $boss] = orgAdmin('Tienda Sur');
-    $pending = member($other, ['email' => 'pendiente@tienda.example'], activated: false);
+test('CA-56: un correo solo puede tener una cuenta, aunque dos organizaciones la creen a la vez', function () {
+    [[, $admin], [, $boss]] = [orgAdmin(), orgAdmin('Tienda Sur')];
 
     oneAfterTheOther(
         doing(CreatePerson::class, $admin, 'Iris Ejemplo', 'iris@tienda.example', []),
-        $action === 'crear'
-            ? doing(CreatePerson::class, $boss, 'Otra Iris', 'IRIS@tienda.example', [])
-            : doing(UpdatePerson::class, $boss, $pending->id, $pending->name, $pending->email, $pending->name, 'IRIS@tienda.example'),
+        doing(CreatePerson::class, $boss, 'Otra Iris', 'IRIS@tienda.example', []),
         EmailTaken::class,
     );
-    expect(Person::query()->where('email', 'ilike', 'iris@tienda.example')->count())->toBe(1)
-        ->and($pending->fresh()->email)->toBe('pendiente@tienda.example');
-})->with(['crear', 'corregir']);
+    expect(Person::query()->where('email', 'ilike', 'iris@tienda.example')->pluck('name')->all())->toBe(['Iris Ejemplo']);
+});
+
+test('RF-01: un correo no se corrige hacia uno que otra organización usa a la vez', function () {
+    [[, $admin], [$other, $boss]] = [orgAdmin(), orgAdmin('Tienda Sur')];
+    $person = member($other, ['email' => 'nico@tienda.example'], activated: false);
+
+    oneAfterTheOther(
+        doing(CreatePerson::class, $admin, 'Iris Ejemplo', 'iris@tienda.example', []),
+        doing(UpdatePerson::class, $boss, $person->id, $person->name, $person->email, $person->name, 'IRIS@tienda.example'),
+        EmailTaken::class,
+    );
+    expect($person->fresh()->email)->toBe('nico@tienda.example');
+});
 
 test('RF-36: dos organizaciones no toman a la vez el mismo nombre ni el mismo correo', function (string $action, string $refusal) {
     [$ada, $eva] = [holdByAdmin(), holdByAdmin(['email' => 'eva@holdby.example'])];
@@ -295,24 +303,46 @@ test('RF-01: los datos de una persona no cambian mientras activa su cuenta', fun
         ->and($person->fresh()->first_activated_at)->not->toBeNull();
 });
 
-test('RF-04: corregir el correo a la vez que se usa el enlace anterior', function (string $who, string $first) {
-    [$organization, $person] = organizationWithAdmin();
-    $link = linkFor($person);
-    $correct = $who === 'HoldBy'
-        ? doing(CorrectFirstAdminEmail::class, holdByAdminOrExisting(), $organization->id, $person->id, $person->email, 'nueva@tienda.example')
-        : doing(UpdatePerson::class, member($organization, admin: true), $person->id, $person->name, $person->email, $person->name, 'nueva@tienda.example');
+/** Corrige el correo del primer administrador de una organización, desde HoldBy o desde la propia organización. */
+function correctingEmail(string $who, Person $person): Closure
+{
+    return $who === 'HoldBy'
+        ? doing(CorrectFirstAdminEmail::class, holdByAdminOrExisting(), $person->organization_id, $person->id, $person->email, 'nueva@tienda.example')
+        : doing(UpdatePerson::class, member(Organization::query()->findOrFail($person->organization_id), admin: true), $person->id, $person->name, $person->email, $person->name, 'nueva@tienda.example');
+}
 
-    if ($first === 'la corrección') {
-        // El enlace fue al correo equivocado: ya no activa nada.
-        expect(oneDuringTheOther($correct, activating($link)))->toBeNull()
-            ->and($person->fresh()->first_activated_at)->toBeNull()
-            ->and($person->fresh()->email)->toBe('nueva@tienda.example');
-    } else {
-        oneDuringTheOther(activating($link), $correct, AccountAlreadyActivated::class);
-        expect($person->fresh()->email)->toBe($person->email)
-            ->and(linkEvents($person))->toBe(['given', 'used']);
-    }
-})->with(['HoldBy', 'su organización'])->with(['la corrección', 'la activación']);
+test('RF-04: el enlace que fue al correo equivocado no activa nada si se usa mientras se corrige', function (string $who) {
+    [, $person] = organizationWithAdmin();
+    $link = linkFor($person);
+
+    expect(oneDuringTheOther(correctingEmail($who, $person), activating($link)))->toBeNull()
+        ->and($person->fresh()->first_activated_at)->toBeNull()
+        ->and($person->fresh()->email)->toBe('nueva@tienda.example');
+})->with(['HoldBy', 'su organización']);
+
+test('CA-161: si la cuenta se activa a la vez, HoldBy ya no corrige su correo', function () {
+    [, $person] = organizationWithAdmin();
+
+    oneDuringTheOther(activating(linkFor($person)), correctingEmail('HoldBy', $person), AccountAlreadyActivated::class);
+    expect($person->fresh()->email)->toBe($person->email)->and(linkEvents($person))->toBe(['given', 'used']);
+});
+
+test('RF-01: si la cuenta se activa a la vez, su organización ya no corrige su correo', function () {
+    [, $person] = organizationWithAdmin();
+
+    oneDuringTheOther(activating(linkFor($person)), correctingEmail('su organización', $person), AccountAlreadyActivated::class);
+    expect($person->fresh()->email)->toBe($person->email)->and(linkEvents($person))->toBe(['given', 'used']);
+});
+
+// Si no, un enlace que se usa a la vez quedaría apuntado como anulado.
+test('RF-37: al recuperar la cuenta, los enlaces que dio se anulan con la fila de cada persona ya tomada', function () {
+    $ada = holdByAdmin();
+    [, $person] = organizationWithAdmin();
+    linkFor($person, $ada);
+
+    expect(rowHeldDuring($person, 'insert into "link_events"', recovering($ada)))->toBeTrue()
+        ->and(linkEvents($person))->toBe(['given', 'revoked']);
+});
 
 test('RF-04: lo que se pide mientras se recupera la cuenta con un enlace espera, y no se aplica', function () {
     [, $admin] = orgAdmin();
