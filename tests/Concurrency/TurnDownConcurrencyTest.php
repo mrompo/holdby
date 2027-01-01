@@ -83,11 +83,11 @@ test('T5: si se descarta a la vez que otra persona lo corrige y va primero, la c
     expectOnly($this, BlockerStatus::Discarded, ['created', 'discarded']);
 });
 
-test('CA-90: quien deja de liderar a la vez que lo devuelve no lo devuelve', function () {
-    oneAfterTheOther(fn () => changeLeader($this->admin, $this->project, $this->marta), ($this->down)($this->leader, BlockerAction::Return), AuthorizationException::class);
+test('CA-90: quien deja de liderar a la vez que lo devuelve o lo descarta no lo hace', function (BlockerAction $action) {
+    oneAfterTheOther(fn () => changeLeader($this->admin, $this->project, $this->marta), ($this->down)($this->leader, $action), AuthorizationException::class);
 
     expectOnly($this, BlockerStatus::PendingApproval, ['created']);
-});
+})->with([BlockerAction::Return, BlockerAction::Discard]);
 
 test('RF-04: lo que se decide con la sesión anterior mientras se recupera la cuenta no se guarda', function (BlockerAction $action) {
     $link = linkFor($this->leader, $this->admin);

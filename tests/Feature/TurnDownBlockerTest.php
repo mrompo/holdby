@@ -182,7 +182,9 @@ test('RF-07: no se devuelve ni se descarta un texto que ha cambiado', function (
 
     $this->post("{$this->url}/{$how}", ['version' => '2', 'reason' => 'Falta el precio.'])->assertStatus(409)
         ->assertSeeInOrder(["No se ha podido {$how}: ha cambiado mientras lo mirabas.", 'Ana lo corrigió', 'Antes:', 'Lo que ya se había leído.', 'Después:', 'Lo nuevo.', 'Falta el precio.'])
-        ->assertDontSee('Cada marca tiene su comisión.')->assertSee('name="version" value="3"', false);
+        ->assertDontSee('Cada marca tiene su comisión.')->assertSee('name="version" value="3"', false)
+        // El foco no salta al motivo: se pasaría por alto qué ha cambiado.
+        ->assertDontSee('autofocus', false);
     expect($this->blocker->refresh()->status)->toBe(BlockerStatus::PendingApproval);
     $this->post("{$this->url}/{$how}", ['version' => '3', 'reason' => 'Falta el precio.'])->assertRedirect($this->url);
     expect($this->blocker->refresh()->status)->toBe(DECISIONS[$how][1]);

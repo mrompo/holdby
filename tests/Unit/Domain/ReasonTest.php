@@ -14,6 +14,8 @@ test('RNF-04: el motivo tiene un máximo y puede ir en varias líneas', function
 
     expect((new Reason($longest))->text)->toBe($longest)
         ->and((new Reason("  Falta el precio.\r\n\r\nY la fecha. \n"))->text)->toBe("Falta el precio.\n\nY la fecha.")
+        // Un signo que se ve no se pierde, aunque esté en un extremo.
+        ->and((new Reason(" \u{0601} ٢٠٢٧ \u{06DD} "))->text)->toBe("\u{0601} ٢٠٢٧ \u{06DD}")
         ->and(fn () => new Reason("{$longest}a"))->toThrow(ReasonRejected::class, 'Es demasiado largo: 2000 caracteres como máximo.');
 });
 
