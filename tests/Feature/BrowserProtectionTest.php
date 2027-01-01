@@ -132,16 +132,7 @@ test('RNF-16: las respuestas no dicen la versión de PHP', function () {
         ->and($this->get('/')->headers->all())->not->toHaveKey('x-powered-by');
 });
 
-// Si no, el navegador bloquearía por no seguras las hojas de estilo y los formularios.
-test('RNF-16: con dirección HTTPS, la página lo pide todo por HTTPS aunque el proxy no diga nada', function () {
-    config(['app.url' => 'https://holdby.example']);
-
-    $page = (string) $this->get('http://holdby.example/entrar')->assertOk()->getContent();
-
-    expect($page)->toContain('action="https://holdby.example/entrar/password"')->toContain('href="https://holdby.example/css/')
-        ->not->toContain('http://holdby.example');
-});
-
+// Que la página entera lo pida así está en TrustedProxiesTest, con lo que puede decir el proxy.
 test('RNF-16: con dirección HTTPS, un formulario que se actualiza sin recargarse también lo pide todo así', function () {
     config(['app.url' => 'https://holdby.example']);
     [, $ana] = orgAdmin();
