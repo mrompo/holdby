@@ -146,8 +146,19 @@ test('RF-05: si la sesión se ha cerrado, se avisa antes de ir a la entrada y no
     auth()->logout();
     session()->invalidate();
 
-    $page->press('Enviar')->assertSee('no se ha guardado nada.')->assertSee('La pantalla de pago')->assertPathIs($this->url);
+    $page->press('Enviar')->assertSee('no se ha guardado nada.')->assertSee('La pantalla de pago')->assertPathIs($this->url)
+        ->assertScript('document.querySelector("main form :is(:disabled, [readonly]):not(option)") === null');
     expect(Blocker::query()->count())->toBe(0);
+});
+
+test('RF-05: si la sesión se ha cerrado al pasar de paso, ningún campo se queda desactivado', function () {
+    feature($this->project);
+    $page = visit($this->url, PROTECTED_BROWSER)->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa');
+    auth()->logout();
+    session()->invalidate();
+
+    $page->press('Siguiente')->assertSee('Tu sesión se ha cerrado')->assertValue('#stopped', 'La pantalla de pago')
+        ->assertScript('document.querySelector("main form :is(:disabled, [readonly]):not(option)") === null');
 });
 
 test('RF-05: al quitar una opción, las de después suben con lo que tenían escrito', function () {

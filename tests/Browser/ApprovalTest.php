@@ -126,6 +126,16 @@ test('CA-82: si lo nuevo no llega, el formulario sigue activo y con lo elegido',
     'un corte a mitad de la respuesta' => ['async () => new Response(new ReadableStream({ start(stream) { stream.enqueue(new TextEncoder().encode("{")); setTimeout(() => stream.error(new TypeError("network error")), 50); } }), { status: 200 })', 'Algo ha fallado'],
 ]);
 
+test('CA-82: si la sesión se ha cerrado, lo escrito se puede copiar y ningún campo se queda desactivado', function (string $only) {
+    $page = chosen($this);
+    // Como al llevar a la entrada: el navegador sigue la redirección y acaba en esa página.
+    $page->script("(() => { const real = window.fetch; window.fetch = (...request) => String(request[1]?.body).includes('{$only}') ? Promise.resolve(Object.defineProperties(new Response('<html></html>'), { redirected: { value: true }, url: { value: document.querySelector('[data-form-failure]').dataset.login } })) : real(...request); })()");
+    correct($this->ana, $this->blocker, ['context' => 'Una marca ya no se admite.']);
+
+    $page->press('Aprobar')->assertSee('Tu sesión se ha cerrado')->assertScript('document.querySelector("main form :is(:disabled, [readonly]):not(option)") === null');
+    expectStillChosen($page, $this);
+})->with(['al enviar' => 'submit', 'mientras llega lo nuevo' => 'showChanges']);
+
 test('CA-22: quien llega después ve que ya está aprobado', function () {
     $page = chosen($this);
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));

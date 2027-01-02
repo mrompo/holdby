@@ -17,6 +17,10 @@ Lo que está por aprobar se puede también devolver o descartar, y quien puede a
 
 - Al actualizar se aplica una migración, que añade una columna al historial. No se puede deshacer si ya se ha devuelto o descartado algo.
 
+### Corregido
+
+- Con la sesión cerrada, al enviar un bloqueo, sus campos y botones ya no se quedan desactivados (RF-05). Lo escrito se puede copiar antes de volver a entrar.
+
 ## [0.12.0] - 2027-01-02
 
 Un bloqueo se aprueba y queda esperando a una persona. HoldBy todavía no la avisa: se lo tiene que decir quien aprueba. Tampoco se puede todavía responder, cancelar ni cambiar la persona o la fecha.

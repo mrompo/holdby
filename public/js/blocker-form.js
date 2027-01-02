@@ -90,6 +90,8 @@ document.addEventListener('livewire:init', () => {
             // avisar se perdería lo escrito.
             if (url.split('?')[0] === document.querySelector('[data-form-failure]')?.dataset.login) {
                 preventDefault();
+                // Livewire no da por terminada la petición, y lo que desactivó mientras tanto se quedaría así.
+                request.cancel();
                 show(MESSAGES[401]);
             }
         });
