@@ -168,12 +168,13 @@ test('RF-07: si ya se ha decidido, un motivo que no vale tampoco se pierde', fun
 
 test('RF-07: si se decide justo después de un motivo que no vale, lo escrito se puede copiar', function (string $how) {
     $written = str_repeat('a', 2001);
-    asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '1', 'reason' => $written])->assertRedirect("{$this->url}/{$how}");
+    correct($this->ana, $this->blocker, ['context' => 'Lo que ya se había leído.']);
+    asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '2', 'reason' => $written])->assertRedirect("{$this->url}/{$how}");
     turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
 
     $this->get("{$this->url}/{$how}")->assertOk()
         ->assertSeeInOrder(["Está «Descartado» y ya no se puede {$how}.", 'Qué ha cambiado', 'Sara lo descartó', 'El motivo que habías escrito', $written])
-        ->assertDontSee('<textarea', false)->assertDontSee('Revisa el motivo.');
+        ->assertDontSee('Lo que ya se había leído.')->assertDontSee('<textarea', false)->assertDontSee('Revisa el motivo.');
     // Solo la primera vez: después ya no hay nada que copiar.
     $this->get("{$this->url}/{$how}")->assertRedirect($this->url)->assertSessionHas('problem', "Está «Descartado» y ya no se puede {$how}.");
 })->with(array_keys(DECISIONS));
