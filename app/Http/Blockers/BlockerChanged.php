@@ -12,8 +12,8 @@ use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * El 409 de una corrección que llega tarde. Responde solo con el motivo, en texto, y no con una página: lo
- * enseña blocker-form.js encima del formulario, que sigue con todo lo escrito (CA-79).
+ * El 409 de lo que llega tarde. Responde solo con el motivo, en texto, y no con una página: lo enseña
+ * blocker-form.js encima del formulario, que sigue con todo lo escrito (CA-79, CA-82).
  */
 final class BlockerChanged extends HttpException
 {
@@ -26,7 +26,7 @@ final class BlockerChanged extends HttpException
     public static function meanwhile(Person $person, Blocker $now, ?BlockerEvent $last): self
     {
         if (! in_array($now->status, BlockerAction::Correct->origins(), true)) {
-            return new self(409, self::closed($now).' '.self::KEPT);
+            return new self(409, self::closed(BlockerAction::Correct, $now).' '.self::KEPT);
         }
 
         $what = match (true) {
@@ -39,10 +39,22 @@ final class BlockerChanged extends HttpException
         return new self(409, "{$what} ".self::KEPT.' Después vuelve al bloqueo, mira qué ha cambiado y corrígelo otra vez.');
     }
 
-    /** Por qué no se puede corregir. */
-    public static function closed(Blocker $now): string
+    /** El de quien aprueba. Qué ha cambiado lo enseña después el formulario. */
+    public static function beforeApproving(Blocker $now): self
     {
-        return "Está «{$now->status->label()}» y ya no se puede corregir.";
+        return new self(409, in_array($now->status, BlockerAction::Approve->origins(), true)
+            ? 'Ha cambiado mientras lo mirabas y no se ha aprobado.'
+            : self::closed(BlockerAction::Approve, $now));
+    }
+
+    /** Por qué no se le puede hacer eso. */
+    public static function closed(BlockerAction $action, Blocker $now): string
+    {
+        return "Está «{$now->status->label()}» y ya no se puede ".match ($action) {
+            BlockerAction::Create => 'crear',
+            BlockerAction::Correct => 'corregir',
+            BlockerAction::Approve => 'aprobar',
+        }.'.';
     }
 
     public function render(): Response

@@ -274,3 +274,15 @@ Los aprobó el owner. Afectan a los bloques 8, 9 y 10, y traen el 17, marca y po
 | Las opciones del ejemplo de la portada no nombran marcas: «Las dos tarjetas habituales» y «También una tercera» | 17 |
 | Un filtro de otra organización puesto en la dirección no enseña nada | 8 |
 | El tablero no envía la nota del líder ni el historial | 7 y 8 |
+
+## Cambios aprobados el 1 de enero de 2027
+
+Dudas que salieron al empezar a programar `aprobar-bloqueos`. Las contestó el owner. Afectan al bloque 6.
+
+| Qué se decidió | Requisito |
+| --- | --- |
+| El resumen va en una línea, de 200 caracteres como máximo | RF-06 |
+| Si dos personas del área se llaman igual, quien aprueba ve su correo | RF-06 |
+| Repetir un envío que ya se guardó, con los mismos datos, se da por bueno | RF-06 |
+| La página del proyecto enseña también lo que ya no está por aprobar | RF-06 |
+| Hasta que salgan los correos, la app dice que no avisa a nadie | RF-06 |

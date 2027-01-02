@@ -207,6 +207,26 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **WHEN** se intenta aprobar con la fecha de hoy o una anterior
 - **THEN** se rechaza, el error aparece junto a la fecha y sigue «Por aprobar»
 
+#### Scenario: RNF-04: un resumen demasiado largo se rechaza
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se intenta aprobar con un resumen de más de 200 caracteres o de varias líneas
+- **THEN** se rechaza, el error aparece junto al resumen, se conserva lo escrito y sigue «Por aprobar»
+
+#### Scenario: RF-06: dos personas del área que se llaman igual se distinguen por su correo
+- **GIVEN** un área con dos personas que se llaman igual y una tercera con otro nombre
+- **WHEN** el líder elige a quién preguntar
+- **THEN** ve el correo de las dos primeras y no el de la tercera; quien no puede aprobar no ve ninguno
+
+#### Scenario: RF-06: repetir el mismo envío cuenta como uno
+- **GIVEN** un bloqueo que el líder acaba de aprobar
+- **WHEN** su envío llega otra vez con los mismos datos, por un doble clic o porque se cortó la red
+- **THEN** se da por bueno: no se rechaza, no se apunta otro evento y no sale otro correo
+
+#### Scenario: RF-06: lo que ya no está por aprobar sigue a la vista
+- **GIVEN** un proyecto con bloqueos «Por aprobar», «Devuelto», «Esperando» y «Descartado»
+- **WHEN** alguien de su equipo abre la página del proyecto
+- **THEN** ve primero los que están por aprobar y debajo los demás, cada uno con su estado escrito y un enlace a su detalle: los devueltos, los que esperan, con a quién y hasta cuándo, del plazo más cercano al más lejano, y al final los descartados
+
 #### Scenario: T2: lo que crea el líder con todos los datos no necesita aprobación
 - **GIVEN** el líder o su suplente, que crea un bloqueo
 - **WHEN** lo envía con área, persona, resumen y fecha
@@ -236,6 +256,26 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 - **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo
 - **WHEN** quien lo creó lo corrige y después el líder lo aprueba sin haber visto el cambio
 - **THEN** recibe un 409, ve qué ha cambiado, conserva lo que había elegido y el bloqueo sigue «Por aprobar»
+
+#### Scenario: CA-82: lo que vino relleno y nadie ha tocado se pone al día
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo, con el área, el resumen y la fecha como vinieron rellenos y sin persona elegida
+- **WHEN** alguien corrige qué está parado, el área y la fecha sugeridas, y el líder ve lo que ha cambiado
+- **THEN** los tres toman lo nuevo con las mismas reglas que al abrir el formulario: si ya no hay sugerencia, o la fecha sugerida ya ha pasado, el campo queda vacío; y lee que lo que no había tocado se ha puesto al día, algo que no se dice si ningún campo ha cambiado
+
+#### Scenario: CA-82: lo que el líder ha cambiado no se pisa
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo, con algunos campos cambiados por él, aunque sea para vaciarlos, y otros como vinieron rellenos
+- **WHEN** alguien corrige lo sugerido y el líder ve lo que ha cambiado
+- **THEN** cada campo va por su cuenta: conserva los que había cambiado, también si lo corrigen más veces, y los demás toman lo nuevo
+
+#### Scenario: CA-82: con una persona elegida, su área no cambia
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo, con el área como vino rellena y una persona de esa área ya elegida
+- **WHEN** alguien corrige el área sugerida y el líder ve lo que ha cambiado
+- **THEN** se quedan la persona y su área, y junto al área ve la sugerencia nueva
+
+#### Scenario: CA-82: el cambio se enseña antes que los errores
+- **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo, con algún campo sin rellenar o que no vale
+- **WHEN** alguien corrige el bloqueo, o cambia el nombre de su feature, y después el líder lo aprueba sin haberlo visto
+- **THEN** recibe un 409, ve primero qué ha cambiado y conserva lo que había escrito, aunque no valga; los errores salen en el envío siguiente, si siguen ahí; quien ya no puede aprobar recibe un 403 y no ve nada
 
 #### Scenario: RF-06: no se aprueba si la feature ha cambiado de nombre
 - **GIVEN** un bloqueo que el líder tiene abierto para aprobarlo

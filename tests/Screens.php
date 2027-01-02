@@ -30,3 +30,18 @@ const READS_FAILURE = <<<'JS'
         return box.height > 0 && [0.1, 0.3, 0.5, 0.7, 0.9].every((part) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height * part) === notice);
     })()
     JS;
+
+/** Lo que tiene el foco, o la página si aún no lo tiene nada: las teclas van ahí, como las de una persona. */
+const IN_FOCUS = ':focus, body:not(:has(:focus))';
+
+/** Llega a un control solo con el tabulador. */
+function tabTo(mixed $page, string $control): mixed
+{
+    $reached = 'document.activeElement.matches('.json_encode($control).')';
+
+    for ($presses = 0; $presses < 40 && $page->script($reached) !== true; $presses++) {
+        $page->keys(IN_FOCUS, 'Tab');
+    }
+
+    return $page->assertScript($reached);
+}

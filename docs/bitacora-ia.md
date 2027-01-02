@@ -668,3 +668,32 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Tener en cuenta esos signos también al comparar nombres | Se guardan, pero «؁ Plan» y «Plan» siguen contando como el mismo nombre | Pedía una migración que recalculara cómo se lee cada nombre guardado. Sin ella se podrían crear dos features iguales. Lo que aprobó el owner era no perder lo que alguien escribe |
 | Dar por bueno cualquier texto con uno de esos signos | El nombre de una feature que solo lleva signos se sigue rechazando | Al compararlo queda vacío, y no se distinguiría de otro igual |
 | Reconocer las banderas de país con una línea | Hizo falta además unir lo que va detrás | PHP separa de la bandera el carácter que lleva pegado, y la frase seguía saliendo |
+
+## Aprobar bloqueos, fase 1
+
+**Encargo:** aprobar, devolver y descartar, todavía sin correos. Hecho con Claude Code, con un agente coordinador. Va en dos pull requests: primero, aprobar.
+
+**Antes de programar** salieron nueve dudas que la especificación no resolvía. El owner las contestó el 1 de enero de 2027, y las que usa cada pull request se escriben en la especificación antes que el código.
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| No decir nada de los correos hasta que salgan | «HoldBy todavía no avisa a nadie: díselo tú», al aprobar y en lo que espera | Sin la frase, quien aprueba creería que la persona ya lo sabe |
+| Rechazar con un 409 todo lo que llegue después de la primera aprobación | La misma aprobación, de la misma persona, se da por buena | Un doble clic o un corte de red no es otra persona que se adelanta |
+| Tras un 409, solo el motivo, como al corregir | El formulario enseña qué ha cambiado y conserva lo elegido | CA-82 pide ver el texto nuevo antes de decidir |
+| Dar por leído lo último al volver a pintar el formulario | Solo cuando se ha pedido ver los cambios | Cambiar de área también lo vuelve a pintar, y se aprobaría algo sin leerlo |
+| Tomar solo la fila de quien aprueba | También la de la persona elegida, por orden de identificador | Se la podía desactivar o sacar del área entre la comprobación y el guardado |
+| Comprobar en `app/Application` que el registro no lleva datos personales | En la prueba de navegador, que pasa por la app entera, con un fallo que cita el resumen y un correo | La primera versión apuntaba el fallo a mano y pasaba aunque se rompiera lo que protege |
+
+**Comprobado:** se ha roto el código a propósito de 51 maneras. Cuatro no se detectaron a la primera. Dos enseñaron huecos en las pruebas del texto que ha cambiado, ya tapados; otra, una consulta que repetía un método que ya existía y se quitó. La cuarta no cambia nada: el bloqueo de otra organización se rechaza también al buscar su proyecto. CodeRabbit lo señaló después, y la prueba mira ahora que lo que no existe sea el bloqueo.
+
+**Las capturas** enseñaron lo que las pruebas no veían: al mostrar lo que había cambiado seguía el error del intento anterior, «Falta escribir el resumen», con el resumen ya escrito. Corregido, con su prueba.
+
+**La skill `revisar`** encontró seis cosas ciertas y ninguna grave. Tres eran del formulario, al coincidir con otra persona: elegir otra feature al corregir salía como si le hubieran cambiado el nombre, un nombre que cambiaba y volvía daba un rechazo sin explicar, y lo ya aprobado podía salir como «No se ha aprobado» si a lo enviado le faltaba algo o había cambiado el día. Las otras, de documentos: el README hablaba de una parte pública que aún no existe, faltaba apuntar lo decidido en la revisión de especificaciones, y esta bitácora decía de la prueba del registro más de lo que comprobaba. Corregidas, las del código con una prueba que fallaba antes.
+
+**Después se midió si las pruebas con dos conexiones fallan al quitar lo que protegen.** Una no lo hacía: la del área miraba después de guardar, cuando ya la sujeta la clave ajena. Ahora mira antes.
+
+**Aun así, faltaba romper otra cosa.** Se quitó cada bloqueo de filas, pero no se probó a leer antes de tenerlo. Otra revisión lo hizo, y nada notaba que el bloqueo, lo último del historial o la cuenta de quien aprueba se leyeran antes de tiempo. Con las dos acciones en procesos distintos, las dos primeras ya se notan, y la tercera tiene su prueba. La app ya lo hacía bien.
+
+**Lo que venía relleno se quedaba viejo.** Lo vio otra revisión: si alguien corregía el bloqueo con el formulario de aprobar abierto, el resumen seguía siendo el anterior, y era fácil aprobarlo así. El owner decidió que cada campo se ponga al día si el líder no lo ha tocado. Se descartó vaciar a la persona ya elegida cuando cambia el área sugerida: obligaría a elegir otra vez sin haberlo pedido. Las pruebas del formulario pasaban, pero la del navegador vio que el área no cambiaría nunca: si faltaba la persona, salían los errores y no el cambio. Ahora el cambio va primero.
+
+**Otra revisión probó a escribir mientras llegaba lo nuevo.** Con la red lenta, lo escrito en un campo sin tocar se borraba al ponerse al día. Los campos se desactivan ahora durante esa petición, y vuelven a activarse aunque falle. También vio que la copia de RF-06 en `responder-bloqueos` no tenía los cuatro escenarios nuevos: `validate --strict` no avisa de eso.

@@ -170,5 +170,5 @@ test('T1: los únicos cambios de estado son los de las acciones que existen', fu
 
     expect(BlockerAction::Create->destination())->toBe(BlockerStatus::PendingApproval)
         ->and(BlockerAction::Create->origins())->toBe([])
-        ->and($leads)->toBe(['Por aprobar → Por aprobar', 'Devuelto → Por aprobar']);
+        ->and($leads)->toBe(['Por aprobar → Por aprobar', 'Por aprobar → Esperando', 'Devuelto → Por aprobar']);
 });

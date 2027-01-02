@@ -28,13 +28,31 @@ final class ProjectWorker
      */
     public function lock(Person $actor): Person
     {
-        $person = Person::query()->whereKey($actor->id)->sharedLock()->first();
+        return $this->lockWith($actor, null)[0];
+    }
+
+    /**
+     * Toma a la vez la fila de otra persona, a la que se le va a pedir algo: así no se desactiva su cuenta ni deja
+     * su área antes de guardarlo. Por identificador, como OrganizationPeople: con otro orden, las dos peticiones se
+     * esperarían la una a la otra.
+     *
+     * @return array{Person, Person|null} Quien lo hace y la otra, o nada si no es de su organización.
+     *
+     * @throws AuthorizationException
+     */
+    public function lockWith(Person $actor, ?int $otherId): array
+    {
+        $people = Person::query()
+            ->where('organization_id', $actor->organization_id)
+            ->whereIn('id', array_filter([$actor->id, $otherId], is_int(...)))
+            ->orderBy('id')->sharedLock()->get()->keyBy('id');
+        $person = $people->get($actor->id);
 
         if ($person === null || $person->activated_at === null || $person->password !== $actor->password) {
             throw $this->denied();
         }
 
-        return $person;
+        return [$person, $otherId === null ? null : $people->get($otherId)];
     }
 
     /**
@@ -65,7 +83,11 @@ final class ProjectWorker
         return $feature;
     }
 
-    /** El área que se sugiere, si se sugiere alguna, tomada igual que la feature. La de otra organización no existe en esta: 404. */
+    /**
+     * El área que se sugiere o se elige, si hay alguna, tomada igual que la feature. La de otra organización no existe en esta: 404.
+     *
+     * @return ($id is null ? null : Area)
+     */
     public function area(Project $project, ?int $id): ?Area
     {
         return $id === null ? null : Area::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);

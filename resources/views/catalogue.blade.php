@@ -32,7 +32,7 @@
             <x-hb.button>Eligiendo una opción</x-hb.button>
         </x-hb.field-group>
         <p><x-hb.badge>Sin variante</x-hb.badge> <x-hb.badge variant="accent">accent</x-hb.badge> <x-hb.badge variant="stopped">stopped</x-hb.badge> <x-hb.badge variant="today">today</x-hb.badge> <x-hb.badge variant="unresolved">unresolved</x-hb.badge> <x-hb.badge variant="planb">planb</x-hb.badge> <x-hb.badge variant="done">done</x-hb.badge></p>
-        <x-hb.select name="person" label="Persona" empty="Elige a una persona" :options="[1 => 'Leo', 2 => 'Vera']" hint="Un desplegable empieza sin nada elegido." />
+        <x-hb.select name="person" label="Persona" empty="Elige a una persona" :options="[1 => 'Leo', 2 => 'Vera', 3 => 'Nico (Sin activar)']" :unavailable="[3]" hint="Un desplegable empieza sin nada elegido." />
         <x-hb.check-group legend="Áreas" name="example" :options="[1 => 'Legal', 2 => 'Diseño']" :checked="[1]" />
     </section>
 

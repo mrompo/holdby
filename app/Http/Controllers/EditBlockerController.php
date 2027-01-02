@@ -16,11 +16,11 @@ final class EditBlockerController
 {
     public function __invoke(Request $request, string $blocker, BlockerAccess $access): View|RedirectResponse
     {
-        $found = $access->toCorrect($request, $blocker);
+        $found = $access->toDo(BlockerAction::Correct, $request, $blocker);
 
         // Con la página del bloqueo abierta de antes, «Corregir» puede seguir ahí.
         return in_array($found->status, BlockerAction::Correct->origins(), true)
             ? view('blockers.edit', ['blocker' => $found])
-            : redirect()->route('blockers.show', $found->id)->with('problem', BlockerChanged::closed($found));
+            : redirect()->route('blockers.show', $found->id)->with('problem', BlockerChanged::closed(BlockerAction::Correct, $found));
     }
 }
