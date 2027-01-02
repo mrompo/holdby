@@ -265,10 +265,13 @@ test('CA-90: a quien deja de liderar justo al enviarlo no se le enseña qué ha 
 test('CA-90: a quien deja de liderar justo al enviarlo no se le enseña qué ha cambiado, aunque el motivo no valga', function (string $how) {
     correct($this->ana, $this->blocker, ['context' => 'Lo nuevo.']);
     asPerson($this, $this->leader);
-    // Justo después de leer su papel por primera vez, cuando ya se le ha dejado entrar.
-    $lost = false;
-    DB::listen(function (QueryExecuted $query) use (&$lost): void {
-        if (! $lost && str_contains($query->sql, 'model_has_roles')) {
+    // Justo después de leer su papel para este bloqueo, cuando ya se le ha dejado entrar. Otra consulta de papeles anterior no cuenta.
+    $lost = $found = false;
+    Blocker::retrieved(function () use (&$found): void {
+        $found = true;
+    });
+    DB::listen(function (QueryExecuted $query) use (&$lost, &$found): void {
+        if ($found && ! $lost && str_contains($query->sql, 'model_has_roles')) {
             $lost = true;
             changeLeader($this->admin, $this->project, $this->marta);
         }
