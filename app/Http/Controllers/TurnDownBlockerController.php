@@ -29,6 +29,8 @@ final class TurnDownBlockerController
     {
         $action = $decision->action();
         $found = $access->toDo($action, $request, $blocker);
+        // Si el motivo no vale, vuelve al formulario con lo escrito: así se sabe de qué bloqueo es.
+        $request->merge(['blocker' => (string) $found->id]);
         $reason = $request->input('reason');
         $written = is_string($reason) ? $reason : '';
         // Lo que no se entiende solo puede llegar a mano, y no es ninguna versión.

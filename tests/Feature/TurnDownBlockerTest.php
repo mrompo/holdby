@@ -179,6 +179,21 @@ test('RF-07: si se decide justo después de un motivo que no vale, lo escrito se
     $this->get("{$this->url}/{$how}")->assertRedirect($this->url)->assertSessionHas('problem', "Está «Descartado» y ya no se puede {$how}.");
 })->with(array_keys(DECISIONS));
 
+test('RF-07: lo escrito para un bloqueo no sale en la página de otro', function (string $how) {
+    $written = str_repeat('a', 2001);
+    $other = blocker($this->ana, $this->feature);
+    $send = fn () => asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '2', 'reason' => $written])->assertRedirect("{$this->url}/{$how}");
+    correct($this->ana, $this->blocker, ['context' => 'Otro.']);
+
+    $send();
+    $this->get("/bloqueos/{$other->id}/{$how}")->assertOk()->assertSee('name="version" value="1"', false)
+        ->assertDontSee($written)->assertDontSee('Revisa el motivo.')->assertDontSee('Es demasiado largo')->assertDontSee('autofocus', false);
+
+    $send();
+    turnDown($this->deputy, $other, BlockerAction::Discard);
+    $this->get("/bloqueos/{$other->id}/{$how}")->assertRedirect("/bloqueos/{$other->id}");
+})->with(array_keys(DECISIONS));
+
 test('RF-07: si se decide justo después de enviarlo sin motivo, se va al bloqueo', function (mixed $reason) {
     asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => $reason])->assertRedirect("{$this->url}/devolver");
     turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
