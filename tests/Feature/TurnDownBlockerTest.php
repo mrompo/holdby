@@ -166,6 +166,36 @@ test('RF-07: si ya se ha decidido, un motivo que no vale tampoco se pierde', fun
         ->assertSee("Está «Descartado» y ya no se puede {$how}.")->assertSee($written);
 })->with(array_keys(DECISIONS));
 
+test('RF-07: si se decide justo después de un motivo que no vale, lo escrito se puede copiar', function (string $how) {
+    $written = str_repeat('a', 2001);
+    asPerson($this, $this->leader)->post("{$this->url}/{$how}", ['version' => '1', 'reason' => $written])->assertRedirect("{$this->url}/{$how}");
+    turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
+
+    $this->get("{$this->url}/{$how}")->assertOk()
+        ->assertSeeInOrder(["Está «Descartado» y ya no se puede {$how}.", 'Qué ha cambiado', 'Sara lo descartó', 'El motivo que habías escrito', $written])
+        ->assertDontSee('<textarea', false)->assertDontSee('Revisa el motivo.');
+    // Solo la primera vez: después ya no hay nada que copiar.
+    $this->get("{$this->url}/{$how}")->assertRedirect($this->url)->assertSessionHas('problem', "Está «Descartado» y ya no se puede {$how}.");
+})->with(array_keys(DECISIONS));
+
+test('RF-07: si se decide justo después de enviarlo sin motivo, se va al bloqueo', function (mixed $reason) {
+    asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => $reason])->assertRedirect("{$this->url}/devolver");
+    turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
+
+    $this->get("{$this->url}/devolver")->assertRedirect($this->url)->assertSessionHas('problem', 'Está «Descartado» y ya no se puede devolver.');
+})->with(['vacío' => '', 'solo espacios' => " \n ", 'una lista' => [['a']]]);
+
+test('CA-90: lo escrito no se le enseña a quien ya no puede decidir ni a otra organización', function () {
+    $written = str_repeat('a', 2001);
+    asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => $written])->assertRedirect("{$this->url}/devolver");
+    turnDown($this->deputy, $this->blocker, BlockerAction::Discard);
+    changeLeader($this->admin, $this->project, $this->marta);
+    $this->get("{$this->url}/devolver")->assertForbidden()->assertDontSee($written)->assertDontSee('Sara lo descartó');
+
+    $old = ['_old_input' => ['version' => '1', 'reason' => $written], '_flash' => ['new' => [], 'old' => ['_old_input']]];
+    asPerson($this, orgAdmin('Tienda Sur')[1])->withSession($old)->get("{$this->url}/devolver")->assertNotFound()->assertDontSee($written);
+});
+
 test('RF-07: un miembro no devuelve ni descarta', function (string $how) {
     asPerson($this, $this->ana)->get($this->url)->assertOk()->assertDontSee("{$this->url}/{$how}");
     $this->get("{$this->url}/{$how}")->assertForbidden();
