@@ -5,11 +5,14 @@
 use App\Application\Blockers\ApproveBlocker;
 use App\Application\Blockers\CorrectBlocker;
 use App\Application\Blockers\CreateBlocker;
+use App\Application\Blockers\TurnDownBlocker;
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
 use App\Domain\Blockers\Approval;
+use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Blockers\NewBlocker;
+use App\Domain\Blockers\Reason;
 use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
 use App\Infrastructure\Blockers\Blocker;
@@ -36,6 +39,11 @@ function correctionsMigration(): Migration
 function approvalsMigration(): Migration
 {
     return require database_path('migrations/2027_01_01_000000_add_approvals_to_blockers.php');
+}
+
+function reasonsMigration(): Migration
+{
+    return require database_path('migrations/2027_01_01_100000_add_reasons_to_blocker_events.php');
 }
 
 function feature(Project $project, string $name = 'Pago con tarjeta', ?string $targetDate = null, ?string $taskUrl = null): Feature
@@ -68,6 +76,14 @@ function newBlocker(Feature $feature, array $data = []): NewBlocker
 function blocker(Person $creator, Feature $feature, array $data = [], ?string $submissionId = null): Blocker
 {
     return app(CreateBlocker::class)->handle($creator, $feature->project_id, $submissionId ?? (string) Str::uuid(), newBlocker($feature, $data));
+}
+
+/** Uno que se crea ya aprobado, para preguntar a Marta por «Legal», salvo lo que se diga. Usa lo que prepara cada prueba. */
+function createApproved(object $test, ?string $submissionId = null, ?Person $person = null, ?Person $assignee = null, string $seenFeature = 'Pago con tarjeta'): Blocker
+{
+    return app(CreateBlocker::class)->handle(
+        $person ?? $test->leader, $test->project->id, $submissionId ?? (string) Str::uuid(), newBlocker($test->feature), newApproval($test->legal, $assignee ?? $test->marta), $seenFeature,
+    );
 }
 
 /**
@@ -104,6 +120,16 @@ function approve(Person $person, Blocker $blocker, Approval $approval, ?int $see
 {
     $blocker->refresh();
     app(ApproveBlocker::class)->handle($person, $blocker->id, $seen ?? $blocker->version, $seenFeature ?? $blocker->feature->name, $approval);
+}
+
+/**
+ * Lo devuelve o lo descarta directamente, sin pasar por la pantalla.
+ *
+ * @param  int|null  $seen  La versión que se había leído; si no se dice, la última.
+ */
+function turnDown(Person $person, Blocker $blocker, BlockerAction $action, string $reason = 'Falta el precio.', ?int $seen = null): void
+{
+    app(TurnDownBlocker::class)->handle($person, $blocker->id, $seen ?? $blocker->refresh()->version, $action, new Reason($reason));
 }
 
 /** El estado, puesto en la base de datos. Lo que espera necesita saber a quién: si no se ha dicho, a quien lo creó. */

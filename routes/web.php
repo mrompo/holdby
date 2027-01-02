@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivateAccountController;
 use App\Http\Controllers\AddMemberController;
 use App\Http\Controllers\ApproveBlockerController;
+use App\Http\Controllers\AskReasonController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CorrectAdminEmailController;
 use App\Http\Controllers\CreateAreaController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\ShowOwnProjectController;
 use App\Http\Controllers\ShowPersonController;
 use App\Http\Controllers\ShowProjectController;
 use App\Http\Controllers\SignInController;
+use App\Http\Controllers\TurnDownBlockerController;
 use App\Http\Controllers\UpdateFeatureController;
 use App\Http\Controllers\UpdatePersonController;
 use App\Http\Controllers\UpdateProjectController;
@@ -109,6 +111,9 @@ Route::middleware('can:have-projects')->group(function (): void {
     Route::get('/bloqueos/{blocker}', ShowBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.show');
     Route::get('/bloqueos/{blocker}/corregir', EditBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.edit');
     Route::get('/bloqueos/{blocker}/aprobar', ApproveBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.approve');
+    // «devolver» y «descartar»: los valores de TurnDown.
+    Route::get('/bloqueos/{blocker}/{decision}', AskReasonController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.turn-down');
+    Route::post('/bloqueos/{blocker}/{decision}', TurnDownBlockerController::class)->where('blocker', '[0-9]{1,18}')->name('blockers.turn-down.store');
     Route::get('/features/{feature}', ShowFeatureController::class)->where('feature', '[0-9]{1,18}')->name('features.show');
     Route::post('/features/{feature}', UpdateFeatureController::class)->where('feature', '[0-9]{1,18}')->name('features.update');
 });

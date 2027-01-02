@@ -1,8 +1,18 @@
 {{-- Solo llamadas sencillas en «wire:», y ningún guion ni estilo escrito aquí: así vale con una política de contenido estricta.
      El formulario para crear un bloqueo (RF-05) o corregirlo (RF-08). Al cambiar de paso, el foco va a su título; con un error, al campo. --}}
-<div class="page-steps" data-blocker-form>
+<div class="page-steps" data-blocker-form @if ($canApprove) data-shows-changes @endif>
     {{-- Lo que no sale bien al hablar con el servidor lo escribe blocker-form.js, en español y sin perder lo escrito. --}}
     <div role="alert" tabindex="-1" data-form-failure data-login="{{ route('login') }}" wire:ignore></div>
+
+    @if ($choices !== null && $renames !== [])
+        <x-hb.card class="page-record" aria-labelledby="changes-title" wire:key="changes">
+            <h2 class="hb-heading" id="changes-title" tabindex="-1">No se ha creado nada: la feature ha cambiado de nombre mientras lo mirabas</h2>
+            <p>Al aprobarlo, el nombre se hará público con él. Lo que habías escrito sigue abajo: si te vale, vuelve a enviarlo.</p>
+            <ol class="page-history">
+                @include('blockers.renames')
+            </ol>
+        </x-hb.card>
+    @endif
 
     @if ($errors->has('unchanged'))
         <x-hb.notice type="error">{{ $errors->first('unchanged') }}</x-hb.notice>
@@ -118,10 +128,26 @@
                             @endif
                         </div>
                         <div><dt>Área sugerida</dt><dd>{{ $areas[$suggestedAreaId] ?? 'Ninguna' }}</dd></div>
-                        <div><dt>Fecha sugerida</dt><dd>{{ $deadline === null ? 'Ninguna' : \App\Http\LocalTime::day($deadline) }}</dd></div>
+                        <div><dt>Fecha sugerida</dt><dd>{{ $suggestedDay === null ? 'Ninguna' : \App\Http\LocalTime::day($suggestedDay) }}</dd></div>
                         <div><dd><x-hb.button wire:click="back(2)">Cambiar qué hace falta</x-hb.button></dd></div>
                     </x-hb.facts>
-                    <p>Al enviarlo queda por aprobar. {{ $blockerId === null ? 'Lo verá el equipo del proyecto' : 'El equipo del proyecto verá qué has cambiado' }}, y nadie más hasta que se apruebe.</p>
+                    @if ($canApprove)
+                        <div class="page-form" role="group" aria-labelledby="approve-title" wire:key="approve">
+                            <div>
+                                <h3 class="hb-heading" id="approve-title">¿Lo apruebas ya?</h3>
+                                <p class="hb-muted">Puedes aprobarlo ahora, si sabes a quién preguntar, o dejarlo por aprobar.</p>
+                            </div>
+                            <label class="hb-check"><input type="checkbox" id="approveNow" wire:model.live="approveNow"><span>Aprobarlo ya</span></label>
+                            @if ($choices !== null)
+                                @include('blockers.approval-fields', ['suggestedArea' => $areas[$suggestedAreaId] ?? null, 'suggestedTooLate' => false])
+                            @endif
+                        </div>
+                    @endif
+                    @if ($choices !== null)
+                        <p>Al enviarlo queda esperando a esa persona. HoldBy todavía no avisa a nadie: díselo tú.</p>
+                    @else
+                        <p>Al enviarlo queda por aprobar. {{ $blockerId === null ? 'Lo verá el equipo del proyecto' : 'El equipo del proyecto verá qué has cambiado' }}, y nadie más hasta que se apruebe.</p>
+                    @endif
                 @endif
 
                 {{-- Mientras se envía, Livewire ya desactiva los botones del formulario: repetirlo aquí los dejaría así tras un fallo. --}}

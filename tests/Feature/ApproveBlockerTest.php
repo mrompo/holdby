@@ -237,8 +237,10 @@ test('RNF-02: la base de datos no pregunta a otra organización', function (stri
 
 test('RF-18: la migración de las aprobaciones se deshace solo si no se pierde ninguna', function () {
     $before = DB::table('blockers')->count();
+    reasonsMigration()->down();
     approvalsMigration()->down();
     approvalsMigration()->up();
+    reasonsMigration()->up();
     expect(DB::table('blockers')->count())->toBe($before);
     approve($this->leader, $this->blocker, $this->approval);
 

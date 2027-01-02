@@ -23,10 +23,12 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 - **Cambiar la persona o la fecha compara una versión de la asignación,** que sube cada vez que cambian el área, la persona o la fecha. Comparar los valores daría por bueno un cambio de ida y vuelta, y usar el contador del texto invalidaría lo que la persona está escribiendo.
 - **El permiso depende del rol en ese momento,** no de quién era líder al crearlo: así un cambio de líder no deja nada sin dueño.
 - **Al aprobar, devolver y descartar se comprueba la versión que se ha leído,** como al corregir. Al aprobar entra también el nombre de la feature, porque se publicará.
-- **Lo que vino relleno se pone al día si nadie lo ha tocado,** cada campo por su cuenta, cuando el líder ve lo que ha cambiado. Dejarlo como estaba hacía fácil aprobar un resumen viejo. Ponerlo todo al día borraría lo que ya ha escrito. Lo decidió el owner, igual que enseñar el cambio antes que los errores de los campos.
-- **Hasta que salgan los correos, la app lo dice:** «HoldBy todavía no avisa a nadie: díselo tú», al aprobar y en lo que está «Esperando». Callarlo haría creer que la persona ya lo sabe. La fase 2 quita la frase.
+- **Lo que vino relleno se pone al día si nadie lo ha tocado,** cada campo por su cuenta, cuando el líder ve lo que ha cambiado. Dejarlo como estaba hacía fácil aprobar un resumen viejo. Ponerlo todo al día borraría lo que ya ha escrito. Lo decidió el owner, igual que enseñar el cambio antes que los errores de los campos, también al devolver, descartar y crear aprobado.
+- **Hasta que salgan los correos, la app lo dice:** «HoldBy todavía no avisa a nadie: díselo tú», al aprobar y en lo que está «Esperando». Callarlo haría creer que la persona ya lo sabe. La fase 2 quita la frase. Al devolver y descartar dice «El equipo verá el motivo en el bloqueo».
 - **Si dos personas del área se llaman igual, quien aprueba ve su correo,** como al añadir miembros. Sin él, la pregunta podría llegar a la que no es.
 - **Repetir un envío que ya se guardó se da por bueno,** como al corregir, si es la última acción, de la misma persona y con los mismos datos. Un doble clic no es otra persona que se adelanta.
+- **Aprobar al crear se pide con una casilla sin marcar,** en lugar de deducirlo de los datos que se rellenen: con tres de cuatro no se sabría si falta uno o si no se quería aprobar. Deja dos eventos, porque son dos decisiones.
+- **Descartar tiene su propia página,** con el aviso y un botón que dice lo que hace. Una ventana de confirmación se acepta sin leer.
 
 ## Documentación
 
@@ -43,15 +45,15 @@ De CA-02 falta que el bloqueo aparezca en el tablero: va con `tablero-de-la-orga
 
 ## Fase 1: se aprueba, se devuelve y se descarta
 
-- [ ] Escribir las pruebas de RF-06, RF-07 y RNF-10 sin los correos, y verlas fallar
-- [ ] Crear en `Domain` las acciones, con sus estados de origen y su destino
+- [x] Escribir las pruebas de RF-06, RF-07 y RNF-10 sin los correos, y verlas fallar
+- [x] Crear en `Domain` las acciones, con sus estados de origen y su destino
 - [x] Crear el formulario de aprobar, con lo sugerido ya puesto y las personas sin activar a la vista
-- [ ] Aprobar al crear, si lo hace el líder con todos los datos
-- [ ] Rechazar dos aprobaciones a la vez, y aprobar, devolver o descartar un texto que ha cambiado
-- [ ] Guardar el evento de cada acción en la misma transacción
+- [x] Aprobar al crear, si lo hace el líder con todos los datos
+- [x] Rechazar dos aprobaciones a la vez, y aprobar, devolver o descartar un texto que ha cambiado
+- [x] Guardar el evento de cada acción en la misma transacción
 - [x] Enseñar en la página del proyecto también los bloqueos que ya no están por aprobar, cada uno con su detalle
-- [ ] Comprobar que el ADR 0012 sigue siendo cierto
-- [ ] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
+- [x] Comprobar que el ADR 0012 sigue siendo cierto
+- [x] Pasar formato, análisis y pruebas, con el 100 % de cobertura en `app/Domain`
 
 ## Fase 2: salen los correos
 

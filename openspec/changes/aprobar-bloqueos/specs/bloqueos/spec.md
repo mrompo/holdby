@@ -61,7 +61,32 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 #### Scenario: T2: lo que crea el líder con todos los datos no necesita aprobación
 - **GIVEN** el líder o su suplente, que crea un bloqueo
 - **WHEN** lo envía con área, persona, resumen y fecha
-- **THEN** queda «Esperando» y sale el correo a la persona elegida; si deja esos datos sin rellenar, queda «Por aprobar»
+- **THEN** queda «Esperando» y sale el correo a la persona elegida; si no pide aprobarlo ya, queda «Por aprobar»
+
+#### Scenario: T2: aprobar al crear se pide a propósito
+- **GIVEN** el líder, que llega al último paso de un bloqueo nuevo con un área y una fecha sugeridas
+- **WHEN** mira lo que va a enviar
+- **THEN** ve «Aprobarlo ya» sin marcar; al marcarlo salen el área, la persona, el resumen y la fecha, con lo sugerido ya puesto; un miembro no ve esa casilla
+
+#### Scenario: T2: lo que se crea ya aprobado deja dos apuntes
+- **GIVEN** el líder, que crea un bloqueo y pide aprobarlo ya
+- **WHEN** se guarda
+- **THEN** el historial dice que lo creó y que lo aprobó, y no puede quedar guardado solo uno de los dos
+
+#### Scenario: T2: no se crea si la feature ha cambiado de nombre
+- **GIVEN** el líder, que tiene en la pantalla un bloqueo nuevo y ha pedido aprobarlo ya
+- **WHEN** alguien cambia el nombre de la feature y después el líder lo envía sin haberlo visto
+- **THEN** recibe un 409, ve el nombre nuevo, conserva todo lo escrito y no se crea nada
+
+#### Scenario: T2: el nombre nuevo de la feature se enseña antes que los errores
+- **GIVEN** el líder, que ha pedido aprobar ya un bloqueo nuevo con algún dato sin rellenar o que no vale
+- **WHEN** alguien cambia el nombre de la feature y después el líder lo envía sin haberlo visto
+- **THEN** recibe un 409, ve primero el nombre nuevo y conserva todo lo escrito, aunque no valga; los errores salen en el envío siguiente, si siguen ahí; quien ya no puede aprobar recibe un 403 y no ve nada
+
+#### Scenario: T2: volver a un paso anterior no da por leído el nombre nuevo
+- **GIVEN** el líder, que ha llegado al último paso de un bloqueo nuevo y ha pedido aprobarlo ya
+- **WHEN** alguien cambia el nombre de la feature, y el líder vuelve a un paso anterior, llega otra vez al último y lo envía
+- **THEN** recibe un 409, aunque el nombre nuevo ya estuviera en la página o por el camino haya elegido otra feature y vuelto a la primera; después de ver el cambio, lo puede enviar
 
 #### Scenario: T2: un miembro no aprueba al crear
 - **GIVEN** un miembro que no es líder ni suplente
@@ -70,7 +95,7 @@ La app SHALL dejar que el líder o su suplente aprueben un bloqueo «Por aprobar
 
 #### Scenario: T2: al crear se comprueba lo mismo que al aprobar
 - **GIVEN** el líder o su suplente, que crea un bloqueo
-- **WHEN** lo envía con una persona sin activar, de otra área o de otra organización, o con la fecha de hoy o una anterior
+- **WHEN** pide aprobarlo ya y le falta alguno de esos datos, o lo envía con una persona sin activar, de otra área o de otra organización, o con la fecha de hoy o una anterior
 - **THEN** se rechaza, el error aparece junto a su campo, no se crea y no sale ningún correo
 
 #### Scenario: CA-03: un miembro no puede aprobar
@@ -208,6 +233,31 @@ La app SHALL dejar que el líder o su suplente devuelvan o descarten un bloqueo 
 - **GIVEN** un bloqueo «Por aprobar» que el líder tiene abierto
 - **WHEN** quien lo creó lo corrige y después el líder lo devuelve o lo descarta sin haber visto el cambio
 - **THEN** recibe un 409, ve qué ha cambiado, conserva el motivo que había escrito, el bloqueo sigue «Por aprobar» y no sale ningún correo
+
+#### Scenario: RF-07: el cambio se enseña antes que el error del motivo
+- **GIVEN** un bloqueo «Por aprobar» que el líder tiene abierto para devolverlo o descartarlo, sin motivo o con uno que no vale
+- **WHEN** quien lo creó lo corrige y después el líder lo envía sin haber visto el cambio
+- **THEN** recibe un 409, ve primero qué ha cambiado y conserva el motivo que había escrito; el error sale en el envío siguiente, si sigue ahí; quien ya no puede decidir recibe un 403 y no ve nada
+
+#### Scenario: RNF-04: el motivo tiene un máximo y puede ir en varias líneas
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** se devuelve o se descarta con un motivo de más de 2.000 caracteres
+- **THEN** se rechaza, el error aparece junto al motivo y se conserva lo escrito; uno más corto se guarda con sus saltos de línea
+
+#### Scenario: T5: antes de descartar se avisa de que es definitivo
+- **GIVEN** un bloqueo «Por aprobar»
+- **WHEN** el líder elige descartarlo
+- **THEN** llega a una página que avisa de que no se puede deshacer, con el motivo y un botón que dice «Descartar para siempre», que es la única confirmación
+
+#### Scenario: RF-07: repetir el mismo envío cuenta como uno
+- **GIVEN** un bloqueo que el líder acaba de devolver o de descartar
+- **WHEN** su envío llega otra vez con el mismo motivo, por un doble clic o porque se cortó la red
+- **THEN** se da por bueno: no se rechaza, no se apunta otro evento y no sale otro correo
+
+#### Scenario: RF-07: lo que decide otra persona a la vez no se pisa
+- **GIVEN** un bloqueo «Por aprobar» abierto por el líder y su suplente
+- **WHEN** uno lo devuelve, lo descarta o lo aprueba a la vez que el otro decide otra cosa
+- **THEN** solo vale lo primero; la otra persona recibe un 409 y ve en qué ha quedado
 
 ### Requirement: RF-32: Cancelar un bloqueo
 La app SHALL dejar que el líder o su suplente cancelen, con un motivo, cualquier bloqueo sin terminar. Cancelarlo es definitivo.

@@ -301,10 +301,12 @@ test('RF-18: la base de datos no guarda un evento con una versión imposible', f
 ]);
 
 test('RF-18: un bloqueo que ya existía al llegar las correcciones consta como su primera versión', function () {
+    reasonsMigration()->down();
     approvalsMigration()->down();
     correctionsMigration()->down();
     correctionsMigration()->up();
     approvalsMigration()->up();
+    reasonsMigration()->up();
 
     expect(BlockerEvent::query()->pluck('version')->all())->toBe([1]);
 });
@@ -322,11 +324,13 @@ test('RF-08: para saber si una corrección repetida es la misma se lee solo el �
 });
 
 test('RF-18: la migración de las correcciones se deshace solo si no se pierde ninguna', function () {
+    reasonsMigration()->down();
     approvalsMigration()->down();
     correctionsMigration()->down();
     expect(DB::table('blocker_events')->count())->toBe(1);
     correctionsMigration()->up();
     approvalsMigration()->up();
+    reasonsMigration()->up();
     correct($this->ana, $this->blocker, ['decision' => 'Otra']);
 
     expect(fn () => correctionsMigration()->down())->toThrow(RuntimeException::class, 'No se puede deshacer')

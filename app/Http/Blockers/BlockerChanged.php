@@ -33,6 +33,9 @@ final class BlockerChanged extends HttpException
             // Se cortó la red después de guardar, o tiene el formulario en dos pestañas.
             $last?->isCorrectionBy($person) === true => 'Ya habías guardado otra corrección después de abrir este formulario.',
             $last?->action === BlockerAction::Correct => "{$last->actor->name} lo ha corregido mientras lo hacías tú.",
+            $last?->action === BlockerAction::Return => $last->actor_id === $person->id
+                ? 'Lo has devuelto después de abrir este formulario.'
+                : "{$last->actor->name} lo ha devuelto mientras lo corregías.",
             default => 'Otra persona lo ha cambiado mientras lo hacías tú.',
         };
 
@@ -47,6 +50,12 @@ final class BlockerChanged extends HttpException
             : self::closed(BlockerAction::Approve, $now));
     }
 
+    /** El de quien crea un bloqueo y lo aprueba a la vez: el nombre de su feature se hará público con él. */
+    public static function beforeCreating(): self
+    {
+        return new self(409, 'La feature ha cambiado de nombre mientras lo mirabas y no se ha creado nada.');
+    }
+
     /** Por qué no se le puede hacer eso. */
     public static function closed(BlockerAction $action, Blocker $now): string
     {
@@ -54,6 +63,8 @@ final class BlockerChanged extends HttpException
             BlockerAction::Create => 'crear',
             BlockerAction::Correct => 'corregir',
             BlockerAction::Approve => 'aprobar',
+            BlockerAction::Return => 'devolver',
+            BlockerAction::Discard => 'descartar',
         }.'.';
     }
 

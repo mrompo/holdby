@@ -5,6 +5,7 @@
 
 use App\Domain\Blockers\AnswerOption;
 use App\Domain\Blockers\AnswerType;
+use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerStatus;
 use App\Infrastructure\Access\Person;
 use Illuminate\Support\Facades\DB;
@@ -92,6 +93,9 @@ test('CA-79: no se corrige sobre un texto que ya no es el último', function (Cl
     'otra persona lo cambia' => [function () {
         correct($this->leader, $this->blocker, ['decision' => 'La de Leo']);
     }, 'Leo lo ha corregido mientras lo hacías tú. Este envío no se ha guardado. Lo que has escrito sigue aquí: cópialo antes de salir. Después vuelve al bloqueo, mira qué ha cambiado y corrígelo otra vez.'],
+    'el líder lo devuelve' => [function () {
+        turnDown($this->leader, $this->blocker, BlockerAction::Return);
+    }, 'Leo lo ha devuelto mientras lo corregías. Este envío no se ha guardado. Lo que has escrito sigue aquí: cópialo antes de salir. Después vuelve al bloqueo, mira qué ha cambiado y corrígelo otra vez.'],
     'deja de estar por aprobar' => [function () {
         putInStatus($this->blocker, BlockerStatus::Waiting);
     }, 'Está «Esperando» y ya no se puede corregir. Este envío no se ha guardado. Lo que has escrito sigue aquí: cópialo antes de salir.'],
@@ -103,6 +107,13 @@ test('CA-79: si quien se adelantó es la misma persona, no se le echa la culpa a
     correct($this->ana, $this->blocker, ['context' => 'Lo primero que envió Ana']);
 
     $form->call('submit')->assertStatus(409)->assertContent('Ya habías guardado otra corrección después de abrir este formulario. Este envío no se ha guardado. Lo que has escrito sigue aquí: cópialo antes de salir. Después vuelve al bloqueo, mira qué ha cambiado y corrígelo otra vez.');
+});
+
+test('CA-79: si lo devolvió la misma persona desde otra pestaña, se le dice', function () {
+    $form = correctionForm($this->leader, $this->blocker)->set('context', 'Lo que ha escrito Leo');
+    turnDown($this->leader, $this->blocker, BlockerAction::Return);
+
+    $form->call('submit')->assertStatus(409)->assertContent('Lo has devuelto después de abrir este formulario. Este envío no se ha guardado. Lo que has escrito sigue aquí: cópialo antes de salir. Después vuelve al bloqueo, mira qué ha cambiado y corrígelo otra vez.');
 });
 
 test('T6: no se corrige en los demás estados', function (BlockerStatus $status) {

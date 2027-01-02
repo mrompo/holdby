@@ -68,11 +68,12 @@ final class ProjectWorker
 
     /**
      * Una de su proyecto. La de otro se rechaza como si se hubiera pedido en él: 403 sin ese permiso, y si lo tiene, no es
-     * de este. Se toma para que no desaparezca antes de guardar, y mientras tanto se le puede cambiar el nombre.
+     * de este. Se toma para que no desaparezca antes de guardar, y mientras tanto se le puede cambiar el nombre, salvo que
+     * importe cómo se llama.
      */
-    public function feature(Person $person, Project $project, int $id, ProjectPermission $permission): Feature
+    public function feature(Person $person, Project $project, int $id, ProjectPermission $permission, bool $keepName = false): Feature
     {
-        $feature = Feature::query()->where('organization_id', $project->organization_id)->lock('for key share')->findOrFail($id);
+        $feature = Feature::query()->where('organization_id', $project->organization_id)->lock($keepName ? 'for share' : 'for key share')->findOrFail($id);
 
         if ($feature->project_id !== $project->id) {
             $this->project($person, $feature->project_id, $permission);

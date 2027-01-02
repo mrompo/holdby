@@ -4,6 +4,7 @@
 // una nueva queda cubierta sola: si la prueba no sabe abrirla, falla y dice qué falta.
 
 use App\Domain\Blockers\AnswerOption;
+use App\Http\Blockers\TurnDown;
 use App\Http\Middleware\RequireAccount;
 use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Organization;
@@ -89,7 +90,9 @@ function addressValues(Organization $organization): array
  */
 function visitEveryPage(TestCase $test, Organization $own, Organization $foreign): array
 {
-    [$ownValues, $foreignValues] = [addressValues($own), addressValues($foreign)];
+    // Lo que se decide sobre un bloqueo va en la dirección, pero no es de ninguna organización.
+    $ownValues = [...addressValues($own), 'decision' => array_column(TurnDown::cases(), 'value')];
+    $foreignValues = [...addressValues($foreign), 'decision' => []];
     $people = Person::query()->where('organization_id', $own->id)->whereNotNull('activated_at')->orderBy('id')->get();
     // Lo que tienen las dos, como los nombres de los roles, no es de nadie.
     $foreignTexts = array_diff(textsOf($foreign), textsOf($own));
@@ -111,11 +114,11 @@ function visitEveryPage(TestCase $test, Organization $own, Organization $foreign
         $addresses = [[$page->uri(), false]];
 
         foreach ($page->parameterNames() as $name) {
-            $fill = fn (array $address, int $id, bool $isForeign): array => [
+            $fill = fn (array $address, int|string $id, bool $isForeign): array => [
                 (string) preg_replace('/\{'.$name.'\??\}/', (string) $id, $address[0]), $address[1] || $isForeign,
             ];
             $addresses = collect($addresses)->flatMap(fn (array $address): array => [
-                ...array_map(fn (int $id): array => $fill($address, $id, false), $ownValues[$name]),
+                ...array_map(fn (int|string $id): array => $fill($address, $id, false), $ownValues[$name]),
                 ...array_map(fn (int $id): array => $fill($address, $id, true), $foreignValues[$name]),
                 // Si es opcional, también sin ella.
                 ...(str_contains($address[0], "{{$name}?}") ? [[str_replace("/{{$name}?}", '', $address[0]), $address[1]]] : []),

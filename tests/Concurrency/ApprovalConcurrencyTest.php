@@ -7,13 +7,16 @@ use App\Application\Features\UpdateFeature;
 use App\Application\Organizations\ChangedMeanwhile;
 use App\Application\Organizations\DeactivatePerson;
 use App\Application\Organizations\SetPersonAreas;
+use App\Application\Projects\UpdateProject;
 use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\ApprovalRejected;
 use App\Domain\Blockers\BlockerStatus;
 use App\Domain\Features\FeatureDetails;
+use App\Infrastructure\Projects\ProjectTeam;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 require_once __DIR__.'/../SignsIn.php';
 require_once __DIR__.'/../Projects.php';
@@ -131,15 +134,8 @@ test('RF-06: dos líderes que aprueban bloqueos distintos para la misma persona 
 
 // Con otro orden, dos peticiones podrían esperarse la una a la otra (ADR 0003).
 test('RF-06: las filas se toman en su orden: personas, bloqueo, feature y área', function () {
-    $taken = [];
-    DB::listen(function ($query) use (&$taken): void {
-        if (preg_match('/ from "(\w+)" .* for (share|key share|update|no key update)$/', $query->sql, $found) === 1) {
-            $taken[] = $found[1];
-        }
-    });
-    ($this->approve)()();
-
-    expect($taken)->toBe(['people', 'blockers', 'features', 'areas']);
+    expect(tablesTaken(($this->approve)()))->toBe(['people', 'blockers', 'features', 'areas'])
+        ->and(tablesTaken(fn () => createApproved($this)))->toBe(['people', 'features', 'areas']);
 });
 
 // Desactivar y cambiar áreas toman a las personas por su identificador: en otro orden, las dos peticiones se esperarían.
@@ -156,3 +152,38 @@ test('RF-06: quien aprueba y la persona elegida se toman por su identificador, e
 
     expect($locks)->toHaveCount(1)->and($locks[0])->toContain('order by "id" asc for share');
 })->with([['marta', 'ana'], ['ana', 'marta']]);
+
+test('T2: no se crea aprobado para quien se está desactivando o quitando del área, ni con otro nombre en la feature', function (string $how, string $refusal) {
+    oneAfterTheOther($this->{$how}, fn () => createApproved($this), $refusal);
+
+    // Solo está el que había.
+    expectStillPending($this);
+    expect(DB::table('blockers')->count())->toBe(1);
+})->with([['deactivate', ApprovalRejected::class], ['leaveArea', ApprovalRejected::class], ['rename', ChangedMeanwhile::class]]);
+
+test('CA-90: quien deja de liderar o recupera su cuenta a la vez no crea nada aprobado', function (string $how) {
+    $link = linkFor($this->leader, $this->admin);
+    $first = [
+        // Sigue en el proyecto, como miembro: aún puede crear, pero no aprobar.
+        'deja de liderar' => fn () => app(UpdateProject::class)->handle($this->admin, $this->project->id, $this->project->name, app(ProjectTeam::class)->of($this->project), $this->project->name, $this->marta->id, $this->deputy->id, [$this->ana->id, $this->leader->id]),
+        'recupera su cuenta' => fn () => app(ActivateAccount::class)->handle(secretOf($link), 'otra-contraseña-de-prueba'),
+    ][$how];
+
+    oneAfterTheOther($first, fn () => createApproved($this), AuthorizationException::class);
+    expectStillPending($this);
+    expect(DB::table('blockers')->count())->toBe(1);
+})->with(['deja de liderar', 'recupera su cuenta']);
+
+test('T2: el mismo envío dos veces a la vez crea uno solo, ya aprobado', function () {
+    $sent = (string) Str::uuid();
+    oneAfterTheOther(fn () => createApproved($this, $sent), fn () => createApproved($this, $sent));
+
+    expect(DB::table('blockers')->where('status', 'waiting')->count())->toBe(1)->and(DB::table('blocker_events')->count())->toBe(3);
+});
+
+test('T2: al crear aprobado, lo que se comprueba se lee con su fila ya tomada, y no se suelta hasta guardar', function (Closure $attempt, string $sql) {
+    expect(heldDuring(fn (Connection $second) => $attempt->call($this, $second), $sql, fn () => createApproved($this)))->toBeTrue();
+})->with([
+    'la persona elegida, al mirar su área' => [fn ($second) => $second->table('people')->where('id', $this->marta->id)->update(['name' => 'Otra']), '"area_person"'],
+    'la feature, al guardar' => [fn ($second) => $second->table('features')->where('id', $this->feature->id)->update(['name' => 'Cobros']), 'insert into "blockers"'],
+]);

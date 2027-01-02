@@ -462,8 +462,8 @@ test('RF-05: Livewire solo lleva al navegador lo que se escribe y qué se está 
     $snapshot = json_decode((string) json_encode(filledBlockerForm($this->ana, $this->feature)->snapshot), true);
 
     expect(array_keys($snapshot['data']))->toEqualCanonicalizing([
-        'projectId', 'blockerId', 'version', 'submissionId', 'step', 'creatingFeature', 'featureId', 'stopped', 'consequence', 'decision', 'context', 'answerType',
-        'options', 'suggestedAreaId', 'suggestedDeadline', 'newFeature',
+        'projectId', 'blockerId', 'version', 'submissionId', 'suggested', 'step', 'creatingFeature', 'featureId', 'stopped', 'consequence', 'decision', 'context', 'answerType',
+        'options', 'suggestedAreaId', 'suggestedDeadline', 'newFeature', 'approveNow', 'areaId', 'personId', 'summary', 'deadline', 'seenFeatures', 'renames',
     ]);
 });
 

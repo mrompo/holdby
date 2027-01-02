@@ -9,6 +9,7 @@ use App\Domain\Blockers\Approval;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerChange;
 use App\Domain\Blockers\BlockerField;
+use App\Domain\Blockers\Reason;
 use App\Infrastructure\Access\Area;
 use App\Infrastructure\Access\Person;
 use Carbon\CarbonImmutable;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $assignee_id
  * @property string|null $summary
  * @property CarbonImmutable|null $deadline
+ * @property string|null $reason Por qué se devolvió o se descartó.
  * @property CarbonImmutable $occurred_at
  * @property-read Person $actor
  * @property-read Area|null $area
@@ -41,7 +43,7 @@ final class BlockerEvent extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['organization_id', 'blocker_id', 'actor_id', 'action', 'version', 'what_changed', 'area_id', 'assignee_id', 'summary', 'deadline', 'occurred_at'];
+    protected $fillable = ['organization_id', 'blocker_id', 'actor_id', 'action', 'version', 'what_changed', 'area_id', 'assignee_id', 'summary', 'deadline', 'reason', 'occurred_at'];
 
     /** @return BelongsTo<Person, $this> */
     public function actor(): BelongsTo
@@ -67,6 +69,12 @@ final class BlockerEvent extends Model
         return $this->action === BlockerAction::Approve && $this->actor_id === $person->id
             && [$this->area_id, $this->assignee_id, $this->summary, $this->deadline?->format('Y-m-d')]
                 === [$approval->areaId, $approval->personId, $approval->summary, $approval->deadline->format('Y-m-d')];
+    }
+
+    /** Si es justo esta devolución o este descarte de esta persona. */
+    public function isTurnDownBy(Person $person, BlockerAction $action, Reason $reason): bool
+    {
+        return $this->action === $action && $this->actor_id === $person->id && $this->reason === $reason->text;
     }
 
     public function isCorrectionBy(Person $person): bool

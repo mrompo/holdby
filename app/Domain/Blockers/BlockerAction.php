@@ -16,6 +16,8 @@ enum BlockerAction: string
     case Create = 'created';
     case Correct = 'corrected';
     case Approve = 'approved';
+    case Return = 'returned';
+    case Discard = 'discarded';
 
     /** @return list<BlockerStatus> Desde cuáles se puede. Crear no parte de ninguno. */
     public function origins(): array
@@ -23,7 +25,7 @@ enum BlockerAction: string
         return match ($this) {
             self::Create => [],
             self::Correct => [BlockerStatus::PendingApproval, BlockerStatus::Returned],
-            self::Approve => [BlockerStatus::PendingApproval],
+            self::Approve, self::Return, self::Discard => [BlockerStatus::PendingApproval],
         };
     }
 
@@ -32,6 +34,8 @@ enum BlockerAction: string
         return match ($this) {
             self::Create, self::Correct => BlockerStatus::PendingApproval,
             self::Approve => BlockerStatus::Waiting,
+            self::Return => BlockerStatus::Returned,
+            self::Discard => BlockerStatus::Discarded,
         };
     }
 
@@ -54,7 +58,7 @@ enum BlockerAction: string
         return match ($this) {
             self::Create => ProjectPermission::CreateBlockers,
             self::Correct => $byCreator ? ProjectPermission::CreateBlockers : ProjectPermission::ApproveBlockers,
-            self::Approve => ProjectPermission::ApproveBlockers,
+            self::Approve, self::Return, self::Discard => ProjectPermission::ApproveBlockers,
         };
     }
 

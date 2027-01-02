@@ -16,7 +16,24 @@ use DateTimeImmutable;
 final class HistoryEntry
 {
     /** @param list<array{label: string, before: string, after: string, unseen: bool}> $changes */
-    private function __construct(public readonly string $what, public readonly string $when, public readonly array $changes) {}
+    private function __construct(public readonly string $what, public readonly string $when, public readonly array $changes, public readonly ?string $reason) {}
+
+    /**
+     * @param  iterable<BlockerEvent>  $events
+     * @return list<self> Lo que se le hizo después de una versión y hasta otra.
+     */
+    public static function between(iterable $events, int $seen, int $until): array
+    {
+        $entries = [];
+
+        foreach ($events as $event) {
+            if ($event->version > $seen && $event->version <= $until) {
+                $entries[] = self::of($event);
+            }
+        }
+
+        return $entries;
+    }
 
     public static function of(BlockerEvent $event): self
     {
@@ -28,6 +45,8 @@ final class HistoryEntry
                 BlockerAction::Correct => "{$name} lo corrigió y quedó por aprobar",
                 // La fecha límite no va al final: detrás se escribe cuándo pasó.
                 BlockerAction::Approve => "{$name} lo aprobó, con fecha límite del ".self::day($event).", y quedó esperando a {$event->assignee?->name}, de {$event->area?->name}",
+                BlockerAction::Return => "{$name} lo devolvió",
+                BlockerAction::Discard => "{$name} lo descartó",
             },
             LocalTime::dateTime($event->occurred_at),
             array_map(fn (BlockerChange $change): array => [
@@ -36,6 +55,7 @@ final class HistoryEntry
                 'after' => self::read($change->field, $change->after),
                 'unseen' => $change->isUnseen(),
             ], $event->corrections()),
+            $event->reason,
         );
     }
 

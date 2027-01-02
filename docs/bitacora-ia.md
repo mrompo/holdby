@@ -696,4 +696,26 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 
 **Lo que venía relleno se quedaba viejo.** Lo vio otra revisión: si alguien corregía el bloqueo con el formulario de aprobar abierto, el resumen seguía siendo el anterior, y era fácil aprobarlo así. El owner decidió que cada campo se ponga al día si el líder no lo ha tocado. Se descartó vaciar a la persona ya elegida cuando cambia el área sugerida: obligaría a elegir otra vez sin haberlo pedido. Las pruebas del formulario pasaban, pero la del navegador vio que el área no cambiaría nunca: si faltaba la persona, salían los errores y no el cambio. Ahora el cambio va primero.
 
-**Otra revisión probó a escribir mientras llegaba lo nuevo.** Con la red lenta, lo escrito en un campo sin tocar se borraba al ponerse al día. Los campos se desactivan ahora durante esa petición, y vuelven a activarse aunque falle. También vio que la copia de RF-06 en `responder-bloqueos` no tenía los cuatro escenarios nuevos: `validate --strict` no avisa de eso.
+**Otra revisión probó a escribir mientras llegaba lo nuevo.** Con la red lenta, lo escrito en un campo sin tocar se borraba al ponerse al día. Los campos se desactivan ahora durante esa petición, y vuelven a activarse si falla la red o el servidor. Con la sesión cerrada se quedaban desactivados, también al enviar: se corrigió después, con su prueba. También vio que la copia de RF-06 en `responder-bloqueos` no tenía los cuatro escenarios nuevos: `validate --strict` no avisa de eso.
+
+### Devolver, descartar y aprobar al crear
+
+| Qué se propuso | Qué se hizo | Por qué |
+| --- | --- | --- |
+| Deducir que se quiere aprobar al crear si se rellenan los cuatro datos | Una casilla, «Aprobarlo ya», sin marcar | Con tres de cuatro no se sabría si falta uno o si no se quería aprobar |
+| Copiar en crear las comprobaciones de aprobar | Las dos usan las mismas, en `BlockerApprovals` | Dos copias acaban diciendo cosas distintas |
+| Ocultar las personas del área solo con la casilla | También se mira el permiso al pintarlas | Un miembro puede marcar la casilla a mano y vería nombres y, si se repiten, correos |
+| Una ventana para confirmar el descarte | Una página propia, con un botón que dice lo que hace | Una ventana se acepta sin leer, y necesitaría JavaScript |
+| Guardar el motivo en el bloqueo | En el evento del historial | Si se devuelve dos veces, hay dos motivos |
+
+**Comprobado:** 62 roturas más. Dos no se detectaron a la primera y ya tienen su prueba: un motivo antiguo que seguía arriba después de corregir, y un cambio de nombre ya leído que volvía a salir.
+
+**Revisión:** un agente que no había visto el código encontró cinco cosas ciertas y ninguna grave, todas corregidas. Lo sugerido no siempre salía ya puesto. Quien dejaba de liderar a medias no podía ni enviarlo por aprobar. El aviso de quien corrige no decía que se lo habían devuelto. Un motivo que no valía se perdía si otra persona ya había decidido. Y un comentario decía que lo creado queda siempre por aprobar.
+
+**Al medir aquí las pruebas con dos conexiones** faltaba una: ninguna notaba que no se tomara la fila de quien devuelve o descarta. Ya la tiene.
+
+**Después, otra revisión** probó a adelantar cada lectura, y seis casos no los notaba ninguna prueba. Tres se ven ya con las dos acciones en procesos distintos. Los otros tres tienen su prueba: la cuenta de quien devuelve, la de quien crea aprobado y su permiso. También faltaban pruebas del orden de las filas, del permiso al responder que algo ha cambiado, de dos textos que se enseñan y del máximo del motivo en la base de datos. En la app solo cambió una cosa: tras un error, el foco va al motivo.
+
+**El nombre nuevo de la feature se daba por leído** al volver al último paso de crear aprobado, y una prueba lo daba por bueno. Con un error en un paso anterior, se guardaba sin haber dicho que había cambiado. El owner decidió que ver el nombre en la página no cuenta como haberlo leído, y que el cambio salga siempre antes que los errores, también al devolver y descartar. Se recuerda el nombre de cada feature elegida: con solo el de la última, pasar por otra y volver lo borraba. Otra revisión vio después que, si «Aprobarlo ya» no llegaba a pintarse, el aviso salía en cada envío sin enseñar el nombre nuevo. Ya se enseña.
+
+**Un motivo que no valía se podía perder** si otra persona decidía el bloqueo antes de que volviera a cargar el formulario: se iba al detalle sin enseñarlo. Lo vio CodeRabbit. Propuso no enseñar qué había cambiado; se enseña, como cuando el envío llega tarde. Y la prueba de quien deja de liderar justo al enviarlo cuenta ya solo desde que se lee el bloqueo: otra consulta de papeles anterior la habría engañado. Otra revisión vio que lo escrito podía salir en otro bloqueo, si se abría su página en ese instante. Se descartó guardarlo para enseñarlo luego en el suyo: ahí se pierde, como al abrir cualquier otra página.

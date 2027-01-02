@@ -3,6 +3,7 @@
 // Aprobar un bloqueo en un navegador de verdad: el teclado, el móvil, lo que cambia mientras tanto y los fallos (RF-06).
 
 use App\Domain\Blockers\BlockerStatus;
+use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerEvent;
 
 require_once __DIR__.'/../SignsIn.php';
@@ -125,6 +126,16 @@ test('CA-82: si lo nuevo no llega, el formulario sigue activo y con lo elegido',
     'un corte a mitad de la respuesta' => ['async () => new Response(new ReadableStream({ start(stream) { stream.enqueue(new TextEncoder().encode("{")); setTimeout(() => stream.error(new TypeError("network error")), 50); } }), { status: 200 })', 'Algo ha fallado'],
 ]);
 
+test('CA-82: si la sesión se ha cerrado, lo escrito se puede copiar y ningún campo se queda desactivado', function (string $only) {
+    $page = chosen($this);
+    // Como al llevar a la entrada: el navegador sigue la redirección y acaba en esa página.
+    $page->script("(() => { const real = window.fetch; window.fetch = (...request) => String(request[1]?.body).includes('{$only}') ? Promise.resolve(Object.defineProperties(new Response('<html></html>'), { redirected: { value: true }, url: { value: document.querySelector('[data-form-failure]').dataset.login } })) : real(...request); })()");
+    correct($this->ana, $this->blocker, ['context' => 'Una marca ya no se admite.']);
+
+    $page->press('Aprobar')->assertSee('Tu sesión se ha cerrado')->assertScript('document.querySelector("main form :is(:disabled, [readonly]):not(option)") === null');
+    expectStillChosen($page, $this);
+})->with(['al enviar' => 'submit', 'mientras llega lo nuevo' => 'showChanges']);
+
 test('CA-22: quien llega después ve que ya está aprobado', function () {
     $page = chosen($this);
     approve($this->deputy, $this->blocker, newApproval($this->legal, $this->marta));
@@ -169,4 +180,51 @@ test('RF-06: con nombres y textos larguísimos nada se sale en un móvil', funct
         ->press('Aprobar')->assertSee('El bloqueo está aprobado.')->assertScript(FITS);
 
     visit("/proyectos/{$this->project->id}", NARROW)->assertSee('Los demás')->assertScript(FITS)->assertNoJavaScriptErrors();
+});
+
+test('T4: un bloqueo se devuelve solo con el teclado, en un móvil', function () {
+    $page = visit("/bloqueos/{$this->blocker->id}", NARROW);
+    tabTo($page, 'a[href$="/devolver"]')->keys(IN_FOCUS, 'Enter')->assertPathIs("/bloqueos/{$this->blocker->id}/devolver")->assertScript(FITS);
+    // Sin motivo: lo dice y lleva a él.
+    tabTo($page, 'main button[type=submit]')->keys(IN_FOCUS, 'Enter')->assertSee('Escribe el motivo.')->assertScript('document.activeElement.id', 'reason')->assertScript(FITS)
+        ->keys('#reason', ['F', 'a', 'l', 't', 'a']);
+    tabTo($page, 'main button[type=submit]')->keys(IN_FOCUS, 'Enter')->assertSee('El bloqueo está devuelto.')->assertSee('Falta')->assertScript(FITS)->assertNoJavaScriptErrors();
+
+    expect($this->blocker->refresh()->status)->toBe(BlockerStatus::Returned);
+});
+
+test('T5: descartar con un motivo larguísimo cabe en un móvil, también si ha cambiado', function () {
+    $page = visit("/bloqueos/{$this->blocker->id}/descartar", NARROW)->assertSee('no se puede deshacer')->fill('#reason', str_repeat('Larguísimo', 200))->assertScript(FITS);
+    correct($this->ana, $this->blocker, ['context' => str_repeat('Larguísimo', 150)]);
+
+    $page->press('Descartar para siempre')->assertSee('ha cambiado mientras lo mirabas')->assertValue('#reason', str_repeat('Larguísimo', 200))->assertScript(FITS)
+        ->press('Descartar para siempre')->assertSee('El bloqueo está descartado.')->assertScript(FITS)->assertNoJavaScriptErrors();
+});
+
+test('T2: el líder lo crea ya aprobado en un móvil, y si la feature cambia de nombre lee el nuevo sin perder nada', function () {
+    $page = visit("/proyectos/{$this->project->id}/bloqueos/nuevo", NARROW)
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa.')->press('Siguiente')->assertSee('Paso 2 de 3')
+        ->fill('#decision', '¿Qué tarjetas?')->fill('#context', 'Cada una cobra.')->click('Con texto libre')->select('#suggestedAreaId', 'Legal')->fill('#suggestedDeadline', '2027-01-11')
+        ->press('Siguiente')->assertSee('Paso 3 de 3')->assertNotChecked('#approveNow')->assertDontSee('Fecha límite');
+    // Con el teclado.
+    tabTo($page, '#approveNow')->keys(IN_FOCUS, 'Space')->assertSee('Resumen para toda la organización')->assertScript(FITS)->assertScript('document.activeElement.id', 'approveNow')
+        ->select('#personId', 'Marta')->fill('#summary', 'No se puede cobrar');
+    $this->feature->update(['name' => 'Cobros']);
+
+    // Ver el nombre nuevo al volver al último paso no cuenta como haberlo leído.
+    $page->press('Cambiar qué hace falta')->assertSee('Paso 2 de 3')->press('Siguiente')->assertSee('Paso 3 de 3');
+    $page->press('Enviar')->assertSee('No se ha creado nada: la feature ha cambiado de nombre')->assertSee('Cobros')->assertScript('document.activeElement.id', 'changes-title')->assertScript(FITS);
+    expectStillChosen($page, $this)->press('Enviar')->assertSee('El bloqueo está creado y aprobado.')->assertNoJavaScriptErrors();
+    expect(Blocker::query()->orderByDesc('id')->firstOrFail()->status)->toBe(BlockerStatus::Waiting);
+});
+
+test('T2: si al marcar «Aprobarlo ya» falla la red, al enviarlo se ve también el nombre nuevo', function () {
+    $page = visit("/proyectos/{$this->project->id}/bloqueos/nuevo", NARROW)
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa.')->press('Siguiente')->assertSee('Paso 2 de 3')
+        ->fill('#decision', '¿Qué tarjetas?')->fill('#context', 'Cada una cobra.')->click('Con texto libre')->press('Siguiente')->assertSee('Paso 3 de 3');
+    $this->feature->update(['name' => 'Cobros']);
+    $page->script('(() => { const real = window.fetch; window.fetch = () => { window.fetch = real; return Promise.reject(new TypeError("Failed to fetch")); }; })()');
+
+    $page->click('#approveNow')->assertSee('No se ha podido conectar.')->press('Enviar')->assertSee('La feature tiene otro nombre')
+        ->press('Enviar')->assertSee('Elige a quién se le pregunta.')->assertNoJavaScriptErrors();
 });
