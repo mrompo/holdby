@@ -6,6 +6,7 @@ use App\Application\Organizations\ChangedMeanwhile;
 use App\Domain\Blockers\ActionRejected;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerStatus;
+use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerEvent;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -58,10 +59,10 @@ test('T4: al devolver y T5: al descartar queda con su motivo, y consta quién y 
         ->and($event->occurred_at->equalTo('2027-01-02 09:30:00 UTC'))->toBeTrue();
 })->with(array_keys(DECISIONS))->with(['el líder' => 'leader', 'su suplente' => 'deputy']);
 
-test('RF-07: devolver y descartar lo decide el papel de cada persona en ese momento', function (string $how, Closure $person, string $refusal) {
+test('RF-07: devolver y descartar lo decide el papel de cada persona en ese momento', function (string $how, Closure $person, string $refusal, string $what = '') {
     $before = everythingBlocked();
 
-    expect(fn () => turnDown($person->call($this), $this->blocker, DECISIONS[$how][0]))->toThrow($refusal)
+    expect(fn () => turnDown($person->call($this), $this->blocker, DECISIONS[$how][0]))->toThrow($refusal, $what)
         ->and(everythingBlocked())->toEqual($before);
 })->with(array_keys(DECISIONS))->with([
     'quien lo creó' => [fn () => $this->ana, AuthorizationException::class],
@@ -71,7 +72,7 @@ test('RF-07: devolver y descartar lo decide el papel de cada persona en ese mome
 
         return $this->leader;
     }, AuthorizationException::class],
-    'quien es de otra organización' => [fn () => orgAdmin('Tienda Sur')[1], ModelNotFoundException::class],
+    'quien es de otra organización' => [fn () => orgAdmin('Tienda Sur')[1], ModelNotFoundException::class, '['.Blocker::class.']'],
 ]);
 
 test('RF-07: solo se devuelve o se descarta lo que está por aprobar', function (string $how, BlockerStatus $status) {
