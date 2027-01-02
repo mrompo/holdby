@@ -217,3 +217,14 @@ test('T2: el líder lo crea ya aprobado en un móvil, y si la feature cambia de 
     expectStillChosen($page, $this)->press('Enviar')->assertSee('El bloqueo está creado y aprobado.')->assertNoJavaScriptErrors();
     expect(Blocker::query()->orderByDesc('id')->firstOrFail()->status)->toBe(BlockerStatus::Waiting);
 });
+
+test('T2: si al marcar «Aprobarlo ya» falla la red, al enviarlo se ve también el nombre nuevo', function () {
+    $page = visit("/proyectos/{$this->project->id}/bloqueos/nuevo", NARROW)
+        ->select('#featureId', 'Pago con tarjeta')->fill('#stopped', 'La pantalla de pago')->fill('#consequence', 'Se retrasa.')->press('Siguiente')->assertSee('Paso 2 de 3')
+        ->fill('#decision', '¿Qué tarjetas?')->fill('#context', 'Cada una cobra.')->click('Con texto libre')->press('Siguiente')->assertSee('Paso 3 de 3');
+    $this->feature->update(['name' => 'Cobros']);
+    $page->script('(() => { const real = window.fetch; window.fetch = () => { window.fetch = real; return Promise.reject(new TypeError("Failed to fetch")); }; })()');
+
+    $page->click('#approveNow')->assertSee('No se ha podido conectar.')->press('Enviar')->assertSee('La feature tiene otro nombre')
+        ->press('Enviar')->assertSee('Elige a quién se le pregunta.')->assertNoJavaScriptErrors();
+});

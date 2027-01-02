@@ -40,7 +40,7 @@ final class TurnDownBlockerController
             // Antes que el error, lo que ha cambiado o que ya no se puede decidir. Lo escrito sigue a la vista.
             return in_array($found->status, $action->origins(), true) && $found->version === $seen
                 ? throw ValidationException::withMessages(['reason' => $rejected->getMessage()])->redirectTo(route('blockers.turn-down', [$found->id, $decision->value]))
-                : self::tooLate($decision, $found, $seen, $written, $history);
+                : self::tooLate($decision, $access->toDo($action, $request, $blocker), $seen, $written, $history);
         } catch (ChangedMeanwhile|ActionRejected) {
             return self::tooLate($decision, $access->toDo($action, $request, $blocker), $seen, $written, $history);
         }

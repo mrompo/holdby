@@ -249,12 +249,13 @@ test('T2: volver a un paso anterior no da por leído el nombre nuevo', function 
         ->call('back', 1)->set('featureId', (string) $this->feature->id)->call('next')->call('next')],
 ]);
 
-test('T2: elegir otra feature no se confunde con cambiarle el nombre', function () {
+test('T2: elegir otra feature no se confunde con cambiarle el nombre', function (bool $back) {
     $form = approvingNow($this)->call('back', 1)->set('featureId', (string) feature($this->project, 'Envíos')->id)->call('next')->call('next');
+    ! $back || $form->call('back', 1)->set('featureId', (string) $this->feature->id)->call('next')->call('next');
 
-    $form->call('submit')->assertHasNoErrors();
+    $form->call('submit')->assertHasNoErrors()->assertRedirect();
     expect(Blocker::query()->sole()->status)->toBe(BlockerStatus::Waiting);
-});
+})->with(['otra' => false, 'otra y vuelta a la primera' => true]);
 
 test('T2: sin aprobarlo, que la feature cambie de nombre no impide crearlo', function () {
     $form = lastStep($this);
@@ -276,6 +277,10 @@ test('RF-05: repetir el envío de uno que se creó aprobado lleva al mismo', fun
 })->with([
     'enseguida' => [fn () => null],
     'con otro nombre en la feature' => [fn () => $this->feature->update(['name' => 'Cobros'])],
+    'con otro nombre y la fecha ya pasada' => [function () {
+        $this->feature->update(['name' => 'Cobros']);
+        $this->travelTo('2027-02-01 10:00:00 UTC');
+    }],
     'con la fecha ya pasada' => [fn () => $this->travelTo('2027-02-01 10:00:00 UTC')],
 ]);
 

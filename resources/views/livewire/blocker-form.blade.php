@@ -1,6 +1,6 @@
 {{-- Solo llamadas sencillas en «wire:», y ningún guion ni estilo escrito aquí: así vale con una política de contenido estricta.
      El formulario para crear un bloqueo (RF-05) o corregirlo (RF-08). Al cambiar de paso, el foco va a su título; con un error, al campo. --}}
-<div class="page-steps" data-blocker-form @if ($choices !== null) data-shows-changes @endif>
+<div class="page-steps" data-blocker-form @if ($canApprove) data-shows-changes @endif>
     {{-- Lo que no sale bien al hablar con el servidor lo escribe blocker-form.js, en español y sin perder lo escrito. --}}
     <div role="alert" tabindex="-1" data-form-failure data-login="{{ route('login') }}" wire:ignore></div>
 

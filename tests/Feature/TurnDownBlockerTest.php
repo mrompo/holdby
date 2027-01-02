@@ -9,6 +9,7 @@ use App\Domain\Blockers\BlockerStatus;
 use App\Infrastructure\Blockers\BlockerEvent;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -229,6 +230,22 @@ test('CA-90: a quien deja de liderar justo al enviarlo no se le enseña qué ha 
     asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => '1', 'reason' => 'Falta el precio.'])->assertForbidden()->assertDontSee('Lo nuevo.');
     expect($lost)->toBeTrue();
 });
+
+test('CA-90: a quien deja de liderar justo al enviarlo no se le enseña qué ha cambiado, aunque el motivo no valga', function (string $how) {
+    correct($this->ana, $this->blocker, ['context' => 'Lo nuevo.']);
+    asPerson($this, $this->leader);
+    // Justo después de leer su papel por primera vez, cuando ya se le ha dejado entrar.
+    $lost = false;
+    DB::listen(function (QueryExecuted $query) use (&$lost): void {
+        if (! $lost && str_contains($query->sql, 'model_has_roles')) {
+            $lost = true;
+            changeLeader($this->admin, $this->project, $this->marta);
+        }
+    });
+
+    $this->post("{$this->url}/{$how}", ['version' => '1', 'reason' => ''])->assertForbidden()->assertDontSee('Lo nuevo.');
+    expect($lost)->toBeTrue();
+})->with(array_keys(DECISIONS));
 
 test('RF-07: un envío que no dice qué se leyó no vale', function (mixed $version) {
     asPerson($this, $this->leader)->post("{$this->url}/devolver", ['version' => $version, 'reason' => 'Falta el precio.'])->assertStatus(409);
