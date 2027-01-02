@@ -8,6 +8,7 @@ use App\Domain\Blockers\ApprovalProblem;
 use App\Domain\Blockers\ApprovalRejected;
 use App\Domain\Blockers\BlockerAction;
 use App\Domain\Blockers\BlockerStatus;
+use App\Infrastructure\Blockers\Blocker;
 use App\Infrastructure\Blockers\BlockerEvent;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -77,7 +78,8 @@ test('CA-03: a quien no puede aprobar no se le dice nada de lo que ha enviado', 
 
     // Con una persona que no existe en la organización, sigue siendo un 403.
     expect(fn () => approve($this->ana, $this->blocker, newApproval($this->legal, $foreign)))->toThrow(AuthorizationException::class)
-        ->and(fn () => approve($foreign, $this->blocker, $this->approval))->toThrow(ModelNotFoundException::class);
+        // Lo que no existe para quien es de otra organización es el bloqueo, no solo su proyecto.
+        ->and(fn () => approve($foreign, $this->blocker, $this->approval))->toThrow(ModelNotFoundException::class, '['.Blocker::class.']');
 });
 
 test('CA-90: el líder nuevo aprueba lo que estaba por aprobar, y el anterior ya no', function () {

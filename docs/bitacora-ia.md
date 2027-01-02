@@ -684,7 +684,7 @@ Otra revisión vio que CA-169 pasaba sin tablero a la vista, que CA-173 pasaba c
 | Tomar solo la fila de quien aprueba | También la de la persona elegida, por orden de identificador | Se la podía desactivar o sacar del área entre la comprobación y el guardado |
 | Comprobar en `app/Application` que el registro no lleva datos personales | En la prueba de navegador, que pasa por la app entera, con un fallo que cita el resumen y un correo | La primera versión apuntaba el fallo a mano y pasaba aunque se rompiera lo que protege |
 
-**Comprobado:** se ha roto el código a propósito de 51 maneras. Cuatro no se detectaron a la primera. Dos enseñaron huecos en las pruebas del texto que ha cambiado, ya tapados; otra, una consulta que repetía un método que ya existía y se quitó. La cuarta no cambia nada: el bloqueo de otra organización se rechaza también al buscar su proyecto.
+**Comprobado:** se ha roto el código a propósito de 51 maneras. Cuatro no se detectaron a la primera. Dos enseñaron huecos en las pruebas del texto que ha cambiado, ya tapados; otra, una consulta que repetía un método que ya existía y se quitó. La cuarta no cambia nada: el bloqueo de otra organización se rechaza también al buscar su proyecto. CodeRabbit lo señaló después, y la prueba mira ahora que lo que no existe sea el bloqueo.
 
 **Las capturas** enseñaron lo que las pruebas no veían: al mostrar lo que había cambiado seguía el error del intento anterior, «Falta escribir el resumen», con el resumen ya escrito. Corregido, con su prueba.
 
